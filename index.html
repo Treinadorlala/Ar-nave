@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pipoca, o avião carteiro</title>
+<meta name="theme-color" content="#2B1D17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pipoca">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icone-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="claude:search" content="Jogo de avião em pé para celular, Arraste o dedo para mover o avião carteiro Pipoca, que atira sozinho sobre um céu com nuvens. Visual de desenho animado antigo.">
+<style>
+  :root { --margem-topo: env(safe-area-inset-top, 0px); --margem-base: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2B1D17; overscroll-behavior: none; }
+  #jogo { width: 100vw; height: 100vh; height: 100dvh; margin: 0 auto; }
+  @media (min-aspect-ratio: 62/100) { #jogo { width: 50vh; width: 50dvh; } }
+  @media (min-aspect-ratio: 62/100) { #jogo { box-shadow: 0 0 0 5px #B8432F, 0 0 0 9px #F2E3C2, 0 0 0 14px #4E8F87; } }
+  #circulo { position: fixed; left: 50%; top: 50%; width: 260vmax; height: 260vmax; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax #2B1D17; pointer-events: none; transition: width .35s ease-in-out, height .35s ease-in-out; }
+  #circulo.fechado { width: 0; height: 0; }
+  #grao { position: fixed; inset: -128px; opacity: .16; pointer-events: none; animation: tremer .6s steps(3) infinite; }
+  #fps { position: fixed; left: 8px; bottom: 8px; padding: 2px 8px; background: #2B1D17; color: #FFF6E0; font: 700 14px monospace; pointer-events: none; }
+  #grao[hidden] { display: none; }
+  @keyframes tremer { 0% { transform: translate(0, 0); } 33% { transform: translate(37px, -23px); } 66% { transform: translate(-29px, 41px); } }
+  canvas { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+</style>
+</head>
+<body>
+<div id="jogo" aria-label="Jogo Pipoca: arraste para mover o avião"><p id="carregando" style="margin:0;padding-top:45vh;text-align:center;color:#F2E3C2;font:700 18px sans-serif">Carregando…</p></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
