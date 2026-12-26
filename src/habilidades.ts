@@ -1,0 +1,100 @@
+/** Reforços escolhidos dentro da partida e o sorteio que se adapta ao momento. */
+
+export type Raridade = 'comum' | 'raro' | 'epico';
+
+export const RARIDADES: Record<Raridade, { nome: string; fundo: number; borda: number; peso: number }> = {
+  comum: { nome: 'Comum', fundo: 0xfff6e0, borda: 0x8a6a55, peso: 10 },
+  raro: { nome: 'Raro', fundo: 0xdcefee, borda: 0x2f7f79, peso: 5 },
+  epico: { nome: 'Épico', fundo: 0xf0dff6, borda: 0x7a3fa0, peso: 1.6 },
+};
+
+type Tipo = 'ataque' | 'area' | 'defesa' | 'apoio';
+
+type Habilidade = { nome: string; raridade: Raridade; tipo: Tipo; max: number; texto: (nivel: number) => string };
+
+export const HABILIDADES = {
+  carimbo: { nome: 'Carimbo pesado', raridade: 'comum', tipo: 'ataque', max: 3, texto: () => '+20% de dano em todos os tiros' },
+  manivela: { nome: 'Manivela', raridade: 'comum', tipo: 'ataque', max: 3, texto: () => 'Atira 15% mais rápido' },
+  selo: {
+    nome: 'Selo duplo', raridade: 'raro', tipo: 'area', max: 3,
+    texto: (n) => ['Dois tiros lado a lado', 'Mais dois tiros abertos para os lados', 'Quatro tiros em leque'][n - 1],
+  },
+  dobraduras: {
+    nome: 'Dobraduras', raridade: 'raro', tipo: 'area', max: 3,
+    texto: (n) => (n === 1 ? 'Solta um avião de papel que persegue' : `Solta ${n} aviões de papel`),
+  },
+  pombo: {
+    nome: 'Pombo ajudante', raridade: 'raro', tipo: 'ataque', max: 2,
+    texto: (n) => (n === 1 ? 'Um pombo voa junto e atira' : 'O pombo atira em dobro'),
+  },
+  raio: {
+    nome: 'Raio na garrafa', raridade: 'epico', tipo: 'area', max: 2,
+    texto: (n) => `Um raio acerta um inimigo a cada ${n === 1 ? 6 : 4} s`,
+  },
+  escudo: {
+    nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
+    texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,
+  },
+  remendo: { nome: 'Coração extra', raridade: 'epico', tipo: 'defesa', max: 2, texto: () => '+1 coração no máximo e cura 1' },
+  curativo: { nome: 'Curativo', raridade: 'comum', tipo: 'defesa', max: 99, texto: () => 'Recupera 1 coração' },
+  ima: { nome: 'Ímã de cartas', raridade: 'comum', tipo: 'apoio', max: 2, texto: () => 'Puxa as cartas de mais longe' },
+  tinta: { nome: 'Tinta carregada', raridade: 'comum', tipo: 'apoio', max: 3, texto: () => 'O especial carrega 30% mais rápido' },
+  gorjeta: { nome: 'Gorjeta', raridade: 'comum', tipo: 'apoio', max: 99, texto: () => '+500 pontos' },
+} satisfies Record<string, Habilidade>;
+
+export type Id = keyof typeof HABILIDADES;
+export type Poderes = Partial<Record<Id, number>>;
+export type Oferta = { id: Id; nivel: number; motivo?: string };
+
+export type Momento = { poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number };
+
+/** Sorteia 3 reforços diferentes, pesando o que ajuda agora, sem entregar tudo de bandeja. */
+export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[] {
+  const poucaVida = m.vidas <= 1;
+  const cheio = !m.noChefe && m.inimigos >= 4;
+  const peso = (id: Id) => {
+    const h = HABILIDADES[id];
+    if (id === 'gorjeta' || (m.poderes[id] ?? 0) >= h.max) return 0;
+    if (id === 'curativo' && m.faltando === 0) return 0;
+    let p = RARIDADES[h.raridade].peso;
+    if (h.tipo === 'defesa' && m.faltando > 0) p *= id === 'curativo' ? 2.5 : 1.5;
+    if (m.noChefe && h.tipo === 'ataque') p *= 1.8;
+    if (m.noChefe && id === 'ima') p *= 0.2;
+    if (cheio && h.tipo === 'area') p *= 1.8;
+    return p;
+  };
+
+  const restam = (Object.keys(HABILIDADES) as Id[]).filter((id) => peso(id) > 0);
+  const escolhidas: Id[] = [];
+  const pegar = (lista: Id[]) => {
+    let sorte = acaso() * lista.reduce((soma, id) => soma + peso(id), 0);
+    const id = lista.find((id) => (sorte -= peso(id)) <= 0) ?? lista[lista.length - 1];
+    escolhidas.push(id);
+    restam.splice(restam.indexOf(id), 1);
+  };
+  const doTipo = (...tipos: Tipo[]) => restam.filter((id) => tipos.includes(HABILIDADES[id].tipo));
+
+  // garante uma saída defensiva quando está por um fio, e sempre uma opção de ataque
+  if (poucaVida && doTipo('defesa').length) pegar(doTipo('defesa'));
+  if (doTipo('ataque', 'area').length) pegar(doTipo('ataque', 'area'));
+  while (escolhidas.length < 3 && restam.length) pegar(restam);
+  while (escolhidas.length < 3) escolhidas.push('gorjeta');
+
+  let marcado = false;
+  return escolhidas
+    .sort(() => acaso() - 0.5)
+    .map((id) => {
+      const tipo = HABILIDADES[id].tipo;
+      const motivo = marcado
+        ? undefined
+        : poucaVida && tipo === 'defesa'
+          ? 'Pouca vida!'
+          : m.noChefe && tipo === 'ataque'
+            ? 'Contra o chefão'
+            : cheio && tipo === 'area'
+              ? 'Muitos inimigos'
+              : undefined;
+      marcado ||= !!motivo;
+      return { id, nivel: (m.poderes[id] ?? 0) + 1, motivo };
+    });
+}

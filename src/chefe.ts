@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, CHEFE, CORES } from './config';
+import { LARGURA, RESOLUCAO, CHEFE, CORES, type Perfil } from './config';
 import type { MundoDoChefe } from './inimigos';
 import { som } from './som';
 
@@ -26,9 +26,13 @@ export class Chefe {
   private readonly desenho: Phaser.GameObjects.Graphics;
   private readonly exclamacao: Phaser.GameObjects.Text;
 
-  constructor(cena: Phaser.Scene, readonly vidaTotal: number, private readonly antecedencia: number) {
-    this.vida = vidaTotal;
-    this.img = cena.add.image(LARGURA / 2, -110, 'maestro').setScale(1 / RESOLUCAO).setDepth(1);
+  readonly vidaTotal: number;
+  private readonly antecedencia: number;
+
+  constructor(cena: Phaser.Scene, private readonly perfil: Perfil) {
+    this.vida = this.vidaTotal = perfil.vidaChefe;
+    this.antecedencia = perfil.aviso;
+    this.img = cena.add.image(LARGURA / 2, -110, 'maestro-0').setScale(1 / RESOLUCAO).setDepth(1);
     this.desenho = cena.add.graphics().setDepth(0.5);
     this.exclamacao = cena.add
       .text(0, 0, '!', { fontFamily: 'Rye', fontSize: '42px', color: CORES.perigo, stroke: CORES.tinta, strokeThickness: 5 })
@@ -45,8 +49,8 @@ export class Chefe {
 
   /** Área do corpo usada nas colisões. */
   atinge(x: number, y: number, folga = 0) {
-    const dx = (x - this.img.x) / (80 + folga);
-    const dy = (y - this.img.y) / (50 + folga);
+    const dx = (x - this.img.x) / (86 + folga);
+    const dy = (y - this.img.y) / (58 + folga);
     return dx * dx + dy * dy < 1;
   }
 
@@ -74,20 +78,21 @@ export class Chefe {
     this.idade += dt;
     this.piscar -= dt;
     img.setAlpha(this.piscar > 0 ? 0.6 : 1);
-    img.y += Math.min(120 * dt, Math.max(0, 170 - img.y));
-    img.x = LARGURA / 2 + Math.sin(this.idade * 0.8) * 90;
+    img.y += Math.min(120 * dt, Math.max(0, 180 - img.y));
+    img.x = LARGURA / 2 + Math.sin(this.idade * 0.8) * 70;
     const pulso = this.aviso ? 1.14 : 1 + Math.sin(this.idade * 4) * 0.05;
     img.setScale(pulso / RESOLUCAO, (2 - pulso) / RESOLUCAO);
     this.moverRaios(dt, mundo.altura);
-    img.setTexture(this.aviso || this.espiral > 0 ? 'maestro-bravo' : 'maestro');
-    this.exclamacao.setVisible(this.aviso !== null && this.aviso !== 'raios').setPosition(img.x, img.y + 80);
-    if (img.y < 170) return;
+    img.setTexture(this.aviso || this.espiral > 0 ? 'maestro-bravo' : `maestro-${Math.floor(this.idade * 3) % 2}`);
+    img.setRotation(Math.sin(this.idade * 2.2) * 0.04);
+    this.exclamacao.setVisible(this.aviso !== null && this.aviso !== 'raios').setPosition(img.x, img.y + 130);
+    if (img.y < 180) return;
 
     if (this.etapa === 1) {
       this.esperaReforco -= dt;
       if (this.esperaReforco <= 0) {
-        mundo.chamarNuvens();
-        this.esperaReforco = 10;
+        mundo.chamarNuvens(this.perfil.nuvensReforco);
+        this.esperaReforco = this.perfil.reforco;
       }
     }
 
@@ -96,7 +101,8 @@ export class Chefe {
       this.proximaNota -= dt;
       if (this.proximaNota <= 0) {
         this.angulo += 0.34;
-        for (const braco of [0, Math.PI]) mundo.nota(img.x, img.y + 10, this.angulo + braco);
+        const bracos = this.perfil.bracos;
+        for (let i = 0; i < bracos; i++) mundo.nota(img.x, img.y + 10, this.angulo + (i * Math.PI * 2) / bracos);
         this.proximaNota = 0.2;
       }
       return;
@@ -118,24 +124,27 @@ export class Chefe {
     this.tempoAviso = this.antecedencia;
     som.aviso();
     if (escolha !== 'raios') return;
-    // uma coluna em cima de onde a Pipoca está e outra longe dela: sempre sobra por onde fugir
-    const primeiro = Phaser.Math.Clamp(mundo.alvo.x, 40, LARGURA - 40);
-    const segundo = primeiro < LARGURA / 2 ? primeiro + 160 : primeiro - 160;
-    this.raios = [primeiro, segundo].map((x) => ({ x, tempo: this.antecedencia }));
+    // uma coluna em cima de onde a Pipoca está e as outras espalhadas: sempre sobra por onde fugir
+    const n = this.perfil.colunas;
+    this.raios = Array.from({ length: n }, (_, i) => ({
+      x: Phaser.Math.Clamp((mundo.alvo.x + (i * LARGURA) / n) % LARGURA, 28, LARGURA - 28),
+      tempo: this.antecedencia,
+    }));
   }
 
   private atacar(mundo: MundoDoChefe) {
     const { x, y } = this.img;
     if (this.aviso === 'leque') {
       const mira = Math.atan2(mundo.alvo.y - y, mundo.alvo.x - x);
-      for (const desvio of [-0.6, -0.3, 0, 0.3, 0.6]) mundo.nota(x, y + 20, mira + desvio);
-      this.espera = CHEFE.intervaloLeque - this.antecedencia;
+      const n = this.perfil.tirosLeque;
+      for (let i = 0; i < n; i++) mundo.nota(x, y + 20, mira + (i - (n - 1) / 2) * 0.26);
+      this.espera = (CHEFE.intervaloLeque - this.antecedencia) * this.perfil.ritmoChefe;
     } else if (this.aviso === 'raios') {
-      this.espera = 1.6;
+      this.espera = 1.6 * this.perfil.ritmoChefe;
     } else {
       this.espiral = 3;
       this.proximaNota = 0;
-      this.espera = 1.5;
+      this.espera = 1.5 * this.perfil.ritmoChefe;
     }
     this.aviso = null;
   }

@@ -1,9 +1,9 @@
 # Planta do jogo de nave (nome ainda não definido)
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Construção em andamento, por etapas.
+- Projeto do zero. Construção em andamento, por etapas. Agora: expansão, parte 2 (ver "Expansão") aguardando teste do dono.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
-- Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: falta o dono publicar o `pipoca-site.zip` (Cloudflare), instalar no celular e testar.
+- Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
 - Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (branch main). Publicação no Cloudflare adiada pelo dono.
@@ -28,14 +28,14 @@ O jogador escolhe antes da fase. Os textos dentro do jogo não citam Cuphead nem
 - Difícil: poucas vidas e padrões que se aprendem perdendo (os ataques fortes continuam avisando).
 - Números de cada modo: ver a tabela em "Fase e chefão".
 
-## Telas e fluxo (aprovado)
-1. Abertura: carregamento.
-2. Menu: título, botão Jogar, botão de som e recorde.
-3. Dificuldade: Fácil, Normal (já marcado) ou Difícil.
-4. Fase: inimigos pequenos e depois o Maestro Trovoada; botão de pausa. A própria fase ensina a arrastar na primeira partida.
-5. Pausa: continuar, recomeçar ou voltar ao menu. Pausa ao soltar o dedo ou o mouse (volta ao tocar e segurar), e também se o celular bloquear ou o jogo sair da frente. O especial pode ser tocado durante a pausa. Na pausa, "Recomeçar" e "Menu" pedem dois toques. Não há botão de pausar na tela (soltar já pausa); no computador, também Esc ou P.
-6. Fim: vitória (carta entregue, pontos e recorde) ou derrota (tentar de novo ou menu).
-- Recorde separado por dificuldade.
+## Telas e fluxo (parte 2, aguardando teste)
+1. Menu (galpão dos correios): placa com as estrelas, avião, botão Iniciar e abas Cartas (maços e rever a história), Aventura e Ajustes (som e filme).
+2. História: 3 quadros na primeira vez, com "Pular história"; mais um quadro ao recuperar o primeiro maço.
+3. Mapa da ilha: 4 fases em um caminho, estrelas, cadeado nas fechadas, ilhas futuras "em breve".
+4. Cartaz da fase: objetivos, recorde, escolha do modo (Normal já marcado) e Iniciar.
+5. Fase, com escolha de 3 reforços ao subir de nível.
+6. Pausa: ao soltar o dedo ou o mouse (volta ao tocar e segurar), ao sair da frente, Esc ou P; mostra os reforços; "Recomeçar" e "Mapa" pedem dois toques. O especial pode ser tocado durante a pausa.
+7. Fim: estrelas, pontos e recorde; Próxima fase, Jogar de novo ou Mapa.
 
 ## Identidade e movimento
 Paleta aprovada: Cartão-postal.
@@ -55,24 +55,48 @@ Paleta aprovada: Cartão-postal.
 - Movimento aprovado: desenho completo (chefão que estica e amassa, círculo entre telas, grão de filme e tremida leves, desligáveis; respeita "reduzir movimento").
 - Detalhes visuais completos em `DESIGN.md`.
 
-## Fase e chefão (aprovado; números de partida, ajustar jogando)
-Fase "Rota das Cartas", cerca de 3 minutos.
-- Onda 1: nuvenzinhas bravas, um tiro na direção da Pipoca, vida 6.
-- Onda 2: corvos ladrões de cartas, ziguezague e mergulho avisado, vida 4.
-- Onda 3: guarda-chuvas rabugentos (abrem e soltam 3 tiros, vida 10), junto com os outros.
-- Chefão Maestro Trovoada, três etapas (vida por modo na tabela; sem barra de vida na tela, pedido do dono; etapas mudam a cada terço da vida):
-  1. Ensaio: leque de 5 notas musicais rosa.
-  2. Temporal: raios em colunas, marcadas no chão antes; chama duas nuvenzinhas.
-  3. Gran finale: anoitece; notas em espiral com raios.
-- Pipoca: 1 de dano por tiro, 6 tiros por segundo. Especial: 25 de dano e limpa os tiros.
-- 10 cartas para apanhar na fase.
-- Pontos: inimigo 100, carta 250, coração que sobrar na vitória 500.
+## Campanha "Cartas roubadas" (história aprovada pelo dono, 2026-12-26)
+O Maestro espalha as cartas; cada ilha tem um chefão com um pedaço. São 3 ilhas: Correio (pronta), Moinho e Caixa Postal (parte 3).
 
-| Modo | Corações | Vida do chefão | Tiros inimigos | Aviso do ataque forte |
-|---|---|---|---|---|
-| Fácil | 5 | 220 | 25% mais lentos | 1 s |
-| Normal | 3 | 320 | velocidade do protótipo | 0,8 s |
-| Difícil | 2 | 420 | 20% mais rápidos | 0,6 s |
+Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases.ts`):
+
+| Fase | Nome | O que tem | Reforços ao começar |
+|---|---|---|---|
+| 1-1 | Primeira entrega | 2 ondas, nuvenzinhas e alguns corvos | 0 |
+| 1-2 | Ninho dos corvos | 2 ondas, corvos e nuvenzinhas | 0 |
+| 1-3 | Dia de chuva | 2 ondas com guarda-chuvas | 1 |
+| 1-4 | O concerto do Maestro | 1 onda e o chefão | 3 |
+
+- Inimigos: nuvenzinha brava (um tiro), corvo (ziguezague e mergulho avisado), guarda-chuva (3 ou 5 tiros conforme o modo); ficam mais resistentes a cada onda, fase e modo.
+- Chefão Maestro Trovoada, três etapas, sem barra de vida (pedido do dono): leque de notas; raios em colunas marcadas antes, mais nuvenzinhas; anoitece, espiral de notas com raios.
+- Estrelas por fase: concluir; levar no máximo 1 golpe; apanhar 7 de cada 10 cartas. Valem o acumulado entre tentativas, por modo.
+- Cartas caem a cada 6 s. Pontos: inimigo 100, carta 250, coração que sobrar 500.
+- Pipoca: 1 de dano por tiro, 6 tiros por segundo. Especial: 30 de dano e limpa os tiros.
+- Progresso, modo escolhido e história já vista ficam no aparelho (`pipoca.progresso`). Os recordes antigos, de antes do mapa, não são aproveitados.
+- Com `#teste` no endereço, todas as fases ficam abertas e a 1-4 mostra "Testar chefão".
+
+| Modo | Corações | Vida do chefão | Tiros inimigos | Aviso | Comportamento |
+|---|---|---|---|---|---|
+| Fácil | 4 | 480 | 0,95x | 0,85 s | parados na deles; 5 por vez |
+| Normal | 3 | 700 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
+| Difícil | 2 | 860 | 1,35x | 0,55 s | 50% mais inimigos, miram à frente, leques maiores |
+
+## Redesenho visual (pedido do dono, 2026-12-26; aguardando teste)
+- Visual refeito no clima das fases de avião mostradas pelo dono, com arte própria. Detalhes no `DESIGN.md`; substitui a paleta Cartão-postal no céu.
+- O ícone do app ainda usa o desenho antigo (refazer junto com a etapa 6).
+
+## Expansão (pedido do dono, 2026-12-26), por partes
+Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos, arquivo e escolha de 3 reforços. Aproveitado: a estrutura. Descartado: personagens e desenhos deles; loja e compras não foram pedidas.
+
+| Parte | Entrega | Estado |
+|---|---|---|
+| 1 | Reforços na partida (3 cartas, raridade, adaptados ao momento) e dificuldade maior | programada; o dono seguiu para a parte 2 sem comentar a dificuldade |
+| 2 | História, mapa de progressão com estrelas e menu inicial novo | aguardando teste do dono |
+| 3 | Fases 2 e 3, com inimigos, chefões e cenários novos | a fazer |
+| 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | a fazer |
+| 5 | Arquivo de coleção (inimigos, histórias, aviões) | a fazer |
+
+Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
 ## Regra de originalidade
 - O jogo é original: nome, personagens, arte, fases e música próprios. De Cuphead vem só a inspiração de estilo e estrutura, sem copiar nada.
@@ -139,9 +163,10 @@ Fase "Rota das Cartas", cerca de 3 minutos.
 | 3 | Chefão com três etapas e o botão do especial | feita e aprovada |
 | 4 | Menu, dificuldades, pausa, fim de jogo e recorde | feita e aprovada |
 | 5 | Desenhos, animações, som (com o botão de som) e transição em círculo | feita e aprovada |
-| 6 | Instalação no celular (PWA) e desempenho | aguardando teste do dono |
+| 6 | Instalação no celular (PWA) e desempenho | programada; publicação e teste no celular adiados pelo dono |
 
 Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.
