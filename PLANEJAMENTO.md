@@ -6,6 +6,7 @@
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: falta o dono publicar o `pipoca-site.zip` (Cloudflare), instalar no celular e testar.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
+- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (branch main). Publicação no Cloudflare adiada pelo dono.
 - Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
