@@ -4,6 +4,7 @@ import '@fontsource/quicksand/latin-700.css';
 import { LARGURA, RESOLUCAO, CORES } from './config';
 import { Fase } from './cenas/Fase';
 import { Menu } from './cenas/Menu';
+import { Mapa } from './cenas/Mapa';
 import { prepararTela, vigiarDesempenho } from './tela';
 
 const caixa = document.getElementById('jogo')!;
@@ -24,7 +25,7 @@ const jogo = new Phaser.Game({
     width: LARGURA * RESOLUCAO,
     height: altura() * RESOLUCAO,
   },
-  scene: [Menu, Fase],
+  scene: [Menu, Mapa, Fase],
 });
 
 if (import.meta.env.DEV) Object.assign(window, { jogo });

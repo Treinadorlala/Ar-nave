@@ -17,12 +17,10 @@ export const CORES = {
 export const REGRAS = {
   invencivel: 1.6,
   velocidadeBala: 170,
-  totalCartas: 10,
-  intervaloCartas: 7,
+  intervaloCartas: 6,
   pontosInimigo: 100,
   pontosCarta: 250,
   pontosCoracao: 500,
-  maximoInimigos: 5,
 } as const;
 
 export const CHEFE = {
@@ -33,20 +31,37 @@ export const CHEFE = {
 } as const;
 
 export const ESPECIAL = {
-  dano: 25,
-  /** quanto a barra enche a cada tiro que acerta (40 acertos = cheia) */
-  cargaPorAcerto: 0.025,
+  dano: 30,
+  /** quanto a barra enche por ponto de dano causado (83 de dano = cheia) */
+  cargaPorAcerto: 0.012,
 } as const;
 
 /** "Testar chefão" (não grava recorde) só aparece para quem abrir o endereço com #teste. */
 export const ATALHO_DO_CHEFE = location.hash === '#teste';
 
+/** Cada modo muda a vida, a quantidade e também o comportamento dos inimigos. */
 export const MODOS = {
-  facil: { nome: 'Fácil', coracoes: 5, vidaChefe: 220, fatorTiro: 0.75, aviso: 1 },
-  normal: { nome: 'Normal', coracoes: 3, vidaChefe: 320, fatorTiro: 1, aviso: 0.8 },
-  dificil: { nome: 'Difícil', coracoes: 2, vidaChefe: 420, fatorTiro: 1.2, aviso: 0.6 },
+  facil: {
+    nome: 'Fácil', resumo: 'para aprender os ataques', coracoes: 4, aviso: 0.85, fatorTiro: 0.95,
+    cadencia: 0.85, vidaInimigo: 1, quantidade: 1, maximo: 5, intervalo: 1, persegue: 0, mergulho: 370,
+    tirosGuarda: 3, antecipa: 0, raiva: false,
+    vidaChefe: 480, tirosLeque: 5, bracos: 2, colunas: 2, reforco: 10, nuvensReforco: 2, ritmoChefe: 1,
+  },
+  normal: {
+    nome: 'Normal', resumo: 'inimigos perseguem e se irritam', coracoes: 3, aviso: 0.7, fatorTiro: 1.15,
+    cadencia: 0.65, vidaInimigo: 1.25, quantidade: 1.25, maximo: 6, intervalo: 0.82, persegue: 24, mergulho: 430,
+    tirosGuarda: 3, antecipa: 0, raiva: true,
+    vidaChefe: 700, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.8,
+  },
+  dificil: {
+    nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 2, aviso: 0.55, fatorTiro: 1.35,
+    cadencia: 0.5, vidaInimigo: 1.6, quantidade: 1.5, maximo: 8, intervalo: 0.68, persegue: 48, mergulho: 500,
+    tirosGuarda: 5, antecipa: 0.45, raiva: true,
+    vidaChefe: 860, tirosLeque: 7, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
+  },
 } as const;
 
+export type Perfil = (typeof MODOS)[keyof typeof MODOS];
 export type Modo = keyof typeof MODOS;
 
 export type TipoInimigo = 'nuvenzinha' | 'corvo' | 'guardachuva';
@@ -57,18 +72,18 @@ export const INIMIGOS: Record<TipoInimigo, { vida: number; raio: number; recarga
   guardachuva: { vida: 10, raio: 34, recarga: 3.2 },
 };
 
-const n: TipoInimigo = 'nuvenzinha', c: TipoInimigo = 'corvo', gc: TipoInimigo = 'guardachuva';
-
-export const ONDAS: { intervalo: number; fila: TipoInimigo[] }[] = [
-  { intervalo: 2.2, fila: [n, n, n, n, n, n, n, n, n, n] },
-  { intervalo: 2, fila: [c, c, c, c, c, c, c, c, c, c, c, c] },
-  { intervalo: 2.2, fila: [gc, n, c, gc, n, c, gc, n, c, gc, n, c, gc, n, c, gc] },
-];
-
 export const PIPOCA = {
   /** distância (em unidades do jogo) que o avião fica acima do dedo */
   acimaDoDedo: 80,
   velocidadeTeclado: 340,
   tirosPorSegundo: 6,
   velocidadeTiro: 620,
+} as const;
+
+/** Experiência: derrotar inimigos e pegar cartas enche a barra de nível. */
+export const NIVEL = {
+  xp: { nuvenzinha: 2, corvo: 2, guardachuva: 4 },
+  xpCarta: 3,
+  /** quanto falta para sair do nível informado */
+  precisa: (nivel: number) => 8 + (nivel - 1) * 7,
 } as const;

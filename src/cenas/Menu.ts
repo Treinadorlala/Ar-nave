@@ -1,77 +1,137 @@
+/** Galpão dos correios: a tela inicial, com as abas Cartas, Aventura e Ajustes. */
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, MODOS, ATALHO_DO_CHEFE, type Modo } from '../config';
+import { LARGURA, RESOLUCAO, CORES } from '../config';
 import { criarTexturas } from '../arte';
 import { enquadrar, escrever, botao, margens } from '../ui';
-import { recordeDe } from '../recordes';
 import { som } from '../som';
 import { opcoes, salvarOpcoes } from '../opcoes';
 import { transicao, atualizarGrao } from '../tela';
-
-type Dados = { tela?: 'inicio' | 'dificuldade'; noChefe?: boolean };
+import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO } from '../historia';
+import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
+import { FASES } from '../fases';
 
 export class Menu extends Phaser.Scene {
+  private altura = 0;
+
   constructor() {
     super('menu');
   }
 
-  create(dados: Dados) {
+  create() {
     criarTexturas(this);
     som.musica('passeio');
     som.abaixar(false);
-    const altura = enquadrar(this);
+    const altura = (this.altura = enquadrar(this));
     const meio = LARGURA / 2;
-    const refazer = () => this.scene.restart(dados);
+    const base = margens(this).base;
+    const topo = margens(this).topo;
+    const refazer = () => this.scene.restart();
     this.scale.once('resize', refazer);
     this.events.once('shutdown', () => this.scale.off('resize', refazer));
 
-    for (let i = 0; i < 8; i++) this.add.image((i * 137) % LARGURA, (i * 211) % altura, 'nuvem').setScale((0.5 + (i % 4) * 0.28) * 0.8);
+    this.add.image(0, 0, 'hangar').setOrigin(0).setDisplaySize(LARGURA, altura);
+    const claro = (x: number, y: number, texto: string, tamanho: number, fonte?: string) =>
+      escrever(this, x, y, texto, tamanho, fonte, CORES.creme).setStroke(CORES.tinta, tamanho > 30 ? 10 : 5);
 
-    if (dados.tela === 'dificuldade') {
-      escrever(this, meio, altura * 0.18, 'Dificuldade', 36, 'Rye');
-      (Object.keys(MODOS) as Modo[]).forEach((modo, i) => {
-        const y = altura * 0.34 + i * 106;
-        const jogar = () => {
-          som.ligar();
-          transicao(() => this.scene.start('fase', { modo, noChefe: dados.noChefe }));
-        };
-        botao(this, meio, y, MODOS[modo].nome, jogar, modo === 'normal');
-        escrever(this, meio, y + 46, `${MODOS[modo].coracoes} corações · recorde ${recordeDe(modo)}`, 14);
-        if (modo === 'normal') this.input.keyboard!.once('keydown-ENTER', jogar);
-      });
-      botao(this, meio, altura - 60 - margens(this).base, 'Voltar', () => transicao(() => this.scene.restart({})), false, 160);
-      return;
-    }
+    // placa do alto
+    this.add.rectangle(meio, 34 + topo, 370, 44, 0x2b1d17, 0.8).setStrokeStyle(2, 0xc9a46a);
+    escrever(this, 108, 34 + topo, 'Carteiro Pipoca', 16, 'Rye', CORES.creme);
+    escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
 
-    escrever(this, meio, altura * 0.2, 'Pipoca', 64, 'Rye');
-    escrever(this, meio, altura * 0.2 + 56, 'o avião carteiro', 18);
-    const aviao = this.add.image(meio, altura * 0.43, 'pipoca').setScale(1.6 / RESOLUCAO);
-    this.tweens.add({ targets: aviao, y: aviao.y - 12, angle: -5, duration: 900, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    const jogar = () => {
+    claro(meio, altura * 0.155, 'Pipoca', 64, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
+    const recuperados = concluida('1-4') ? 1 : 0;
+    this.add.rectangle(meio, altura * 0.155 + 76, 270, 52, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
+    escrever(this, meio, altura * 0.155 + 64, 'Cartas roubadas', 17, 'Rye', '#B8432F');
+    escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de 3`, 13);
+
+    this.add.ellipse(meio, altura * 0.5 + 100, 210, 40, 0x140d18, 0.45);
+    const aviao = this.add.image(meio, altura * 0.5, 'pipoca-grande').setScale(1 / RESOLUCAO);
+    this.tweens.add({ targets: aviao, y: aviao.y - 14, angle: -3, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+
+    const paraOMapa = () => transicao(() => this.scene.start('mapa'));
+    const iniciar = () => {
       som.ligar(); // o navegador só libera o som depois de um toque
-      transicao(() => this.scene.restart({ tela: 'dificuldade' } satisfies Dados));
+      if (jaViu('abertura')) return paraOMapa();
+      mostrarHistoria(this, altura, ABERTURA, () => {
+        marcarVista('abertura');
+        paraOMapa();
+      });
     };
-    botao(this, meio, altura * 0.62, 'Jogar', jogar, true);
-    this.input.keyboard!.once('keydown-ENTER', jogar);
-    const melhor = Math.max(...(Object.keys(MODOS) as Modo[]).map(recordeDe));
-    escrever(this, meio, altura * 0.62 + 56, `Recorde: ${melhor}`, 18);
+    botao(this, meio, altura - 160 - base, 'Iniciar', iniciar, true, 250);
+    this.input.keyboard!.once('keydown-ENTER', iniciar);
+
+    this.barra(base);
+  }
+
+  private barra(base: number) {
+    const y = this.altura - 44 - base;
+    this.add.rectangle(LARGURA / 2, y + base / 2, LARGURA, 88 + base, 0x4a2c25).setStrokeStyle(3, 0x2b1d17);
+    const aba = (x: number, nome: string, icone: string, ativa: boolean, abrir: () => void) => {
+      const fundo = this.add
+        .rectangle(x, ativa ? y - 8 : y, 118, ativa ? 92 : 76, ativa ? 0xb8432f : 0x6b4438)
+        .setStrokeStyle(3, ativa ? 0xf2e3c2 : 0x2b1d17);
+      this.add.image(x, y - (ativa ? 20 : 12), icone).setScale(0.95 / RESOLUCAO);
+      escrever(this, x, y + 20, nome, 13, 'Rye', CORES.creme);
+      fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        som.clique();
+        abrir();
+      });
+    };
+    aba(70, 'Cartas', 'carta', false, () => this.painelCartas());
+    aba(200, 'Aventura', 'hab-dobraduras', true, () => {});
+    aba(330, 'Ajustes', 'engrenagem', false, () => this.painelAjustes());
+  }
+
+  /** Quadro por cima do menu; devolve como fechá-lo. */
+  private painel(titulo: string, altura: number) {
+    const meio = this.altura / 2;
+    const pecas: { destroy(): void }[] = [
+      this.add.rectangle(LARGURA / 2, meio, LARGURA, this.altura, 0x140d18, 0.75).setDepth(20).setInteractive(),
+      this.add.rectangle(LARGURA / 2, meio, 340, altura, 0xfff6e0).setStrokeStyle(6, 0x2b1d17).setDepth(21),
+      escrever(this, LARGURA / 2, meio - altura / 2 + 38, titulo, 26, 'Rye', '#B8432F').setDepth(22),
+    ];
+    const fechar = () => {
+      for (const p of pecas) p.destroy();
+    };
+    const voltar = botao(this, LARGURA / 2, meio + altura / 2 - 46, 'Fechar', fechar, false, 200, 22);
+    pecas.push({ destroy: voltar.destruir });
+    return { meio, pecas, fechar };
+  }
+
+  private painelAjustes() {
+    const { meio, pecas } = this.painel('Ajustes', 300);
     const rotuloSom = () => (opcoes.som ? 'Som: sim' : 'Som: não');
-    const rotuloEfeitos = () => (opcoes.efeitos ? 'Filme: sim' : 'Filme: não');
-    const botaoSom = botao(this, meio - 87, altura * 0.62 + 116, rotuloSom(), () => {
+    const rotuloFilme = () => (opcoes.efeitos ? 'Filme: sim' : 'Filme: não');
+    const botaoSom = botao(this, LARGURA / 2, meio - 40, rotuloSom(), () => {
       som.alternar();
       botaoSom.texto.setText(rotuloSom());
-    }, false, 162);
-    const botaoFilme = botao(this, meio + 87, altura * 0.62 + 116, rotuloEfeitos(), () => {
+    }, false, 220, 22);
+    const botaoFilme = botao(this, LARGURA / 2, meio + 30, rotuloFilme(), () => {
       opcoes.efeitos = !opcoes.efeitos;
       salvarOpcoes();
       atualizarGrao();
-      botaoFilme.texto.setText(rotuloEfeitos());
-    }, false, 162);
-    if (ATALHO_DO_CHEFE) {
-      const testar = () => transicao(() => this.scene.restart({ tela: 'dificuldade', noChefe: true } satisfies Dados));
-      botao(this, meio, altura - 50 - margens(this).base, 'Testar chefão', () => {
-        som.ligar();
-        testar();
-      }, false, 220);
-    }
+      botaoFilme.texto.setText(rotuloFilme());
+    }, false, 220, 22);
+    pecas.push({ destroy: botaoSom.destruir }, { destroy: botaoFilme.destruir });
+  }
+
+  private painelCartas() {
+    const { meio, pecas, fechar } = this.painel('Cartas roubadas', 420);
+    const ilhas = ['Ilha do Correio', 'Ilha do Moinho', 'Ilha da Caixa Postal'];
+    ilhas.forEach((nome, i) => {
+      const y = meio - 108 + i * 68;
+      const achado = i === 0 && concluida('1-4');
+      pecas.push(
+        this.add.rectangle(LARGURA / 2, y, 296, 58, achado ? 0xdcefee : 0xe9dcc0).setStrokeStyle(3, 0x2b1d17).setDepth(22),
+        this.add.image(80, y, achado ? 'carta' : 'cadeado').setScale(1 / RESOLUCAO).setDepth(23),
+        escrever(this, LARGURA / 2 + 20, y - 10, nome, 16, 'Rye').setDepth(23),
+        escrever(this, LARGURA / 2 + 20, y + 13, achado ? 'maço recuperado' : i === 0 ? 'com o Maestro' : 'em breve', 13).setDepth(23),
+      );
+    });
+    const rever = botao(this, LARGURA / 2, meio + 104, 'Rever a história', () => {
+      fechar();
+      mostrarHistoria(this, this.altura, concluida('1-4') ? [...ABERTURA, ...PRIMEIRO_MACO] : ABERTURA, () => {});
+    }, false, 250, 22);
+    pecas.push({ destroy: rever.destruir });
   }
 }

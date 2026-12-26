@@ -1,21 +1,26 @@
 # Identidade visual: Pipoca, o avião carteiro
 
 ## Estilo
-Desenho animado dos anos 1930, com personagens próprios: contorno escuro grosso, olhos grandes, formas que esticam e amassam. Jogo em pé.
+Desenho animado dos anos 1930 pintado à mão, com personagens e cenários próprios: contorno grosso, volume com luz e sombra, olhos "de fatia", braços de borracha com luvas brancas, fumaça de bolinhas e explosões em estrela. Céu em aquarela com ilhas flutuantes do correio e nuvens em camadas; bordas escurecidas como filme antigo. Jogo em pé.
+Referência mostrada pelo dono (2026-12-26): telas das fases de avião do Cuphead. Aproveitado: clima pintado, fundo com profundidade, fumaça, explosões, chefão grande e medidor ao lado do avião. Descartado: personagens, cenários e desenhos deles, e a barra de vida do chefão.
 
-## Cores (Cartão-postal)
+## Cores
 | Papel | Dia | Noite |
 |---|---|---|
-| Fundo (céu) | #F2E3C2 | #1F2A3A |
-| Nuvens e superfícies | #FFF6E0 | #33445A |
-| Texto | #2B1D17 | #F2E3C2 |
-| Contorno | #2B1D17 | #2B1D17 |
-| Ação e Pipoca | #B8432F, texto #FFF8E7 | #D4583F, texto #1F1410 |
-| Asas e destaque | #4E8F87 | #6FB0A6 |
-| Chefão | #8C9A96 | #8494A8 |
-| Perigo (tiro inimigo) | #E8447A com contorno | #E8447A com contorno |
+| Céu | #3E6E86 → #77A8AE → #D9C79B | #141B30 → #263450 → #4D4766 |
+| Texto sobre o céu | #F2E3C2 com contorno #2B1D17 | igual |
+| Botões e quadros | #FFF6E0 e #B8432F, contorno #2B1D17 | igual |
+| Pipoca | #C9452F, #F6E7C4, #3F8A84 | igual |
+| Chefão | #8D97A6 (bravo #6E6A86) | igual |
+| Perigo (tiro inimigo) | #E8447A com contorno | igual |
 
-Proporção 60-30-10: 60% céu, 30% nuvens, personagens e texto, 10% cor de ação.
+## Cartas de reforço
+Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Raridade pela borda e pelo fundo: comum creme/marrom, raro água, épico roxo. Ícone em círculo, estrelas de nível e etiqueta amarela quando o reforço ajuda naquele momento.
+
+## Menu, mapa e história
+- Menu: galpão dos correios com janela redonda, avião grande flutuando, botão principal embaixo e barra de três abas em madeira (a ativa em vermelho e mais alta).
+- Mapa: ilha flutuante com caminho em S; fase aberta em vermelho, concluída em água, fechada cinza com cadeado; a atual pulsa com o avião em cima.
+- Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
 
 ## Letras
 - Rye: títulos e botões.
@@ -33,7 +38,8 @@ Proporção 60-30-10: 60% céu, 30% nuvens, personagens e texto, 10% cor de aç�
 - Tamanhos: título 40, botão 22, texto 16, placar 18 (pixels de tela).
 - Vidas: corações em vermelho tijolo, no alto à esquerda; pausa no alto à direita.
 - Botão do especial: redondo, pelo menos 64 pixels, no canto inferior direito.
-- Cartão creme atrás de textos sobre o céu.
+- Texto sobre o céu é creme com contorno escuro grosso; quadros creme com filete vermelho.
+- Medidor do especial ao lado da Pipoca, além do botão redondo.
 
 ## Telas críticas (regras de usabilidade)
 - Fase: botões grandes e longe do dedo que arrasta; rosa só para perigo.
