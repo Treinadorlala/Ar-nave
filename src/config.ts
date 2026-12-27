@@ -49,7 +49,7 @@ export const MODOS = {
     nome: 'Fácil', resumo: 'para aprender os ataques', coracoes: 4, aviso: 0.85, fatorTiro: 0.95,
     cadencia: 0.85, vidaInimigo: 1, quantidade: 1, maximo: 5, intervalo: 1, persegue: 0, mergulho: 370,
     tirosGuarda: 3, antecipa: 0, raiva: false, furiaPasso: 0, furiaTeto: 0, couracaPasso: 0.08, couracaTeto: 1.5,
-    vidaChefe: 899, tirosLeque: 5, bracos: 2, colunas: 2, reforco: 10, nuvensReforco: 2, ritmoChefe: 1,
+    vidaChefe: 989, tirosLeque: 5, bracos: 2, colunas: 2, reforco: 10, nuvensReforco: 2, ritmoChefe: 1,
   },
   normal: {
     nome: 'Normal', resumo: 'inimigos perseguem e se irritam', coracoes: 4, aviso: 0.7, fatorTiro: 1.15,

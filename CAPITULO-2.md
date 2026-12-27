@@ -42,7 +42,7 @@ São as regras aprovadas nos testes do capítulo 1. O `BALANCEAMENTO.md` é quem
 | Regra | Hoje | Nº |
 |---|---|---|
 | Corações, nos três modos | 4 | G01 |
-| Vida base dos chefes (fácil / normal / difícil), antes do K01 | 899 / 1406 / 1933 | G02 |
+| Vida base dos chefes (fácil / normal / difícil), antes do K01 | 989 / 1406 / 1933 | G02 |
 | Vida cresce por área (1 à 5) | 1 · 1,15 · 1,3 · 1,45 · 1,8 | G25 |
 | Chefão da área em relação aos elites dela | 30% a mais | G16 |
 | Couraça: inimigos comuns ganham vida a cada reforço | fácil 8% até 150%; normal 10% até 180%; difícil 7% até 140% | G26 e G27 |

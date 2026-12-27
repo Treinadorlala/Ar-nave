@@ -79,7 +79,7 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 
 | Modo | Corações | Vida base dos chefes | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
-| Fácil | 4 | 899 | 0,95x | 0,85 s | parados na deles; 5 por vez |
+| Fácil | 4 | 989 | 0,95x | 0,85 s | parados na deles; 5 por vez |
 | Normal | 4 | 1406 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
 | Difícil | 4 | 1933 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
@@ -416,4 +416,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: pedido do dono depois de testar o 3-6: elites passam a ter a vida que o chefão da área tinha; chefões das áreas ganham 30%; inimigos comuns ganham vida conforme os reforços (normal e difícil); título da fase quebra em duas linhas em vez de cortar.
 - 2026-12-27: pedido do dono: chefes mais resistentes em grupo (dupla +100% no fácil e normal e +120% no difícil; trio +200% e +220%).
 - 2026-12-27: pedido do dono depois de testar a área 2: chefes +15% no normal e +10% no difícil; inimigos comuns ganham mais vida por reforço; especial carrega mais devagar (100 de dano, e reforço repetido vale +5%).
-- 2026-12-27: o dono testou a área 3 e aprovou o normal e o difícil; pediu mais 10% de vida em todos os chefes desses dois modos, e no fácil só a vida crescente dos inimigos comuns (sem fúria). Número do fácil (8% por reforço, até 150%) escolhido pelo Claude.
+- 2026-12-27: o dono testou a área 3 e aprovou o normal e o difícil; pediu mais 10% de vida em todos os chefes desses dois modos, e no fácil a vida crescente dos inimigos comuns (sem fúria). Número do fácil (8% por reforço, até 150%) escolhido pelo Claude. Em seguida pediu os 10% de vida dos chefes também no fácil.
