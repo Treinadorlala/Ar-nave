@@ -189,7 +189,22 @@ Requisitos e números escolhidos pelo Claude; o dono pode mudar. Em `src/equipe.
 | Jujuba | ímã | cura 1 a cada 12 cartas | +1 coração | grupo +10% experiência | começa com o pombo |
 
 - Reforços da partida novos, que entram no sorteio depois de vencer a fase: Foguete teleguiado (1-2), Laser do farol (2-1), Chuva de tempestade (3-1).
+- Mais quatro reforços: Selo bumerangue (1-4), Hélices em órbita (2-2), Bomba de tinta (2-4), Geada postal (3-3).
+- Roupinhas (só visual), 5 por avião além do uniforme, escolhidas no Hangar (`src/roupas.ts`):
+
+| Avião | Roupa (fase que libera) |
+|---|---|
+| Pipoca | Aviador (1-1), Pirata (1-4), Pipoqueiro (2-2), Caubói (3-1), Dourado (3-4) |
+| Paçoca | Marinheira (1-4), Jardineira (2-1), Bombeira (2-3), Mágica (3-2), Meia-noite (3-4) |
+| Jujuba | Florzinha (2-4), Cartola (3-1), Inverno (3-2), Astronauta (3-3), Rainha (3-4) |
+
 - O quadro de fim avisa o que foi liberado.
+
+### Liberações das áreas 4 e 5 (fazer junto com as áreas)
+- Reforços: Dragão de papel e Canhão do correio (área 4); Cometa de selos e Espelho mágico (área 5).
+- Habilidades: a 6ª de cada avião na área 4 e a 7ª na área 5.
+- Roupinhas: mais duas por avião, uma em cada área, e uma especial por vencer o chefão final.
+- Especiais: um novo em cada área.
 
 ## Áreas 4 e 5 e caminhos maiores (pedido do dono; fazer depois)
 Hoje são 3 áreas com 4 caminhos cada. O pedido é chegar a 5 áreas, com o número de caminhos variando:
@@ -315,3 +330,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: partes 4 e 5 e etapa 6 (hangar, pilotos, equipamentos, especiais por avião, arquivo, instalar e ícones).
 - 2026-12-27: 8 especiais à escolha para qualquer avião.
 - 2026-12-27: progressão (5 especiais de início, habilidades por avião, 3 reforços novos); áreas 4 e 5 e caminhos maiores anotados para depois.
+- 2026-12-27: 4 reforços e 15 roupinhas; liberações das áreas 4 e 5 anotadas.

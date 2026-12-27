@@ -2,6 +2,7 @@
 import { ATALHO_DO_CHEFE } from './config';
 import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe, pontosDeVoo } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
+import { ROUPAS } from './roupas';
 import { AVIOES } from './jogador';
 
 export const PILOTOS = [
@@ -80,7 +81,7 @@ export type Piloto = (typeof PILOTOS)[number]['id'];
 export type Item = (typeof ITENS)[number]['id'];
 /** `especiais` tem um por avião, então trocar de avião já troca o especial. */
 /** `voo`: habilidades abertas em cada avião. `novos`: reforços de partida já liberados. */
-export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; voo: number[]; novos: Id[] };
+export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; voo: number[]; novos: Id[]; roupas: number[] };
 
 /** Avião sozinho: os outros dois chegam com os maços recuperados. Em grupo, os três valem. */
 const FASE_DO_AVIAO = ['', '1-4', '2-4'];
@@ -105,6 +106,7 @@ export function validarEquipe(v: unknown): Equipe {
     especiais: AVIOES.map((a, i) => ESPECIAIS.find((x) => x.id === e.especiais?.[i])?.id ?? a.especial),
     voo: AVIOES.map((_, i) => Math.min(DEGRAUS.length, Math.max(0, Math.floor(Number(e.voo?.[i]) || 0)))),
     novos: TRAVADOS.filter((id) => Array.isArray(e.novos) && e.novos.includes(id)),
+    roupas: ROUPAS.map((lista, i) => (lista[Number(e.roupas?.[i])] ? Number(e.roupas![i]) : 0)),
   };
 }
 
@@ -116,6 +118,7 @@ export function minhaEquipe(): Equipe {
     especiais: e.especiais.map((id, i) => (especialLiberado(id) ? id : AVIOES[i].especial)),
     voo: AVIOES.map((_, i) => nivelDoAviao(i)),
     novos: TRAVADOS.filter(reforcoLiberado),
+    roupas: e.roupas.map((n, i) => (roupaLiberada(i, n) ? n : 0)),
   };
 }
 
@@ -128,6 +131,17 @@ export function guardarEspecial(aviao: number, id: Especial) {
   const especiais = minhaEquipe().especiais;
   especiais[aviao] = id;
   guardarEquipe({ especiais });
+}
+
+export const roupaLiberada = (aviao: number, n: number) => {
+  const fase = ROUPAS[aviao][n]?.fase;
+  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || concluida(fase));
+};
+
+export function guardarRoupa(aviao: number, n: number) {
+  const roupas = minhaEquipe().roupas;
+  roupas[aviao] = n;
+  guardarEquipe({ roupas });
 }
 
 export function guardarEquipe(mudanca: Partial<Equipe & { aviao: number }>) {
@@ -149,6 +163,7 @@ export const liberacoes = (): string[] => [
   ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
   ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
   ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),
+  ...AVIOES.flatMap((a, i) => ROUPAS[i].filter((x, n) => n && roupaLiberada(i, n)).map((x) => `roupa ${x.nome} (${a.nome})`)),
   ...PILOTOS.filter((x) => pilotoLiberado(x.id)).map((x) => x.nome),
   ...ITENS.filter((x) => itemLiberado(x.id)).map((x) => x.nome),
   ...AVIOES.flatMap((a, i) => HABILIDADES_DO_AVIAO[i].slice(0, nivelDoAviao(i)).map((h) => `${h.nome} (${a.nome})`)),

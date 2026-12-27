@@ -1,7 +1,8 @@
 /** Sala para jogar com um amigo, cada um no seu celular. */
 import * as Phaser from 'phaser';
 import { seletorDeEquipe } from '../seletor';
-import { guardarEquipe } from '../equipe';
+import { guardarEquipe, minhaEquipe } from '../equipe';
+import { texturaDaRoupa } from '../roupas';
 import { LARGURA, RESOLUCAO, CORES } from '../config';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
@@ -161,7 +162,7 @@ export class Sala extends Phaser.Scene {
       const escolhido = (dono || meu > 0) && sessao.avioes[meu] === i;
       const usado = outros.includes(i);
       const fundo = por(this.add.rectangle(x, y, 96, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
-      por(this.add.image(x, y - 10, aviao.textura)).setScale(0.72 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
+      por(this.add.image(x, y - 10, texturaDaRoupa(i, usado ? 0 : minhaEquipe().roupas[i]))).setScale(0.72 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
       por(escrever(this, x, y + 40, usado ? 'do amigo' : aviao.nome, 14, 'Rye'));
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (usado && !dono) return;

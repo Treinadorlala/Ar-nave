@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import type { Id, Poderes } from './habilidades';
 import type { Equipe } from './equipe';
+import { texturaDaRoupa } from './roupas';
 
 export const AVIOES = [
   { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'carimbaco' },
@@ -37,6 +38,9 @@ export class Jogador {
   esperaFoguete = 1;
   esperaLaser = 2;
   esperaChuva = 3;
+  esperaBumerangue = 1;
+  esperaBomba = 3;
+  esperaGeada = 6;
   esperaFumaca = 0;
   vx = 0;
   xAnterior: number;
@@ -52,7 +56,9 @@ export class Jogador {
   bolha = 0;
   /** tempo que ainda resta do especial Rajada */
   rajada = 0;
-  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), voo: [0, 0, 0], novos: [] };
+  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), voo: [0, 0, 0], novos: [], roupas: [0, 0, 0] };
+  /** lâminas que giram em volta (reforço Hélices em órbita) */
+  orbitas: Phaser.GameObjects.Image[] = [];
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -94,7 +100,7 @@ export class Jogador {
   }
 
   get textura() {
-    return AVIOES[this.modelo].textura;
+    return texturaDaRoupa(this.modelo, this.equipe.roupas[this.modelo]);
   }
 
   nivelDe(id: Id) {
@@ -113,6 +119,7 @@ export class Jogador {
     this.aviao.setVisible(visivel);
     this.helice.setVisible(visivel);
     if (!visivel) this.clarao.setVisible(false);
+    if (!visivel) for (const o of this.orbitas) o.setVisible(false);
     this.pombo.setVisible(visivel && this.nivelDe('pombo') > 0);
   }
 

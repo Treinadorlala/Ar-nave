@@ -4,10 +4,11 @@ import { LARGURA, RESOLUCAO } from './config';
 import { botao, escrever } from './ui';
 import { AVIOES } from './jogador';
 import { som } from './som';
-import { PILOTOS, ITENS, ESPECIAIS, especialDe, minhaEquipe, guardarEquipe, guardarEspecial, pilotoLiberado, itemLiberado, proximo, especialLiberado, nivelDoAviao, HABILIDADES_DO_AVIAO, DEGRAUS } from './equipe';
+import { PILOTOS, ITENS, ESPECIAIS, especialDe, minhaEquipe, guardarEquipe, guardarEspecial, pilotoLiberado, itemLiberado, proximo, especialLiberado, nivelDoAviao, HABILIDADES_DO_AVIAO, DEGRAUS, roupaLiberada, guardarRoupa } from './equipe';
+import { ROUPAS, texturaDaRoupa } from './roupas';
 import { pontosDeVoo } from './progresso';
 
-type Linha = { nome: string; texto: string; icone?: string; marcado?: boolean; travado?: boolean; aoTocar?: () => void };
+type Linha = { nome: string; texto: string; icone?: string; escala?: number; marcado?: boolean; travado?: boolean; aoTocar?: () => void };
 
 /** Uma lista por cima da tela. Tocar numa linha liberada ou fora do quadro fecha. */
 function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = '') {
@@ -33,7 +34,7 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
     const fundo = cena.add.rectangle(meio, y, 332, passo - 6, cor).setStrokeStyle(linha.marcado ? 4 : 2, 0x2b1d17).setDepth(21);
     pecas.push(fundo);
     if (linha.icone) {
-      const icone = cena.add.image(meio - 140, y, linha.icone).setScale(0.9 / RESOLUCAO).setDepth(22);
+      const icone = cena.add.image(meio - 140, y, linha.icone).setScale((linha.escala ?? 0.9) / RESOLUCAO).setDepth(22);
       if (linha.travado) icone.setTint(0x6b6f80);
       pecas.push(icone);
     } else
@@ -71,6 +72,31 @@ function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void
         aoTocar: livre
           ? () => {
               guardarEspecial(aviao, x.id);
+              aoMudar();
+            }
+          : undefined,
+      };
+    }),
+  );
+}
+
+export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => void) {
+  const atual = minhaEquipe().roupas[aviao];
+  abrirLista(
+    cena,
+    `Roupinhas de ${AVIOES[aviao].nome}`,
+    ROUPAS[aviao].map((roupa, n) => {
+      const livre = roupaLiberada(aviao, n);
+      return {
+        nome: roupa.nome,
+        texto: !livre ? `Vença a ${roupa.fase} para liberar.` : n === atual ? 'Vestindo agora.' : 'Toque para vestir.',
+        icone: texturaDaRoupa(aviao, n),
+        escala: 0.42,
+        marcado: n === atual,
+        travado: !livre,
+        aoTocar: livre
+          ? () => {
+              guardarRoupa(aviao, n);
               aoMudar();
             }
           : undefined,

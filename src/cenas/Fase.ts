@@ -94,6 +94,7 @@ export class Fase extends Phaser.Scene {
   private tempoRaio = 0;
   private desenhoLaser!: Phaser.GameObjects.Graphics;
   private lasers: { j: Jogador; resta: number }[] = [];
+  private bumerangues: { img: Phaser.GameObjects.Image; j: Jogador; t: number; vx: number; y: number }[] = [];
   private tempestades: { resta: number; espera: number }[] = [];
   /** tempo que ainda resta do especial Relógio parado */
   private lento = 0;
@@ -152,7 +153,7 @@ export class Fase extends Phaser.Scene {
       estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
-      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [],
+      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [], bumerangues: [],
       // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
@@ -283,6 +284,7 @@ export class Fase extends Phaser.Scene {
 
   private equipar(j: Jogador, equipe: Equipe) {
     j.equipe = equipe;
+    j.aviao.setTexture(j.textura);
     if (equipe.piloto === 'gansa') j.vidas = j.maxVidas += 1;
     if (equipe.piloto === 'pardal') j.poderes.ima = 1;
     if (equipe.item === 'colete') j.escudoPronto = true;
@@ -467,6 +469,8 @@ export class Fase extends Phaser.Scene {
     this.moverDobraduras(dt);
     this.moverLasers(dt);
     this.moverTempestades(dt);
+    this.moverBumerangues(dt);
+    this.moverOrbitas(dt, tempo);
     if (this.queda) return this.derrubar(dt);
     this.lento = Math.max(0, this.lento - dt);
     const deles = this.lento > 0 ? dt * 0.35 : dt; // o relógio parado só atrasa o outro lado
@@ -655,6 +659,34 @@ export class Fase extends Phaser.Scene {
       }
     }
 
+    const nivelBumerangue = j.nivelDe('bumerangue');
+    if (nivelBumerangue) {
+      j.esperaBumerangue -= dt;
+      if (j.esperaBumerangue <= 0) {
+        j.esperaBumerangue = 3.5;
+        for (const lado of nivelBumerangue === 1 ? [0] : [-1, 1]) {
+          const img = this.add.image(a.x, a.y, 'bumerangue').setScale(1 / RESOLUCAO).setDepth(3);
+          this.bumerangues.push({ img, j, t: 0, vx: lado * 70, y: a.y - 30 });
+        }
+      }
+    }
+
+    const nivelBomba = j.nivelDe('bomba');
+    if (nivelBomba) {
+      j.esperaBomba -= dt;
+      if (j.esperaBomba <= 0) this.soltarBomba(j, nivelBomba === 1 ? 9 : 7);
+    }
+
+    const nivelGeada = j.nivelDe('geada');
+    if (nivelGeada) {
+      j.esperaGeada -= dt;
+      if (j.esperaGeada <= 0) {
+        j.esperaGeada = 12;
+        this.lento = Math.max(this.lento, nivelGeada === 1 ? 2 : 3);
+        for (let i = 0; i < 14; i++) this.explodir(30 + Math.random() * (LARGURA - 60), 100 + Math.random() * this.altura * 0.6, 3, 0xcdeeff);
+      }
+    }
+
     const nivelRaio = j.nivelDe('raio');
     if (nivelRaio) {
       j.esperaRaio -= dt;
@@ -736,6 +768,63 @@ export class Fase extends Phaser.Scene {
       else if (chefe) this.ferirChefe(8);
       return t.resta > 0;
     });
+    this.recolherInimigos();
+  }
+
+  /** Fere por contato contínuo: usado por quem atravessa os alvos. */
+  private ferirEm(x: number, y: number, raio: number, dano: number) {
+    for (const e of this.inimigos) if (e.img.y > 0 && Phaser.Math.Distance.Between(x, y, e.img.x, e.img.y) < e.raio + raio) e.ferir(dano);
+    if (this.chefe?.presente && this.chefe.atinge(x, y, raio)) this.ferirChefe(dano);
+  }
+
+  /** O selo sobe girando, atravessa tudo e volta. */
+  private moverBumerangues(dt: number) {
+    this.bumerangues = this.bumerangues.filter((b) => {
+      b.t += dt;
+      b.img.x += b.vx * (1 - b.t) * dt * 2;
+      b.img.y = b.y - Math.max(260, b.y - 110) * (2 * b.t - b.t * b.t); // sobe até a altura dos chefes
+      b.img.rotation += dt * 14;
+      if (b.t < 2 && b.j.vivo) {
+        this.ferirEm(b.img.x, b.img.y, 14, 36 * dt);
+        return true;
+      }
+      b.img.destroy();
+      return false;
+    });
+    this.recolherInimigos();
+  }
+
+  /** Lâminas em volta do avião: cortam inimigos e seguram tiros. */
+  private moverOrbitas(dt: number, tempo: number) {
+    for (const j of this.vivos) {
+      const quantas = j.nivelDe('orbita');
+      while (j.orbitas.length < quantas) j.orbitas.push(this.add.image(j.x, j.y, 'lamina').setScale(1 / RESOLUCAO).setDepth(3));
+      j.orbitas.forEach((o, i) => {
+        const angulo = tempo / 280 + (i * Math.PI * 2) / j.orbitas.length;
+        o.setPosition(j.x + Math.cos(angulo) * 60 * j.escala, j.y + Math.sin(angulo) * 60 * j.escala)
+          .setRotation(tempo / 60)
+          .setVisible(i < quantas && !j.solto);
+        if (!o.visible) return;
+        this.ferirEm(o.x, o.y, 10, 24 * dt);
+        for (const b of this.balas) if (b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, o.x, o.y) < 14) b.img.setVisible(false);
+      });
+    }
+    this.recolherInimigos();
+  }
+
+  /** Mancha de tinta no alvo mais perto: fere em volta e apaga os tiros ali. */
+  private soltarBomba(j: Jogador, espera: number) {
+    const alvos: { x: number; y: number }[] = this.inimigos.filter((e) => e.img.y > 0).map((e) => e.img);
+    if (this.chefe?.presente) alvos.push(this.chefe.img);
+    if (!alvos.length) return;
+    const longe = (a: { x: number; y: number }) => Phaser.Math.Distance.Between(j.x, j.y, a.x, a.y);
+    const { x, y } = alvos.reduce((perto, a) => (longe(a) < longe(perto) ? a : perto));
+    j.esperaBomba = espera;
+    for (const b of this.balas) if (Phaser.Math.Distance.Between(b.img.x, b.img.y, x, y) < 110) b.img.setVisible(false);
+    for (const e of this.inimigos) if (Phaser.Math.Distance.Between(e.img.x, e.img.y, x, y) < 110) e.ferir(20);
+    if (this.chefe?.presente && Phaser.Math.Distance.Between(this.chefe.img.x, this.chefe.img.y, x, y) < 110) this.ferirChefe(20);
+    this.explodir(x, y, 30, 0x4e5a86);
+    som.explosao();
     this.recolherInimigos();
   }
 

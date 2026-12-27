@@ -43,6 +43,22 @@ export const HABILIDADES = {
     nome: 'Chuva de tempestade', raridade: 'epico', tipo: 'area', max: 2, fase: '3-1',
     texto: (n) => `${n === 1 ? 6 : 10} raios caem do céu a cada 9 s`,
   },
+  bumerangue: {
+    nome: 'Selo bumerangue', raridade: 'raro', tipo: 'area', max: 2, fase: '1-4',
+    texto: (n) => (n === 1 ? 'Um selo gigante vai, atravessa e volta' : 'Dois selos vão e voltam'),
+  },
+  orbita: {
+    nome: 'Hélices em órbita', raridade: 'raro', tipo: 'defesa', max: 3, fase: '2-2',
+    texto: (n) => `${n} ${n === 1 ? 'hélice gira' : 'hélices giram'} em volta, cortando e segurando tiros`,
+  },
+  bomba: {
+    nome: 'Bomba de tinta', raridade: 'epico', tipo: 'area', max: 2, fase: '2-4',
+    texto: (n) => `Uma mancha explode no alvo a cada ${n === 1 ? 9 : 7} s`,
+  },
+  geada: {
+    nome: 'Geada postal', raridade: 'epico', tipo: 'apoio', max: 2, fase: '3-3',
+    texto: (n) => `A cada 12 s, tudo fica lento por ${n === 1 ? 2 : 3} s`,
+  },
   escudo: {
     nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
     texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,

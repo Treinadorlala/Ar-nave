@@ -5,7 +5,7 @@ import { FASES } from './fases';
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
-export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[] };
+export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[]; roupas?: number[] };
 type Progresso = { voo?: number[]; equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */

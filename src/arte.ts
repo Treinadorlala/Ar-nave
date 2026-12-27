@@ -3,6 +3,7 @@
  * contorno grosso, volume pintado, olhos "de fatia" e braços de borracha.
  * Cada um vira uma textura do Phaser.
  */
+import { ROUPAS, texturaDaRoupa, type Enfeite } from './roupas';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -375,7 +376,7 @@ function fundos(cena: Phaser.Scene) {
   });
 }
 
-function pipoca(g: G, machucado: boolean, corpo = '#C9452F', cauda = '#3F8A84') {
+function pipoca(g: G, machucado: boolean, corpo = '#C9452F', cauda = '#3F8A84', enfeite: Enfeite = 'quepe') {
   g.translate(55, 50);
   // asas largas e arredondadas, com faixa e luvas nas pontas
   forma(g, corpo, () => {
@@ -419,10 +420,7 @@ function pipoca(g: G, machucado: boolean, corpo = '#C9452F', cauda = '#3F8A84') 
     }, 10, 0, 16);
   }
   for (const x of [-14, 14]) elipse(g, x, 9, 3.5, 2.5, 'rgba(214,90,60,.7)', false);
-  // quepe de carteiro
-  bola(g, 0, -24, 17, 11, '#2F4668');
-  elipse(g, 0, -17, 19, 4.5, CORES.tinta);
-  elipse(g, 0, -26, 4, 4, '#FFD85C');
+  chapeu(g, enfeite);
   // bolsa de cartas
   forma(g, '#FFFDF4', () => g.rect(-7, 25, 14, 10), 9, 0, 30);
   traco(g, 2, () => {
@@ -432,6 +430,99 @@ function pipoca(g: G, machucado: boolean, corpo = '#C9452F', cauda = '#3F8A84') 
   });
   luva(g, -50, 7, 8, -1);
   luva(g, 50, 7, 8, 1);
+}
+
+/** O que vai na cabeça (e em volta dela) em cada roupinha. */
+function chapeu(g: G, qual: Enfeite) {
+  const poligono = (cor: string, p: number[], raio: number, y: number) =>
+    forma(g, cor, () => {
+      g.moveTo(p[0], p[1]);
+      for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+      g.closePath();
+    }, raio, 0, y);
+  const aba = (cor: string, rx: number, ry = 4.5) => elipse(g, 0, -17, rx, ry, cor);
+  switch (qual) {
+    case 'quepe':
+      bola(g, 0, -24, 17, 11, '#2F4668');
+      aba(CORES.tinta, 19);
+      elipse(g, 0, -26, 4, 4, '#FFD85C');
+      break;
+    case 'aviador':
+      bola(g, 0, -23, 18, 11, '#7A4A2A');
+      for (const x of [-8, 8]) bola(g, x, -22, 6.5, 6, '#BFE4E0');
+      poligono('#D8432F', [-14, 22, 14, 22, 26, 34, 8, 27], 16, 26);
+      break;
+    case 'pirata':
+      poligono('#2B2530', [-24, -17, -14, -34, 0, -28, 14, -34, 24, -17], 24, -24);
+      elipse(g, 0, -25, 4.5, 4.5, '#F6F1E4');
+      traco(g, 2, () => {
+        g.moveTo(-17, -14);
+        g.lineTo(15, -1);
+      });
+      elipse(g, 8, -6, 7.5, 9, CORES.tinta);
+      break;
+    case 'chef':
+      for (const [x, y] of [[-9, -32], [9, -32], [0, -36]]) bola(g, x, y, 9, 9, '#FFFDF4');
+      forma(g, '#FFFDF4', () => g.rect(-12, -27, 24, 11), 14, 0, -22);
+      break;
+    case 'cauboi':
+      aba('#8A5A38', 28, 6);
+      poligono('#8A5A38', [-13, -18, -10, -35, 0, -30, 10, -35, 13, -18], 16, -27);
+      forma(g, '#C9452F', () => g.rect(-12, -23, 24, 4), 12, 0, -21);
+      break;
+    case 'coroa':
+      poligono('#FFD85C', [-16, -17, -18, -36, -8, -26, 0, -40, 8, -26, 18, -36, 16, -17], 20, -26);
+      elipse(g, 0, -23, 3.5, 3.5, '#C9452F');
+      break;
+    case 'marinheiro':
+      bola(g, 0, -25, 15, 11, '#FFFDF4');
+      forma(g, '#35619C', () => g.roundRect(-17, -20, 34, 6, 3), 16, 0, -17);
+      break;
+    case 'palha':
+      aba('#E9C46A', 29, 7);
+      bola(g, 0, -24, 14, 10, '#E9C46A');
+      forma(g, '#C9452F', () => g.rect(-13, -23, 26, 4), 12, 0, -21);
+      break;
+    case 'bombeiro':
+      bola(g, 0, -24, 18, 13, '#C9452F');
+      aba('#C9452F', 23);
+      poligono('#FFD85C', [-6, -30, 6, -30, 5, -22, 0, -19, -5, -22], 8, -26);
+      break;
+    case 'mago':
+      poligono('#4B3F8F', [-17, -17, 2, -46, 17, -17], 22, -28);
+      aba('#4B3F8F', 22);
+      for (const [x, y] of [[-4, -25], [5, -33]]) elipse(g, x, y, 2.5, 2.5, '#FFD85C', false);
+      break;
+    case 'flores':
+      for (const [x, y, cor] of [[-15, -18, '#FFD85C'], [-8, -26, '#FFFDF4'], [2, -29, '#F08AB0'], [11, -25, '#FFFDF4'], [17, -17, '#FFD85C']] as const) {
+        bola(g, x, y, 6, 6, cor);
+        elipse(g, x, y, 2, 2, '#C9452F', false);
+      }
+      break;
+    case 'cartola':
+      forma(g, '#2B2530', () => g.roundRect(-12, -44, 24, 27, 3), 18, 0, -30);
+      forma(g, '#C9452F', () => g.rect(-12, -25, 24, 5), 12, 0, -22);
+      aba('#2B2530', 21);
+      poligono('#C9452F', [-10, 23, 0, 27, 10, 23, 10, 33, 0, 29, -10, 33], 10, 28);
+      break;
+    case 'gorro':
+      bola(g, 0, -25, 17, 13, '#C9452F');
+      forma(g, '#FFFDF4', () => g.roundRect(-18, -21, 36, 7, 3), 18, 0, -18);
+      bola(g, 0, -40, 6.5, 6.5, '#FFFDF4');
+      break;
+    case 'astronauta':
+      traco(g, 7, () => g.arc(0, -4, 27, Math.PI * 0.92, Math.PI * 2.08));
+      g.save();
+      g.strokeStyle = '#BFE4E0';
+      traco(g, 3.5, () => g.arc(0, -4, 27, Math.PI * 0.92, Math.PI * 2.08));
+      g.restore();
+      traco(g, 3, () => {
+        g.moveTo(0, -31);
+        g.lineTo(0, -40);
+      });
+      elipse(g, 0, -42, 4, 4, '#E8733A');
+      break;
+  }
 }
 
 function maestro(g: G, pose: 0 | 1, bravo: boolean) {
@@ -890,6 +981,68 @@ function reforcos(cena: Phaser.Scene) {
     }, 9, 0, 9);
     forma(g, '#F6F1E4', () => g.ellipse(0, -1, 5.5, 12, 0, 0, Math.PI * 2), 10, 0, -1);
   });
+  const lamina = (g: G, r: number) => {
+    for (const giro of [0, Math.PI]) {
+      g.save();
+      g.rotate(giro);
+      forma(g, '#C9CFD8', () => g.ellipse(0, -r * 0.55, r * 0.32, r * 0.55, 0, 0, Math.PI * 2), r * 0.6, 0, -r * 0.55);
+      g.restore();
+    }
+    bola(g, 0, 0, r * 0.25, r * 0.25, '#B8432F');
+  };
+  const selo = (g: G, l: number) => {
+    forma(g, '#FFF6E0', () => g.rect(-l, -l, l * 2, l * 2), l * 1.3, 0, 0);
+    forma(g, '#B8432F', () => g.rect(-l * 0.62, -l * 0.62, l * 1.24, l * 1.24), l, 0, 0);
+    elipse(g, 0, 0, l * 0.28, l * 0.28, '#FFD85C');
+  };
+  icone('bumerangue', (g) => {
+    g.rotate(0.35);
+    selo(g, 14);
+    traco(g, 3, () => g.arc(0, 0, 21, -0.2, 2.2));
+  });
+  icone('orbita', (g) => {
+    g.save();
+    g.translate(-9, -6);
+    lamina(g, 15);
+    g.restore();
+    g.translate(10, 9);
+    g.rotate(1.4);
+    lamina(g, 13);
+  });
+  icone('bomba', (g) => {
+    bola(g, 0, 4, 17, 17, '#2F4668');
+    forma(g, '#8A5A38', () => g.rect(-6, -18, 12, 8), 8, 0, -14);
+    for (const [x, y] of [[-17, -12], [18, -9], [15, 18]]) elipse(g, x, y, 3.5, 3.5, '#4E5A86', false);
+  });
+  icone('geada', (g) => {
+    traco(g, 7, () => {
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        g.moveTo(-Math.cos(a) * 19, -Math.sin(a) * 19);
+        g.lineTo(Math.cos(a) * 19, Math.sin(a) * 19);
+      }
+    });
+    g.save();
+    g.strokeStyle = '#CDEEFF';
+    traco(g, 3, () => {
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        g.moveTo(-Math.cos(a) * 19, -Math.sin(a) * 19);
+        g.lineTo(Math.cos(a) * 19, Math.sin(a) * 19);
+      }
+    });
+    g.restore();
+  });
+  textura(cena, 'bumerangue', 40, 40, (g) => {
+    g.translate(20, 20);
+    g.lineWidth = 2.5;
+    selo(g, 14);
+  });
+  textura(cena, 'lamina', 30, 30, (g) => {
+    g.translate(15, 15);
+    g.lineWidth = 2;
+    lamina(g, 13);
+  });
   icone('raio', (g) => {
     forma(g, '#BFE3E0', () => g.roundRect(-14, -12, 28, 34, 9), 20, 0, 5);
     forma(g, '#8A5A3E', () => g.rect(-9, -21, 18, 9), 10, 0, -16);
@@ -1102,6 +1255,16 @@ export function criarTexturas(cena: Phaser.Scene) {
       g.translate(10, 0);
       pipoca(g, ferido, '#7A4FA0', '#F2B93B');
     });
+  ROUPAS.forEach((roupas, aviao) =>
+    roupas.forEach((roupa, i) => {
+      if (!i) return; // o uniforme já foi desenhado acima
+      for (const ferido of [false, true])
+        textura(cena, texturaDaRoupa(aviao, i) + (ferido ? '-ai' : ''), 130, 100, (g) => {
+          g.translate(10, 0);
+          pipoca(g, ferido, roupa.corpo, roupa.cauda, roupa.enfeite);
+        });
+    }),
+  );
   textura(cena, 'coracao-2', 32, 32, (g) => coracao(g, '#2F9E92'));
   textura(cena, 'coracao-3', 32, 32, (g) => coracao(g, '#9A62C4'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
