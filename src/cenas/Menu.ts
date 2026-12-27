@@ -57,7 +57,7 @@ export class Menu extends Phaser.Scene {
     escrever(this, 108, 34 + topo, `${AVIOES[voando].ela ? 'Carteira' : 'Carteiro'} ${AVIOES[voando].nome}`, 16, 'Rye', CORES.creme);
     escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
 
-    claro(meio, altura * 0.155, 'Pipoca', 64, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
+    claro(meio, altura * 0.155, 'ArCrafit', 62, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
     const recuperados = ['1-4', '2-4', '3-4'].filter(concluida).length;
     this.add.rectangle(meio, altura * 0.155 + 76, 270, 52, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
     escrever(this, meio, altura * 0.155 + 64, 'Cartas roubadas', 17, 'Rye', '#B8432F');

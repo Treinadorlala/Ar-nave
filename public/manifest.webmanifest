@@ -1,6 +1,6 @@
 {
-  "name": "Pipoca, o avião carteiro",
-  "short_name": "Pipoca",
+  "name": "ArCrafit",
+  "short_name": "ArCrafit",
   "description": "Entregue as cartas e recupere os três maços roubados.",
   "lang": "pt-BR",
   "start_url": "./",
