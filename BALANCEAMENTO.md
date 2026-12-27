@@ -48,7 +48,7 @@ Onde: `src/config.ts`, `MODOS` (G16: `ELITE`).
 
 | Nº | O que é | Nome no código | Valor |
 |---|---|---|---|
-| G01 | Corações do avião | `coracoes` | 4/3/2 |
+| G01 | Corações do avião | `coracoes` | 4/4/4 |
 | G02 | Vida base dos chefes | `vidaChefe` | 899/1111/1597 |
 | G03 | Vida dos inimigos (multiplica) | `vidaInimigo` | 1/1,25/1,9 |
 | G04 | Intervalo entre tiros dos inimigos (menor = atira mais) | `cadencia` | 0,85/0,59/0,56 |
@@ -83,7 +83,7 @@ Onde: `src/config.ts`, `DUPLA` e `perfilDe`. Com três, cada diferença da dupla
 | C04 | Intervalos (menor = mais agressivo) | -10/-18/-25% | -16/-29/-40% |
 | C05 | Velocidade dos tiros | +5/+10/+18% | +8/+16/+29% |
 | C06 | Máximo de inimigos na tela | +1/+2/+3 | +2/+3/+5 |
-| C07 | Reforço do céu cai a cada (sozinho: 10 s) | 5 s | 3 s |
+| C07 | Reforço do céu cai a cada (sozinho: 13 s) | 9 s | 5 s |
 | C08 | Chance da carta Reviver | 30% com 1 caído | 40% com 2 caídos |
 
 ## A. Aviões
@@ -105,7 +105,7 @@ Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar.
 |---|---|---|
 | A07 | Área que leva dano (raio; difícil / trio / Jeitinho reduz 20%) | 21 (fácil e normal), 17,9 (difícil), 16,8 (trio) |
 | A08 | Proteção depois de levar um golpe | 1,6 s (+0,8 s com Casco duro) |
-| A09 | Tempo mínimo para o avião cair (golpes seguidos) | 4,8 / 3,2 / 1,6 s |
+| A09 | Tempo mínimo para o avião cair (golpes seguidos) | 4,8 s nos três modos |
 | A10 | Dano para encher o especial | 83 |
 | A11 | Dano do especial básico (`ESPECIAL.dano`) | 30 |
 
@@ -160,7 +160,7 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 |---|---|---|
 | R25 | Primeira escolha | 3 s de partida |
 | R26 | Próximas escolhas | barra de nível: 8, depois +7 a cada nível; nas ondas pede 1,5 vez mais (G22) |
-| R27 | Reforço do céu | a cada 10 / 5 / 3 s (1, 2 ou 3 jogadores) |
+| R27 | Reforço do céu | a cada 13 / 9 / 5 s (1, 2 ou 3 jogadores) |
 | R28 | Reforço repetido no máximo | especial +10% |
 | R29 | Carta caindo | a cada 6 s |
 

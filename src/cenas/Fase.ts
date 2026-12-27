@@ -35,7 +35,7 @@ type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: 
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
 
 /** A cada quantos segundos de jogo um reforço cai do céu, com 1, 2 ou 3 aviões. */
-const INTERVALO_DO_BRINDE = [10, 5, 3];
+const INTERVALO_DO_BRINDE = [13, 9, 5];
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
 const CANHOES: [number, number, number][][] = [
