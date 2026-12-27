@@ -1,0 +1,103 @@
+# Testes de regressão do ArCrafit
+
+Para corrigir um bug sem criar outros. Leia antes de qualquer correção ou mudança no jogo.
+
+## Como corrigir um bug
+
+1. Reproduzir o problema antes de mexer: fase, modo, quantos jogadores, o que apareceu.
+2. Achar a causa. Não esconder o sintoma.
+3. Acrescentar em `testes/` uma verificação que falha por causa do bug.
+4. Mudar só o necessário. Melhoria que ninguém pediu fica para outra vez.
+5. Ver a verificação nova passar e rodar `npm test`.
+6. Anotar o bug na lista "Bugs que não podem voltar", no fim deste arquivo.
+7. Contar ao dono o que foi conferido e o que não foi.
+
+Uma verificação que falha não é apagada nem afrouxada para passar. Se o dono pediu a mudança, atualize a referência e diga o que mudou. Se a falha for do próprio teste, corrija o teste e explique.
+
+## Como rodar
+
+Rápido (uns 8 minutos), depois de qualquer mudança:
+
+```bash
+npm test
+```
+
+Completo (uns 18 minutos), antes de publicar na main:
+
+```bash
+npm run test:tudo
+```
+
+Só uma parte (nomes abaixo):
+
+```bash
+node testes/rodar.mjs telas coop
+```
+
+O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado na máquina. O Coop instala os servidores locais na primeira vez (`testes/rede/`) e não usa os serviços públicos.
+
+## O que cada verificação cobre
+
+- `build`: tipos e geração do site.
+- `numeros`: todos os números de equilíbrio, a lista de fases, aviões, itens, poderes e a vida real de cada chefe nos três modos. Também confere que o chefe de elite tem menos vida que o chefão da área e que o chefão cresce de área para área.
+- `progresso`: saves antigos continuam abrindo igual, e baixar e carregar o save devolve o mesmo progresso.
+- `regras`: capítulo 2 trancado até vencer o capítulo 1; arte do capítulo 2 só carrega quando aberto; primeiro reforço aos 3 segundos; pausa ao sair do app; sem vida a partida acaba; o aviso do chefe não encurta.
+- `telas`: menu, hangar, poderes, roupas, arquivo, mapa e sala abrem sem travar; cada área mostra todos os caminhos; nenhum texto cortado em nenhuma fase; o botão de testar chefão só aparece com `#teste`.
+- `fases`: todas as fases jogadas até o fim no difícil, com um jogador que não morre.
+- `avisos`: em cada golpe de chefe, nada acerta antes do aviso terminar. Os chefes das fases 1-1, 1-2, 1-3, 1-4, 2-4 e 3-4 funcionam de outro jeito e não são medidos.
+- `coop`: 2 e 3 jogadores, um navegador para cada um: entrar na sala, escolher reforços, trocar cartas, botão de especial de cada um, soltar o dedo, um cair e os outros seguirem, chefe e avisos na tela de todos.
+
+## Mexeu aqui, rode isto
+
+- `config.ts` ou `fases.ts`: `numeros`, `fases`, `avisos`. Atualizar também o `BALANCEAMENTO.md`.
+- `progresso.ts`, `equipe.ts`, `save.ts`: `progresso`, `regras`.
+- `Menu`, `Mapa`, `Oficina`, `Arquivo`, `hud.ts`, `escolha.ts`, `seletor.ts`: `telas`.
+- Chefes: `avisos`, `fases`, `coop`.
+- `Fase.ts`, `jogador.ts`, `inimigos.ts`, `habilidades.ts`: tudo.
+- `rede/` ou `Convidado.ts`: `coop`.
+
+## Referências
+
+Ficam em `testes/referencia/`.
+
+`numeros.json` é a fotografia dos números. Quando o dono pede um ajuste, `numeros` vai acusar a diferença. Leia a lista, veja se só mudou o que foi pedido e então regrave:
+
+```bash
+ATUALIZAR=1 node testes/rodar.mjs numeros
+```
+
+Número que mudou sem ter sido pedido é bug.
+
+`saves.json` guarda saves de versões publicadas. Não regravar: é a prova de que ninguém perde o progresso. Quando o formato do save mudar, acrescentar um save novo e manter os antigos.
+
+## Armadilhas conhecidas
+
+- No Coop o amigo só recebe imagens, textos e desenhos colocados direto na cena, com profundidade entre -1 e 5. O que estiver dentro de um grupo (Container) não aparece para ele. O fundo e o placar ele desenha sozinho, em `Convidado.ts`.
+- Textura nova criada só na cena de quem criou a sala falta no aparelho do amigo.
+- Não mudar o id nem a ordem das fases que já existem. Fase nova entra no fim da lista.
+- As chaves `pipoca.*` do save não mudam.
+- A partida começa parada até todos encostarem o dedo, e o primeiro reforço abre aos 3 segundos. Teste que ignora isso mede o jogo parado.
+- O jogo instalado só mostra a versão nova depois de fechar e abrir.
+- Nem todo chefe começa atirando: há os que marcam colunas ou faixas na tela. Contar só tiros engana.
+
+## Conferir no celular (o computador não testa)
+
+- Engasgo em fase cheia, no capítulo 2 e no Coop.
+- Dificuldade e sensação do controle.
+- Som só começa depois de tocar, e o mudo fica salvo.
+- O dedo não esconde o avião e os botões são fáceis de tocar.
+- Instalar o app e abrir sem internet.
+- Coop entre celulares pela internet de verdade.
+- Aviso antes dos golpes dos chefes 1-1 a 1-4, 2-4 e 3-4.
+- Nada copiado de outro jogo.
+
+## Bugs que não podem voltar
+
+Entre parênteses, a verificação que cobre cada um.
+
+- O mapa da área 2 mostrava os caminhos antigos, sem os novos (`telas`).
+- O jogo travava ao tocar numa aba do Arquivo (`telas`).
+- O reforço aparecia já na largada (`regras`).
+- O título da fase e o nome do chefe apareciam cortados no começo (`telas`).
+- Chefes sem progressão clara de vida entre as áreas (`numeros`).
+- Cada jogador vê os três aviões e só o próprio botão de especial (`coop`; pedido do dono).

@@ -1,0 +1,85 @@
+/** Regras que o jogo não pode quebrar, conferidas dentro da partida. */
+const { chromium, pagina, ir, conferir, indiceDaFase, lerReferencia, fim } = require('./base.cjs');
+
+const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+
+(async () => {
+  const b = await chromium.launch();
+  const saves = JSON.parse(lerReferencia('saves.json'));
+
+  // capítulo 2 trancado até vencer o capítulo 1; a arte dele só carrega quando é aberto
+  const p = await pagina(b);
+  const arte = () => p.evaluate(() => window.jogo.textures.exists('ceu-nuvens'));
+  await ir(p, 'oficina'); await ir(p, 'arquivo'); await ir(p, 'mapa', { ilha: 0 });
+  await p.mouse.click(272, 70);
+  await p.waitForTimeout(900);
+  conferir('save novo: a aba do capítulo 2 não abre e mostra o recado', (await textos(p)).some((t) => t.includes('abrir o capítulo 2')) && (await p.evaluate(() => window.jogo.scene.getScene('mapa').ilha)) === 0);
+  await ir(p, 'fase', { modo: 'normal', fase: 0 });
+  conferir('menu, hangar, arquivo, mapa e fase do capítulo 1 não carregam a arte do capítulo 2', !(await arte()));
+  await p.context().close();
+
+  const q = await pagina(b, { save: saves['capítulo 1 inteiro'].save });
+  await q.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4']) pr.marcarVista(v); });
+  await ir(q, 'mapa', { ilha: 4 });
+  for (let i = 0; i < 8; i++) { await q.mouse.click(200, 578); await q.waitForTimeout(900); }
+  const historia = await q.evaluate(async () => { const pr = await import('/src/progresso.ts'); return { ilha: window.jogo.scene.getScene('mapa').ilha, maco5: pr.jaViu('maco5'), carta: pr.jaViu('capitulo2') }; });
+  conferir('a última entrega leva o mapa ao capítulo 2 e mostra a carta', historia.ilha === 5 && historia.maco5 && historia.carta, JSON.stringify(historia));
+  await ir(q, 'mapa', { ilha: 4 });
+  await q.mouse.click(272, 70);
+  await q.waitForTimeout(1500);
+  conferir('com o capítulo 1 vencido, a aba leva ao capítulo 2', await q.evaluate(() => window.jogo.scene.getScene('mapa').ilha === 5));
+  await q.context().close();
+
+  const r = await pagina(b, { teste: true });
+  for (const id of ['1-1', 'c2-1-1']) {
+    const fase = await indiceDaFase(r, id);
+
+    // o primeiro reforço só depois de 3 segundos de partida
+    await ir(r, 'fase', { modo: 'normal', fase });
+    const reforco = await r.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      s.scene.restart({ modo: 'normal', fase: s.indice });
+      return new Promise((fim) => setTimeout(() => {
+        let t = 0, segundos = 0;
+        while (s.estado === 'jogando' && segundos < 6) { s.pausado = false; s.jogadores[0].graca = 999; s.esperaBrinde = 999; s.update((t += 50), 50); segundos += 0.05; }
+        fim({ segundos: +segundos.toFixed(2), estado: s.estado });
+      }, 60));
+    });
+    conferir(`${id}: a escolha do primeiro reforço abre perto dos 3 segundos (não na largada)`, reforco.estado === 'escolhendo' && reforco.segundos > 2 && reforco.segundos < 4, JSON.stringify(reforco));
+
+    // o jogo pausa quando o app sai da frente
+    await ir(r, 'fase', { modo: 'normal', fase });
+    conferir(`${id}: sair do app pausa a partida`, await r.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.estado = 'jogando'; s.pausado = false; window.jogo.events.emit('hidden'); return s.pausado; }));
+
+    // sem vida, a partida acaba e não grava vitória
+    await ir(r, 'fase', { modo: 'normal', fase });
+    const morte = await r.evaluate(async () => {
+      const s = window.jogo.scene.getScene('fase'); const j = s.jogadores[0];
+      let t = 0;
+      for (let n = 0; n < 40 && s.estado !== 'fim'; n++) {
+        s.estado = 'jogando'; s.pausado = false; s.primeiroReforco = 0; s.pendentes = 0;
+        Object.assign(j, { vidas: 1, reserva: false, escudoPronto: false, graca: 0, invencivel: 0, guarda: false, bolha: 0 });
+        s.soltarBala(j.aviao.x, j.aviao.y, 0, 'bala', 0);
+        s.update((t += 20), 20);
+      }
+      return { estado: s.estado, vivo: j.vivo };
+    });
+    conferir(`${id}: perder a última vida acaba a partida`, morte.estado === 'fim' && !morte.vivo, JSON.stringify(morte));
+
+    // nenhum golpe encurta o aviso com o avião forte; no fácil não há fúria
+    for (const modo of ['facil', 'normal', 'dificil']) {
+      await ir(r, 'fase', { modo, fase, noChefe: true });
+      const f = await r.evaluate(() => {
+        const s = window.jogo.scene.getScene('fase'); let t = 0;
+        s.estado = 'jogando'; s.update((t += 50), 50);
+        const antes = { furia: s.furia, aviso: s.chefe.antecedencia };
+        s.jogadores[0].poderes = { carimbo: 3, manivela: 3, selo: 3, dobradura: 3, ima: 2, tinta: 3 };
+        s.estado = 'jogando'; s.update((t += 50), 50);
+        return { antes, depois: { furia: s.furia, aviso: s.chefe.antecedencia }, perfil: s.perfil.aviso };
+      });
+      conferir(`${id} ${modo}: o aviso do chefe (${f.depois.aviso}s) não encurta com o avião forte`, f.antes.aviso === f.depois.aviso && f.depois.aviso >= f.perfil && (modo === 'facil' ? f.depois.furia === 1 : f.depois.furia > 1), `fúria ${f.depois.furia}`);
+    }
+  }
+  await b.close();
+  fim();
+})();

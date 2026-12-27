@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "icones": "node ferramentas/icones.mjs"
+    "icones": "node ferramentas/icones.mjs",
+    "test": "node testes/rodar.mjs",
+    "test:tudo": "node testes/rodar.mjs tudo"
   },
   "dependencies": {
     "@fontsource/quicksand": "^6.0.0",

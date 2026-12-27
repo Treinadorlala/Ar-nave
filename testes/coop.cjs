@@ -1,0 +1,157 @@
+/** Coop de verdade: um navegador por jogador, com 2 e com 3 pessoas, numa fase de cada capítulo. */
+const { chromium, URL_DO_JOGO, SAIDA, conferir, vigiar, noMenu, ir, indiceDaFase, fim } = require('./base.cjs');
+
+// cada um encosta o dedo na tela e segura, longe do botão do especial
+const segurar = async (paginas) => {
+  for (const [i, p] of paginas.entries()) { await p.mouse.up(); await p.mouse.move(200 - i * 70, 560); await p.mouse.down(); await p.waitForTimeout(120); }
+};
+const tocarEm = async (p, x, y) => { await p.mouse.up(); await p.mouse.click(x, y, { delay: 120 }); };
+const estado = (dono) => dono.evaluate(() => {
+  const s = window.jogo.scene.getScene('fase');
+  return { estado: s.estado, vez: s.escolhendo, pausado: s.pausado, pendentes: s.pendentes, inimigos: s.inimigos.length, chefe: !!s.chefe?.presente, tiros: s.balas.filter((b) => b.img.visible).length };
+});
+
+/** O grupo joga por um tempo: segura o dedo e, na sua vez, escolhe a primeira carta. */
+async function jogar(dono, amigos, segundos) {
+  const r = { cartas: 0, andando: 0, maisInimigos: 0, maisTiros: 0 };
+  let ate = Date.now() + segundos * 1000;
+  const limite = ate + 90000;
+  for (;;) {
+    const e = await estado(dono);
+    r.maisInimigos = Math.max(r.maisInimigos, e.inimigos);
+    r.maisTiros = Math.max(r.maisTiros, e.tiros);
+    if (e.estado === 'escolhendo') {
+      await dono.waitForTimeout(900);
+      await tocarEm(e.vez === 0 ? dono : amigos[e.vez - 1], 66, 400);
+      r.cartas++;
+      ate += 2500; // escolher não conta como tempo jogado
+    } else if (e.pausado) await segurar([dono, ...amigos]);
+    else r.andando++;
+    if (Date.now() > ate && e.estado === 'jogando' && !e.pausado && !e.pendentes) return { ...r, ...e };
+    if (Date.now() > limite) return { ...r, ...e, travou: true };
+    await dono.waitForTimeout(600);
+  }
+}
+
+(async () => {
+  for (const [idDaFase, quantos] of [['1-1', 2], ['c2-1-1', 3]]) {
+    const nome = `coop ${quantos} na ${idDaFase}`;
+    const navegadores = [];
+    const abrir = async () => {
+      const b = await chromium.launch();
+      navegadores.push(b);
+      const p = await b.newPage({ viewport: { width: 400, height: 800 } });
+      vigiar(p);
+      await p.addInitScript(() => { window.PONTE_URLS = ['ws://127.0.0.1:8888']; window.OPCOES_PEER = { host: '127.0.0.1', port: 9000, path: '/' }; });
+      await p.goto(`${URL_DO_JOGO}?x=${Math.random()}#teste`);
+      await noMenu(p);
+      return p;
+    };
+    const dono = await abrir();
+    const amigos = [];
+    for (let i = 1; i < quantos; i++) amigos.push(await abrir());
+    const todos = [dono, ...amigos];
+    for (const a of amigos)
+      await a.evaluate(async () => { const eq = await import('/src/equipe.ts'); for (const n of [0, 1, 2]) eq.guardarPoderes(n, ['olhada']); });
+
+    await ir(dono, 'sala');
+    await dono.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); sessao.criar(); window.jogo.scene.getScene('sala').scene.restart({}); });
+    await dono.waitForTimeout(1500);
+    const codigo = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.codigo);
+    for (const a of amigos) { await ir(a, 'sala', { codigo }); await a.waitForTimeout(3500); }
+    await dono.waitForFunction(async (n) => (await import('/src/rede/sessao.ts')).sessao.presentes.length === n, quantos - 1, { timeout: 40000, polling: 300 });
+    conferir(`${nome}: os amigos entram na sala pelo código`, true);
+
+    const fase = await indiceDaFase(dono, idDaFase);
+    const chamar = async (dados) => {
+      await ir(dono, 'fase', dados);
+      for (const a of amigos) await a.waitForFunction(() => window.jogo.scene.isActive('convidado'), null, { timeout: 60000, polling: 200 });
+      // ninguém cai enquanto o teste não mandar
+      await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); clearInterval(window.fica); window.fica = setInterval(() => s.jogadores.forEach((j) => (j.graca = 999)), 100); });
+    };
+
+    await chamar({ modo: 'normal', fase });
+    conferir(`${nome}: a partida abre com ${quantos} aviões`, await dono.evaluate((n) => window.jogo.scene.getScene('fase').jogadores.length === n, quantos));
+    const ondas = await jogar(dono, amigos, 14);
+    conferir(`${nome}: a partida anda, os inimigos entram e cada um escolhe o reforço`, !ondas.travou && ondas.andando > 3 && ondas.maisInimigos > 0 && ondas.cartas >= quantos, `${ondas.cartas} escolhas`);
+    for (const [n, a] of amigos.entries()) {
+      const falta = await a.evaluate(() => window.jogo.scene.getScene('convidado').children.list.filter((o) => o.visible && o.texture?.key === '__MISSING').length);
+      conferir(`${nome}: amigo ${n + 1} sem desenho faltando`, !falta, `${falta}`);
+    }
+
+    // soltar o dedo não para os outros
+    await amigos[0].mouse.up();
+    await dono.waitForTimeout(1000);
+    const solto = await estado(dono);
+    conferir(`${nome}: um dedo solto não para a partida dos outros`, !solto.pausado || solto.estado === 'escolhendo');
+    await jogar(dono, amigos, 2);
+
+    // o amigo troca as cartas (Segunda olhada)
+    await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.jogadores.forEach((j) => (j.olhou = false)); s.pendentes = 1; s.abrirEscolha(); });
+    await dono.waitForTimeout(1500);
+    let vez = (await estado(dono)).vez;
+    if (vez === 0) {
+      await tocarEm(dono, 66, 400);
+      await dono.waitForTimeout(1200);
+      await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.pendentes = 1; s.abrirEscolha(); });
+      await dono.waitForTimeout(1500);
+      vez = (await estado(dono)).vez;
+    }
+    if (vez > 0) {
+      await tocarEm(amigos[vez - 1], 200, 567);
+      await dono.waitForTimeout(1500);
+      conferir(`${nome}: o amigo troca as cartas pelo botão`, await dono.evaluate((v) => window.jogo.scene.getScene('fase').jogadores[v].olhou, vez));
+      await tocarEm(amigos[vez - 1], 66, 400);
+      await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 });
+    } else conferir(`${nome}: chega a vez de um amigo escolher`, false, `vez ${vez}`);
+
+    // cada um tem só o seu botão de especial
+    for (let n = 0; n < quantos; n++) {
+      await jogar(dono, amigos, 1);
+      await dono.evaluate(() => window.jogo.scene.getScene('fase').jogadores.forEach((j) => (j.carga = 1)));
+      await dono.waitForTimeout(300);
+      await tocarEm(todos[n], 52, 738);
+      await dono.waitForTimeout(400);
+      const cargas = await dono.evaluate(() => window.jogo.scene.getScene('fase').jogadores.map((j) => (j.carga >= 1 ? 1 : 0)));
+      conferir(`${nome}: o botão do jogador ${n + 1} gasta só o especial dele`, cargas.every((c, i) => c === (i === n ? 0 : 1)), JSON.stringify(cargas));
+    }
+
+    // um cai e os outros seguem; volta a jogar depois
+    await jogar(dono, amigos, 1);
+    const queda = await dono.evaluate(() => {
+      clearInterval(window.fica);
+      const s = window.jogo.scene.getScene('fase'); const j = s.jogadores[1];
+      s.jogadores.forEach((o) => (o.graca = 999));
+      let t = performance.now();
+      for (let n = 0; n < 40 && j.vivo; n++) {
+        s.estado = 'jogando'; s.pausado = false; s.pendentes = 0; s.primeiroReforco = 0;
+        Object.assign(j, { vidas: 1, reserva: false, escudoPronto: false, graca: 0, invencivel: 0, guarda: false, bolha: 0 });
+        s.soltarBala(j.aviao.x, j.aviao.y, 0, 'bala', 0);
+        s.update((t += 20), 20);
+      }
+      window.fica = setInterval(() => s.jogadores.forEach((o) => (o.graca = 999)), 100);
+      return { caiu: !j.vivo, estado: s.estado };
+    });
+    conferir(`${nome}: um cai e a partida continua`, queda.caiu && queda.estado !== 'fim', JSON.stringify(queda));
+
+    // chefe no grupo, com os avisos de golpe chegando a todos
+    await chamar({ modo: 'normal', fase, noChefe: true });
+    await jogar(dono, amigos, 5);
+    for (const p of todos) await p.evaluate(() => {
+      window.visto = 0;
+      window.olho = setInterval(() => {
+        const l = window.jogo.scene.getScenes(true)[0].children.list;
+        // o aviso de um golpe é uma exclamação ou um desenho no céu (colunas, faixas, miras)
+        if (l.some((o) => (o.type === 'Text' && o.visible && o.text === '!') || (o.type === 'Graphics' && (o.depth === 0.5 || o.depth === 3.6) && o.commandBuffer.length))) window.visto++;
+      }, 60);
+    });
+    const luta = await jogar(dono, amigos, 45);
+    conferir(`${nome}: o chefe entra na luta com o grupo`, !luta.travou && luta.chefe);
+    const vistos = [];
+    for (const p of todos) vistos.push(await p.evaluate(() => window.visto));
+    conferir(`${nome}: o chefe ataca e todos veem os avisos de golpe`, vistos.every((v) => v > 0), JSON.stringify(vistos));
+    for (const [n, p] of todos.entries()) await p.screenshot({ path: `${SAIDA}/coop${quantos}-jogador${n + 1}.png` });
+    for (const n of navegadores) await n.close();
+  }
+  fim();
+})();

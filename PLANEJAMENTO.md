@@ -329,6 +329,8 @@ Nos três modos, em grupo os inimigos se irritam com metade da vida e perseguem 
 - No iPhone, a tela cheia de verdade depende de instalar o PWA na tela inicial (conferir na hora de programar).
 
 ## O que não pode dar errado (e o teste de cada regra)
+O que dá para conferir no computador está no `TESTES.md`.
+
 1. Não engasgar no celular do dono: jogar a fase inteira.
 2. Nenhum ataque forte sem aviso: observar o chefão nas três etapas.
 3. Som só começa depois de tocar em Jogar, e o mudo fica salvo: abrir sem tocar; silenciar, fechar e reabrir.
@@ -420,3 +422,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: pedido do dono: Hangar e mapa das áreas redesenhados, com um jeito de se mexer para cada avião (palco, movimentos e efeitos propostos pelo Claude; publicado a pedido do dono). No mapa e nos textos, "Capítulo 1 a 5" virou "Área 1 a 5", para não confundir com o capítulo 2 planejado.
 - 2026-12-27: capítulo 2 começado a pedido do dono (ondas C2.0 e C2.1): escolha de capítulo no mapa, Área 1 com 4 caminhos, neblina, 3 inimigos com cara nova, 4 chefes e os prêmios. Conferido no navegador: as 4 fases jogadas até o fim, o progresso salvo e os tiros por segundo de cada chefe na média a até 15% do gêmeo.
 - 2026-12-27: capítulo 2 (escolha de capítulo e Área 1) publicado na main a pedido do dono, depois das conferências no computador (regras do plano, todas as fases no difícil e Coop com 2 e 3 jogadores). Falta o teste dele no celular.
+- 2026-12-27: pedido do dono, para não consertar um bug e criar outros: testes de regressão em `testes/` e arquivo de contexto `TESTES.md` (`npm test` e `npm run test:tudo`).
