@@ -5,8 +5,9 @@ import { criarTexturas } from '../arte';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES, rotulo, type Fase } from '../fases';
-import { concluida } from '../progresso';
+import { FASES, capituloDe, ondeVencer, rotulo, type Fase } from '../fases';
+import { criarCapitulo2 } from '../capitulo2/arte';
+import { concluida, capituloAberto } from '../progresso';
 import { AVIOES } from '../jogador';
 import { PILOTOS, ITENS, pilotoLiberado, itemLiberado, comoLiberarPiloto, comoLiberarItem, aviaoLiberado, comoLiberarAviao } from '../equipe';
 
@@ -32,6 +33,7 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   lamparina: 'Dona Lamparina', bambu: 'Mestre Bambu', carpa: 'Dona Carpa', zabumba: 'Zé Zabumba', rojao: 'Mestre Rojão',
   chaveiro: 'Guarda Chaveiro', sapo: 'Sapo Selador', mariposa: 'Madame Traça', cadeado: 'Dom Cadeado',
   engrenagem: 'Capitão Engrenagem', sombra: 'Sombra Carteira', extravio: 'Conde Extravio',
+  neblina: 'Dona Neblina', cachecol: 'Senhor Cachecol', granizo: 'Irmãos Granizo', zepelim: 'Comandante Zepelim',
 };
 
 const ABAS = ['Inimigos', 'Chefes', 'Equipe'] as const;
@@ -57,9 +59,9 @@ export class Arquivo extends Phaser.Scene {
         return { textura: tipo, nome: INIMIGOS[tipo][0], texto: INIMIGOS[tipo][1], visto: onde.some((f) => concluida(f.id)), dica: `Aparece na ${rotulo(onde[0].id)}` };
       });
     if (this.aba === 1)
-      return FASES.filter((f) => f.chefe).map((f) => ({
-        textura: f.retrato, nome: CHEFES[f.chefe!], texto: `${f.elite ? 'Elite' : 'Chefão'} da ${rotulo(f.id)}`,
-        visto: concluida(f.id), dica: `Vença a ${rotulo(f.id)}`,
+      return FASES.filter((f) => f.chefe && capituloAberto(capituloDe(f.ilha))).map((f) => ({
+        textura: f.retrato, nome: CHEFES[f.chefe!], texto: `${f.elite ? 'Elite' : 'Chefão'} da ${ondeVencer(f.id)}`,
+        visto: concluida(f.id), dica: `Vença a ${ondeVencer(f.id)}`,
       }));
     return [
       ...AVIOES.map((a, i) => ({ textura: a.textura, nome: a.nome, texto: a.arma, visto: aviaoLiberado(i), dica: comoLiberarAviao(i) })),
@@ -70,6 +72,7 @@ export class Arquivo extends Phaser.Scene {
 
   create() {
     criarTexturas(this);
+    if (capituloAberto(2)) criarCapitulo2(this);
     const altura = enquadrar(this);
     const { topo, base } = margens(this);
     const meio = LARGURA / 2;

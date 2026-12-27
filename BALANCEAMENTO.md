@@ -47,7 +47,7 @@ Tempo para matar sem nenhum reforço (avião sempre embaixo do chefe) e tiros po
 
 ## Progressão de vida dos chefes por área
 
-Todos os chefes saem da mesma base (G02). Mudar a base muda os 27. Um pedido de vida depois de testar um chefe vale para todos, a não ser que o pedido seja só para aquele.
+Todos os chefes saem da mesma base (G02). Mudar a base muda os 31 (os do capítulo 2 ainda ganham G28 por cima). Um pedido de vida depois de testar um chefe vale para todos, a não ser que o pedido seja só para aquele.
 
 | Área | Elites (todos da área) | Chefão da área |
 |---|---|---|
@@ -90,6 +90,9 @@ Onde: `src/config.ts`, `MODOS` (G16 e G25 ficam fora dele). Vida de um chefe de 
 | G25 | Vida dos chefes por área, da 1 à 5 (multiplica G02) | `VIDA_DA_AREA` | 1 · 1,15 · 1,3 · 1,45 · 1,8 |
 | G26 | Couraça: vida a mais dos inimigos comuns a cada reforço ganho na fase | `couracaPasso` | 8%/10%/7% |
 | G27 | Couraça máxima | `couracaTeto` | 150%/180%/140% |
+| G28 | Vida dos chefes do capítulo 2, em relação à dos chefes do capítulo 1 na mesma posição | `VIDA_DO_CAPITULO_2` | 1,35 |
+| G29 | Capítulo 2: força dos inimigos comuns a mais que na fase equivalente do capítulo 1 | função `gemea` em `src/fases.ts` | +2 |
+| G30 | Capítulo 2, área 1: opacidade da neblina (o equipamento prêmio da 1-2 corta pela metade) | `criarNevoa` em `src/cenas/Fase.ts` | 80%/100%/100% |
 
 ## C. Jogo em grupo
 
@@ -680,8 +683,63 @@ Onde: `src/chefes-novos.ts`, `Extravio`. Etapas: Extraviadas → Devolvidas → 
 - **B27.4** Buraco puxa por 2,8 s + 4 rodas de 15/17/19, vel. 125. Próximo golpe em 5/3,7/3,2 s.
 - **B27.5** Cortes em X + espiral + estouros. Próximo golpe em 5,6/4,2/3,6 s.
 
+## Capítulo 2 · números (sem estragar a surpresa)
+
+Aqui ficam só os números. Os nomes e os golpes de cada chefe estão no fim do `CAPITULO-2-SEGREDOS.md`.
+
+### B101 · Capítulo 2 · fase 1-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1335 | 1898 | 2610 |
+| Tempo para matar sem reforço | 3 min 47 s | 5 min 18 s | 7 min 38 s |
+| Tempo para matar com reforços | 1 min 39 s | 2 min 22 s | 3 min 28 s |
+| Tiros por segundo | 1,3 | 1,9 | 2,9 |
+| Tiros/s do equivalente no capítulo 1 | 1 | 1,7 | 2,3 |
+| Máximo de tiros na tela | 16 | 17 | 18 |
+
+### B102 · Capítulo 2 · fase 1-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1335 | 1898 | 2610 |
+| Tempo para matar sem reforço | 5 min 44 s | 8 min 12 s | 11 min 54 s |
+| Tempo para matar com reforços | 2 min 17 s | 3 min 11 s | 4 min 29 s |
+| Tiros por segundo | 1,3 | 2,3 | 3,7 |
+| Tiros/s do equivalente no capítulo 1 | 1,5 | 2,6 | 3,6 |
+| Máximo de tiros na tela | 19 | 30 | 36 |
+
+### B103 · Capítulo 2 · fase 1-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1335 | 1898 | 2610 |
+| Tempo para matar sem reforço | 3 min 44 s | 5 min 18 s | 7 min 17 s |
+| Tempo para matar com reforços | 1 min 38 s | 2 min 19 s | 3 min 10 s |
+| Tiros por segundo | 1,3 | 2 | 2,6 |
+| Tiros/s do equivalente no capítulo 1 | 1,3 | 2 | 3,1 |
+| Máximo de tiros na tela | 8 | 10 | 12 |
+
+### B104 · Capítulo 2 · fase 1-4 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 4 min 53 s | 6 min 59 s | 9 min 38 s |
+| Tempo para matar com reforços | 2 min 08 s | 3 min 01 s | 4 min 13 s |
+| Tiros por segundo | 2 | 3,6 | 5,3 |
+| Tiros/s do equivalente no capítulo 1 | 2,3 | 3,2 | 4,8 |
+| Máximo de tiros na tela | 14 | 22 | 25 |
+
+| Nº | Prêmio | Números |
+|---|---|---|
+| R101 | Reforço que se ganha na 1-1 | 1/2/3 projéteis a cada 3 s, 6 de dano cada, duram 2,6 s |
+| P125 | Equipamento que se ganha na 1-2 | neblina pela metade, para o grupo todo |
+| E101 | Especial que se ganha na 1-3 | 3 projéteis de 25 de dano (75), carga 1 |
+| P101 | Poder que se ganha na 1-4 | troca as 3 cartas uma vez por fase |
+
 ## Como os números foram medidos
 
 `node ferramentas/medir-ondas.mjs` mede quanto duram as ondas e com que nível se chega ao chefe.
 
-`node ferramentas/medir-chefes.mjs` roda as 27 lutas no próprio jogo. O avião fica sempre embaixo do chefe e não leva dano, por isso o tempo é o mais curto possível: quem desvia demora mais. Os tiros por segundo variam um pouco a cada medição.
+`node ferramentas/medir-chefes.mjs` roda as 31 lutas no próprio jogo. O avião fica sempre embaixo do chefe e não leva dano, por isso o tempo é o mais curto possível: quem desvia demora mais. Os tiros por segundo variam um pouco a cada medição.

@@ -85,6 +85,8 @@ export const DUPLA: Record<Modo, { vida: number; chefe: number; chefeTrio: numbe
 export const VIDA_DA_AREA = [1, 1.15, 1.3, 1.45, 1.8];
 /** O chefão que fecha a área tem isto a mais que os elites dela. */
 export const CHEFAO_DA_AREA = 1.3;
+/** Chefe do capítulo 2 tem isto a mais de vida que o "gêmeo" dele no capítulo 1. */
+export const VIDA_DO_CAPITULO_2 = 1.35;
 
 export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const base: Perfil = MODOS[modo];

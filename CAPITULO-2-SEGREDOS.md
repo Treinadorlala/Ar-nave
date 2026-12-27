@@ -136,3 +136,23 @@ Todos dão 6 de dano por segundo. Cada vantagem vem com uma desvantagem.
 | Canjica | Cozinheira | Arqueira | Estelar |
 
 Avião novo chega com o uniforme de carteiro. Quem venceu o chefe antes de liberar o avião já recebe as skins dele.
+
+## Área 1, golpe por golpe (como foi programada)
+Para ajustar, peça pelo número. "T" é o G08 do `BALANCEAMENTO.md`; os tempos de descanso ainda são multiplicados por G07. Onde: `src/capitulo2/chefes.ts`; neblina em `src/capitulo2/nevoa.ts`. Os números de vida, tempo e tiros por segundo estão no `BALANCEAMENTO.md`.
+
+| Nº | Golpe | Números |
+|---|---|---|
+| B101.1 | Véu | cobre 45% da largura no lado do avião por 1,1 s; depois leque de T-4 gotas (mínimo 3); descanso 2,6 s |
+| B101.2 | Garoa | 2 cortinas de 4 gotas com um vão que anda; descanso 3,6 s; chama gotinhas |
+| B101.3 | Redemoinho | 7 pulsos de 2 fiapos girando, um a cada 0,3 s; descanso 4 s |
+| B102.1 | Chicotada | faixa de lado a lado na altura do avião; depois leque de T-3 fiapos (mínimo 3); descanso 2,6 s |
+| B102.2 | Laços | anel de raio 150 em volta do avião, T+5 lugares com vão de 3; descanso 3,2 s |
+| B102.3 | Nevasca de lã | 2×T+2 fiapos caindo; descanso 3,6 s; chama andorinhas de papel |
+| B103.1 | Um de cada vez | 4 arremessos alternados de 2 pedras; descanso 3 s |
+| B103.2 | Peteca | pedrona cruza a tela 3 vezes, quicando, cada vez mais baixo, + leque de T; descanso 3 s |
+| B103.3 | Avalanche dupla | 2 levas de 5 pedronas em coluna com vão + 2 leques de T-3; descanso 3,3 s |
+| B104.1 | Salva de confete | 3 bombas de raio 46, cada uma estoura em 0,6×T confetes; descanso 3,4 s |
+| B104.2 | Hélices a toda | puxa para um lado por 2 s (força 115) + 3 leques de 0,5×T; descanso 3,8 s; chama gotinhas |
+| B104.3 | Canhão do convés | 3 balaços mirados, cada um seguido de roda de 0,6×T; descanso 4,1 s |
+
+Prêmios da área 1 já programados: R101 (B101), P125 (B102), E101 (B103), P101 e as 6 skins (B104).

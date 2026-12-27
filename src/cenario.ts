@@ -6,7 +6,7 @@ import { texturaDoChao, ALTURA_DO_CHAO, type Mundo } from './chao';
 type Camada = { img: Phaser.GameObjects.Image; velocidade: number };
 
 export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas = true, ilha = 0, mundo?: Mundo) {
-  const ceu = cena.add.image(0, 0, ['ceu', 'ceu-tarde', 'ceu-anil', 'ceu-festa', 'ceu-extravio'][ilha]).setOrigin(0).setDepth(-5);
+  const ceu = cena.add.image(0, 0, ['ceu', 'ceu-tarde', 'ceu-anil', 'ceu-festa', 'ceu-extravio', 'ceu-nuvens'][ilha]).setOrigin(0).setDepth(-5);
   const noite = cena.add.image(0, 0, 'ceu-noite').setOrigin(0).setDepth(-4.9).setAlpha(0);
   const ajustar = () => {
     ceu.setDisplaySize(LARGURA, altura());
@@ -20,7 +20,7 @@ export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas 
     : [];
   const escuro = cena.add.rectangle(0, 0, LARGURA, 2000, 0x0d1030).setOrigin(0).setDepth(-3.5).setAlpha(0);
   // chuva no mar e neve: só enfeite, atrás de tudo que é do jogo
-  const clima = mundo === 'mar' || mundo === 'pantano' ? 'chuva' : mundo === 'neve' || mundo === 'cristais' ? 'neve' : null;
+  const clima = mundo === 'mar' || mundo === 'pantano' ? 'chuva' : mundo === 'neve' || mundo === 'cristais' || mundo === 'granizal' ? 'neve' : null;
   const gotas = Array.from({ length: clima ? 46 : 0 }, (_, i) =>
     clima === 'chuva'
       ? cena.add.rectangle((i * 89) % LARGURA, (i * 151) % altura(), 1.5, 13, 0xd5ecf0, 0.45).setAngle(8).setDepth(-1.5)

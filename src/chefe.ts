@@ -42,6 +42,11 @@ export abstract class Chefe {
       .setVisible(false);
   }
 
+  /** Os avisos passam para a frente de algo que cubra o céu (a neblina). */
+  avisosEm(profundidade: number) {
+    this.desenho.setDepth(profundidade);
+  }
+
   /** Só leva tiro depois de entrar na tela. */
   get presente() {
     return this.img.y > 100;

@@ -17,7 +17,7 @@ type G = CanvasRenderingContext2D;
 
 /** Pose usada ao desenhar os quadros dos chefes: olhos (0 abertos, 1 piscando, 2 doendo) e mãos. */
 const pose = { olhos: 0, gesto: 0 };
-const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|rojao|extravio|elite-)/;
+const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|rojao|extravio|zepelim|elite-)/;
 const receitas = new Map<string, { w: number; h: number; desenhar: (g: G) => void }>();
 
 /** Cria, só quando precisa, um quadro de animação: "balao~p" pisca, "~a" dói, "~1" e "~2" mexem as mãos. */
@@ -208,8 +208,8 @@ export function estrela(g: G, x: number, y: number, pontas: number, fora: number
 }
 
 /** Nuvem de fumaça de bolinhas, com o contorno só por fora. */
-export function fofura(g: G, cor: string, bolas: [number, number, number][]) {
-  for (const [largura, tom] of [[3.5, CORES.tinta], [0, cor]] as const) {
+export function fofura(g: G, cor: string, bolas: [number, number, number][], contorno: string = CORES.tinta, grossura = 3.5) {
+  for (const [largura, tom] of [[grossura, contorno], [0, cor]] as const) {
     g.fillStyle = tom;
     g.beginPath();
     for (const [x, y, r] of bolas) {
@@ -905,6 +905,45 @@ function reforcos(cena: Phaser.Scene) {
       g.lineWidth = 3;
       desenhar(g);
     });
+  // o estilingue de bolso e a pedrinha que ele atira
+  icone('estilingue', (g) => {
+    for (const [largura, cor] of [[9, CORES.tinta], [4.5, '#A8652F']] as const) {
+      g.strokeStyle = cor;
+      traco(g, largura, () => {
+        g.moveTo(-10, -13);
+        g.quadraticCurveTo(-9, 2, 0, 4);
+        g.quadraticCurveTo(9, 2, 10, -13);
+        g.moveTo(0, 4);
+        g.lineTo(0, 17);
+      });
+    }
+    g.strokeStyle = CORES.tijolo;
+    traco(g, 2.5, () => {
+      g.moveTo(-10, -13);
+      g.quadraticCurveTo(0, -3, 10, -13);
+    });
+    g.strokeStyle = CORES.tinta;
+    bola(g, 0, -9, 5.5, 5, '#9AA0AC');
+  });
+  textura(cena, 'pedrinha', 22, 22, (g) => {
+    g.lineWidth = 2.5;
+    bola(g, 11, 11, 7.5, 7, '#B7BDC9');
+    elipse(g, 9, 9, 2.2, 1.6, '#FFF6E0', false);
+  });
+  textura(cena, 'torpedo', 28, 58, (g) => {
+    g.translate(14, 29);
+    g.lineWidth = 2.5;
+    for (const lado of [-1, 1])
+      forma(g, '#C9452F', () => {
+        g.moveTo(lado * 5, 8);
+        g.lineTo(lado * 12, 24);
+        g.lineTo(lado * 3, 20);
+        g.closePath();
+      }, 10, lado * 8, 16);
+    bola(g, 0, 0, 9, 24, '#5E7A8A');
+    forma(g, '#FFD85C', () => g.rect(-9, -6, 18, 6), 10, 0, -3);
+    elipse(g, -3, -14, 2.5, 6, 'rgba(255,255,255,.7)', false);
+  });
   // o reforço que cai do céu: paraquedas e, pendurada, a bolha onde vai o ícone
   textura(cena, 'brinde', 60, 92, (g) => {
     g.lineWidth = 2;

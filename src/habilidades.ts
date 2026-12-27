@@ -75,6 +75,10 @@ export const HABILIDADES = {
     nome: 'Espelho mágico', raridade: 'epico', tipo: 'ataque', max: 2, fase: '5-6',
     texto: (n) => (n === 1 ? 'Um reflexo voa do outro lado e atira junto' : 'O reflexo atira em dobro'),
   },
+  estilingue: {
+    nome: 'Estilingue de bolso', raridade: 'raro', tipo: 'area', max: 3, fase: 'c2-1-1',
+    texto: (n) => `${n === 1 ? 'Uma pedra' : `${n} pedras`} a cada 3 s, quicando nas bordas`,
+  },
   escudo: {
     nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
     texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,

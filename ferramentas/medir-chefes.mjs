@@ -19,7 +19,8 @@ const primeira = await nova();
 await abrir(primeira);
 const fases = await primeira.evaluate(async () => {
   const { FASES, rotulo } = await import('/src/fases.ts');
-  return FASES.map((f, i) => ({ i, rotulo: rotulo(f.id), chefe: f.chefe }));
+  // o capítulo 2 repete os números das fases, por isso leva "c2" na frente
+  return FASES.map((f, i) => ({ i, rotulo: (f.id.startsWith('c2-') ? 'c2 ' : '') + rotulo(f.id), chefe: f.chefe }));
 });
 await primeira.close();
 

@@ -1,5 +1,5 @@
 /** Aviões, pilotos e equipamentos: o que cada um faz e como se libera. */
-import { rotulo } from './fases';
+import { ondeVencer } from './fases';
 import { ATALHO_DO_CHEFE } from './config';
 import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
@@ -20,6 +20,7 @@ export const ITENS = [
   { id: 'tinta', nome: 'Tinta forte', texto: 'Tiros 10% mais fortes.', fase: '2-1' },
   { id: 'colete', nome: 'Colete de lona', texto: 'Segura o primeiro golpe da fase.', fase: '2-3' },
   { id: 'lata', nome: 'Lata de reserva', texto: 'Começa com meio especial.', fase: '3-2' },
+  { id: 'lanterna', nome: 'Lanterna de bordo', texto: 'A neblina fica pela metade.', fase: 'c2-1-2' },
 ] as const;
 
 /** Qualquer avião usa qualquer um dos liberados (`fase` vencida libera). `ritmo` é a velocidade com que carrega. */
@@ -35,6 +36,7 @@ export const ESPECIAIS = [
   { id: 'quindao', nome: 'Quindão gigante', texto: 'Rola pela tela esmagando tiros e inimigos.', fase: '4-3', ritmo: 1 },
   { id: 'fogos', nome: 'Fogos de artifício', texto: 'Limpa os tiros e estoura dez rojões.', fase: '4-5', ritmo: 0.9 },
   { id: 'redemoinho', nome: 'Redemoinho postal', texto: 'Engole os tiros por 4 s e fere todos.', fase: '5-4', ritmo: 0.85 },
+  { id: 'torpedo', nome: 'Torpedo gigante', texto: 'Três torpedos que explodem no alvo.', fase: 'c2-1-3', ritmo: 1 },
 ] as const;
 
 export type Especial = (typeof ESPECIAIS)[number]['id'];
@@ -67,6 +69,7 @@ export const PODERES = [
   { id: 'troco', nome: 'Troco do correio', texto: 'Usar o especial protege por 2 s.', fase: '5-1' },
   { id: 'pressa', nome: 'Pressa de entrega', texto: 'Com 1 coração, atira 20% mais rápido.', fase: '5-3' },
   { id: 'isca', nome: 'Isca de carta', texto: 'As cartas caem mais vezes.', fase: '5-5' },
+  { id: 'olhada', nome: 'Segunda olhada', texto: 'Uma vez por fase, troca as 3 cartas.', fase: 'c2-1-4' },
 ] as const;
 
 export type Poder = (typeof PODERES)[number]['id'];
@@ -96,7 +99,7 @@ export const grupo = { naSala: false };
 const PRESENTE = { roupa: 1, poderes: ['tanque', 'ferradura'] as string[], reforcos: ['foguete'] as string[] };
 
 export const aviaoLiberado = (i: number) => !!AVIOES[i] && (ATALHO_DO_CHEFE || !AVIOES[i].fase || concluida(AVIOES[i].fase));
-export const comoLiberarAviao = (i: number) => (AVIOES[i].fase ? `Vença a ${rotulo(AVIOES[i].fase!)}` : '');
+export const comoLiberarAviao = (i: number) => (AVIOES[i].fase ? `Vença a ${ondeVencer(AVIOES[i].fase!)}` : '');
 
 export const pilotoLiberado = (id: Piloto) => ATALHO_DO_CHEFE || totalDeEstrelas() >= PILOTOS.find((p) => p.id === id)!.estrelas;
 export const itemLiberado = (id: Item) => {
@@ -105,7 +108,7 @@ export const itemLiberado = (id: Item) => {
 };
 
 export const comoLiberarPiloto = (id: Piloto) => `Junte ${PILOTOS.find((p) => p.id === id)!.estrelas} estrelas`;
-export const comoLiberarItem = (id: Item) => `Vença a ${rotulo(ITENS.find((i) => i.id === id)!.fase!)}`;
+export const comoLiberarItem = (id: Item) => `Vença a ${ondeVencer(ITENS.find((i) => i.id === id)!.fase!)}`;
 
 /** Aceita qualquer coisa (inclusive o que vem do outro celular) e devolve uma equipe válida. */
 export function validarEquipe(v: unknown): Equipe {

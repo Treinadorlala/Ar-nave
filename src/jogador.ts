@@ -78,6 +78,10 @@ export class Jogador {
   esperaCometa = 2.5;
   /** lâminas que giram em volta (reforço Hélices em órbita) */
   orbitas: Phaser.GameObjects.Image[] = [];
+  /** Segunda olhada: já trocou as cartas nesta fase */
+  olhou = false;
+  /** tempo até a próxima pedra do estilingue */
+  esperaEstilingue = 1;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */

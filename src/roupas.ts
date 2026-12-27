@@ -20,6 +20,7 @@ export const ROUPAS: Roupa[][] = [
     r('Caubói', '3-1', '#B87333', '#2F4668', 'cauboi'),
     r('Dourado', '3-4', '#F2C230', '#FFF0B0', 'coroa'),
     ...novas(r('Junino', '4-5', '#3F6B9A', '#E9A63A', 'palha'), r('Detetive', '5-4', '#8A6A48', '#3A3544', 'cartola'), ['Lendário', '#6E4AA8', '#F2C230']),
+    r('Nevoeiro', 'c2-1-4', '#7E8CA8', '#E9DCC0', 'gorro'), // capítulo 2
   ],
   [
     r('Carteira', '', '#2F7F79', '#E9A63A', 'quepe'),
@@ -29,6 +30,7 @@ export const ROUPAS: Roupa[][] = [
     r('Mágica', '3-1', '#4B3F8F', '#FFD85C', 'mago'),
     r('Meia-noite', '3-4', '#222B4A', '#7FD0E0', 'aviador'),
     ...novas(r('Festeira', '4-5', '#E2569B', '#5FC4B0', 'flores'), r('Alpinista', '5-4', '#D8622F', '#F6F1E4', 'gorro'), ['Lendária', '#1F7A70', '#FFF0B0']),
+    r('Patinadora', 'c2-1-4', '#5FB8D0', '#F6F1E4', 'gorro'), // capítulo 2
   ],
   [
     r('Carteirinha', '', '#7A4FA0', '#F2B93B', 'quepe'),
@@ -38,6 +40,7 @@ export const ROUPAS: Roupa[][] = [
     r('Astronauta', '3-1', '#C9CFD8', '#E8733A', 'astronauta'),
     r('Rainha', '3-4', '#9A2F5C', '#F2C230', 'coroa'),
     ...novas(r('Lanterna', '4-5', '#D8432F', '#FFD85C', 'mago'), r('Mergulhadora', '5-4', '#2F6E8A', '#F2B93B', 'astronauta'), ['Lendária', '#4B2F8A', '#E2709B']),
+    r('Algodão-doce', 'c2-1-4', '#F2A0C4', '#BFE4F0', 'flores'), // capítulo 2
   ],
   [
     r('Carteira', '', '#C98A5A', '#FFF0D0', 'quepe'),
@@ -47,6 +50,7 @@ export const ROUPAS: Roupa[][] = [
     r('Esquiadora', '3-1', '#C3DCE8', '#C9452F', 'gorro'),
     r('Princesa', '3-4', '#E2709B', '#FFD85C', 'coroa'),
     ...novas(r('Quituteira', '4-5', '#B8432F', '#FFF0D0', 'chef'), r('Pescadora', '5-4', '#4F8A8A', '#E9DCC0', 'palha'), ['Lendária', '#A8602A', '#FFF3B0']),
+    r('Maestrina', 'c2-1-4', '#2B2F4E', '#E9B23A', 'cartola'), // capítulo 2
   ],
   [
     r('Carteiro', '', '#6A3E2A', '#E8447A', 'quepe'),
@@ -56,6 +60,7 @@ export const ROUPAS: Roupa[][] = [
     r('Bombeiro', '3-1', '#D8622F', '#2F4668', 'bombeiro'),
     r('Cosmonauta', '3-4', '#E8933A', '#C9CFD8', 'astronauta'),
     ...novas(r('Sanfoneiro', '4-5', '#5E7A3A', '#E9A63A', 'cauboi'), r('Explorador', '5-4', '#A88A52', '#2F4668', 'aviador'), ['Lendário', '#7A2F2F', '#F2C230']),
+    r('Aeronauta', 'c2-1-4', '#3F6B6A', '#D9A441', 'aviador'), // capítulo 2
   ],
   [
     r('Carteiro', '', '#E8A21F', '#7A4A2A', 'quepe'),
@@ -65,6 +70,7 @@ export const ROUPAS: Roupa[][] = [
     r('Gelado', '3-1', '#9AD0E0', '#E2709B', 'flores'),
     r('Ouro', '3-4', '#FFC83A', '#FFF6DC', 'coroa'),
     ...novas(r('Forrozeiro', '4-5', '#2F7F79', '#FFC83A', 'cauboi'), r('Noturno', '5-4', '#3A3060', '#FFC83A', 'mago'), ['Lendário', '#C9452F', '#FFF3B0']),
+    r('Padeiro', 'c2-1-4', '#E9D3A8', '#A8652F', 'chef'), // capítulo 2
   ],
 ];
 

@@ -4,7 +4,7 @@
  */
 import type * as Phaser from 'phaser';
 import { LARGURA } from './config';
-import { elipse, forma, sorteio, textura, traco } from './arte';
+import { elipse, fofura, forma, sorteio, textura, traco } from './arte';
 
 type G = CanvasRenderingContext2D;
 type Acaso = () => number;
@@ -19,7 +19,9 @@ export type Mundo =
   | 'outono' | 'cidade' | 'neve' | 'vulcao' | 'telhados'
   | 'aboboral' | 'porto' | 'retalhos'
   | 'festival' | 'bambuzal' | 'carpas' | 'arraial' | 'fogueiras'
-  | 'sotao' | 'pantano' | 'biblioteca' | 'cristais' | 'engrenagens' | 'abismo' | 'vortice';
+  | 'sotao' | 'pantano' | 'biblioteca' | 'cristais' | 'engrenagens' | 'abismo' | 'vortice'
+  // capítulo 2
+  | 'marnuvens' | 'arcoiris' | 'granizal' | 'aerodromo';
 
 /** Desenha três vezes, para o que passa da borda de baixo continuar em cima. */
 function volta(g: G, y: number, desenhar: (y: number) => void) {
@@ -170,7 +172,76 @@ function lago(g: G, x: number, y: number, rx: number, ry: number, agua: string, 
   g.restore();
 }
 
+/** Um tufo de nuvem visto de cima, com a sombra lilás embaixo. */
+function tufo(g: G, x: number, y: number, r: number, cor: string, sombraDe = 'rgba(70,80,130,.32)') {
+  elipse(g, x + r * 0.3, y + r * 0.75, r * 1.3, r * 0.5, sombraDe, false);
+  // contorno claro: a nuvem é chão, não pode parecer inimigo nem tiro
+  fofura(g, cor, [[x - r * 0.75, y + r * 0.15, r * 0.6], [x, y - r * 0.2, r * 0.82], [x + r * 0.78, y + r * 0.12, r * 0.62], [x, y + r * 0.25, r * 0.7]], '#9FB0D2', 2);
+  elipse(g, x - r * 0.2, y - r * 0.55, r * 0.42, r * 0.18, 'rgba(255,255,255,.65)', false);
+}
+
 const pintores: Record<Mundo, (g: G) => void> = {
+  marnuvens(g) {
+    base(g, '#8FB6D2', ['rgba(250,248,255,.6)', 'rgba(90,120,180,.35)'], 211);
+    espalhar(223, 92, 78, (x, y, t) => {
+      if (t() < 0.22) return;
+      tufo(g, x, y, 22 + t() * 22, ['#F4F2FA', '#E6E4F4', '#FBF6EE'][Math.floor(t() * 3)]);
+    });
+    // uma ou outra casinha sobre a nuvem
+    espalhar(227, 210, 330, (x, y, t) => {
+      if (t() < 0.5) return;
+      tufo(g, x, y, 34, '#FBF7F0');
+      casinha(g, x, y, 0.8, '#E9DCC0', '#C9645A');
+    });
+  },
+
+  arcoiris(g) {
+    base(g, '#A9C4DC', ['rgba(255,240,250,.55)', 'rgba(130,120,190,.3)'], 229);
+    ['#D98A86', '#E3B27C', '#E6D48C', '#A6CC9C', '#94BED6', '#B3A2D2'].forEach((cor, i) => faixa(g, 118 + i * 17, 58, 1, [[18, cor]]));
+    espalhar(233, 100, 96, (x, y, t) => {
+      const meio = 160 + Math.sin((y / H) * VOLTA) * 58;
+      if (Math.abs(x - meio) < 70 && t() < 0.8) return;
+      tufo(g, x, y, 20 + t() * 24, ['#FFF6F4', '#F4ECF8'][Math.floor(t() * 2)]);
+    });
+  },
+
+  granizal(g) {
+    base(g, '#6E88AC', ['rgba(210,235,250,.45)', 'rgba(30,45,90,.35)'], 239);
+    espalhar(241, 96, 90, (x, y, t) => {
+      const sorte = t();
+      if (sorte < 0.3) return tufo(g, x, y, 24 + t() * 18, '#D8E4F2', 'rgba(30,40,80,.35)');
+      if (sorte < 0.55) return pico(g, x, y + 22, 26 + t() * 18, 36 + t() * 26, '#8FAECB', '#F0F8FC');
+      for (let i = 0; i < 4; i++) {
+        const px = x + (t() - 0.5) * 60, py = y + (t() - 0.5) * 50;
+        forma(g, '#CFE4F0', () => g.ellipse(px, py, 5, 5, 0, 0, VOLTA), 6, px, py);
+      }
+    });
+  },
+
+  aerodromo(g) {
+    base(g, '#B89AB8', ['rgba(255,214,170,.55)', 'rgba(70,55,120,.35)'], 251);
+    espalhar(257, 98, 86, (x, y, t) => {
+      if (t() < 0.3) return;
+      tufo(g, x, y, 22 + t() * 22, ['#FBE6D8', '#F2D6E2', '#FFF0E0'][Math.floor(t() * 3)]);
+    });
+    // cais de madeira presos nas nuvens, com um balãozinho amarrado
+    espalhar(263, 190, 250, (x, y, t) => {
+      const vira = t() < 0.5 ? -1 : 1;
+      elipse(g, x + 8, y + 26, 46, 9, 'rgba(70,55,120,.3)', false);
+      forma(g, '#A87452', () => g.rect(x - 40, y, 80, 16), 40, x, y + 8);
+      traco(g, 1.5, () => {
+        for (let k = -28; k < 40; k += 13) {
+          g.moveTo(x + k, y);
+          g.lineTo(x + k, y + 16);
+        }
+        g.moveTo(x + vira * 34, y);
+        g.lineTo(x + vira * 48, y - 34);
+      });
+      forma(g, ['#C9645A', '#5E9CA8', '#D9A84E'][Math.floor(t() * 3)], () => g.ellipse(x + vira * 48, y - 48, 14, 17, 0, 0, VOLTA), 16, x + vira * 48, y - 48);
+    });
+  },
+
+
   festival(g) {
     base(g, '#3A2A4E', ['rgba(150,80,130,.35)', 'rgba(15,10,35,.45)'], 131);
     faixa(g, 200, 40, 1, [[64, '#2A1F38'], [52, '#8A6A62']]);

@@ -9,7 +9,8 @@ import { opcoes } from '../opcoes';
 import { transicao, fixarAltura } from '../tela';
 import { mostrarEscolha } from '../escolha';
 import { AVIOES } from '../jogador';
-import { FASES } from '../fases';
+import { FASES, capituloDe } from '../fases';
+import { criarCapitulo2 } from '../capitulo2/arte';
 import { guardarResultado } from '../progresso';
 import { liberacoes, novidadeDesde } from '../equipe';
 import { sessao } from '../rede/sessao';
@@ -53,6 +54,7 @@ export class Convidado extends Phaser.Scene {
     this.altura = enquadrar(this);
     Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false, postado: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
+    if (capituloDe(fase.ilha) === 2) criarCapitulo2(this);
     this.cenario = criarCenario(this, () => this.altura, true, fase.ilha, fase.mundo);
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
     this.events.on('anoiteceu', () => astro.setTexture('lua'));
@@ -132,10 +134,16 @@ export class Convidado extends Phaser.Scene {
     this.dedo = null;
     this.enviar();
     const antes = new Set(this.children.list);
+    const trocar = m.trocar
+      ? () => {
+          this.escolha = null;
+          sessao.enviar({ t: 'trocar' });
+        }
+      : undefined;
     mostrarEscolha(this, this.altura, m.ofertas, (id) => {
       this.escolha = null;
       sessao.enviar({ t: 'escolha', id });
-    }, `${AVIOES[sessao.avioes[this.inicio.lugar]].nome}, escolha`, AVIOES[sessao.avioes[this.inicio.lugar]].cor);
+    }, `${AVIOES[sessao.avioes[this.inicio.lugar]].nome}, escolha`, AVIOES[sessao.avioes[this.inicio.lugar]].cor, trocar);
     const cartas = this.children.list.filter((o) => !antes.has(o));
     this.escolha = () => cartas.forEach((o) => o.destroy());
   }

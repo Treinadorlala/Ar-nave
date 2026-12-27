@@ -90,6 +90,24 @@ export function criarEquipe(cena: Phaser.Scene) {
   });
   // especiais
   const disco = (g: G, cor: string) => bola(g, 0, 0, 20, 20, cor);
+  icone(cena, 'item-lanterna', (g) => {
+    traco(g, 3, () => g.arc(0, -13, 7, Math.PI, TAU));
+    forma(g, '#3A3544', () => g.roundRect(-11, -13, 22, 6, 2), 12, 0, -10);
+    elipse(g, 0, 3, 17, 15, 'rgba(255,216,92,.35)', false);
+    bola(g, 0, 3, 9, 11, '#FFD85C');
+    traco(g, 2, () => {
+      g.moveTo(0, -7);
+      g.lineTo(0, 13);
+    });
+    forma(g, '#3A3544', () => g.roundRect(-11, 13, 22, 6, 2), 12, 0, 16);
+  });
+  icone(cena, 'especial-torpedo', (g) => {
+    for (const [x, y, e] of [[-13, 5, 0.65], [13, 5, 0.65], [0, -1, 1]]) {
+      forma(g, '#C9452F', () => caminho(g, [x - 8 * e, y + 17 * e, x, y + 5 * e, x + 8 * e, y + 17 * e]), 9, x, y + 12 * e);
+      bola(g, x, y, 6 * e, 17 * e, '#5E7A8A');
+      elipse(g, x, y - 2 * e, 5 * e, 2.5 * e, '#FFD85C', false);
+    }
+  });
   icone(cena, 'especial-carimbaco', (g) => {
     disco(g, '#FFD85C');
     forma(g, '#B8432F', () => caminho(g, [0, -15, 4, -5, 14, -5, 6, 2, 9, 13, 0, 7, -9, 13, -6, 2, -14, -5, -4, -5]), 14, 0, 0);

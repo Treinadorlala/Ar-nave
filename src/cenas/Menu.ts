@@ -12,8 +12,8 @@ import { animarAviao } from '../animacoes';
 import { AVIOES } from '../jogador';
 import { meuAviao, minhaEquipe } from '../equipe';
 import { mostrarAvioes } from '../seletor';
-import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
-import { FASES, ILHAS, fimDe } from '../fases';
+import { concluida, jaViu, marcarVista, totalDeEstrelas, capituloAberto } from '../progresso';
+import { FASES, ILHAS, fimDe, capituloDe } from '../fases';
 import { sessao } from '../rede/sessao';
 import { baixarSave, carregarSave } from '../save';
 import { instalar } from '../instalar';
@@ -56,7 +56,7 @@ export class Menu extends Phaser.Scene {
     this.add.rectangle(meio, 34 + topo, 370, 44, 0x2b1d17, 0.8).setStrokeStyle(2, 0xc9a46a);
     const voando = meuAviao();
     escrever(this, 108, 34 + topo, `${AVIOES[voando].ela ? 'Carteira' : 'Carteiro'} ${AVIOES[voando].nome}`, 16, 'Rye', CORES.creme);
-    escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
+    escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.filter((f) => capituloAberto(capituloDe(f.ilha))).length * 3}`, 18, 'Quicksand', '#FFD85C');
 
     claro(meio, altura * 0.155, 'ArCrafit', 62, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
     const recuperados = ILHAS.filter((_, i) => concluida(fimDe(i))).length;

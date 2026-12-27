@@ -8,7 +8,8 @@ import { HABILIDADES, RARIDADES, type Id, type Oferta } from './habilidades';
 const L = 122;
 const A = 244;
 
-export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Oferta[], aoEscolher: (id: Id) => void, titulo = 'Escolha um reforço', cor = 0xb8432f) {
+/** `aoTrocar`: mostra o botão que pede outras três cartas (poder Segunda olhada). */
+export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Oferta[], aoEscolher: (id: Id) => void, titulo = 'Escolha um reforço', cor = 0xb8432f, aoTrocar?: () => void) {
   const meio = altura / 2;
   const pecas: Phaser.GameObjects.GameObject[] = [];
   const guardar = <T extends Phaser.GameObjects.GameObject & { setDepth(d: number): T }>(o: T, d = 21) => {
@@ -22,12 +23,15 @@ export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Ofer
 
   let pronto = false;
   let fechado = false;
-  const escolher = (id: Id) => {
-    if (!pronto || fechado) return;
+  const fechar = () => {
     fechado = true;
     som.carta();
     cena.input.keyboard!.off('keydown', tecla);
     for (const p of pecas) p.destroy();
+  };
+  const escolher = (id: Id) => {
+    if (!pronto || fechado) return;
+    fechar();
     aoEscolher(id);
   };
   const tecla = (e: KeyboardEvent) => {
@@ -73,6 +77,17 @@ export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Ofer
     fundo.on('pointerout', () => (apertado = false));
     fundo.on('pointerup', () => apertado && escolher(id));
   });
+
+  if (aoTrocar) {
+    const y = meio + A / 2 + 46;
+    const botaoTrocar = guardar(cena.add.rectangle(LARGURA / 2, y, 220, 44, 0xfff6e0).setStrokeStyle(4, 0x2b1d17));
+    guardar(escrever(cena, LARGURA / 2, y, 'Trocar as cartas', 17, 'Rye', CORES.tinta), 22);
+    botaoTrocar.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      if (!pronto || fechado) return;
+      fechar();
+      aoTrocar();
+    });
+  }
 
   // um instante para ninguém escolher sem ler
   cena.time.delayedCall(500, () => (pronto = true));

@@ -15,6 +15,8 @@ export const PONTOS: P[][] = [
   [[116, 502], [290, 438], [122, 372], [290, 310], [120, 244], [262, 192]],
   [[116, 502], [292, 426], [114, 350], [292, 272], [164, 182]],
   [[110, 510], [292, 458], [126, 390], [292, 330], [110, 270], [288, 212], [168, 150]],
+  // capítulo 2
+  [[112, 480], [290, 388], [112, 288], [226, 172]],
 ];
 
 /** Contorno irregular em volta de um centro, sempre igual para a mesma semente. */
@@ -97,7 +99,7 @@ function patamar(g: G, pontos: P[], fundo: number, grama: string, manchas: strin
 }
 
 /** Caminho de pedrinhas passando pelos marcos. */
-function caminho(g: G, pontos: P[]) {
+export function caminho(g: G, pontos: P[]) {
   const trecho = () => {
     g.moveTo(...pontos[0]);
     for (let i = 1; i < pontos.length; i++) {

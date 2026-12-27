@@ -8,16 +8,20 @@ import { textura } from '../arte';
 import { animarAviao } from '../animacoes';
 import { som } from '../som';
 import { transicao, calmo } from '../tela';
-import { FASES, ILHAS, fimDaIlha, fimDe, rotulo } from '../fases';
+import { FASES, AREAS_POR_CAPITULO, capituloDe, infoDaIlha, temFases, fimDaIlha, fimDe, rotulo } from '../fases';
+import { criarCapitulo2 } from '../capitulo2/arte';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO } from '../historia';
 import { sessao } from '../rede/sessao';
-import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { objetivos, concluida, capituloAberto, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
 import { texturaDaRoupa } from '../roupas';
 import { mostrarAvioes } from '../seletor';
 
-const CORES_DAS_AREAS = [0x5f8a4a, 0xc08a2e, 0x55689a, 0x8a4a86, 0x3f4a6a];
+const CORES_DAS_AREAS = [
+  [0x5f8a4a, 0xc08a2e, 0x55689a, 0x8a4a86, 0x3f4a6a],
+  [0x4a8fb8, 0x6a6ab0, 0x3f8a84, 0xa05a7a, 0x56507a], // capítulo 2
+];
 
 /** Estrelas dos marcos e o aviãozinho de papel. */
 function pecasDoMapa(cena: Phaser.Scene) {
@@ -51,7 +55,7 @@ function pecasDoMapa(cena: Phaser.Scene) {
 }
 
 /** A ilha aparece quando o maço da anterior foi recuperado. */
-const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(fimDe(ilha - 1))));
+const ilhaAberta = (ilha: number) => ilha === 0 || (temFases(ilha) && (ATALHO_DO_CHEFE || concluida(fimDe(ilha - 1))));
 
 export class Mapa extends Phaser.Scene {
   private altura = 0;
@@ -69,6 +73,7 @@ export class Mapa extends Phaser.Scene {
   create() {
     criarTexturas(this);
     pecasDoMapa(this);
+    if (capituloDe(this.ilha) === 2) criarCapitulo2(this);
     som.musica('passeio');
     som.abaixar(false);
     this.cartazAberto = false;
@@ -88,7 +93,7 @@ export class Mapa extends Phaser.Scene {
       escrever(this, x, y, texto, tamanho, fonte, CORES.creme).setStroke(CORES.tinta, 6);
 
     // desenho da ilha entre o seletor de áreas e a barra de baixo; ela flutua com tudo que tem em cima
-    const cima = 156 + topo;
+    const cima = 158 + topo;
     const baixo = altura - 92 - base;
     const escala = Math.min(1, (baixo - cima) / (MAPA.altura - 30));
     const centroY = (cima + baixo) / 2;
@@ -110,7 +115,7 @@ export class Mapa extends Phaser.Scene {
       // no desenho do mapa só aparece o chefão do maço; os outros ficam no cartaz
       const chefao = fimDaIlha(i);
       if (chefao) {
-        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32, 0.3, 0.26][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
+        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32, 0.3, 0.26, 0.28][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       const marco = this.marco(x, y, rotulo(fase.id), {
@@ -152,10 +157,13 @@ export class Mapa extends Phaser.Scene {
       if (!concluida(fimDe(i)) || jaViu(vista)) continue;
       mostrarHistoria(this, altura, macos[i], () => {
         marcarVista(vista);
-        if (i + 1 < ILHAS.length) transicao(() => this.scene.restart({ ilha: i + 1 }));
+        // depois da última entrega, o mapa sobe para o capítulo 2
+        if (temFases(i + 1)) transicao(() => this.scene.restart({ ilha: i + 1 }));
       });
       break;
     }
+    if (capituloDe(this.ilha) === 2 && !jaViu('capitulo2') && capituloAberto(2))
+      mostrarHistoria(this, altura, CARTA_SEM_ENDERECO, () => marcarVista('capitulo2'));
   }
 
   /** O marco de uma fase: medalha com o número e as estrelas em arco embaixo. */
@@ -190,38 +198,78 @@ export class Mapa extends Phaser.Scene {
     });
   }
 
-  /** Faixa com o nome e, abaixo, os selos das áreas, ligados pela rota do correio. */
+  /** Faixa com o nome, a escolha do capítulo e os selos das áreas dele, ligados pela rota do correio. */
   private titulo(topo: number, claro: (x: number, y: number, texto: string, tamanho: number, fonte?: string) => Phaser.GameObjects.Text) {
     const meio = LARGURA / 2;
-    fita(this, 36 + topo, ILHAS[this.ilha].nome);
-    claro(meio, 74 + topo, ILHAS[this.ilha].capitulo, 13);
-    const y = 108 + topo;
+    fita(this, 32 + topo, infoDaIlha(this.ilha).nome);
+    const capitulo = capituloDe(this.ilha);
+    this.capitulos(70 + topo, capitulo);
+
+    const y = 110 + topo;
     const rota = this.add.graphics().fillStyle(0xf2e3c2, 0.8);
     for (let x = meio - 140; x <= meio + 140; x += 11) rota.fillCircle(x, y, 2);
     const modo = modoEscolhido();
-    ILHAS.forEach((_, i) => {
-      const x = meio + (i - (ILHAS.length - 1) / 2) * 70;
+    const primeira = (capitulo - 1) * AREAS_POR_CAPITULO;
+    for (let n = 0; n < AREAS_POR_CAPITULO; n++) {
+      const i = primeira + n;
+      const x = meio + (n - (AREAS_POR_CAPITULO - 1) / 2) * 70;
       const aberta = ilhaAberta(i);
       const aqui = i === this.ilha;
-      const raio = aqui ? 24 : 19;
-      const selo = this.add.circle(0, 0, raio, aberta ? CORES_DAS_AREAS[i] : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
+      const raio = aqui ? 23 : 19;
+      const selo = this.add.circle(0, 0, raio, aberta ? CORES_DAS_AREAS[capitulo - 1][n] : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
       const pecas: Phaser.GameObjects.GameObject[] = [selo, this.add.circle(0, 0, raio - 5).setStrokeStyle(1.5, 0xf2e3c2, 0.8)];
       if (aqui) pecas.unshift(this.add.circle(0, 0, raio + 5, 0xffd85c).setStrokeStyle(3, 0x2b1d17));
       pecas.push(
-        aberta ? escrever(this, 0, 0, String(i + 1), aqui ? 22 : 17, 'Rye', CORES.nuvem).setStroke(CORES.tinta, 4) : this.add.image(0, 0, 'cadeado').setScale(0.65 / RESOLUCAO),
+        aberta ? escrever(this, 0, 0, String(n + 1), aqui ? 21 : 17, 'Rye', CORES.nuvem).setStroke(CORES.tinta, 4) : this.add.image(0, 0, 'cadeado').setScale(0.65 / RESOLUCAO),
       );
       const bolha = this.add.container(x, y, pecas);
       if (aqui) this.tweens.add({ targets: bolha, y: y - 4, duration: 850, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       if (aberta) {
         const fases = FASES.filter((f) => f.ilha === i);
         const ganhas = fases.reduce((soma, f) => soma + contarEstrelas(resultado(modo, f.id).estrelas), 0);
-        claro(x, y + 34, `★ ${ganhas}/${fases.length * 3}`, 11).setColor('#FFD85C');
-      }
+        claro(x, y + 33, `★ ${ganhas}/${fases.length * 3}`, 11).setColor('#FFD85C');
+      } else if (!temFases(i)) claro(x, y + 33, 'em breve', 10);
       selo.setInteractive(new Phaser.Geom.Circle(raio, raio, 30), Phaser.Geom.Circle.Contains).on('pointerup', () => {
         if (!aberta || aqui || this.cartazAberto) return;
         som.clique();
         transicao(() => this.scene.restart({ ilha: i }));
       });
+    }
+  }
+
+  /** Capítulo 1 ou 2. O segundo fica trancado até vencer o último chefe do primeiro. */
+  private capitulos(y: number, atual: number) {
+    const meio = LARGURA / 2;
+    [1, 2].forEach((c) => {
+      const x = meio + (c - 1.5) * 144;
+      const aberto = capituloAberto(c);
+      const aqui = c === atual;
+      const fundo = this.add.rectangle(x, y, 136, 30, aqui ? 0xffd85c : aberto ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 4 : 3, 0x2b1d17);
+      escrever(this, x + (aberto ? 0 : 9), y, `Capítulo ${c}`, 14, 'Rye');
+      if (!aberto) this.add.image(x - 50, y, 'cadeado').setScale(0.5 / RESOLUCAO);
+      fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (aqui || this.cartazAberto) return;
+        som.clique();
+        if (!aberto) return this.avisar('Vença o Conde Extravio para abrir o capítulo 2');
+        // volta para onde a aventura está; se ela estiver no outro capítulo, para o começo (ou o fim) deste
+        const daVez = FASES[faseAtual()].ilha;
+        const ilha = capituloDe(daVez) === c ? daVez : c === 2 ? AREAS_POR_CAPITULO : AREAS_POR_CAPITULO - 1;
+        transicao(() => this.scene.restart({ ilha }));
+      });
+    });
+  }
+
+  /** Recado curto no meio do mapa, que some sozinho. */
+  private avisar(texto: string) {
+    const x = LARGURA / 2;
+    const fundo = this.add.rectangle(x, this.altura / 2, 330, 62, 0xfff6e0).setStrokeStyle(5, 0x2b1d17).setDepth(15);
+    const recado = escrever(this, x, this.altura / 2, texto, 15, 'Rye').setWordWrapWidth(310).setDepth(16);
+    this.tweens.add({
+      targets: [fundo, recado], alpha: 0, delay: 1500, duration: 300,
+      onComplete: () => {
+        fundo.destroy();
+        recado.destroy();
+      },
     });
   }
 
@@ -291,6 +339,20 @@ export class Mapa extends Phaser.Scene {
       }
       return;
     }
+    if (this.ilha === 5) {
+      // balões subindo e descendo e tufos de nuvem passando
+      for (const [p, tamanho, atraso] of [[[356, 120], 0.55, 0], [[46, 230], 0.45, 600]] as const) {
+        const b = imagem([...p], 'brinde', tamanho);
+        this.tweens.add({ targets: b, y: b.y - 26 * escala, duration: 1900, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      }
+      for (let i = 0; i < 3; i++) {
+        const tufo = imagem([-20, 210 + i * 130], 'nuvem', 0.7).setAlpha(0.85);
+        this.tweens.add({ targets: tufo, x: onde([430, 0])[0], duration: 9000 + i * 2200, delay: i * 1700, repeat: -1 });
+      }
+      const gota = imagem([320, 300], 'nuvenzinha-c2', 0.42);
+      this.tweens.add({ targets: gota, x: gota.x - 40 * escala, y: gota.y - 14 * escala, duration: 2100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      return;
+    }
     if (this.ilha === 4) {
       // traças rondando e cartas sendo puxadas para o alto
       for (const [p, atraso] of [[[70, 300], 0], [[330, 390], 800]] as const) {
@@ -345,7 +407,7 @@ export class Mapa extends Phaser.Scene {
     por(this.add.rectangle(x, meio, 344, 640, 0xfff6e0).setStrokeStyle(6, 0x2b1d17), 21);
     por(this.add.rectangle(x, meio, 324, 620).setStrokeStyle(2, 0xb8432f), 21);
     por(this.add.circle(x, meio - 238, 62, fase.chefe ? 0x6e6a86 : 0x77a8ae).setStrokeStyle(5, 0x2b1d17));
-    por(this.add.image(x, meio - 238, fase.retrato).setScale((fase.chefe === 'maestro' ? 0.42 : fase.chefe ? 0.5 : 1.05) / RESOLUCAO));
+    por(this.add.image(x, meio - 238, fase.retrato).setScale((fase.chefe === 'maestro' ? 0.42 : fase.chefe === 'granizo' || fase.chefe === 'zepelim' ? 0.4 : fase.chefe ? 0.5 : 1.05) / RESOLUCAO));
     if (fase.chefe) por(escrever(this, 88, meio - 284, 'Alerta!', 24, 'Rye', '#B8432F').setAngle(-14), 23);
     por(this.add.rectangle(x, meio - 156, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));
     por(escrever(this, x, meio - 156, `${rotulo(fase.id)} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);

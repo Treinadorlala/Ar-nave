@@ -1,6 +1,6 @@
 # Capítulo 2 (planejamento)
 
-**Estado: aprovado pelo dono (2026-12-27). Nada foi programado: começa depois que ele aprovar o equilíbrio do capítulo 1.**
+**Estado: aprovado pelo dono (2026-12-27). Ondas C2.0 (escolha de capítulo) e C2.1 (Área 1) programadas a pedido dele, sem esperar o fim do equilíbrio do capítulo 1; aguardando teste.**
 
 Este arquivo não tem surpresas: só a estrutura e os números. Nomes, golpes, inimigos e mecânicas estão em `CAPITULO-2-SEGREDOS.md`. Quem quiser jogar sem saber o que vem, não abre aquele.
 
@@ -93,7 +93,7 @@ Armas e habilidades novas, a pedido do dono: laser, torpedo, rajada de eletricid
 - Com 8 reforços a mais, fica mais difícil sair a carta que se quer. Conferir no teste.
 
 ## Ondas de construção
-Começa só depois que o dono aprovar o equilíbrio do capítulo 1. Uma onda por vez, com teste dele.
+Uma onda por vez, com teste do dono. C2.0 e C2.1 estão programadas; a C2.2 só começa depois do teste delas.
 
 | Onda | Entrega | Teste do dono |
 |---|---|---|

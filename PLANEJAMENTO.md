@@ -2,7 +2,7 @@
 
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
-- Capítulo 2: proposto em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`), aprovado pelo dono. Começa depois que o equilíbrio do capítulo 1 for aprovado. Nada programado. Herda o Hangar, os mapas e as animações novas (publicados em 2026-12-27).
+- Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Ondas C2.0 (escolha de capítulo no mapa) e C2.1 (Área 1, 4 caminhos e prêmios) programadas em 2026-12-27; aguardando teste do dono, que também vale para o equilíbrio. Código em `src/capitulo2/`. Coop no capítulo 2 ainda não testado.
 - Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
@@ -418,3 +418,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: pedido do dono depois de testar a área 2: chefes +15% no normal e +10% no difícil; inimigos comuns ganham mais vida por reforço; especial carrega mais devagar (100 de dano, e reforço repetido vale +5%).
 - 2026-12-27: o dono testou a área 3 e aprovou o normal e o difícil; pediu mais 10% de vida em todos os chefes desses dois modos, e no fácil a vida crescente dos inimigos comuns (sem fúria). Número do fácil (8% por reforço, até 150%) escolhido pelo Claude. Em seguida pediu os 10% de vida dos chefes também no fácil.
 - 2026-12-27: pedido do dono: Hangar e mapa das áreas redesenhados, com um jeito de se mexer para cada avião (palco, movimentos e efeitos propostos pelo Claude; publicado a pedido do dono). No mapa e nos textos, "Capítulo 1 a 5" virou "Área 1 a 5", para não confundir com o capítulo 2 planejado.
+- 2026-12-27: capítulo 2 começado a pedido do dono (ondas C2.0 e C2.1): escolha de capítulo no mapa, Área 1 com 4 caminhos, neblina, 3 inimigos com cara nova, 4 chefes e os prêmios. Conferido no navegador: as 4 fases jogadas até o fim, o progresso salvo e os tiros por segundo de cada chefe na média a até 15% do gêmeo.

@@ -36,12 +36,13 @@ export class Inimigo {
   private piscar = 0;
   private giro = 0;
 
-  constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1) {
+  /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
+  constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
     this.baseX = 70 + Math.random() * (LARGURA - 140);
     // cada onda vem um pouco mais resistente, e a couraça acompanha a força do avião
     this.vida = this.vidaCheia = Math.round(INIMIGOS[tipo].vida * perfil.vidaInimigo * (1 + onda * 0.18) * couraca);
     this.recarga = this.recargaCheia() + Math.random();
-    this.img = cena.add.image(this.baseX, -50, tipo).setScale(1 / RESOLUCAO).setDepth(1);
+    this.img = cena.add.image(this.baseX, -50, tipo + pele).setScale(1 / RESOLUCAO).setDepth(1);
     this.exclamacao = cena.add
       .text(0, 0, '!', { fontFamily: 'Rye', fontSize: '30px', color: CORES.perigo, stroke: CORES.tinta, strokeThickness: 4 })
       .setResolution(RESOLUCAO)
@@ -110,7 +111,7 @@ export class Inimigo {
     const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
     if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo' || this.tipo === 'traca') {
       const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
-      img.setTexture(bate ? `${this.tipo}2` : this.tipo);
+      img.setTexture((bate ? `${this.tipo}2` : this.tipo) + this.pele);
     }
     if (this.tipo === 'catavento') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
     if (avisando && !this.exclamacao.visible) som.aviso();

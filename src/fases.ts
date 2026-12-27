@@ -15,6 +15,15 @@ export const ILHAS = [
   { nome: 'Ilha do Extravio', capitulo: 'Área 5 · Devolvido ao remetente' },
 ];
 
+/** Capítulo 2: as áreas de 5 em diante. As que ainda não têm fase aparecem fechadas no mapa. */
+export const ILHAS_2 = [{ nome: 'Mar de Nuvens', capitulo: 'Área 1 · A carta sem endereço' }];
+
+export const AREAS_POR_CAPITULO = 5;
+export const capituloDe = (ilha: number) => (ilha < AREAS_POR_CAPITULO ? 1 : 2);
+/** A posição da área dentro do capítulo dela (0 a 4). */
+export const areaDe = (ilha: number) => ilha % AREAS_POR_CAPITULO;
+export const infoDaIlha = (ilha: number) => (capituloDe(ilha) === 1 ? ILHAS[ilha] : ILHAS_2[ilha - AREAS_POR_CAPITULO]);
+
 export type Fase = {
   id: string;
   ilha: number;
@@ -24,7 +33,8 @@ export type Fase = {
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
-    | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio' | null;
+    | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -295,6 +305,22 @@ export const FASES: Fase[] = [
   },
 ];
 
+/**
+ * Cada fase do capítulo 2 é "gêmea" da fase na mesma posição do capítulo 1: mesmas ondas e o mesmo
+ * tipo de chefe, com os inimigos comuns 2 níveis de força acima.
+ */
+function gemea(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  return { ...f, ilha: f.ilha + AREAS_POR_CAPITULO, forca: f.forca + 2, ...nova };
+}
+
+FASES.push(
+  gemea('1-1', { id: 'c2-1-1', mundo: 'marnuvens', nome: 'Acima das nuvens', chamada: 'Dona Neblina escondeu o caminho para cima.', retrato: 'elite-neblina', chefe: 'neblina' }),
+  gemea('1-2', { id: 'c2-1-2', mundo: 'arcoiris', nome: 'Ponte do arco-íris', chamada: 'O Senhor Cachecol quer agasalhar a carta e não devolver.', retrato: 'elite-cachecol', chefe: 'cachecol' }),
+  gemea('1-3', { id: 'c2-1-3', mundo: 'granizal', nome: 'Chuva de pedra', chamada: 'Os Irmãos Granizo jogam peteca com o correio.', retrato: 'elite-granizo', chefe: 'granizo' }),
+  gemea('1-4', { id: 'c2-1-4', mundo: 'aerodromo', nome: 'Porto dos balões', chamada: 'Sem bilhete ninguém sobe, avisa o Comandante Zepelim.', retrato: 'zepelim', chefe: 'zepelim' }),
+);
+
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */
 export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop()!.id;
 
@@ -304,8 +330,13 @@ export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop(
  */
 export const rotulo = (id: string) => {
   const fase = FASES.find((f) => f.id === id)!;
-  return `${fase.ilha + 1}-${FASES.filter((f) => f.ilha === fase.ilha).indexOf(fase) + 1}`;
+  return `${areaDe(fase.ilha) + 1}-${FASES.filter((f) => f.ilha === fase.ilha).indexOf(fase) + 1}`;
 };
+
+/** Para as dicas de desbloqueio, onde o número sozinho confundiria os dois capítulos. */
+export const ondeVencer = (id: string) => `${rotulo(id)}${capituloDe(FASES.find((f) => f.id === id)!.ilha) > 1 ? ' do capítulo 2' : ''}`;
+
+export const temFases = (ilha: number) => FASES.some((f) => f.ilha === ilha);
 
 /** Última fase da ilha: é onde fica o maço de cartas. */
 export const fimDaIlha = (indice: number) => FASES[indice + 1]?.ilha !== FASES[indice].ilha;

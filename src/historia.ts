@@ -83,6 +83,15 @@ export const ULTIMA_ENTREGA: Pagina[] = [
   },
 ];
 
+/** Abre o capítulo 2. */
+export const CARTA_SEM_ENDERECO: Pagina[] = [
+  {
+    titulo: 'Uma carta sem endereço',
+    texto: 'No último maço, um envelope diz só: "para quem mora depois das nuvens". Hora de subir!',
+    figuras: [['pipoca-grande', -40, 30, 0.6], ['carta', 80, -45, 1.8, 0.25]],
+  },
+];
+
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;

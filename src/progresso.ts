@@ -1,6 +1,6 @@
 /** Estrelas, pontos e história vistos, guardados no próprio aparelho. */
 import { MODOS, ATALHO_DO_CHEFE, type Modo } from './config';
-import { FASES } from './fases';
+import { FASES, fimDe } from './fases';
 
 const CHAVE = 'pipoca.progresso';
 
@@ -59,6 +59,9 @@ const todasAsEstrelas = (fase: string) =>
   (Object.keys(MODOS) as Modo[]).reduce((bits, modo) => bits | resultado(modo, fase).estrelas, 0);
 
 export const concluida = (fase: string) => (todasAsEstrelas(fase) & 1) === 1;
+
+/** O capítulo 2 abre ao vencer o último chefe do primeiro. */
+export const capituloAberto = (capitulo: number) => capitulo === 1 || ATALHO_DO_CHEFE || concluida(fimDe(4));
 
 export const liberada = (indice: number) => ATALHO_DO_CHEFE || indice === 0 || concluida(FASES[indice - 1].id) || concluida(FASES[indice].id);
 
