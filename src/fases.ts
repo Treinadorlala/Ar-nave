@@ -53,6 +53,7 @@ export const FASES: Fase[] = [
     ondas: [
       { intervalo: 2.1, fila: [g, n, c, g, n, c, g, n, c] },
       { intervalo: 2, fila: [g, c, g, n, c, g, c, g, n, c, g, c] },
+      { intervalo: 1.9, fila: [g, g, n, c, c, g, n, g, c, c] },
     ],
   },
   {
@@ -62,6 +63,8 @@ export const FASES: Fase[] = [
       { intervalo: 2, fila: [n, c, n, c, g, n, c, n, c, g] },
       { intervalo: 1.9, fila: [c, g, c, n, g, c, n, c, g, c] },
       { intervalo: 1.9, fila: [g, n, c, g, n, c, g, n, c, g, n, c] },
+      { intervalo: 1.8, fila: [c, g, n, c, g, c, n, g, c, g] },
+      { intervalo: 1.8, fila: [g, g, c, n, c, g, g, n, c, c, g, c] },
     ],
   },
   {
@@ -70,6 +73,7 @@ export const FASES: Fase[] = [
     ondas: [
       { intervalo: 1.3, fila: [a, a, a, n, a, a, a, n, a, a] },
       { intervalo: 1.3, fila: [a, a, c, a, a, a, c, a, a, n, a, a] },
+      { intervalo: 1.3, fila: [a, c, a, a, n, a, c, a, a, a, n, a] },
     ],
   },
   {
@@ -96,6 +100,7 @@ export const FASES: Fase[] = [
       { intervalo: 1.7, fila: [c, c, a, c, v, a, c, c, g] },
       { intervalo: 1.6, fila: [c, g, a, a, c, v, c, a, g, c] },
       { intervalo: 1.5, fila: [v, c, c, a, a, g, c, v, c, c] },
+      { intervalo: 1.5, fila: [g, c, a, v, c, c, a, g, v, c, c] },
     ],
   },
   {
@@ -105,6 +110,8 @@ export const FASES: Fase[] = [
       { intervalo: 1.8, fila: [a, a, c, a, a, g, a, a, c, n] },
       { intervalo: 1.7, fila: [v, c, a, a, v, g, c, a, a, c] },
       { intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] },
+      { intervalo: 1.6, fila: [a, a, v, c, g, a, a, v, n, a] },
+      { intervalo: 1.5, fila: [v, g, a, a, c, v, a, a, g, c, a] },
     ],
   },
   {
@@ -113,6 +120,7 @@ export const FASES: Fase[] = [
     ondas: [
       { intervalo: 1.7, fila: [s, s, n, s, s, c, s, s, n] },
       { intervalo: 1.6, fila: [s, c, s, a, a, s, c, s, a, a, s] },
+      { intervalo: 1.6, fila: [s, a, a, s, c, s, s, n, a, a, s] },
     ],
   },
   {
@@ -121,6 +129,7 @@ export const FASES: Fase[] = [
     ondas: [
       { intervalo: 2, fila: [k, s, k, n, s, k, s, k] },
       { intervalo: 1.8, fila: [k, a, a, s, k, c, k, s, a, a, k] },
+      { intervalo: 1.7, fila: [k, k, s, a, a, k, s, c, k, s] },
     ],
   },
   {
@@ -130,6 +139,7 @@ export const FASES: Fase[] = [
       { intervalo: 1.7, fila: [s, a, a, g, s, k, a, a, c] },
       { intervalo: 1.6, fila: [k, v, s, s, a, a, k, g, c, s] },
       { intervalo: 1.5, fila: [v, k, s, a, a, k, g, s, c, v, k] },
+      { intervalo: 1.5, fila: [k, s, v, a, a, g, s, k, c, s, a, a] },
     ],
   },
   {
@@ -148,6 +158,7 @@ export const FASES: Fase[] = [
       { intervalo: 1.6, fila: [k, s, s, c, c, k, a, a, s] },
       { intervalo: 1.5, fila: [v, s, k, g, s, a, a, k, c, s] },
       { intervalo: 1.4, fila: [k, k, s, a, a, v, g, s, c, k, s] },
+      { intervalo: 1.4, fila: [s, k, a, a, v, k, g, s, s, c, k] },
     ],
   },
   {
@@ -157,6 +168,8 @@ export const FASES: Fase[] = [
       { intervalo: 1.7, fila: [s, s, c, s, a, a, s, k, s, c] },
       { intervalo: 1.6, fila: [k, g, s, s, a, a, k, v, s, c] },
       { intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] },
+      { intervalo: 1.5, fila: [k, v, s, a, a, k, g, s, c, k, s] },
+      { intervalo: 1.4, fila: [v, k, s, s, a, a, k, g, c, s, k, s] },
     ],
   },
 ];

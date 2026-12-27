@@ -64,8 +64,8 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 |---|---|---|---|
 | 1-1 | Primeira entrega | 2 ondas e o Balão Bartolomeu | 0 |
 | 1-2 | Ninho dos corvos | 2 ondas e a Rainha Corvo | 0 |
-| 1-3 | Dia de chuva | 2 ondas e o Capitão Jorro | 1 |
-| 1-4 | O concerto do Maestro | 1 onda e o chefão | 3 |
+| 1-3 | Dia de chuva | 3 ondas e o Capitão Jorro | 1 |
+| 1-4 | O concerto do Maestro | 5 ondas e o chefão | 3 |
 
 - Inimigos: nuvenzinha brava (um tiro), corvo (ziguezague e mergulho avisado), guarda-chuva (3 ou 5 tiros conforme o modo); ficam mais resistentes a cada onda, fase e modo.
 - Chefão Maestro Trovoada, três etapas, sem barra de vida (pedido do dono): leque de notas; raios em colunas marcadas antes, mais nuvenzinhas; anoitece, espiral de notas com raios.
@@ -124,10 +124,10 @@ Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 
 | Fase | Nome | O que tem | Reforços ao começar |
 |---|---|---|---|
-| 2-1 | Trigal zumbindo | abelhas em enxame, nuvenzinhas, corvos | 2 |
-| 2-2 | Cata-ventos soltos | cata-ventos que soltam grãos em roda, abelhas | 2 |
+| 2-1 | Trigal zumbindo | 3 ondas: abelhas em enxame, nuvenzinhas, corvos | 2 |
+| 2-2 | Cata-ventos soltos | 2 ondas: cata-ventos que soltam grãos em roda, abelhas | 2 |
 | 2-3 | Colheita em fuga | 3 ondas misturadas | 2 |
-| 2-4 | A moagem do Barão | 1 onda e o chefão | 4 |
+| 2-4 | A moagem do Barão | 5 ondas e o chefão | 4 |
 
 - Abelha: voa em oito e dá uma ferroada rápida, avisada. Cata-vento: gira mais rápido antes de soltar a roda de grãos.
 - Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
@@ -138,10 +138,10 @@ Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro n
 
 | Fase | Nome | O que tem | Reforços ao começar |
 |---|---|---|---|
-| 3-1 | Rua dos selos | selos voadores, corvos, abelhas | 3 |
-| 3-2 | Carimbos em fila | carimbos que batem de cima, selos | 3 |
-| 3-3 | Expediente lotado | 3 ondas com inimigos das três ilhas | 3 |
-| 3-4 | O balcão da Dona Gaveta | 1 onda e o chefão final | 5 |
+| 3-1 | Rua dos selos | 3 ondas: selos voadores, corvos, abelhas | 3 |
+| 3-2 | Carimbos em fila | 3 ondas: carimbos que batem de cima, selos | 3 |
+| 3-3 | Expediente lotado | 4 ondas com inimigos das três ilhas | 3 |
+| 3-4 | O balcão da Dona Gaveta | 5 ondas e o chefão final | 5 |
 
 - Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
 - Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
@@ -240,7 +240,15 @@ A numeração na tela é a posição no caminho (`rotulo` em `src/fases.ts`). O 
 | 3-4 | 3-m | Cais dos pacotes | Seu Tinteiro | respingos mirados; borrões no alvo; maré com corredor |
 | 3-5 | 3-n | Sala das remessas | Dona Tesoura | agulhas das lâminas; cortes retos; X e agulhas em roda |
 
-A última fase de cada área passou de 1 para 3 ondas antes do chefão (pedido do dono).
+Ondas antes do chefe (pedido do dono), pela numeração da tela:
+
+| Área | Fases, em ordem | Chefão da área |
+|---|---|---|
+| 1 | 2, 2, 3 | 5 |
+| 2 | 3, 2, 3, 4 | 5 |
+| 3 | 3, 3, 4, 3, 4 | 5 |
+
+A força dos inimigos sobe só até a 3ª onda; da 4ª em diante a fase fica mais longa, sem endurecer (escolha do Claude).
 
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
@@ -359,3 +367,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: o jogo passa a se chamar ArCrafit (pedido do dono). Pipoca é só o avião. Chaves internas (`pipoca.*`, save) não mudam, para não perder progresso.
 - 2026-12-27: ícone novo do app (brasão com asas e estrelas).
 - 2026-12-27: mais 1 caminho na área 2 e 2 na área 3, com três chefes de elite novos; 3 ondas antes de cada chefão de área.
+- 2026-12-27: de 2 a 4 ondas por fase e 5 antes de cada chefão de área.
