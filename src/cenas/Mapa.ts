@@ -1,29 +1,31 @@
-/** Mapa da Ilha do Correio: fases em sequência, estrelas e o cartaz de cada fase. */
+/** Mapa das ilhas: fases em sequência, estrelas e o cartaz de cada fase. */
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, CORES, MODOS, ATALHO_DO_CHEFE, type Modo } from '../config';
+import { LARGURA, RESOLUCAO, CORES, MODOS, DUPLA, ATALHO_DO_CHEFE, type Modo } from '../config';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES } from '../fases';
-import { mostrarHistoria, PRIMEIRO_MACO } from '../historia';
-import { OBJETIVOS, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { FASES, ILHAS } from '../fases';
+import { MAPA, PONTOS } from '../mapa-arte';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO } from '../historia';
+import { AVIOES } from '../jogador';
+import { objetivos, concluida, contarEstrelas, escolherModo, escolherDupla, emDupla, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 
-/** Posição de cada fase sobre o desenho da ilha (390 × 520). */
-const PONTOS = [
-  [95, 412],
-  [285, 335],
-  [105, 243],
-  [250, 145],
-];
+/** A ilha aparece quando o maço da anterior foi recuperado; a terceira ainda não existe. */
+const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(`${ilha}-4`)));
 
 export class Mapa extends Phaser.Scene {
   private altura = 0;
+  private ilha = 0;
   private cartazAberto = false;
 
   constructor() {
     super('mapa');
+  }
+
+  init(dados: { ilha?: number }) {
+    this.ilha = dados.ilha ?? FASES[faseAtual()].ilha;
   }
 
   create() {
@@ -34,72 +36,142 @@ export class Mapa extends Phaser.Scene {
     const altura = (this.altura = enquadrar(this));
     const meio = LARGURA / 2;
     const { topo, base } = margens(this);
-    const refazer = () => this.scene.restart();
+    const refazer = () => this.scene.restart({ ilha: this.ilha });
     this.scale.once('resize', refazer);
     this.events.once('shutdown', () => this.scale.off('resize', refazer));
 
-    const cenario = criarCenario(this, () => altura, false);
+    const cenario = criarCenario(this, () => altura, false, this.ilha);
     const mover = (_: number, delta: number) => cenario.mover(Math.min(delta / 1000, 0.05));
     this.events.on('update', mover);
     this.events.once('shutdown', () => this.events.off('update', mover));
 
     const claro = (x: number, y: number, texto: string, tamanho: number, fonte?: string) =>
       escrever(this, x, y, texto, tamanho, fonte, CORES.creme).setStroke(CORES.tinta, 6);
-    this.add.rectangle(meio, 46 + topo, 300, 60, 0xb8432f).setStrokeStyle(4, 0x2b1d17);
-    escrever(this, meio, 36 + topo, 'Ilha do Correio', 24, 'Rye', CORES.nuvem);
-    escrever(this, meio, 62 + topo, 'Capítulo 1 · Cartas roubadas', 12, 'Quicksand', CORES.nuvem);
 
-    // ilhas que ainda vão chegar
-    ['ilha1', 'ilha2'].forEach((ilha, i) => {
-      const x = i ? 320 : 80;
-      this.add.image(x, 130 + topo, ilha).setScale(0.45 / RESOLUCAO).setTint(0x555a72);
-      this.add.image(x, 124 + topo, 'cadeado').setScale(0.8 / RESOLUCAO);
-      claro(x, 176 + topo, 'em breve', 12);
-    });
-
-    const cima = 190 + topo;
-    const baixo = altura - 100 - base;
-    const escala = Math.min(1, (baixo - cima) / 520);
+    // desenho da ilha entre o título e os botões
+    const cima = 126 + topo;
+    const baixo = altura - 90 - base;
+    const escala = Math.min(1, (baixo - cima) / (MAPA.altura - 30));
     const centroY = (cima + baixo) / 2;
-    this.add.image(meio, centroY, 'mapa-ilha').setScale(escala / RESOLUCAO);
+    const onde = ([px, py]: [number, number]): [number, number] => [meio + (px - MAPA.largura / 2) * escala, centroY + (py - MAPA.altura / 2) * escala];
+    this.add.image(meio, centroY, `mapa-${this.ilha}`).setScale(escala / RESOLUCAO);
+    this.vida(onde, escala);
+    this.titulo(topo, claro);
 
+    const primeira = FASES.findIndex((f) => f.ilha === this.ilha);
     const atual = faseAtual();
     const modo = modoEscolhido();
     FASES.forEach((fase, i) => {
-      const x = meio + (PONTOS[i][0] - 195) * escala;
-      const y = centroY + (PONTOS[i][1] - 260) * escala;
+      if (fase.ilha !== this.ilha) return;
+      const [x, y] = onde(PONTOS[this.ilha][i - primeira]);
       const aberta = liberada(i);
-      if (fase.chefe) this.add.image(x + 62, y - 30, 'maestro-bravo').setScale(0.32 / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
-      this.add.ellipse(x + 2, y + 6, 58, 30, 0x2b1d17, 0.4);
-      const pino = this.add.ellipse(x, y, 54, 34, aberta ? (concluida(fase.id) ? 0x2f7f79 : 0xb8432f) : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
-      if (!aberta) this.add.image(x, y - 12, 'cadeado').setScale(0.8 / RESOLUCAO);
-      claro(x, y + 1, fase.id, 15, 'Rye');
-      const estrelas = contarEstrelas(resultado(modo, fase.id).estrelas);
-      if (aberta) claro(x, y + 27, '★'.repeat(estrelas) + '☆'.repeat(3 - estrelas), 17).setColor('#FFD85C');
-      if (i === atual) {
-        this.tweens.add({ targets: pino, scale: 1.18, duration: 600, yoyo: true, repeat: -1 });
-        const marcador = this.add.image(x, y - 46, 'pipoca').setScale(0.55 / RESOLUCAO);
-        this.tweens.add({ targets: marcador, y: y - 56, duration: 800, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      if (fase.chefe) {
+        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale((this.ilha ? 0.3 : 0.27) / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
+        this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
-      pino.setInteractive(new Phaser.Geom.Rectangle(-10, -24, 74, 74), Phaser.Geom.Rectangle.Contains).on('pointerup', () => {
+      this.add.ellipse(x + 3, y + 8, 56, 26, 0x2b1d17, 0.45);
+      const pino = this.add.ellipse(x, y, 52, 36, aberta ? (concluida(fase.id) ? 0x2f7f79 : 0xb8432f) : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
+      this.add.ellipse(x, y, 42, 27).setStrokeStyle(2, 0xf2e3c2, aberta ? 0.9 : 0.4);
+      claro(x, y, fase.id, 15, 'Rye');
+      if (!aberta) this.add.image(x, y - 24, 'cadeado').setScale(0.75 / RESOLUCAO);
+      const estrelas = contarEstrelas(resultado(modo, fase.id).estrelas);
+      if (aberta) {
+        this.add.rectangle(x, y + 29, 62, 20, 0x2b1d17, 0.85).setStrokeStyle(2, 0xc9a46a);
+        escrever(this, x, y + 28, '★'.repeat(estrelas) + '☆'.repeat(3 - estrelas), 16, 'Quicksand', '#FFD85C');
+      }
+      if (i === atual) {
+        const halo = this.add.ellipse(x, y, 52, 36).setStrokeStyle(4, 0xffd85c);
+        this.tweens.add({ targets: halo, scale: 1.6, alpha: 0, duration: 1100, repeat: -1 });
+        const marcador = this.add.image(x, y - (fase.chefe ? 20 : 42), 'pipoca').setScale(0.52 / RESOLUCAO);
+        this.tweens.add({ targets: marcador, y: marcador.y - 9, duration: 800, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      }
+      pino.setInteractive(new Phaser.Geom.Rectangle(-12, -24, 76, 76), Phaser.Geom.Rectangle.Contains).on('pointerup', () => {
         if (!aberta) return;
         som.clique();
         this.abrirCartaz(i);
       });
     });
 
-    botao(this, 66, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 100);
-    botao(this, 260, altura - 52 - base, `Fase ${FASES[atual].id}`, () => this.abrirCartaz(atual), true, 240);
-    const teclaEnter = () => (this.cartazAberto ? this.jogar(atual) : this.abrirCartaz(atual));
+    const daIlha = FASES[atual].ilha === this.ilha ? atual : primeira;
+    botao(this, 66, altura - 50 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 100);
+    botao(this, 260, altura - 50 - base, `Fase ${FASES[daIlha].id}`, () => this.abrirCartaz(daIlha), true, 240);
+    const teclaEnter = () => (this.cartazAberto ? this.jogar(daIlha) : this.abrirCartaz(daIlha));
     this.input.keyboard!.on('keydown-ENTER', teclaEnter);
     this.events.once('shutdown', () => this.input.keyboard!.off('keydown-ENTER', teclaEnter));
 
-    if (concluida('1-4') && !jaViu('maco1')) mostrarHistoria(this, altura, PRIMEIRO_MACO, () => marcarVista('maco1'));
+    if (concluida('2-4') && !jaViu('maco2')) mostrarHistoria(this, altura, SEGUNDO_MACO, () => marcarVista('maco2'));
+    else if (concluida('1-4') && !jaViu('maco1'))
+      mostrarHistoria(this, altura, PRIMEIRO_MACO, () => {
+        marcarVista('maco1');
+        transicao(() => this.scene.restart({ ilha: 1 }));
+      });
+  }
+
+  /** Faixa com o nome e, abaixo, os três medalhões para trocar de ilha. */
+  private titulo(topo: number, claro: (x: number, y: number, texto: string, tamanho: number, fonte?: string) => Phaser.GameObjects.Text) {
+    const meio = LARGURA / 2;
+    const g = this.add.graphics();
+    // pontas da fita atrás da faixa
+    for (const lado of [-1, 1]) {
+      const p = [[118, 26], [176, 26], [158, 44], [176, 62], [118, 62]].map(([x, y]) => new Phaser.Math.Vector2(meio + lado * x, y + topo));
+      g.fillStyle(0x7e2c22).fillPoints(p, true).lineStyle(3, 0x2b1d17).strokePoints(p, true, true);
+    }
+    this.add.rectangle(meio, 36 + topo, 290, 50, 0xb8432f).setStrokeStyle(4, 0x2b1d17);
+    this.add.rectangle(meio, 36 + topo, 278, 38).setStrokeStyle(1.5, 0xf2e3c2);
+    escrever(this, meio, 36 + topo, ILHAS[this.ilha].nome, 22, 'Rye', CORES.nuvem);
+    claro(meio, 74 + topo, ILHAS[this.ilha].capitulo, 13);
+    ILHAS.forEach((_, i) => {
+      const x = meio + (i - 1) * 64;
+      const y = 110 + topo;
+      const aberta = ilhaAberta(i);
+      const aqui = i === this.ilha;
+      const medalha = this.add.image(x, y, 'medalhao').setScale((aqui ? 0.72 : 0.56) / RESOLUCAO);
+      if (!aberta) medalha.setTint(0x8a8690);
+      if (aberta) escrever(this, x, y, String(i + 1), aqui ? 22 : 17, 'Rye', aqui ? '#B8432F' : CORES.tinta);
+      else this.add.image(x, y, 'cadeado').setScale(0.65 / RESOLUCAO);
+      medalha.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (!aberta || aqui || this.cartazAberto) return;
+        som.clique();
+        transicao(() => this.scene.restart({ ilha: i }));
+      });
+    });
+  }
+
+  /** O que se mexe em cada ilha. */
+  private vida(onde: (p: [number, number]) => [number, number], escala: number) {
+    const imagem = (p: [number, number], textura: string, tamanho: number) =>
+      this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    if (this.ilha === 1) {
+      for (const [p, tamanho] of [[[214, 100], 0.95], [[356, 250], 0.6]] as const) {
+        const pas = imagem([...p], 'pas', tamanho);
+        this.tweens.add({ targets: pas, angle: 360, duration: 5200, repeat: -1 });
+      }
+      for (const [p, atraso] of [[[96, 250], 0], [[318, 420], 700]] as const) {
+        const abelha = imagem([...p], 'abelha', 0.45);
+        this.tweens.add({ targets: abelha, x: abelha.x + 46 * escala, duration: 1700, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        this.tweens.add({ targets: abelha, y: abelha.y - 16, duration: 530, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      }
+      return;
+    }
+    // fumaça da chaminé
+    for (let i = 0; i < 3; i++) {
+      const fumaca = imagem([217, 388], 'fumaca', 0.35);
+      this.tweens.add({ targets: fumaca, x: fumaca.x + 22, y: fumaca.y - 44, scale: (0.7 * escala) / RESOLUCAO, alpha: { from: 0.95, to: 0 }, duration: 2100, delay: i * 700, repeat: -1 });
+    }
+    // chuva em cima do guarda-chuva
+    for (let i = 0; i < 7; i++) {
+      const [x, y] = onde([28 + i * 7, 212]);
+      const gota = this.add.rectangle(x, y, 2, 9, 0xbfe3e8);
+      this.tweens.add({ targets: gota, y: y + 52 * escala, alpha: { from: 1, to: 0.2 }, duration: 620, delay: (i * 190) % 620, repeat: -1 });
+    }
+    const corvo = imagem([330, 236], 'corvo', 0.5);
+    this.tweens.add({ targets: corvo, x: corvo.x - 90 * escala, duration: 3400, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    this.time.addEvent({ delay: 170, loop: true, callback: () => corvo.setTexture(corvo.texture.key === 'corvo' ? 'corvo2' : 'corvo') });
   }
 
   private jogar(indice: number, noChefe = false) {
     som.ligar();
-    transicao(() => this.scene.start('fase', { modo: modoEscolhido(), fase: indice, noChefe }));
+    transicao(() => this.scene.start('fase', { modo: modoEscolhido(), fase: indice, noChefe, dupla: emDupla() }));
   }
 
   private abrirCartaz(indice: number) {
@@ -119,44 +191,62 @@ export class Mapa extends Phaser.Scene {
     };
 
     por(this.add.rectangle(x, meio, LARGURA, this.altura, 0x140d18, 0.75), 20).setInteractive();
-    por(this.add.rectangle(x, meio, 344, 604, 0xfff6e0).setStrokeStyle(6, 0x2b1d17), 21);
-    por(this.add.rectangle(x, meio, 324, 584).setStrokeStyle(2, 0xb8432f), 21);
-    por(this.add.circle(x, meio - 208, 74, fase.chefe ? 0x6e6a86 : 0x77a8ae).setStrokeStyle(5, 0x2b1d17));
-    por(this.add.image(x, meio - 208, fase.retrato).setScale((fase.chefe ? 0.5 : 1.15) / RESOLUCAO));
-    if (fase.chefe) por(escrever(this, 92, meio - 268, 'Alerta!', 26, 'Rye', '#B8432F').setAngle(-14), 23);
-    por(this.add.rectangle(x, meio - 118, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));
-    por(escrever(this, x, meio - 118, `${fase.id} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);
-    por(escrever(this, x, meio - 78, fase.chamada, 14).setWordWrapWidth(300), 23);
+    por(this.add.rectangle(x, meio, 344, 640, 0xfff6e0).setStrokeStyle(6, 0x2b1d17), 21);
+    por(this.add.rectangle(x, meio, 324, 620).setStrokeStyle(2, 0xb8432f), 21);
+    por(this.add.circle(x, meio - 238, 62, fase.chefe ? 0x6e6a86 : 0x77a8ae).setStrokeStyle(5, 0x2b1d17));
+    por(this.add.image(x, meio - 238, fase.retrato).setScale((fase.chefe === 'maestro' ? 0.42 : fase.chefe ? 0.5 : 1.05) / RESOLUCAO));
+    if (fase.chefe) por(escrever(this, 88, meio - 284, 'Alerta!', 24, 'Rye', '#B8432F').setAngle(-14), 23);
+    por(this.add.rectangle(x, meio - 156, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));
+    por(escrever(this, x, meio - 156, `${fase.id} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);
+    por(escrever(this, x, meio - 116, fase.chamada, 14).setWordWrapWidth(300), 23);
 
-    const botoes: ReturnType<typeof botao>[] = [];
-    const lista = por(escrever(this, x, meio + 2, '', 14).setLineSpacing(6), 23);
-    const recorde = por(escrever(this, x, meio + 62, '', 14), 23);
-    const atualizar = () => {
-      const r = resultado(modoEscolhido(), fase.id);
-      lista.setText(OBJETIVOS.map((o, i) => `${r.estrelas & (1 << i) ? '★' : '☆'} ${o}`).join('\n'));
-      recorde.setText(`${MODOS[modoEscolhido()].resumo}\nrecorde: ${r.pontos}`);
-      for (const [i, modo] of (Object.keys(MODOS) as Modo[]).entries()) {
-        const ativo = modo === modoEscolhido();
-        botoes[i].fundo.setFillStyle(ativo ? 0xb8432f : 0xfff6e0);
-        botoes[i].texto.setColor(ativo ? '#FFF8E7' : CORES.tinta);
-      }
+    type Botao = ReturnType<typeof botao>;
+    const marcar = (b: Botao, ativo: boolean) => {
+      b.fundo.setFillStyle(ativo ? 0xb8432f : 0xfff6e0);
+      b.texto.setColor(ativo ? '#FFF8E7' : CORES.tinta);
     };
-    (Object.keys(MODOS) as Modo[]).forEach((modo, i) => {
-      const b = botao(this, x + (i - 1) * 104, meio + 126, MODOS[modo].nome, () => {
-        escolherModo(modo);
-        atualizar();
-      }, false, 96, 22);
-      botoes.push(b);
+    const novo = (bx: number, y: number, rotulo: string, acao: () => void, principal: boolean, largura: number) => {
+      const b = botao(this, bx, y, rotulo, acao, principal, largura, 22);
       pecas.push({ destroy: b.destruir });
-    });
+      return b;
+    };
+    const lista = por(escrever(this, x, meio - 56, '', 14).setLineSpacing(6), 23);
+    const recorde = por(escrever(this, x, meio + 6, '', 13).setWordWrapWidth(310), 23);
+    const jogadores: Botao[] = [];
+    const modos: Botao[] = [];
+    const atualizar = () => {
+      const modo = modoEscolhido();
+      const dupla = emDupla();
+      const r = resultado(modo, fase.id);
+      lista.setText(objetivos(dupla).map((o, i) => `${r.estrelas & (1 << i) ? '★' : '☆'} ${o}`).join('\n'));
+      recorde.setText(
+        dupla
+          ? `${AVIOES[0].nome} e ${AVIOES[1].nome}: inimigos mais bravos,\ncom +${Math.round((DUPLA[modo].vida - 1) * 100)}% de vida (chefão +${Math.round((DUPLA[modo].chefe - 1) * 100)}%)`
+          : `${MODOS[modo].resumo}\nrecorde: ${r.pontos}`,
+      );
+      jogadores.forEach((b, i) => marcar(b, dupla === (i === 1)));
+      (Object.keys(MODOS) as Modo[]).forEach((m, i) => marcar(modos[i], m === modo));
+    };
+    ['1 jogador', '2 jogadores'].forEach((rotulo, i) =>
+      jogadores.push(
+        novo(x + (i ? 76 : -76), meio + 62, rotulo, () => {
+          escolherDupla(i === 1);
+          atualizar();
+        }, false, 142),
+      ),
+    );
+    (Object.keys(MODOS) as Modo[]).forEach((modo, i) =>
+      modos.push(
+        novo(x + (i - 1) * 104, meio + 128, MODOS[modo].nome, () => {
+          escolherModo(modo);
+          atualizar();
+        }, false, 96),
+      ),
+    );
     atualizar();
 
-    const iniciar = botao(this, x, meio + 204, 'Iniciar', () => this.jogar(indice), true, 250, 22);
-    const voltar = botao(this, x, meio + 266, 'Fechar', fechar, false, 160, 22);
-    pecas.push({ destroy: iniciar.destruir }, { destroy: voltar.destruir });
-    if (ATALHO_DO_CHEFE && fase.chefe) {
-      const testar = botao(this, x, meio + 334, 'Testar chefão', () => this.jogar(indice, true), false, 220, 22);
-      pecas.push({ destroy: testar.destruir });
-    }
+    novo(x, meio + 204, 'Iniciar', () => this.jogar(indice), true, 250);
+    novo(x, meio + 270, 'Fechar', fechar, false, 160);
+    if (ATALHO_DO_CHEFE && fase.chefe) novo(x, meio + 344, 'Testar chefão', () => this.jogar(indice, true), false, 220);
   }
 }

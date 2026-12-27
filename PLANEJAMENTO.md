@@ -1,12 +1,12 @@
 # Planta do jogo de nave (nome ainda não definido)
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Construção em andamento, por etapas. Agora: expansão, parte 2 (ver "Expansão") aguardando teste do dono.
+- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, especial à esquerda, parte 3 (Ilha do Moinho) e coop local programados, aguardando teste do dono.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
-- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (branch main). Publicação no Cloudflare adiada pelo dono.
+- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para a branch main-dnzjjq). Publicação no Cloudflare adiada pelo dono.
 - Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
@@ -31,11 +31,11 @@ O jogador escolhe antes da fase. Os textos dentro do jogo não citam Cuphead nem
 ## Telas e fluxo (parte 2, aguardando teste)
 1. Menu (galpão dos correios): placa com as estrelas, avião, botão Iniciar e abas Cartas (maços e rever a história), Aventura e Ajustes (som e filme).
 2. História: 3 quadros na primeira vez, com "Pular história"; mais um quadro ao recuperar o primeiro maço.
-3. Mapa da ilha: 4 fases em um caminho, estrelas, cadeado nas fechadas, ilhas futuras "em breve".
+3. Mapa da ilha: 4 fases em um caminho, estrelas, cadeado nas fechadas; três medalhões no alto trocam de ilha (a 3 está fechada).
 4. Cartaz da fase: objetivos, recorde, escolha do modo (Normal já marcado) e Iniciar.
 5. Fase, com escolha de 3 reforços ao subir de nível.
 6. Pausa: ao soltar o dedo ou o mouse (volta ao tocar e segurar), ao sair da frente, Esc ou P; mostra os reforços; "Recomeçar" e "Mapa" pedem dois toques. O especial pode ser tocado durante a pausa.
-7. Fim: estrelas, pontos e recorde; Próxima fase, Jogar de novo ou Mapa.
+7. Fim: estrelas, pontos e recorde; Próxima fase, Jogar de novo ou Mapa. Depois do chefão: "Seguir viagem".
 
 ## Identidade e movimento
 Paleta aprovada: Cartão-postal.
@@ -92,11 +92,42 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 |---|---|---|
 | 1 | Reforços na partida (3 cartas, raridade, adaptados ao momento) e dificuldade maior | programada; o dono seguiu para a parte 2 sem comentar a dificuldade |
 | 2 | História, mapa de progressão com estrelas e menu inicial novo | aguardando teste do dono |
-| 3 | Fases 2 e 3, com inimigos, chefões e cenários novos | a fazer |
+| 3 | Ilhas 2 e 3, com inimigos, chefões e cenários novos | Ilha do Moinho programada (aguarda teste); Caixa Postal a fazer |
 | 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | a fazer |
 | 5 | Arquivo de coleção (inimigos, histórias, aviões) | a fazer |
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
+
+## Ilha do Moinho (parte 3, aguardando teste)
+Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
+
+| Fase | Nome | O que tem | Reforços ao começar |
+|---|---|---|---|
+| 2-1 | Trigal zumbindo | abelhas em enxame, nuvenzinhas, corvos | 2 |
+| 2-2 | Cata-ventos soltos | cata-ventos que soltam grãos em roda, abelhas | 2 |
+| 2-3 | Colheita em fuga | 3 ondas misturadas | 2 |
+| 2-4 | A moagem do Barão | 1 onda e o chefão | 4 |
+
+- Abelha: voa em oito e dá uma ferroada rápida, avisada. Cata-vento: gira mais rápido antes de soltar a roda de grãos.
+- Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
+- Ao recuperar o segundo maço há mais um quadro de história. A música do chefão é a mesma do Maestro (pode ganhar tema próprio).
+
+## Coop local, 2 jogadores no mesmo aparelho (pedido do dono, aguardando teste)
+- Escolha "1 jogador / 2 jogadores" no cartaz da fase (fica salva). Segundo avião: Paçoca, verde-água.
+- Toque: cada dedo leva o avião livre mais perto. O jogo só anda com os dois segurando; se um soltar, pausa. Especial: Pipoca à esquerda, Paçoca à direita.
+- Teclado: Pipoca com WASD e espaço; Paçoca com setas e Enter.
+- Vidas, reforços e especial são de cada um; nível, cartas e pontos são da dupla. Escolhem reforço em turnos.
+- Quem cai volta com 1 coração quando o outro apanha 3 cartas. Perde quando os dois caem.
+- Estrelas valem (o objetivo de golpes passa a ser "no máximo 2"); recorde de pontos é só de quem joga sozinho.
+- Inimigos (multiplica o número do modo, em `src/config.ts`):
+
+| Modo | Vida dos inimigos | Vida do chefão | Quantidade | Intervalo entre ataques | Velocidade dos tiros |
+|---|---|---|---|---|---|
+| Fácil | +30% | +60% | +25% | 10% menor | +5% |
+| Normal | +50% | +80% | +35% | 18% menor | +10% |
+| Difícil | +75% | +110% | +45% | 25% menor | +18% |
+
+Nos três, em dupla os inimigos se irritam com metade da vida e perseguem mais.
 
 ## Regra de originalidade
 - O jogo é original: nome, personagens, arte, fases e música próprios. De Cuphead vem só a inspiração de estilo e estrutura, sem copiar nada.
@@ -105,7 +136,7 @@ Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chef�
 - Gênero: tiro com nave/avião, rolagem automática, chefão no fim da fase.
 - Orientação: em pé (aprovado). Nave embaixo, chefão em cima, rolagem vertical, jogável com uma mão.
 - No computador: o jogo fica em pé no centro da tela, com moldura decorada nas laterais.
-- Controles (aprovado): arrastar o dedo move a nave, que fica um pouco acima do dedo; tiro automático; um botão grande para o especial.
+- Controles (aprovado): arrastar o dedo move a nave, que fica um pouco acima do dedo; tiro automático; um botão grande para o especial, embaixo à esquerda (pedido do dono).
 - No computador: setas ou WASD também movem a nave; tecla do especial a definir.
 - Primeira versão (aprovado): uma fase completa, com inimigos pequenos e um chefão, do menu até a vitória (inclui pausa e game over).
 - Para depois: mais fases e chefões.
@@ -169,4 +200,5 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.

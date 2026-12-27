@@ -19,7 +19,7 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 
 ## Menu, mapa e história
 - Menu: galpão dos correios com janela redonda, avião grande flutuando, botão principal embaixo e barra de três abas em madeira (a ativa em vermelho e mais alta).
-- Mapa: ilha flutuante com caminho em S; fase aberta em vermelho, concluída em água, fechada cinza com cadeado; a atual pulsa com o avião em cima.
+- Mapa: ilha em diorama com penhasco, patamares, rio com cachoeira e ponte; cada fase tem um cenário próprio (correio, ninho, chuva, coreto; lavoura e moinhos). Fita vermelha no título e três medalhões de ilha. Fase aberta em vermelho, concluída em água, fechada cinza com cadeado; a atual tem um anel amarelo e o avião. Há movimento: fumaça, chuva, pás, abelhas e corvo.
 - Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
 
 ## Letras
@@ -37,7 +37,7 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 ## Proposta a confirmar no protótipo
 - Tamanhos: título 40, botão 22, texto 16, placar 18 (pixels de tela).
 - Vidas: corações em vermelho tijolo, no alto à esquerda; pausa no alto à direita.
-- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior direito.
+- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior esquerdo; o do segundo jogador, no direito.
 - Texto sobre o céu é creme com contorno escuro grosso; quadros creme com filete vermelho.
 - Medidor do especial ao lado da Pipoca, além do botão redondo.
 

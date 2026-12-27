@@ -4,8 +4,8 @@ import { LARGURA, RESOLUCAO } from './config';
 
 type Camada = { img: Phaser.GameObjects.Image; velocidade: number };
 
-export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas = true) {
-  const ceu = cena.add.image(0, 0, 'ceu').setOrigin(0).setDepth(-5);
+export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas = true, ilha = 0) {
+  const ceu = cena.add.image(0, 0, ilha === 1 ? 'ceu-tarde' : 'ceu').setOrigin(0).setDepth(-5);
   const noite = cena.add.image(0, 0, 'ceu-noite').setOrigin(0).setDepth(-4.9).setAlpha(0);
   const ajustar = () => {
     ceu.setDisplaySize(LARGURA, altura());
@@ -15,7 +15,7 @@ export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas 
 
   const ilhas: Camada[] = (comIlhas ? [0, 1, 2] : []).map((i) => ({
     img: cena.add
-      .image([80, 320, 120][i], altura() * [0.3, 0.68, 1.05][i], `ilha${i}`)
+      .image([80, 320, 120][i], altura() * [0.3, 0.68, 1.05][i], `ilha${ilha === 1 ? 1 : i}`)
       .setScale([0.9, 0.62, 0.75][i] / RESOLUCAO * 1.1)
       .setAlpha(0.92)
       .setTint(0xdfe4e6)

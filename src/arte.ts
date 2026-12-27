@@ -5,10 +5,11 @@
  */
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
+import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
 
-function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenhar: (g: G) => void) {
+export function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenhar: (g: G) => void) {
   const tela = cena.textures.createCanvas(nome, w * RESOLUCAO, h * RESOLUCAO)!;
   const g = tela.context;
   g.scale(RESOLUCAO, RESOLUCAO);
@@ -21,12 +22,12 @@ function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenha
 }
 
 /** Sorteio sempre igual, para a pintura não mudar a cada abertura. */
-function sorteio(semente: number) {
+export function sorteio(semente: number) {
   return () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 }
 
 /** Forma pintada: cor, sombra embaixo, luz em cima e contorno grosso. */
-function forma(g: G, cor: string, desenhar: () => void, raio = 40, x = 0, y = 0) {
+export function forma(g: G, cor: string, desenhar: () => void, raio = 40, x = 0, y = 0) {
   g.beginPath();
   desenhar();
   g.fillStyle = cor;
@@ -43,7 +44,7 @@ function forma(g: G, cor: string, desenhar: () => void, raio = 40, x = 0, y = 0)
   g.stroke();
 }
 
-function elipse(g: G, x: number, y: number, rx: number, ry: number, cor: string, contorno = true) {
+export function elipse(g: G, x: number, y: number, rx: number, ry: number, cor: string, contorno = true) {
   g.beginPath();
   g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   g.fillStyle = cor;
@@ -51,12 +52,12 @@ function elipse(g: G, x: number, y: number, rx: number, ry: number, cor: string,
   if (contorno) g.stroke();
 }
 
-function bola(g: G, x: number, y: number, rx: number, ry: number, cor: string) {
+export function bola(g: G, x: number, y: number, rx: number, ry: number, cor: string) {
   forma(g, cor, () => g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), Math.max(rx, ry), x, y);
 }
 
 /** Olho "de fatia": pupila grande com um recorte branco. */
-function olho(g: G, x: number, y: number, rx: number, ry: number) {
+export function olho(g: G, x: number, y: number, rx: number, ry: number) {
   elipse(g, x, y, rx, ry, '#FFFDF4');
   const px = x + rx * 0.1;
   const py = y + ry * 0.22;
@@ -68,7 +69,7 @@ function olho(g: G, x: number, y: number, rx: number, ry: number) {
   g.fill();
 }
 
-function traco(g: G, largura: number, desenhar: () => void) {
+export function traco(g: G, largura: number, desenhar: () => void) {
   g.save();
   g.lineWidth = largura;
   g.beginPath();
@@ -78,7 +79,7 @@ function traco(g: G, largura: number, desenhar: () => void) {
 }
 
 /** Braço de borracha: uma curva grossa com contorno. */
-function braco(g: G, cor: string, pontos: [number, number, number, number, number, number], grossura = 8) {
+export function braco(g: G, cor: string, pontos: [number, number, number, number, number, number], grossura = 8) {
   const [x0, y0, cx, cy, x1, y1] = pontos;
   g.save();
   for (const [largura, tom] of [[grossura + 6, CORES.tinta], [grossura, cor]] as const) {
@@ -92,7 +93,7 @@ function braco(g: G, cor: string, pontos: [number, number, number, number, numbe
   g.restore();
 }
 
-function luva(g: G, x: number, y: number, r: number, lado: number) {
+export function luva(g: G, x: number, y: number, r: number, lado: number) {
   bola(g, x - lado * r * 0.7, y + r * 0.2, r * 0.45, r * 0.75, '#FFFDF4'); // punho
   bola(g, x, y, r, r, '#FFFDF4');
   bola(g, x - lado * r * 0.2, y - r * 0.85, r * 0.42, r * 0.5, '#FFFDF4'); // polegar
@@ -113,7 +114,7 @@ function coracao(g: G, cor: string) {
 }
 
 /** Estrela pontuda das explosões. */
-function estrela(g: G, x: number, y: number, pontas: number, fora: number, dentro: number, cor: string, semente: number) {
+export function estrela(g: G, x: number, y: number, pontas: number, fora: number, dentro: number, cor: string, semente: number) {
   const acaso = sorteio(semente);
   g.beginPath();
   for (let i = 0; i < pontas * 2; i++) {
@@ -128,7 +129,7 @@ function estrela(g: G, x: number, y: number, pontas: number, fora: number, dentr
 }
 
 /** Nuvem de fumaça de bolinhas, com o contorno só por fora. */
-function fofura(g: G, cor: string, bolas: [number, number, number][]) {
+export function fofura(g: G, cor: string, bolas: [number, number, number][]) {
   for (const [largura, tom] of [[3.5, CORES.tinta], [0, cor]] as const) {
     g.fillStyle = tom;
     g.beginPath();
@@ -141,7 +142,7 @@ function fofura(g: G, cor: string, bolas: [number, number, number][]) {
 }
 
 /** Manchas transparentes: dá o ar de aquarela ao fundo. */
-function aquarela(g: G, w: number, h: number, cores: string[], quantas: number, raio: number, semente: number) {
+export function aquarela(g: G, w: number, h: number, cores: string[], quantas: number, raio: number, semente: number) {
   const acaso = sorteio(semente);
   for (let i = 0; i < quantas; i++) {
     const x = acaso() * w;
@@ -254,6 +255,9 @@ function fundos(cena: Phaser.Scene) {
   textura(cena, 'ceu', 400, 900, (g) =>
     ceu(g, ['#3E6E86', '#77A8AE', '#D9C79B'], ['rgba(255,240,205,.16)', 'rgba(40,80,105,.14)', 'rgba(150,196,190,.18)'], 11),
   );
+  textura(cena, 'ceu-tarde', 400, 900, (g) =>
+    ceu(g, ['#6A5A86', '#D98E6A', '#F2CE7E'], ['rgba(255,230,170,.18)', 'rgba(110,60,110,.14)', 'rgba(240,150,100,.16)'], 53),
+  );
   textura(cena, 'ceu-noite', 400, 900, (g) => {
     ceu(g, ['#141B30', '#263450', '#4D4766'], ['rgba(90,110,160,.14)', 'rgba(10,8,25,.2)', 'rgba(130,90,140,.14)'], 29);
     const acaso = sorteio(73);
@@ -293,10 +297,10 @@ function fundos(cena: Phaser.Scene) {
   });
 }
 
-function pipoca(g: G, machucado: boolean) {
+function pipoca(g: G, machucado: boolean, corpo = '#C9452F', cauda = '#3F8A84') {
   g.translate(55, 50);
   // asas largas e arredondadas, com faixa e luvas nas pontas
-  forma(g, '#C9452F', () => {
+  forma(g, corpo, () => {
     g.moveTo(-10, -8);
     g.bezierCurveTo(-30, -18, -54, -8, -52, 6);
     g.bezierCurveTo(-50, 18, -26, 18, -8, 14);
@@ -307,7 +311,7 @@ function pipoca(g: G, machucado: boolean) {
   }, 46, 0, 4);
   for (const x of [-38, 32]) forma(g, '#F6E7C4', () => g.rect(x, -9, 6, 23), 14, x + 3, 2);
   // cauda
-  forma(g, '#3F8A84', () => {
+  forma(g, cauda, () => {
     g.moveTo(-6, 26);
     g.quadraticCurveTo(-28, 30, -24, 42);
     g.quadraticCurveTo(-10, 44, 0, 36);
@@ -315,7 +319,7 @@ function pipoca(g: G, machucado: boolean) {
     g.quadraticCurveTo(28, 30, 6, 26);
     g.closePath();
   }, 26, 0, 34);
-  bola(g, 0, 2, 21, 33, '#C9452F');
+  bola(g, 0, 2, 21, 33, corpo);
   bola(g, 0, 5, 15.5, 22, '#F6E7C4');
   olho(g, -7.5, -6, 7, 10);
   olho(g, 7.5, -6, 7, 10);
@@ -526,6 +530,156 @@ function inimigos(cena: Phaser.Scene) {
       g.lineTo(4, -23);
     });
   });
+}
+
+/** Os moradores da Ilha do Moinho. */
+function inimigosDoMoinho(cena: Phaser.Scene) {
+  for (const bate of [0, 1]) {
+    textura(cena, bate ? 'abelha2' : 'abelha', 72, 64, (g) => {
+      g.translate(36, 32);
+      g.lineWidth = 3;
+      for (const lado of [-1, 1]) {
+        g.save();
+        g.translate(lado * 12, -8);
+        g.rotate(lado * (bate ? 0.9 : 0.25));
+        elipse(g, lado * 10, -6, 14, 8, 'rgba(235,248,250,.92)');
+        g.restore();
+      }
+      forma(g, '#2B1D17', () => {
+        g.moveTo(-6, -18);
+        g.lineTo(0, -30);
+        g.lineTo(6, -18);
+      }, 8, 0, -22); // ferrão para trás
+      bola(g, 0, 2, 17, 20, '#F2B93B');
+      g.save();
+      g.beginPath();
+      g.ellipse(0, 2, 15, 18, 0, 0, Math.PI * 2);
+      g.clip();
+      for (const y of [-12, -2]) elipse(g, 0, y, 20, 3, CORES.tinta, false);
+      g.restore();
+      olho(g, -7, 9, 6, 8);
+      olho(g, 7, 9, 6, 8);
+      traco(g, 4, () => {
+        g.moveTo(-15, -2);
+        g.lineTo(-2, 3);
+        g.moveTo(15, -2);
+        g.lineTo(2, 3);
+      });
+    });
+  }
+  textura(cena, 'catavento', 84, 84, (g) => {
+    g.translate(42, 42);
+    g.lineWidth = 3;
+    const cores = ['#C9452F', '#F6E7C4', '#3F8A84', '#F2B93B'];
+    for (let i = 0; i < 4; i++) {
+      g.save();
+      g.rotate((i * Math.PI) / 2);
+      forma(g, cores[i], () => {
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(4, -38, 36, -36);
+        g.quadraticCurveTo(20, -20, 22, -6);
+        g.closePath();
+      }, 30, 18, -20);
+      g.restore();
+    }
+    bola(g, 0, 0, 17, 17, '#D9B67C');
+    olho(g, -6, -3, 5, 7);
+    olho(g, 6, -3, 5, 7);
+    traco(g, 3, () => {
+      g.moveTo(-13, -13);
+      g.lineTo(-2, -9);
+      g.moveTo(13, -13);
+      g.lineTo(2, -9);
+      g.moveTo(-6, 11);
+      g.quadraticCurveTo(0, 6, 6, 11);
+    });
+  });
+  textura(cena, 'barao', 190, 230, (g) => barao(g, false));
+  textura(cena, 'barao-bravo', 190, 230, (g) => barao(g, true));
+  textura(cena, 'saco', 44, 48, (g) => {
+    forma(g, '#C9A46A', () => {
+      g.moveTo(14, 12);
+      g.bezierCurveTo(-4, 26, 2, 46, 22, 45);
+      g.bezierCurveTo(42, 46, 48, 26, 30, 12);
+      g.closePath();
+    }, 22, 22, 30);
+    forma(g, '#C9A46A', () => {
+      g.moveTo(16, 12);
+      g.lineTo(11, 3);
+      g.lineTo(33, 3);
+      g.lineTo(28, 12);
+      g.closePath();
+    }, 10, 22, 8);
+    traco(g, 4, () => {
+      g.moveTo(14, 13);
+      g.lineTo(30, 13);
+    });
+    elipse(g, 22, 30, 8, 8, CORES.perigo);
+  });
+  textura(cena, 'grao', 18, 24, (g) => {
+    bola(g, 9, 12, 6.5, 10, CORES.perigo);
+    elipse(g, 7, 8, 2, 3, '#FFE3EE', false);
+  });
+  textura(cena, 'folha', 18, 12, (g) => {
+    g.lineWidth = 1.5;
+    elipse(g, 9, 6, 7, 4, '#E3B34F');
+  });
+}
+
+/** Barão Ventoinha: um moinho emburrado, de cartola e monóculo. As pás giram à parte. */
+function barao(g: G, bravo: boolean) {
+  g.translate(95, 128);
+  forma(g, bravo ? '#C98F7A' : '#E6D3AE', () => {
+    g.moveTo(-72, 92);
+    g.quadraticCurveTo(-52, 20, -46, -54);
+    g.quadraticCurveTo(0, -70, 46, -54);
+    g.quadraticCurveTo(52, 20, 72, 92);
+    g.quadraticCurveTo(0, 104, -72, 92);
+    g.closePath();
+  }, 100, 0, 10);
+  traco(g, 2.5, () => {
+    for (const [x, y] of [[-48, 48], [30, 62], [-30, 78], [46, 30]]) {
+      g.moveTo(x, y);
+      g.lineTo(x + 18, y);
+      g.moveTo(x + 6, y - 8);
+      g.lineTo(x + 24, y - 8);
+    }
+  });
+  // cartola
+  forma(g, '#2E2638', () => g.roundRect(-30, -112, 60, 52, 6), 40, 0, -88);
+  forma(g, '#A9323A', () => g.rect(-30, -76, 60, 11), 30, 0, -70);
+  forma(g, '#2E2638', () => g.ellipse(0, -60, 54, 10, 0, 0, Math.PI * 2), 50, 0, -60);
+  olho(g, -20, -26, 14, 19);
+  olho(g, 20, -26, 14, 19);
+  traco(g, 3, () => g.arc(20, -26, 21, 0, Math.PI * 2)); // monóculo
+  traco(g, 2, () => {
+    g.moveTo(38, -14);
+    g.quadraticCurveTo(52, 10, 34, 30);
+  });
+  traco(g, bravo ? 11 : 8, () => {
+    g.moveTo(-40, -52);
+    g.lineTo(-7, bravo ? -37 : -45);
+    g.moveTo(40, -52);
+    g.lineTo(7, bravo ? -37 : -45);
+  });
+  if (bravo) {
+    forma(g, '#4A1420', () => g.ellipse(0, 50, 30, 22, 0, 0, Math.PI * 2), 30, 0, 50);
+    for (const x of [-18, -5, 8]) forma(g, '#FFFDF4', () => g.rect(x, 30, 11, 10), 9, x + 5, 34);
+  } else {
+    traco(g, 4, () => g.arc(0, 60, 18, 3.7, 5.7));
+  }
+  for (const lado of [-1, 1]) {
+    forma(g, '#F6F0E0', () => {
+      g.moveTo(0, 18);
+      g.quadraticCurveTo(lado * 40, 4, lado * 62, 40);
+      g.quadraticCurveTo(lado * 34, 24, lado * 28, 42);
+      g.quadraticCurveTo(lado * 18, 28, 0, 30);
+      g.closePath();
+    }, 40, lado * 28, 24);
+  }
+  bola(g, 0, 10, 15, 14, '#C9672F');
+  luva(g, -74, 46, 14, -1);
+  luva(g, 74, 46, 14, 1);
 }
 
 function efeitos(cena: Phaser.Scene) {
@@ -777,75 +931,6 @@ function menus(cena: Phaser.Scene) {
     pipoca(g, false);
   });
 
-  textura(cena, 'mapa-ilha', 390, 520, (g) => {
-    g.strokeStyle = '#3A2A26';
-    forma(g, '#8A6A55', () => {
-      g.moveTo(22, 330);
-      g.quadraticCurveTo(50, 450, 130, 456);
-      g.lineTo(190, 516);
-      g.lineTo(240, 458);
-      g.quadraticCurveTo(350, 448, 368, 320);
-      g.closePath();
-    }, 220, 195, 380);
-    traco(g, 2.5, () => {
-      for (let i = 0; i < 8; i++) {
-        g.moveTo(60 + i * 38, 400 + (i % 3) * 10);
-        g.lineTo(72 + i * 36, 440 + (i % 2) * 14);
-      }
-    });
-    // três patamares de grama, de trás para a frente
-    bola(g, 215, 130, 135, 95, '#6E7F4A');
-    bola(g, 175, 250, 165, 100, '#7E8B4E');
-    bola(g, 195, 368, 185, 100, '#8C9754');
-    aquarela(g, 390, 470, ['rgba(214,196,110,.28)', 'rgba(60,96,72,.28)'], 46, 34, 17);
-    traco(g, 16, () => {
-      g.strokeStyle = 'rgba(232,210,166,.9)';
-      g.moveTo(95, 412);
-      g.bezierCurveTo(170, 440, 280, 400, 285, 335);
-      g.bezierCurveTo(290, 290, 130, 300, 105, 243);
-      g.bezierCurveTo(90, 200, 200, 190, 250, 145);
-    });
-    g.save();
-    g.setLineDash([2, 9]);
-    traco(g, 3, () => {
-      g.moveTo(95, 412);
-      g.bezierCurveTo(170, 440, 280, 400, 285, 335);
-      g.bezierCurveTo(290, 290, 130, 300, 105, 243);
-      g.bezierCurveTo(90, 200, 200, 190, 250, 145);
-    });
-    g.restore();
-    // pinheiros
-    for (const [x, y] of [[110, 110], [135, 88], [96, 140], [330, 228], [350, 254], [36, 344], [58, 318], [352, 372]]) {
-      forma(g, '#5A3A2E', () => g.rect(x - 3, y + 12, 6, 12), 8, x, y + 18);
-      forma(g, '#3F6B52', () => {
-        g.moveTo(x, y - 26);
-        g.lineTo(x + 17, y + 14);
-        g.lineTo(x - 17, y + 14);
-        g.closePath();
-      }, 24, x, y);
-    }
-    // agência dos correios
-    forma(g, '#E6D3AE', () => g.rect(204, 228, 76, 52), 46, 242, 254);
-    forma(g, '#A9503F', () => {
-      g.moveTo(192, 232);
-      g.lineTo(242, 190);
-      g.lineTo(292, 232);
-      g.closePath();
-    }, 50, 242, 216);
-    forma(g, '#5A3A2E', () => g.rect(232, 248, 22, 32), 18, 243, 264);
-    forma(g, '#FFFDF4', () => g.rect(230, 214, 24, 16), 14, 242, 222);
-    traco(g, 2, () => {
-      g.moveTo(230, 214);
-      g.lineTo(242, 224);
-      g.lineTo(254, 214);
-    });
-    // caixa postal e lago
-    bola(g, 160, 350, 46, 22, '#5C9AA6');
-    forma(g, '#6B4A3A', () => g.rect(332, 320, 8, 30), 16, 336, 336);
-    forma(g, '#B8432F', () => g.roundRect(316, 296, 40, 30, 12), 28, 336, 310);
-    elipse(g, 336, 310, 12, 3, CORES.tinta, false);
-  });
-
   textura(cena, 'cadeado', 34, 40, (g) => {
     traco(g, 9, () => g.arc(17, 16, 9, Math.PI, 0));
     g.save();
@@ -869,6 +954,8 @@ export function criarTexturas(cena: Phaser.Scene) {
   if (cena.textures.exists('pipoca')) return;
   fundos(cena);
   inimigos(cena);
+  inimigosDoMoinho(cena);
+  criarMapas(cena);
   efeitos(cena);
   reforcos(cena);
   menus(cena);
@@ -880,6 +967,12 @@ export function criarTexturas(cena: Phaser.Scene) {
     g.translate(10, 0);
     pipoca(g, true);
   });
+  for (const [nome, ferido] of [['pipoca2', false], ['pipoca2-ai', true]] as const)
+    textura(cena, nome, 130, 100, (g) => {
+      g.translate(10, 0);
+      pipoca(g, ferido, '#2F7F79', '#E9A63A');
+    });
+  textura(cena, 'coracao-2', 32, 32, (g) => coracao(g, '#2F9E92'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));

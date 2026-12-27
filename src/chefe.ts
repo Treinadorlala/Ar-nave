@@ -3,36 +3,26 @@ import { LARGURA, RESOLUCAO, CHEFE, CORES, type Perfil } from './config';
 import type { MundoDoChefe } from './inimigos';
 import { som } from './som';
 
-export const ETAPAS = ['Ensaio', 'Temporal', 'Gran finale'] as const;
-
-type Raio = { x: number; tempo: number };
-
-/** Maestro Trovoada. Todo ataque é avisado antes (this.antecedencia). */
-export class Chefe {
+/** O que os chefões têm em comum: vida em três etapas e a exclamação de aviso. */
+export abstract class Chefe {
+  abstract readonly nome: string;
+  abstract readonly etapas: readonly [string, string, string];
   readonly img: Phaser.GameObjects.Image;
   vida: number;
-  etapa = 0;
-  private idade = 0;
-  private espera = 2.5;
-  private piscar = 0;
-  private esperaReforco = 2;
-  private aviso: 'leque' | 'raios' | 'espiral' | null = null;
-  private tempoAviso = 0;
-  private espiral = 0;
-  private proximaNota = 0;
-  private angulo = 0;
-  private ciclo = 0;
-  private raios: Raio[] = [];
-  private readonly desenho: Phaser.GameObjects.Graphics;
-  private readonly exclamacao: Phaser.GameObjects.Text;
-
   readonly vidaTotal: number;
-  private readonly antecedencia: number;
+  etapa = 0;
+  protected idade = 0;
+  protected espera = 2.5;
+  protected ciclo = 0;
+  private piscar = 0;
+  protected readonly desenho: Phaser.GameObjects.Graphics;
+  protected readonly exclamacao: Phaser.GameObjects.Text;
+  protected readonly antecedencia: number;
 
-  constructor(cena: Phaser.Scene, private readonly perfil: Perfil) {
-    this.vida = this.vidaTotal = perfil.vidaChefe;
+  constructor(cena: Phaser.Scene, protected readonly perfil: Perfil, textura: string, vida: number) {
+    this.vida = this.vidaTotal = vida;
     this.antecedencia = perfil.aviso;
-    this.img = cena.add.image(LARGURA / 2, -110, 'maestro-0').setScale(1 / RESOLUCAO).setDepth(1);
+    this.img = cena.add.image(LARGURA / 2, -130, textura).setScale(1 / RESOLUCAO).setDepth(1);
     this.desenho = cena.add.graphics().setDepth(0.5);
     this.exclamacao = cena.add
       .text(0, 0, '!', { fontFamily: 'Rye', fontSize: '42px', color: CORES.perigo, stroke: CORES.tinta, strokeThickness: 5 })
@@ -49,10 +39,12 @@ export class Chefe {
 
   /** Área do corpo usada nas colisões. */
   atinge(x: number, y: number, folga = 0) {
-    const dx = (x - this.img.x) / (86 + folga);
-    const dy = (y - this.img.y) / (58 + folga);
+    const dx = (x - this.img.x) / (this.corpo[0] + folga);
+    const dy = (y - this.img.y) / (this.corpo[1] + folga);
     return dx * dx + dy * dy < 1;
   }
+
+  protected abstract readonly corpo: [number, number];
 
   /** Devolve true quando o golpe fez o chefão mudar de etapa. */
   ferir(dano: number) {
@@ -61,24 +53,67 @@ export class Chefe {
     const nova = this.vida > (this.vidaTotal * 2) / 3 ? 0 : this.vida > this.vidaTotal / 3 ? 1 : 2;
     if (nova <= this.etapa || this.vida === 0) return false;
     this.etapa = nova;
-    this.aviso = null;
-    this.espiral = 0;
-    this.raios = [];
     this.espera = 2;
     this.ciclo = 0;
+    this.interromper();
     return true;
   }
 
-  atingidoPorRaio(x: number) {
+  /** Cancela os ataques em andamento na virada de etapa. */
+  protected abstract interromper(): void;
+
+  /** Perigos além do corpo (raios, sacos). */
+  abstract perigo(x: number, y: number): boolean;
+
+  atualizar(dt: number, mundo: MundoDoChefe) {
+    this.idade += dt;
+    this.piscar -= dt;
+    this.img.setAlpha(this.piscar > 0 ? 0.85 : 1);
+    this.img.y += Math.min(120 * dt, Math.max(0, 180 - this.img.y));
+    this.agir(dt, mundo);
+  }
+
+  protected abstract agir(dt: number, mundo: MundoDoChefe): void;
+
+  destruir() {
+    this.img.destroy();
+    this.desenho.destroy();
+    this.exclamacao.destroy();
+  }
+}
+
+type Raio = { x: number; tempo: number };
+
+/** Maestro Trovoada. Todo ataque é avisado antes (this.antecedencia). */
+export class Maestro extends Chefe {
+  readonly nome = 'Maestro Trovoada';
+  readonly etapas = ['Ensaio', 'Temporal', 'Gran finale'] as const;
+  protected readonly corpo: [number, number] = [86, 58];
+  private esperaReforco = 2;
+  private aviso: 'leque' | 'raios' | 'espiral' | null = null;
+  private tempoAviso = 0;
+  private espiral = 0;
+  private proximaNota = 0;
+  private angulo = 0;
+  private vez = 0;
+  private raios: Raio[] = [];
+
+  constructor(cena: Phaser.Scene, perfil: Perfil) {
+    super(cena, perfil, 'maestro-0', perfil.vidaChefe);
+  }
+
+  protected interromper() {
+    this.aviso = null;
+    this.espiral = 0;
+    this.raios = [];
+  }
+
+  perigo(x: number) {
     return this.raios.some((r) => r.tempo <= 0 && Math.abs(x - r.x) < CHEFE.larguraRaio / 2);
   }
 
-  atualizar(dt: number, mundo: MundoDoChefe) {
+  protected agir(dt: number, mundo: MundoDoChefe) {
     const img = this.img;
-    this.idade += dt;
-    this.piscar -= dt;
-    img.setAlpha(this.piscar > 0 ? 0.6 : 1);
-    img.y += Math.min(120 * dt, Math.max(0, 180 - img.y));
     img.x = LARGURA / 2 + Math.sin(this.idade * 0.8) * 70;
     const pulso = this.aviso ? 1.14 : 1 + Math.sin(this.idade * 4) * 0.05;
     img.setScale(pulso / RESOLUCAO, (2 - pulso) / RESOLUCAO);
@@ -91,7 +126,7 @@ export class Chefe {
     if (this.etapa === 1) {
       this.esperaReforco -= dt;
       if (this.esperaReforco <= 0) {
-        mundo.chamarNuvens(this.perfil.nuvensReforco);
+        mundo.chamar('nuvenzinha', this.perfil.nuvensReforco);
         this.esperaReforco = this.perfil.reforco;
       }
     }
@@ -124,18 +159,21 @@ export class Chefe {
     this.tempoAviso = this.antecedencia;
     som.aviso();
     if (escolha !== 'raios') return;
-    // uma coluna em cima de onde a Pipoca está e as outras espalhadas: sempre sobra por onde fugir
+    // uma coluna em cima de cada avião e as outras espalhadas: sempre sobra por onde fugir
+    const alvos = mundo.alvos();
     const n = this.perfil.colunas;
-    this.raios = Array.from({ length: n }, (_, i) => ({
-      x: Phaser.Math.Clamp((mundo.alvo.x + (i * LARGURA) / n) % LARGURA, 28, LARGURA - 28),
-      tempo: this.antecedencia,
-    }));
+    this.raios = Array.from({ length: n }, (_, i) => {
+      const x = i < alvos.length ? alvos[i].x : (alvos[0].x + (i * LARGURA) / n) % LARGURA;
+      return { x: Phaser.Math.Clamp(x, 28, LARGURA - 28), tempo: this.antecedencia };
+    });
   }
 
   private atacar(mundo: MundoDoChefe) {
     const { x, y } = this.img;
     if (this.aviso === 'leque') {
-      const mira = Math.atan2(mundo.alvo.y - y, mundo.alvo.x - x);
+      const alvos = mundo.alvos();
+      const alvo = alvos[this.vez++ % alvos.length]; // em dupla, um de cada vez
+      const mira = Math.atan2(alvo.y - y, alvo.x - x);
       const n = this.perfil.tirosLeque;
       for (let i = 0; i < n; i++) mundo.nota(x, y + 20, mira + (i - (n - 1) / 2) * 0.26);
       this.espera = (CHEFE.intervaloLeque - this.antecedencia) * this.perfil.ritmoChefe;
@@ -169,11 +207,5 @@ export class Chefe {
       d.lineStyle(16, 0x2b1d17).strokePoints(meio);
       d.lineStyle(9, 0xffd85c).strokePoints(meio);
     }
-  }
-
-  destruir() {
-    this.img.destroy();
-    this.desenho.destroy();
-    this.exclamacao.destroy();
   }
 }

@@ -32,6 +32,14 @@ export const PRIMEIRO_MACO: Pagina[] = [
   },
 ];
 
+export const SEGUNDO_MACO: Pagina[] = [
+  {
+    titulo: 'Segundo maço!',
+    texto: 'O Barão Ventoinha parou de girar e devolveu as cartas. Falta só a Ilha da Caixa Postal...',
+    figuras: [['pipoca-grande', -20, 10, 0.7], ['carta', 100, -40, 1.6, 0.2], ['carta', 115, -10, 1.6, -0.2], ['carta', 95, 20, 1.6, 0.1]],
+  },
+];
+
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;

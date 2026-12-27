@@ -5,10 +5,11 @@ import { FASES } from './fases';
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
-type Progresso = { modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
+type Progresso = { dupla?: boolean; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */
-export const OBJETIVOS = ['Conclua a fase', 'Leve no máximo 1 golpe', 'Apanhe 7 de cada 10 cartas'] as const;
+export const objetivos = (dupla: boolean) =>
+  ['Conclua a fase', dupla ? 'Levem no máximo 2 golpes' : 'Leve no máximo 1 golpe', 'Apanhe 7 de cada 10 cartas'];
 
 function ler(): Progresso {
   try {
@@ -32,6 +33,13 @@ export const modoEscolhido = (): Modo => (atual.modo && atual.modo in MODOS ? at
 
 export function escolherModo(modo: Modo) {
   atual.modo = modo;
+  salvar();
+}
+
+export const emDupla = () => !!atual.dupla;
+
+export function escolherDupla(dupla: boolean) {
+  atual.dupla = dupla;
   salvar();
 }
 

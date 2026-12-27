@@ -61,15 +61,50 @@ export const MODOS = {
   },
 } as const;
 
-export type Perfil = (typeof MODOS)[keyof typeof MODOS];
 export type Modo = keyof typeof MODOS;
 
-export type TipoInimigo = 'nuvenzinha' | 'corvo' | 'guardachuva';
+type Alargar<T> = { [K in keyof T]: T[K] extends number ? number : T[K] extends string ? string : boolean };
+export type Perfil = Alargar<(typeof MODOS)['normal']>;
+
+/**
+ * Dois jogadores: os inimigos ficam com mais vida, mais numerosos e mais agressivos,
+ * e a diferença cresce com a dificuldade. Cada número multiplica o do modo.
+ */
+export const DUPLA: Record<Modo, { vida: number; chefe: number; quantidade: number; ritmo: number; tiro: number; maximo: number; persegue: number }> = {
+  facil: { vida: 1.3, chefe: 1.6, quantidade: 1.25, ritmo: 0.9, tiro: 1.05, maximo: 1, persegue: 12 },
+  normal: { vida: 1.5, chefe: 1.8, quantidade: 1.35, ritmo: 0.82, tiro: 1.1, maximo: 2, persegue: 20 },
+  dificil: { vida: 1.75, chefe: 2.1, quantidade: 1.45, ritmo: 0.75, tiro: 1.18, maximo: 3, persegue: 28 },
+};
+
+export function perfilDe(modo: Modo, dupla: boolean): Perfil {
+  const base: Perfil = MODOS[modo];
+  if (!dupla) return base;
+  const d = DUPLA[modo];
+  return {
+    ...base,
+    vidaInimigo: base.vidaInimigo * d.vida,
+    vidaChefe: Math.round(base.vidaChefe * d.chefe),
+    quantidade: base.quantidade * d.quantidade,
+    maximo: base.maximo + d.maximo,
+    intervalo: base.intervalo * d.ritmo,
+    cadencia: base.cadencia * d.ritmo,
+    ritmoChefe: base.ritmoChefe * d.ritmo,
+    fatorTiro: base.fatorTiro * d.tiro,
+    persegue: base.persegue + d.persegue,
+    reforco: base.reforco * d.ritmo,
+    nuvensReforco: base.nuvensReforco + 1,
+    raiva: true,
+  };
+}
+
+export type TipoInimigo = 'nuvenzinha' | 'corvo' | 'guardachuva' | 'abelha' | 'catavento';
 
 export const INIMIGOS: Record<TipoInimigo, { vida: number; raio: number; recarga: number }> = {
   nuvenzinha: { vida: 6, raio: 30, recarga: 2.8 },
   corvo: { vida: 4, raio: 24, recarga: 2.2 },
   guardachuva: { vida: 10, raio: 34, recarga: 3.2 },
+  abelha: { vida: 3, raio: 20, recarga: 2.4 },
+  catavento: { vida: 12, raio: 30, recarga: 3 },
 };
 
 export const PIPOCA = {
@@ -82,7 +117,7 @@ export const PIPOCA = {
 
 /** Experiência: derrotar inimigos e pegar cartas enche a barra de nível. */
 export const NIVEL = {
-  xp: { nuvenzinha: 2, corvo: 2, guardachuva: 4 },
+  xp: { nuvenzinha: 2, corvo: 2, guardachuva: 4, abelha: 1, catavento: 4 },
   xpCarta: 3,
   /** quanto falta para sair do nível informado */
   precisa: (nivel: number) => 8 + (nivel - 1) * 7,

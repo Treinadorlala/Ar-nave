@@ -8,7 +8,7 @@ import { HABILIDADES, RARIDADES, type Id, type Oferta } from './habilidades';
 const L = 122;
 const A = 244;
 
-export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Oferta[], aoEscolher: (id: Id) => void) {
+export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Oferta[], aoEscolher: (id: Id) => void, titulo = 'Escolha um reforço', cor = 0xb8432f) {
   const meio = altura / 2;
   const pecas: Phaser.GameObjects.GameObject[] = [];
   const guardar = <T extends Phaser.GameObjects.GameObject & { setDepth(d: number): T }>(o: T, d = 21) => {
@@ -17,8 +17,8 @@ export function mostrarEscolha(cena: Phaser.Scene, altura: number, ofertas: Ofer
   };
 
   guardar(cena.add.rectangle(LARGURA / 2, meio, LARGURA, altura, 0x140d18, 0.72), 20);
-  guardar(cena.add.rectangle(LARGURA / 2, meio - 176, 320, 52, 0xb8432f).setStrokeStyle(4, 0x2b1d17));
-  guardar(escrever(cena, LARGURA / 2, meio - 176, 'Escolha um reforço', 24, 'Rye', CORES.nuvem), 22);
+  guardar(cena.add.rectangle(LARGURA / 2, meio - 176, 320, 52, cor).setStrokeStyle(4, 0x2b1d17));
+  guardar(escrever(cena, LARGURA / 2, meio - 176, titulo, 24, 'Rye', CORES.nuvem), 22);
 
   let pronto = false;
   let fechado = false;

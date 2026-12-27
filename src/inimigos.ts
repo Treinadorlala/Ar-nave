@@ -2,19 +2,23 @@ import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, INIMIGOS, CORES, type TipoInimigo, type Perfil } from './config';
 import { som } from './som';
 
+export type Alvo = { x: number; y: number; vx: number };
+
 /** O que um inimigo precisa da fase para agir. */
 export type Mundo = {
   altura: number;
-  alvo: { x: number; y: number };
-  /** velocidade lateral do alvo, para quem mira à frente */
-  alvoVx: number;
-  atirar(x: number, y: number, angulo: number): void;
+  /** o avião mais perto de quem pergunta */
+  alvo(x: number, y: number): Alvo;
+  /** todos os aviões no ar */
+  alvos(): Alvo[];
+  atirar(x: number, y: number, angulo: number, textura?: string, velocidade?: number): void;
 };
 
-/** Aumentado pelo chefão: notas musicais e reforços. */
+/** Aumentado pelos chefões: notas, reforços e vento. */
 export type MundoDoChefe = Mundo & {
   nota(x: number, y: number, angulo: number): void;
-  chamarNuvens(quantas: number): void;
+  chamar(tipo: TipoInimigo, quantos: number): void;
+  ventar(velocidade: number, dt: number): void;
 };
 
 export class Inimigo {
@@ -22,12 +26,13 @@ export class Inimigo {
   private readonly exclamacao: Phaser.GameObjects.Text;
   vida: number;
   private readonly vidaCheia: number;
-  private idade = 0;
+  private idade = Math.random() * 6;
   private baseX: number;
   private paradaY = 100 + Math.random() * 170;
   private recarga: number;
   private mergulho: Phaser.Math.Vector2 | null = null;
   private piscar = 0;
+  private giro = 0;
 
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number) {
     this.baseX = 70 + Math.random() * (LARGURA - 140);
@@ -81,30 +86,42 @@ export class Inimigo {
       return;
     }
 
-    const descida = this.tipo === 'corvo' ? 120 : 90;
+    const descida = this.tipo === 'corvo' || this.tipo === 'abelha' ? 120 : 90;
     img.y += Math.min(descida * dt, Math.max(0, this.paradaY - img.y));
-    const [vai, largura] = this.tipo === 'corvo' ? [3, 80] : [1.4, 40];
-    // persegue a Pipoca devagar
-    const passo = this.perfil.persegue * dt;
-    this.baseX += Phaser.Math.Clamp(mundo.alvo.x - this.baseX, -passo, passo);
+    const [vai, largura] = { nuvenzinha: [1.4, 40], corvo: [3, 80], guardachuva: [1.4, 40], abelha: [4.2, 62], catavento: [0.9, 55] }[this.tipo];
+    // persegue o avião mais perto, devagar
+    const alvo = mundo.alvo(img.x, img.y);
+    const passo = this.perfil.persegue * dt * (this.tipo === 'abelha' ? 1.6 : 1);
+    this.baseX += Phaser.Math.Clamp(alvo.x - this.baseX, -passo, passo);
     img.x = Phaser.Math.Clamp(this.baseX + Math.sin(this.idade * vai) * largura, 30, LARGURA - 30);
+    // a abelha voa em oitos
+    if (this.tipo === 'abelha' && img.y >= this.paradaY - 30) img.y = this.paradaY + Math.sin(this.idade * 8.4) * 16;
 
-    const chegou = img.y >= this.paradaY - 1;
+    const chegou = this.tipo === 'abelha' ? img.y >= this.paradaY - 30 : img.y >= this.paradaY - 1;
     if (chegou) this.recarga -= dt;
     // ataque forte sempre avisa antes
     const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
-    if (this.tipo === 'corvo') img.setTexture(Math.floor(this.idade * 7) % 2 ? 'corvo2' : 'corvo');
+    if (this.tipo === 'corvo' || this.tipo === 'abelha') {
+      const bate = Math.floor(this.idade * (this.tipo === 'abelha' ? 22 : 7)) % 2;
+      img.setTexture(bate ? `${this.tipo}2` : this.tipo);
+    }
+    if (this.tipo === 'catavento') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
     if (avisando && !this.exclamacao.visible) som.aviso();
     this.exclamacao.setVisible(avisando).setPosition(img.x, img.y - 52);
     const pulso = avisando ? 1.18 : 1 + Math.sin(this.idade * 6) * 0.05;
     img.setScale(pulso / RESOLUCAO, (2 - pulso) / RESOLUCAO);
 
     if (this.recarga > 0) return;
-    const alvoX = mundo.alvo.x + mundo.alvoVx * this.perfil.antecipa;
-    const mira = Math.atan2(mundo.alvo.y - img.y, alvoX - img.x);
+    const mira = Math.atan2(alvo.y - img.y, alvo.x + alvo.vx * this.perfil.antecipa - img.x);
     if (this.tipo === 'corvo') {
       this.mergulho = new Phaser.Math.Vector2(Math.cos(mira), Math.sin(mira)).scale(this.perfil.mergulho);
       this.exclamacao.setVisible(false);
+    } else if (this.tipo === 'catavento') {
+      // roda de grãos: mira um no avião e espalha o resto em volta
+      const quantos = this.perfil.tirosGuarda * 2;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'grao', 130);
+    } else if (this.tipo === 'abelha') {
+      mundo.atirar(img.x, img.y + 14, mira, 'grao', 240);
     } else {
       const quantos = this.tipo === 'guardachuva' ? this.perfil.tirosGuarda : 1;
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (quantos - 1) / 2) * 0.33);
