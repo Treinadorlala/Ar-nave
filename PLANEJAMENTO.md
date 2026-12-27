@@ -9,7 +9,7 @@
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
 - Código no GitHub: https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para uma branch `claude/`). Repositório público desde 2026-12-27. Publicado em https://treinadorlala.github.io/Ar-nave/ pelo `.github/workflows/publicar.yml`, que roda a cada envio para a main (só enviar com autorização do dono). Coop ainda não testado em celulares reais.
-- Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX
+- Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX (atualizado em 2026-12-27 com o Hangar e os mapas novos; essa versão abre com `#teste`, tudo liberado, e não tem coop)
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
 
