@@ -68,7 +68,7 @@ export const HABILIDADES = {
   ima: { nome: 'Ímã de cartas', raridade: 'comum', tipo: 'apoio', max: 2, texto: () => 'Puxa as cartas de mais longe' },
   tinta: { nome: 'Tinta carregada', raridade: 'comum', tipo: 'apoio', max: 3, texto: () => 'O especial carrega 30% mais rápido' },
   gorjeta: { nome: 'Gorjeta', raridade: 'comum', tipo: 'apoio', max: 99, texto: () => '+500 pontos' },
-  reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com 1 coração' },
+  reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 
 export type Id = keyof typeof HABILIDADES;

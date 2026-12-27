@@ -262,7 +262,7 @@ Substitui o coop no mesmo aparelho, que o dono descartou.
 - A fase começa (e volta da pausa) quando todos seguram a tela.
 - Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).
 - Com três, os aviões ficam 20% menores.
-- Vidas são de cada um; nível, cartas e pontos são do grupo. A partida segue enquanto alguém tiver vida; perde quando todos caem. Quem cai só volta pela carta "Reviver" (pedido do dono): com um caído, 30% de chance de ela ser uma das 3 escolhas dos que voam; com dois, 40%. Volta um por vez (quem caiu primeiro), com 1 coração. A dificuldade não muda quando alguém cai. A antiga volta por 3 cartas apanhadas saiu.
+- Vidas são de cada um; nível, cartas e pontos são do grupo. A partida segue enquanto alguém tiver vida; perde quando todos caem. Quem cai só volta pela carta "Reviver" (pedido do dono): com um caído, 30% de chance de ela ser uma das 3 escolhas dos que voam; com dois, 40%. Volta um por vez (quem caiu primeiro), com a vida cheia (pedido do dono). A dificuldade não muda quando alguém cai. A antiga volta por 3 cartas apanhadas saiu.
 - Estrelas valem para os dois celulares (o objetivo de golpes vira no máximo um por jogador); recorde de pontos é só de quem joga sozinho.
 - Se a ligação cair, quem criou a sala pode seguir sozinho; o amigo tenta voltar e reentra na partida.
 

@@ -1039,17 +1039,18 @@ export class Fase extends Phaser.Scene {
     return this.jogadores.filter((j) => j.vidas <= 0 && !j.ausente).sort((a, b) => a.caiuEm - b.caiuEm);
   }
 
-  /** Volta um de cada vez, com 1 coração, ao lado de quem ainda voa. */
+  /** Volta um de cada vez, com a vida cheia, ao lado de quem ainda voa. */
   private reviver() {
     const j = this.caidos[0];
     const parceiro = this.vivos[0];
     if (!j || !parceiro) return;
-    j.vidas = 1;
+    j.vidas = j.maxVidas;
     j.invencivel = 2.5;
     j.aviao.setPosition(parceiro.x, this.altura - 80);
     j.destino.set(j.aviao.x, j.aviao.y);
     j.mostrar(true);
     this.anunciar(`${AVIOES[j.modelo].nome} voltou!`);
+    this.atualizarPlacar();
   }
 
   private conferirDano(dt: number) {
