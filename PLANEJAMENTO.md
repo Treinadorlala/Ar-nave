@@ -102,7 +102,7 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 
 Reforços (pedido do dono): nenhuma fase começa com reforço. O 1º vem aos 3 segundos de voo (um para cada avião) e os seguintes quando a barrinha enche.
 
-Reforço do céu (pedido do dono): a cada 13 segundos de jogo (em dupla 9, em trio 5) cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo (ou curativo com a vida cheia) o especial passa a carregar 10% mais rápido até o fim da fase, acumulando (pedido do dono; número escolhido pelo Claude). É além das cartas de escolha.
+Reforço do céu (pedido do dono): a cada 15 segundos de jogo (em dupla 9, em trio 5) cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo (ou curativo com a vida cheia) o especial passa a carregar 10% mais rápido até o fim da fase, acumulando (pedido do dono; número escolhido pelo Claude). É além das cartas de escolha.
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
@@ -411,3 +411,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: para as ondas maiores não entregarem reforços a mais, nas ondas a barra pede 50% mais (pedido do dono); na luta do chefe continua como era.
 - 2026-12-27: o dono aprovou o tamanho das ondas e achou os chefes ainda fracos: vida dos chefes (elite e de área) de novo +20% no fácil, +15% no normal e +10% no difícil.
 - 2026-12-27: 4 corações em todos os modos (o dono pediu 4 ou 5; o Claude escolheu 4) e reforço do céu a cada 13 s sozinho, 9 s em dupla (o dono pediu 8 ou 9) e 5 s em trio.
+- 2026-12-27: reforço do céu a cada 15 s sozinho. Fúria no normal e no difícil (pedido do dono): os inimigos comuns atiram e perseguem mais conforme o avião ganha reforços na fase, sem encurtar o aviso; 2% por reforço, até 30% e 40% (números escolhidos pelo Claude). Os chefes não mudam.

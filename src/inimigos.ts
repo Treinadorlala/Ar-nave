@@ -7,6 +7,8 @@ export type Alvo = { x: number; y: number; vx: number };
 /** O que um inimigo precisa da fase para agir. */
 export type Mundo = {
   altura: number;
+  /** 1 no começo da fase; sobe conforme os aviões ganham reforços (os inimigos comuns atiram e perseguem mais) */
+  furia: number;
   /** o avião mais perto de quem pergunta */
   alvo(x: number, y: number): Alvo;
   /** todos os aviões no ar */
@@ -94,7 +96,7 @@ export class Inimigo {
     // o carimbo corre para cima do avião e, quando vai bater, para: é a hora de sair de baixo
     const carimbo = this.tipo === 'carimbao';
     const preparando = carimbo && this.recarga <= this.perfil.aviso;
-    const passo = (carimbo ? (preparando ? 0 : 90 + this.perfil.persegue * 2) : this.perfil.persegue * (this.tipo === 'abelha' ? 1.6 : 1)) * dt;
+    const passo = (carimbo ? (preparando ? 0 : 90 + this.perfil.persegue * 2) : this.perfil.persegue * (this.tipo === 'abelha' ? 1.6 : 1)) * mundo.furia * dt;
     this.baseX += Phaser.Math.Clamp(alvo.x - this.baseX, -passo, passo);
     img.x = Phaser.Math.Clamp(this.baseX + Math.sin(this.idade * vai) * largura, 30, LARGURA - 30);
     if (preparando) img.x += Math.sin(this.idade * 60) * 3;
@@ -102,7 +104,8 @@ export class Inimigo {
     if (this.tipo === 'abelha' && img.y >= this.paradaY - 30) img.y = this.paradaY + Math.sin(this.idade * 8.4) * 16;
 
     const chegou = this.tipo === 'abelha' ? img.y >= this.paradaY - 30 : img.y >= this.paradaY - 1;
-    if (chegou) this.recarga -= dt;
+    // a fúria só encurta a espera: o aviso antes do golpe dura sempre o mesmo
+    if (chegou) this.recarga -= dt * (this.recarga > this.perfil.aviso ? mundo.furia : 1);
     // ataque forte sempre avisa antes
     const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
     if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo' || this.tipo === 'traca') {

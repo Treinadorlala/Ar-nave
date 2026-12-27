@@ -35,7 +35,7 @@ type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: 
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
 
 /** A cada quantos segundos de jogo um reforço cai do céu, com 1, 2 ou 3 aviões. */
-const INTERVALO_DO_BRINDE = [13, 9, 5];
+const INTERVALO_DO_BRINDE = [15, 9, 5];
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
 const CANHOES: [number, number, number][][] = [
@@ -198,6 +198,7 @@ export class Fase extends Phaser.Scene {
       const j = new Jogador(this, i, modelo, x, this.altura - 150, this.perfil.coracoes, i ? nenhuma : minhas, escala);
       j.lugar = lugar;
       this.equipar(j, i ? sessao.equipes[lugar] : minhaEquipe());
+      j.forcaInicial = this.forcaDe(j);
       this.jogadores.push(j);
     }
 
@@ -540,6 +541,18 @@ export class Fase extends Phaser.Scene {
   }
 
   // ---------- nível e reforços ----------
+
+  /** Níveis de reforço de um avião, contando os que viraram carga do especial. */
+  private forcaDe(j: Jogador) {
+    return Object.values(j.poderes).reduce((soma, n) => soma + (n ?? 0), j.sobras);
+  }
+
+  /** O quanto os inimigos comuns se enfurecem: só conta o que se ganhou nesta fase (em grupo, a média). */
+  private get furia() {
+    const nossos = this.jogadores.filter((j) => !j.ausente);
+    const ganhos = nossos.reduce((soma, j) => soma + this.forcaDe(j) - j.forcaInicial, 0) / Math.max(1, nossos.length);
+    return 1 + Math.min(this.perfil.furiaTeto, this.perfil.furiaPasso * Math.max(0, ganhos));
+  }
 
   private ganharXp(quanto: number) {
     const coruja = this.jogadores.some((j) => j.equipe.piloto === 'coruja');
@@ -1328,6 +1341,7 @@ export class Fase extends Phaser.Scene {
     };
     return {
       altura: this.altura,
+      furia: this.furia,
       alvos,
       alvo: (x, y) => alvos().reduce((perto, a) => (Math.hypot(a.x - x, a.y - y) < Math.hypot(perto.x - x, perto.y - y) ? a : perto)),
       atirar: (x, y, a, textura, velocidade) => this.soltarBala(x, y, a, textura, velocidade),

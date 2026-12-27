@@ -35,6 +35,8 @@ export class Jogador {
   carga = 0;
   /** reforços do céu repetidos no nível máximo: cada um acelera o especial */
   sobras = 0;
+  /** níveis de reforço com que começou a fase (piloto e poderes ligados) */
+  forcaInicial = 0;
   invencivel = 0;
   /** proteção curta, sem piscar: depois de escolher uma carta ou quando o escudo segura um golpe */
   graca = 0;

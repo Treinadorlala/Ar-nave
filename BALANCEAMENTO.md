@@ -70,6 +70,8 @@ Onde: `src/config.ts`, `MODOS` (G16: `ELITE`).
 | G20 | Intervalo dos ajudantes do chefe (s) | `reforco` | 10/8/6 |
 | G21 | Quantos ajudantes o chefe mantém | `nuvensReforco` | 2/2/3 |
 | G22 | Duração das ondas (multiplica os inimigos de cada onda, todos os modos) | `tamanhoDaOnda` em `REGRAS` | 1,5 |
+| G23 | Fúria: quanto os inimigos comuns atiram e perseguem mais a cada reforço ganho na fase | `furiaPasso` | 0/2%/2% |
+| G24 | Fúria máxima | `furiaTeto` | 0/30%/40% |
 
 ## C. Jogo em grupo
 
@@ -83,7 +85,7 @@ Onde: `src/config.ts`, `DUPLA` e `perfilDe`. Com três, cada diferença da dupla
 | C04 | Intervalos (menor = mais agressivo) | -10/-18/-25% | -16/-29/-40% |
 | C05 | Velocidade dos tiros | +5/+10/+18% | +8/+16/+29% |
 | C06 | Máximo de inimigos na tela | +1/+2/+3 | +2/+3/+5 |
-| C07 | Reforço do céu cai a cada (sozinho: 13 s) | 9 s | 5 s |
+| C07 | Reforço do céu cai a cada (sozinho: 15 s) | 9 s | 5 s |
 | C08 | Chance da carta Reviver | 30% com 1 caído | 40% com 2 caídos |
 
 ## A. Aviões
@@ -160,7 +162,7 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 |---|---|---|
 | R25 | Primeira escolha | 3 s de partida |
 | R26 | Próximas escolhas | barra de nível: 8, depois +7 a cada nível; nas ondas pede 1,5 vez mais (G22) |
-| R27 | Reforço do céu | a cada 13 / 9 / 5 s (1, 2 ou 3 jogadores) |
+| R27 | Reforço do céu | a cada 15 / 9 / 5 s (1, 2 ou 3 jogadores) |
 | R28 | Reforço repetido no máximo | especial +10% |
 | R29 | Carta caindo | a cada 6 s |
 
