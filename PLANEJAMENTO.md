@@ -6,7 +6,7 @@
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
-- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para a branch main-dnzjjq). Publicação: GitHub Pages pelo `.github/workflows/publicar.yml` (dono pediu como no App-bingo; substitui o Cloudflare). Falta o dono deixar o repositório público e ligar Settings > Pages > GitHub Actions, e autorizar o envio para a main.
+- Código no GitHub: https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para a branch main-dnzjjq). Repositório público desde 2026-12-27. Publicado em https://treinadorlala.github.io/Ar-nave/ pelo `.github/workflows/publicar.yml`, que roda a cada envio para a main (só enviar com autorização do dono). Coop ainda não testado em celulares reais.
 - Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
