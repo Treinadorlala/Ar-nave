@@ -2,7 +2,7 @@
 import { abrirSala, entrarNaSala, type Canal, type Mensagem } from './canal';
 import { alturaNatural } from '../tela';
 import { AVIOES } from '../jogador';
-import { minhaEquipe, meuAviao, validarEquipe, type Equipe } from '../equipe';
+import { grupo, minhaEquipe, meuAviao, validarEquipe, type Equipe } from '../equipe';
 
 export const LUGARES = 3;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -51,6 +51,7 @@ export const sessao = {
   criar() {
     this.sair();
     this.papel = 'anfitriao';
+    grupo.naSala = true;
     this.avioes[0] = meuAviao();
     this.avioes = [this.avioes[0], ...[0, 1, 2].filter((a) => a !== this.avioes[0])].slice(0, LUGARES);
     this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => LETRAS[b % LETRAS.length]).join('');
@@ -95,6 +96,7 @@ export const sessao = {
   entrar(codigo: string) {
     this.sair();
     this.papel = 'convidado';
+    grupo.naSala = true;
     this.codigo = codigo;
     this.ligar();
   },
@@ -175,6 +177,7 @@ export const sessao = {
     this.desligar();
     this.desligar = () => {};
     this.papel = null;
+    grupo.naSala = false;
     this.lugar = 0;
     this.avioes = [0, 1, 2];
   },

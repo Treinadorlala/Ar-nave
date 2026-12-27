@@ -189,6 +189,8 @@ Regra do dono: joga com qualquer avião, e o que se libera vale para todos. Nada
 | Cocada | vencer a 2-2 | foguetão (um tiro vale três) | Trovão de bolso |
 | Brigadeiro | vencer a 3-2 | chuva de tirinhos | Rajada expressa |
 
+**Presente de boas-vindas** (pedido do dono), só dentro da sala e sem gravar: a primeira roupa de cada avião, os poderes Tanque cheio e Ferradura e o Foguete teleguiado. O progresso salvo no aparelho vale na sala (aviões, especiais, poderes, roupas, pilotos, equipamentos e reforços).
+
 Em grupo, cada um usa os aviões que já liberou no próprio aparelho (os três primeiros são sempre livres).
 
 **Poderes** (passivos, até 5 ligados por avião; qualquer avião usa qualquer um): Tanque cheio (1-1), Pontaria e Ferradura (1-2), Casco duro (1-3), Couro grosso (1-4), Hélice afinada (2-1), Capa de chuva e Gorjeta gorda (2-2), Lancheira (2-3), Professora (2-4), Ás do correio (3-1), Segunda chance e Arrancada (3-2), Amigo pombo (3-3), Jeitinho (3-4).
@@ -341,3 +343,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: 4 reforços e 15 roupinhas; liberações das áreas 4 e 5 anotadas.
 - 2026-12-27: três aviões desde o começo, história com o escolhido, roupas ganhas com cada avião.
 - 2026-12-27: frota de 5 com tiros diferentes; liberações valem para todos os aviões; poderes à escolha.
+- 2026-12-27: presente de boas-vindas no grupo; roupas e poderes também na sala.

@@ -62,7 +62,7 @@ export const PODERES = [
 
 export type Poder = (typeof PODERES)[number]['id'];
 export const MAXIMO_DE_PODERES = 5;
-export const poderLiberado = (id: Poder) => ATALHO_DO_CHEFE || concluida(PODERES.find((p) => p.id === id)!.fase);
+export const poderLiberado = (id: Poder) => ATALHO_DO_CHEFE || (grupo.naSala && PRESENTE.poderes.includes(id)) || concluida(PODERES.find((p) => p.id === id)!.fase);
 const escolhaDePoderes = (lista: unknown): Poder[] =>
   PODERES.map((p) => p.id).filter((id) => Array.isArray(lista) && lista.includes(id)).slice(0, MAXIMO_DE_PODERES);
 
@@ -70,7 +70,7 @@ const escolhaDePoderes = (lista: unknown): Poder[] =>
 const TRAVADOS = (Object.keys(HABILIDADES) as Id[]).filter((id) => 'fase' in HABILIDADES[id]);
 const reforcoLiberado = (id: Id) => {
   const h = HABILIDADES[id];
-  return ATALHO_DO_CHEFE || !('fase' in h) || concluida(h.fase);
+  return ATALHO_DO_CHEFE || !('fase' in h) || (grupo.naSala && PRESENTE.reforcos.includes(id)) || concluida(h.fase);
 };
 
 export type Piloto = (typeof PILOTOS)[number]['id'];
@@ -78,6 +78,13 @@ export type Item = (typeof ITENS)[number]['id'];
 /** `especiais` tem um por avião, então trocar de avião já troca o especial. */
 /** `poderes`: os ligados em cada avião. `novos`: reforços de partida já liberados. */
 export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; poderes: Poder[][]; novos: Id[]; roupas: number[] };
+
+/**
+ * Presente de boas-vindas: quem está numa sala tem pelo menos isto, mesmo sem ter jogado.
+ * Vale só lá dentro; não grava nada. O resto continua sendo o progresso do próprio aparelho.
+ */
+export const grupo = { naSala: false };
+const PRESENTE = { roupa: 1, poderes: ['tanque', 'ferradura'] as string[], reforcos: ['foguete'] as string[] };
 
 export const aviaoLiberado = (i: number) => !!AVIOES[i] && (ATALHO_DO_CHEFE || !AVIOES[i].fase || concluida(AVIOES[i].fase));
 export const comoLiberarAviao = (i: number) => `Vença a ${AVIOES[i].fase}`;
@@ -132,7 +139,7 @@ export function guardarEspecial(aviao: number, id: Especial) {
 
 export const roupaLiberada = (aviao: number, n: number) => {
   const fase = ROUPAS[aviao][n]?.fase;
-  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || concluida(fase));
+  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || (grupo.naSala && n === PRESENTE.roupa) || concluida(fase));
 };
 
 export function guardarRoupa(aviao: number, n: number) {
@@ -163,7 +170,16 @@ export function proximo<T extends { id: string }>(lista: readonly T[], atual: st
 }
 
 /** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
-export const liberacoes = (): string[] => [
+export function liberacoes(): string[] {
+  // o que é emprestado na sala não conta como conquistado
+  const { naSala } = grupo;
+  grupo.naSala = false;
+  const lista = conquistas();
+  grupo.naSala = naSala;
+  return lista;
+}
+
+const conquistas = (): string[] => [
   ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
   ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
   ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),

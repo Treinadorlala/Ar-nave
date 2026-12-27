@@ -1,6 +1,6 @@
 /** Sala para jogar com um amigo, cada um no seu celular. */
 import * as Phaser from 'phaser';
-import { seletorDeEquipe } from '../seletor';
+import { seletorDeEquipe, mostrarPoderes, mostrarRoupas } from '../seletor';
 import { guardarEquipe, minhaEquipe, aviaoLiberado, comoLiberarAviao } from '../equipe';
 import { texturaDaRoupa } from '../roupas';
 import { LARGURA, RESOLUCAO, CORES } from '../config';
@@ -128,18 +128,25 @@ export class Sala extends Phaser.Scene {
       );
       texto(alto + 116, 'Escolha o seu avião', 17, 'Rye');
       this.avioes(alto + 184, por);
-      for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 272, 58, () => {
+      for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 268, 54, () => {
         sessao.avisarEquipe();
         this.desenhar();
       }))
         por(p);
+      const meuModelo = sessao.avioes[dono ? 0 : sessao.lugar];
+      const trocou = () => {
+        sessao.avisarEquipe();
+        this.desenhar();
+      };
+      novo(alto + 430, `Poderes ${minhaEquipe().poderes[meuModelo].length}/5`, () => mostrarPoderes(this, meuModelo, trocou), false, meio - 80, 146);
+      novo(alto + 430, 'Roupas', () => mostrarRoupas(this, meuModelo, trocou), false, meio + 80, 146);
       if (dono && sessao.conectado) {
         const cheia = sessao.presentes.length === 2;
-        novo(alto + 450, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
-        if (!cheia) novo(alto + 450, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
-      } else if (dono) novo(alto + 445, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
-      else if (sessao.conectado) texto(alto + 445, 'Esperando o amigo escolher a fase.', 16);
-      else if (this.falha) novo(alto + 445, 'Tentar de novo', () => {
+        novo(alto + 492, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
+        if (!cheia) novo(alto + 492, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
+      } else if (dono) novo(alto + 492, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      else if (sessao.conectado) texto(alto + 492, 'Esperando o amigo escolher a fase.', 16);
+      else if (this.falha) novo(alto + 492, 'Tentar de novo', () => {
         this.falha = '';
         sessao.ligar();
         this.desenhar();
