@@ -97,7 +97,7 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 
 Reforços (pedido do dono): nenhuma fase começa com reforço. O 1º vem aos 3 segundos de voo (um para cada avião) e os seguintes quando a barrinha enche.
 
-Reforço do céu (pedido do dono): a cada 10 segundos de jogo cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo vira 500 pontos. É além das cartas de escolha.
+Reforço do céu (pedido do dono): a cada 10 segundos de jogo (em dupla 5, em trio 3) cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo vira 500 pontos. É além das cartas de escolha.
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 

@@ -27,8 +27,8 @@ type Bala = { img: Phaser.GameObjects.Image; vx: number; vy: number };
 type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador; semCarga?: boolean; forca?: number };
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
 
-/** A cada quantos segundos de jogo um reforço cai do céu. */
-const INTERVALO_DO_BRINDE = 10;
+/** A cada quantos segundos de jogo um reforço cai do céu, com 1, 2 ou 3 aviões. */
+const INTERVALO_DO_BRINDE = [10, 5, 3];
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
 const CANHOES: [number, number, number][][] = [
@@ -158,7 +158,7 @@ export class Fase extends Phaser.Scene {
     // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
     const reforcos = this.noChefe ? (avioes > 2 ? 3 : 4) : 0;
     Object.assign(this, {
-      estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], brindes: [], esperaBrinde: INTERVALO_DO_BRINDE, mochila: [],
+      estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], brindes: [], esperaBrinde: INTERVALO_DO_BRINDE[avioes - 1], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
       pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [], bumerangues: [],
@@ -612,7 +612,8 @@ export class Fase extends Phaser.Scene {
   private moverBrindes(dt: number) {
     this.esperaBrinde -= dt;
     if (this.esperaBrinde <= 0) {
-      this.esperaBrinde = INTERVALO_DO_BRINDE;
+      // quem perdeu a ligação não conta
+      this.esperaBrinde = INTERVALO_DO_BRINDE[this.jogadores.filter((j) => !j.ausente).length - 1];
       const id = sortearBrinde(this.jogadores.flatMap((j) => j.equipe.novos));
       const x = 60 + Math.random() * (LARGURA - 120);
       const img = this.add.image(x, -50, 'brinde').setScale(1 / RESOLUCAO).setDepth(2);
