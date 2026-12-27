@@ -8,8 +8,8 @@ type Resultado = { estrelas: number; pontos: number };
 type Progresso = { modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */
-export const objetivos = (dupla: boolean) =>
-  ['Conclua a fase', dupla ? 'Levem no máximo 2 golpes' : 'Leve no máximo 1 golpe', 'Apanhe 7 de cada 10 cartas'];
+export const objetivos = (jogadores: number) =>
+  ['Conclua a fase', jogadores > 1 ? `Levem no máximo ${jogadores} golpes` : 'Leve no máximo 1 golpe', 'Apanhe 7 de cada 10 cartas'];
 
 function ler(): Progresso {
   try {

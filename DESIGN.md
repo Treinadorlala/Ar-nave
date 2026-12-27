@@ -57,3 +57,8 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 ## Um mundo por fase (pedido do dono)
 - A 1-1 segue com o céu e as ilhas. As outras 11 têm um chão próprio que passa por baixo (`src/chao.ts`): floresta, mar com chuva, montanhas, plantações, penhascos, deserto, outono, cidade, neve, vulcões e telhados à noite.
 - O chão fica mais apagado que aviões, inimigos e tiros; escurece quando o chefão anoitece a luta.
+
+## Chefes (acabamento)
+- Só os chefes têm contorno grosso de 5 px, sombra solta, luz de cima e aura: é o que os separa do fundo e dos inimigos comuns.
+- Aura por etapa: creme, laranja, vermelha. Elite: dourada, com raios e estrelas em órbita.
+- Reações: piscar, mãos, amassar no tiro, careta no golpe forte, queda com estouros na derrota.

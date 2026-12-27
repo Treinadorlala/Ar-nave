@@ -1,44 +1,91 @@
-/** A partida a dois: quem é quem, o canal aberto e os aviões escolhidos. Dura entre as telas. */
+/** A partida em grupo (até 3): quem senta onde, os canais abertos e os aviões. Dura entre as telas. */
 import { abrirSala, entrarNaSala, type Canal, type Mensagem } from './canal';
 import { alturaNatural } from '../tela';
 
 export const TOTAL_DE_AVIOES = 3;
+export const LUGARES = 3;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+/** identifica este aparelho, para quem cair voltar ao mesmo lugar */
+const EU = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
 
 type Papel = 'anfitriao' | 'convidado';
+const valido = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < TOTAL_DE_AVIOES;
 
 export const sessao = {
   papel: null as Papel | null,
   codigo: '',
+  /** convidado: o canal até quem criou a sala */
   canal: null as Canal | null,
-  /** [avião de quem criou a sala, avião do amigo] */
-  avioes: [0, 1] as [number, number],
-  alturaAmigo: 800,
+  /** anfitrião: os canais dos amigos, por lugar (o lugar 0 é o dele) */
+  amigos: [null, null, null] as (Canal | null)[],
+  donos: ['', '', ''],
+  alturas: [800, 800, 800],
+  /** o meu lugar */
+  lugar: 0,
+  /** lugares dos amigos ligados agora */
+  presentes: [] as number[],
+  avioes: [0, 1, 2],
   /** a tela atual recebe as mensagens e os avisos de ligação */
-  ouvir: (() => {}) as (m: Mensagem) => void,
+  ouvir: (() => {}) as (m: Mensagem, de: number) => void,
   mudou: (() => {}) as (falha?: string) => void,
   desligar: (() => {}) as () => void,
 
   get conectado() {
-    return !!this.canal;
+    return this.papel === 'convidado' ? !!this.canal : this.presentes.length > 0;
   },
 
-  enviar(m: Mensagem) {
-    this.canal?.enviar(m);
+  /** A ligação de todos é direta? (pela ponte os quadros vão mais devagar) */
+  get direto() {
+    return [this.canal, ...this.amigos].every((c) => !c || c.direto);
+  },
+
+  /** Convidado: manda ao anfitrião. Anfitrião: manda a um lugar ou a todos. */
+  enviar(m: Mensagem, lugar?: number) {
+    if (this.papel === 'convidado') this.canal?.enviar(m);
+    else if (lugar !== undefined) this.amigos[lugar]?.enviar(m);
+    else for (const c of this.amigos) c?.enviar(m);
   },
 
   criar() {
     this.sair();
     this.papel = 'anfitriao';
     this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => LETRAS[b % LETRAS.length]).join('');
-    this.desligar = abrirSala(
-      this.codigo,
-      (canal) => {
-        this.canal?.fechar(); // o mesmo amigo voltando
-        this.adotar(canal);
-      },
-      () => {},
-    );
+    this.desligar = abrirSala(this.codigo, (canal) => this.chegou(canal), () => {});
+  },
+
+  /** Anfitrião: o amigo ganha um lugar quando diz quem é. */
+  chegou(canal: Canal) {
+    let lugar = 0;
+    canal.ouvir = (m) => {
+      if (!lugar) {
+        if (m.t !== 'ola') return;
+        const id = String(m.id);
+        lugar = this.donos.indexOf(id);
+        if (lugar < 1) lugar = [1, 2].find((l) => !this.amigos[l]) ?? 0;
+        if (!lugar) {
+          canal.enviar({ t: 'cheia' });
+          setTimeout(() => canal.fechar(), 800);
+          return;
+        }
+        this.donos[lugar] = id;
+        this.amigos[lugar]?.fechar(); // o mesmo amigo voltando
+        this.amigos[lugar] = canal;
+        const meu = lugar;
+        canal.caiu = () => {
+          if (this.amigos[meu] !== canal) return;
+          this.amigos[meu] = null;
+          this.contar();
+          this.mudou();
+        };
+      }
+      this.receber(m, lugar);
+    };
+  },
+
+  /** Anfitrião: avisa a todos quem está na sala e com qual avião. */
+  contar() {
+    this.presentes = [1, 2].filter((l) => this.amigos[l]);
+    for (const l of this.presentes) this.enviar({ t: 'sala', avioes: this.avioes, lugar: l, presentes: this.presentes }, l);
   },
 
   entrar(codigo: string) {
@@ -51,61 +98,76 @@ export const sessao = {
   ligar() {
     this.desligar = entrarNaSala(
       this.codigo,
-      () => ({ t: 'ola', aviao: this.avioes[1], altura: alturaNatural() }),
-      (canal) => this.adotar(canal),
+      () => ({ t: 'ola', id: EU, aviao: this.lugar ? this.avioes[this.lugar] : -1, altura: alturaNatural() }),
+      (canal) => {
+        this.canal = canal;
+        canal.ouvir = (m) => this.receber(m, 0);
+        canal.caiu = () => {
+          if (this.canal !== canal) return;
+          this.canal = null;
+          this.mudou();
+          if (this.papel === 'convidado') this.ligar(); // tenta voltar sozinho
+        };
+        this.mudou();
+      },
       () => this.mudou('Não achei essa sala. Confira o código e se a tela dele está aberta.'),
     );
   },
 
-  adotar(canal: Canal) {
-    this.canal = canal;
-    canal.ouvir = (m) => this.receber(m);
-    canal.caiu = () => {
-      if (this.canal !== canal) return;
-      this.canal = null;
-      this.mudou();
-      if (this.papel === 'convidado') this.ligar(); // tenta voltar sozinho
-    };
-    this.mudou();
+  /** Avião que ninguém mais está usando, de preferência o pedido. */
+  livre(pedido: number, lugar: number) {
+    const usados = [0, ...this.presentes, 1, 2].filter((l) => l !== lugar && (l === 0 || this.amigos[l])).map((l) => this.avioes[l]);
+    return valido(pedido) && !usados.includes(pedido) ? pedido : [0, 1, 2].find((a) => !usados.includes(a))!;
   },
 
-  receber(m: Mensagem) {
-    const aviao = Number.isInteger(m.aviao) && m.aviao >= 0 && m.aviao < TOTAL_DE_AVIOES ? (m.aviao as number) : null;
+  receber(m: Mensagem, de: number) {
     if (this.papel === 'anfitriao' && (m.t === 'ola' || m.t === 'aviao')) {
-      if (m.t === 'ola') this.alturaAmigo = Math.min(1000, Math.max(600, Number(m.altura) || 800));
-      if (aviao !== null) this.avioes[1] = aviao === this.avioes[0] ? (aviao + 1) % TOTAL_DE_AVIOES : aviao;
-      this.enviar({ t: 'sala', avioes: this.avioes });
+      if (m.t === 'ola') this.alturas[de] = Math.min(1000, Math.max(600, Number(m.altura) || 800));
+      this.avioes[de] = this.livre(valido(m.aviao) ? m.aviao : this.avioes[de], de);
+      this.contar();
       this.mudou();
     }
     if (this.papel === 'convidado' && m.t === 'sala') {
-      this.avioes = [m.avioes[0], m.avioes[1]];
+      this.avioes = [...m.avioes];
+      this.lugar = m.lugar;
+      this.presentes = [...m.presentes];
       this.mudou();
     }
-    this.ouvir(m);
+    if (this.papel === 'convidado' && m.t === 'cheia') {
+      this.sair();
+      this.mudou('Essa sala já está cheia.');
+      return;
+    }
+    this.ouvir(m, de);
   },
 
   escolherAviao(aviao: number) {
     if (this.papel === 'convidado') {
-      if (aviao === this.avioes[0]) return;
-      this.avioes[1] = aviao;
       this.enviar({ t: 'aviao', aviao });
     } else {
       this.avioes[0] = aviao;
-      if (this.avioes[1] === aviao) this.avioes[1] = (aviao + 1) % TOTAL_DE_AVIOES;
-      this.enviar({ t: 'sala', avioes: this.avioes });
+      // quem estava com ele passa para outro
+      for (const l of this.presentes) if (this.avioes[l] === aviao) this.avioes[l] = this.livre(-1, l);
+      this.contar();
     }
     this.mudou();
   },
 
   sair() {
-    this.canal?.enviar({ t: 'tchau' });
-    this.canal?.fechar();
+    for (const c of [this.canal, ...this.amigos]) {
+      c?.enviar({ t: 'tchau' });
+      c?.fechar();
+    }
     this.canal = null;
+    this.amigos = [null, null, null];
+    this.donos = ['', '', ''];
+    this.presentes = [];
     this.desligar();
     this.desligar = () => {};
     this.papel = null;
-    this.avioes = [0, 1];
+    this.lugar = 0;
+    this.avioes = [0, 1, 2];
   },
 };
 
-addEventListener('pagehide', () => sessao.canal?.enviar({ t: 'tchau' }));
+addEventListener('pagehide', () => sessao.enviar({ t: 'tchau' }));

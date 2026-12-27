@@ -11,6 +11,51 @@ import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
 
+/** Pose usada ao desenhar os quadros dos chefes: olhos (0 abertos, 1 piscando, 2 doendo) e mãos. */
+const pose = { olhos: 0, gesto: 0 };
+const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia)/;
+const receitas = new Map<string, { w: number; h: number; desenhar: (g: G) => void }>();
+
+/** Cria, só quando precisa, um quadro de animação: "balao~p" pisca, "~a" dói, "~1" e "~2" mexem as mãos. */
+export function garantirQuadro(cena: Phaser.Scene, chave: string) {
+  if (cena.textures.exists(chave)) return;
+  const [base, q] = chave.split('~');
+  const r = receitas.get(base);
+  if (!r) return;
+  pose.olhos = q === 'p' ? 1 : q === 'a' ? 2 : 0;
+  pose.gesto = q === '1' ? -1 : q === '2' ? 1 : 0;
+  textura(cena, chave, r.w, r.h, r.desenhar);
+  pose.olhos = pose.gesto = 0;
+}
+
+/** Contorno grosso de adesivo, sombra solta e luz de cima: os chefes saltam do fundo. */
+function acabamento(tela: Phaser.Textures.CanvasTexture) {
+  const g = tela.context;
+  const { width, height } = tela.canvas;
+  const molde = document.createElement('canvas');
+  molde.width = width;
+  molde.height = height;
+  const m = molde.getContext('2d')!;
+  m.drawImage(tela.canvas, 0, 0);
+  m.globalCompositeOperation = 'source-in';
+  m.fillStyle = CORES.tinta;
+  m.fillRect(0, 0, width, height);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  const luz = g.createLinearGradient(0, 0, 0, height);
+  luz.addColorStop(0.1, 'rgba(255,245,210,.22)');
+  luz.addColorStop(0.5, 'rgba(255,245,210,0)');
+  luz.addColorStop(1, 'rgba(40,10,60,.3)');
+  g.fillStyle = luz;
+  g.fillRect(0, 0, width, height);
+  g.globalCompositeOperation = 'destination-over';
+  for (let i = 0; i < 8; i++) g.drawImage(molde, Math.cos((i * Math.PI) / 4) * 5, Math.sin((i * Math.PI) / 4) * 5);
+  g.globalAlpha = 0.28;
+  g.drawImage(molde, 6, 14);
+  g.restore();
+}
+
 export function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenhar: (g: G) => void) {
   const tela = cena.textures.createCanvas(nome, w * RESOLUCAO, h * RESOLUCAO)!;
   const g = tela.context;
@@ -20,6 +65,10 @@ export function textura(cena: Phaser.Scene, nome: string, w: number, h: number, 
   g.lineCap = 'round';
   g.strokeStyle = CORES.tinta;
   desenhar(g);
+  if (CHEFES.test(nome)) {
+    receitas.set(nome.split('~')[0], receitas.get(nome.split('~')[0]) ?? { w, h, desenhar });
+    acabamento(tela);
+  }
   tela.refresh();
 }
 
@@ -61,6 +110,18 @@ export function bola(g: G, x: number, y: number, rx: number, ry: number, cor: st
 /** Olho "de fatia": pupila grande com um recorte branco. */
 export function olho(g: G, x: number, y: number, rx: number, ry: number) {
   elipse(g, x, y, rx, ry, '#FFFDF4');
+  if (pose.olhos) {
+    const lado = x < 0 ? 1 : -1;
+    traco(g, Math.max(2.5, rx * 0.3), () => {
+      if (pose.olhos === 1) g.arc(x, y - ry * 0.35, rx * 0.85, 0.35, Math.PI - 0.35);
+      else {
+        g.moveTo(x - lado * rx * 0.6, y - ry * 0.45);
+        g.lineTo(x + lado * rx * 0.55, y);
+        g.lineTo(x - lado * rx * 0.6, y + ry * 0.45);
+      }
+    });
+    return;
+  }
   const px = x + rx * 0.1;
   const py = y + ry * 0.22;
   elipse(g, px, py, rx * 0.55, ry * 0.62, CORES.tinta, false);
@@ -96,6 +157,8 @@ export function braco(g: G, cor: string, pontos: [number, number, number, number
 }
 
 export function luva(g: G, x: number, y: number, r: number, lado: number) {
+  y += pose.gesto * 8;
+  x += pose.gesto * lado * 2;
   bola(g, x - lado * r * 0.7, y + r * 0.2, r * 0.45, r * 0.75, '#FFFDF4'); // punho
   bola(g, x, y, r, r, '#FFFDF4');
   bola(g, x - lado * r * 0.2, y - r * 0.85, r * 0.42, r * 0.5, '#FFFDF4'); // polegar

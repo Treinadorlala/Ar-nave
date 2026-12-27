@@ -28,13 +28,13 @@ export function criarPlacar(cena: Phaser.Scene) {
   cena.add.image(LARGURA - 90, topo, 'carta').setScale(0.8 / RESOLUCAO).setDepth(5);
   const barra = cena.add.graphics().setDepth(5);
   const nivel = textoDeJogo(cena, LARGURA / 2, topo + 31, 12).setStroke(CORES.tinta, 3);
-  const coracoes: Phaser.GameObjects.Image[][] = [[], []];
+  const coracoes: Phaser.GameObjects.Image[][] = [[], [], []];
 
   return (d: DadosDoPlacar) => {
     pontos.setText(String(d.pontos));
     cartas.setText(String(d.cartas));
     nivel.setText(d.texto);
-    // em dupla, os corações do amigo ficam logo abaixo
+    // em grupo, os corações dos amigos ficam logo abaixo
     d.jogadores.forEach(({ aviao, vidas, max }, i) => {
       const lista = coracoes[i];
       while (lista.length < max) lista.push(cena.add.image(0, topo + i * 27, 'coracao').setDepth(5));

@@ -4,6 +4,7 @@
  */
 import * as Phaser from 'phaser';
 import { RESOLUCAO, CORES } from '../config';
+import { garantirQuadro } from '../arte';
 
 /** [id, textura, x, y, giro, escalaX, escalaY, opacidade, cor, camada] ou [id, '#', camada, comandos] */
 export type Item = any[];
@@ -41,6 +42,7 @@ export function criarReflexo(cena: Phaser.Scene) {
 
   const criar = (item: Item) => {
     const [, textura] = item;
+    if (textura.includes('~')) garantirQuadro(cena, textura);
     if (textura === '#') return cena.add.graphics();
     if (textura[0] === '!')
       return cena.add
@@ -74,6 +76,7 @@ export function criarReflexo(cena: Phaser.Scene) {
         p.para = [x, y];
         if (salto) o.setPosition(x, y);
         if (textura[0] !== '!') {
+          if (textura.includes('~')) garantirQuadro(cena, textura);
           o.setTexture(textura).setRotation(giro).setScale(ex, ey).setAlpha(alfa);
           if (cor === 0xffffff) o.clearTint();
           else o.setTint(cor);

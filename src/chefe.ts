@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, CHEFE, CORES, type Perfil } from './config';
 import type { MundoDoChefe } from './inimigos';
+import { garantirQuadro } from './arte';
 import { som } from './som';
 
 /** O que os chefões têm em comum: vida em três etapas e a exclamação de aviso. */
@@ -15,11 +16,20 @@ export abstract class Chefe {
   protected espera = 2.5;
   protected ciclo = 0;
   private piscar = 0;
+  /** chefe de elite: aura dourada e menos vida */
+  elite = false;
+  private readonly aura: Phaser.GameObjects.Graphics;
+  private dor = 0;
+  private mola = 0;
+  private chegou = false;
+  private onda = 0;
   protected readonly desenho: Phaser.GameObjects.Graphics;
   protected readonly exclamacao: Phaser.GameObjects.Text;
   protected readonly antecedencia: number;
 
-  constructor(cena: Phaser.Scene, protected readonly perfil: Perfil, textura: string, vida: number) {
+  constructor(private readonly palco: Phaser.Scene, protected readonly perfil: Perfil, textura: string, vida: number) {
+    this.aura = palco.add.graphics().setDepth(0.4);
+    const cena = palco;
     this.vida = this.vidaTotal = vida;
     this.antecedencia = perfil.aviso;
     this.img = cena.add.image(LARGURA / 2, -130, textura).setScale(1 / RESOLUCAO).setDepth(1);
@@ -50,9 +60,12 @@ export abstract class Chefe {
   ferir(dano: number) {
     this.vida = Math.max(0, this.vida - dano);
     this.piscar = 0.08;
+    if (dano >= 10) this.dor = Math.max(this.dor, 0.3); // golpe forte: faz careta
     const nova = this.vida > (this.vidaTotal * 2) / 3 ? 0 : this.vida > this.vidaTotal / 3 ? 1 : 2;
     if (nova <= this.etapa || this.vida === 0) return false;
     this.etapa = nova;
+    this.dor = 1.1;
+    this.onda = 0.9;
     this.espera = 2;
     this.ciclo = 0;
     this.interromper();
@@ -70,13 +83,68 @@ export abstract class Chefe {
     this.piscar -= dt;
     this.img.setAlpha(this.piscar > 0 ? 0.85 : 1);
     this.img.y += Math.min(120 * dt, Math.max(0, 180 - this.img.y));
+    this.img.setScale(1 / RESOLUCAO);
     this.agir(dt, mundo);
+    this.animar(dt);
+  }
+
+  /** Vale para todos: piscar, mexer as mãos, amassar ao levar tiro, tremer na virada e a aura. */
+  private animar(dt: number) {
+    const img = this.img;
+    this.dor -= dt;
+    this.onda -= dt;
+    if (!this.chegou && img.y >= 178) {
+      this.chegou = true;
+      this.mola = 1; // estica e amassa ao chegar
+    }
+    this.mola = Math.max(0, this.mola - dt * 1.3);
+    const quique = Math.sin(this.mola * 16) * this.mola * 0.14 + (this.piscar > 0 ? 0.025 : 0);
+    img.scaleX *= 1 + quique;
+    img.scaleY *= 1 - quique;
+    if (this.dor > 0) img.x += Math.sin(this.idade * 70) * 5 * Math.min(1, this.dor);
+
+    const base = img.texture.key.split('~')[0];
+    const gesto = ['', '~1', '', '~2'][Math.floor(this.idade * (this.etapa === 2 ? 9 : 5)) % 4];
+    const quadro = base + (this.dor > 0 ? '~a' : this.idade % 3.1 < 0.13 ? '~p' : gesto);
+    garantirQuadro(this.palco, quadro);
+    img.setTexture(quadro);
+
+    const g = this.aura.clear();
+    const { x, y } = img;
+    const [w, h] = this.corpo;
+    g.fillStyle(0x140d18, 0.18).fillEllipse(x + 14, y + h + 62, w * 1.7, 24);
+    const cor = this.elite ? 0xffd85c : this.etapa === 2 ? 0xc9452f : this.etapa === 1 ? 0xf08a2e : 0xfff6e0;
+    const pulso = 1 + Math.sin(this.idade * (3 + this.etapa * 2)) * 0.05;
+    for (const [tamanho, forca] of [[1.55, 0.08], [1.34, 0.11], [1.14, 0.15]]) g.fillStyle(cor, forca).fillEllipse(x, y, w * 2 * tamanho * pulso, h * 2 * tamanho * pulso);
+    // raios girando atrás, quando fica brabo (e sempre nos de elite)
+    if (this.elite || this.etapa === 2) {
+      g.fillStyle(cor, 0.22);
+      for (let i = 0; i < 10; i++) {
+        const a = this.idade * 0.5 + (i * Math.PI) / 5;
+        g.fillTriangle(x, y, x + Math.cos(a - 0.09) * w * 2.1, y + Math.sin(a - 0.09) * w * 2.1, x + Math.cos(a + 0.09) * w * 2.1, y + Math.sin(a + 0.09) * w * 2.1);
+      }
+    }
+    // estrelinhas em órbita: a marca do elite e, na última etapa, a tontura da raiva
+    if (this.elite || this.etapa === 2) {
+      for (let i = 0; i < 5; i++) {
+        const a = this.idade * 1.8 + (i * Math.PI * 2) / 5;
+        const ex = x + Math.cos(a) * w * 1.45;
+        const ey = y - h * 0.9 + Math.sin(a) * 18;
+        g.fillStyle(0x2b1d17).fillCircle(ex, ey, 6.5).fillStyle(cor).fillCircle(ex, ey, 4.5);
+      }
+    }
+    if (this.onda > 0) {
+      const raio = (0.9 - this.onda) * 420 + 40;
+      g.lineStyle(14 * this.onda + 2, 0xfff6e0, this.onda).strokeCircle(x, y, raio);
+      g.lineStyle(5, cor, this.onda).strokeCircle(x, y, raio * 0.75);
+    }
   }
 
   protected abstract agir(dt: number, mundo: MundoDoChefe): void;
 
   destruir() {
     this.img.destroy();
+    this.aura.destroy();
     this.desenho.destroy();
     this.exclamacao.destroy();
   }

@@ -36,6 +36,7 @@ export class Convidado extends Phaser.Scene {
   private escolha: (() => void) | null = null;
   private acabou = false;
   private noite = false;
+  private postado = false;
 
   constructor() {
     super('convidado');
@@ -49,7 +50,7 @@ export class Convidado extends Phaser.Scene {
     criarTexturas(this);
     fixarAltura(this.game, this.inicio.altura);
     this.altura = enquadrar(this);
-    Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false });
+    Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false, postado: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
     this.cenario = criarCenario(this, () => this.altura, true, fase.ilha, fase.mundo);
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
@@ -132,7 +133,7 @@ export class Convidado extends Phaser.Scene {
     mostrarEscolha(this, this.altura, m.ofertas, (id) => {
       this.escolha = null;
       sessao.enviar({ t: 'escolha', id });
-    }, `${AVIOES[sessao.avioes[1]].nome}, escolha`, AVIOES[sessao.avioes[1]].cor);
+    }, `${AVIOES[sessao.avioes[this.inicio.lugar]].nome}, escolha`, AVIOES[sessao.avioes[this.inicio.lugar]].cor);
     const cartas = this.children.list.filter((o) => !antes.has(o));
     this.escolha = () => cartas.forEach((o) => o.destroy());
   }
@@ -177,7 +178,7 @@ export class Convidado extends Phaser.Scene {
       this.enviar();
     }
     if (!f || this.acabou) return;
-    const parado = f.pausado || !!f.escolhendo;
+    const parado = f.pausado || f.escolhendo >= 0;
     if (!parado) this.cenario.mover(dt);
     if (f.noite && !this.noite) {
       this.noite = true;
@@ -188,7 +189,12 @@ export class Convidado extends Phaser.Scene {
     this.reflexo.deslizar();
 
     // o meu avião anda na hora, sem esperar a resposta do outro celular
-    const eu = f.jogadores[1];
+    const eu = f.jogadores[f.eu];
+    if (!this.postado) {
+      this.postado = true;
+      this.meu.set(eu.x, eu.y);
+      this.destino.copy(this.meu);
+    }
     const k = this.teclas;
     const dx = Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown);
     const dy = Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown);
@@ -204,15 +210,15 @@ export class Convidado extends Phaser.Scene {
     if (aviao) {
       const giro = Phaser.Math.Clamp((this.destino.x - antes) * 0.012 + dx * 0.25, -0.35, 0.35);
       aviao.setPosition(this.meu.x, this.meu.y).setRotation(giro);
-      helice?.setPosition(this.meu.x + Math.sin(giro) * 38, this.meu.y - Math.cos(giro) * 38).setRotation(giro);
-      if (helice) helice.scaleX = (0.15 + 0.85 * Math.abs(Math.sin(tempo / 33))) / RESOLUCAO;
+      helice?.setPosition(this.meu.x + Math.sin(giro) * 38 * f.escala, this.meu.y - Math.cos(giro) * 38 * f.escala).setRotation(giro);
+      if (helice) helice.scaleX = ((0.15 + 0.85 * Math.abs(Math.sin(tempo / 33))) * f.escala) / RESOLUCAO;
       this.reflexo.peca(f.meu[2])?.setPosition(this.meu.x, this.meu.y - 46);
     }
 
     const g = this.medidor.clear();
     const b = this.botao.clear();
     f.jogadores.forEach((j: any, i: number) => {
-      if (j.vidas > 0) desenharMedidor(g, i ? this.meu.x : j.x, i ? this.meu.y : j.y, j.carga, j.escudo);
+      if (j.vidas > 0) desenharMedidor(g, i === f.eu ? this.meu.x : j.x, i === f.eu ? this.meu.y : j.y, j.carga, j.escudo);
     });
     if (eu.vidas > 0 && !this.escolha) {
       const { x, y, r } = lugarDoBotao(this, this.altura);
@@ -221,12 +227,13 @@ export class Convidado extends Phaser.Scene {
     this.faixa.setText(f.faixa).setVisible(!!f.faixa);
     const recado = !sessao.conectado
       ? 'A ligação caiu.\nTentando voltar...'
-      : f.escolhendo
-        ? this.escolha ? '' : `${AVIOES[f.jogadores[0].aviao].nome} está escolhendo...`
+      : f.escolhendo >= 0
+        ? this.escolha ? '' : `${AVIOES[f.jogadores[f.escolhendo].aviao].nome} está escolhendo...`
         : f.pausado
-          ? 'Pausa\nOs dois toquem e segurem'
+          ? 'Pausa\nTodos toquem e segurem'
           : '';
     this.aviso.setText(recado).setVisible(!!recado);
-    this.sair.fundo.visible !== (!!f.pausado && !f.escolhendo) && this.sair.mostrar(!!f.pausado && !f.escolhendo);
+    const comSair = f.pausado && f.escolhendo < 0;
+    if (this.sair.fundo.visible !== comSair) this.sair.mostrar(comSair);
   }
 }

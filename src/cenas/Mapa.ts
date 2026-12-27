@@ -1,6 +1,6 @@
 /** Mapa das ilhas: fases em sequência, estrelas e o cartaz de cada fase. */
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, CORES, MODOS, DUPLA, ATALHO_DO_CHEFE, type Modo } from '../config';
+import { LARGURA, RESOLUCAO, CORES, MODOS, perfilDe, ATALHO_DO_CHEFE, type Modo } from '../config';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens } from '../ui';
@@ -58,7 +58,7 @@ export class Mapa extends Phaser.Scene {
     this.vida(onde, escala);
     this.titulo(topo, claro);
 
-    if (sessao.papel) claro(meio, altura - 100 - base, sessao.conectado ? `Voando em dupla · sala ${sessao.codigo}` : `Amigo fora do ar · sala ${sessao.codigo}`, 13);
+    if (sessao.papel) claro(meio, altura - 100 - base, sessao.conectado ? `Voando em ${sessao.presentes.length + 1} · sala ${sessao.codigo}` : `Amigo fora do ar · sala ${sessao.codigo}`, 13);
 
     const primeira = FASES.findIndex((f) => f.ilha === this.ilha);
     const atual = faseAtual();
@@ -236,12 +236,12 @@ export class Mapa extends Phaser.Scene {
     const modos: Botao[] = [];
     const atualizar = () => {
       const modo = modoEscolhido();
-      const dupla = sessao.conectado;
+      const jogadores = 1 + sessao.presentes.length;
       const r = resultado(modo, fase.id);
-      lista.setText(objetivos(dupla).map((o, i) => `${r.estrelas & (1 << i) ? '★' : '☆'} ${o}`).join('\n'));
+      lista.setText(objetivos(jogadores).map((o, i) => `${r.estrelas & (1 << i) ? '★' : '☆'} ${o}`).join('\n'));
       recorde.setText(
-        dupla
-          ? `Em dupla: inimigos mais bravos,\ncom +${Math.round((DUPLA[modo].vida - 1) * 100)}% de vida (chefão +${Math.round((DUPLA[modo].chefe - 1) * 100)}%)`
+        jogadores > 1
+          ? `Em ${jogadores}: inimigos mais bravos,\ncom +${Math.round((perfilDe(modo, jogadores).vidaInimigo / MODOS[modo].vidaInimigo - 1) * 100)}% de vida (chefão +${Math.round((perfilDe(modo, jogadores).vidaChefe / MODOS[modo].vidaChefe - 1) * 100)}%)`
           : `${MODOS[modo].resumo}\nrecorde: ${r.pontos}`,
       );
       (Object.keys(MODOS) as Modo[]).forEach((m, i) => marcar(modos[i], m === modo));

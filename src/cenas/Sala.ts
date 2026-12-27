@@ -81,12 +81,12 @@ export class Sala extends Phaser.Scene {
     };
 
     por(this.add.rectangle(meio, 40 + topo, 290, 50, 0xb8432f)).setStrokeStyle(4, 0x2b1d17);
-    texto(40 + topo, 'Voar em dupla', 24, 'Rye', CORES.nuvem);
+    texto(40 + topo, 'Voar em grupo', 24, 'Rye', CORES.nuvem);
     por(this.add.rectangle(meio, this.altura / 2 - 10, 344, 520, 0xfff6e0)).setStrokeStyle(6, 0x2b1d17);
     const alto = this.altura / 2 - 250;
 
     if (!sessao.papel) {
-      texto(alto + 40, 'Cada um no seu celular, no mesmo céu.', 15);
+      texto(alto + 40, 'Até 3, cada um no seu celular, no mesmo céu.', 15);
       novo(alto + 115, 'Criar sala', () => {
         sessao.criar();
         this.desenhar();
@@ -113,9 +113,11 @@ export class Sala extends Phaser.Scene {
         alto + 116,
         this.falha ||
           (sessao.conectado
-            ? `Amigo ligado (${sessao.canal!.direto ? 'ligação direta' : 'pela ponte'})`
+            ? dono
+              ? `${sessao.presentes.length + 1} de 3 na sala (${sessao.direto ? 'ligação direta' : 'pela ponte'})`
+              : `Na sala, ${sessao.presentes.length + 1} de 3 (${sessao.direto ? 'ligação direta' : 'pela ponte'})`
             : dono
-              ? 'Esperando o amigo entrar...'
+              ? 'Esperando os amigos entrarem...'
               : 'Procurando a sala...'),
         14,
         'Quicksand',
@@ -123,8 +125,10 @@ export class Sala extends Phaser.Scene {
       );
       texto(alto + 156, 'Escolha o seu avião', 17, 'Rye');
       this.avioes(alto + 230, por);
-      if (dono && sessao.conectado) novo(alto + 345, 'Escolher a fase', () => transicao(() => this.scene.start('mapa')), true);
-      else if (dono) novo(alto + 345, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      if (dono && sessao.conectado) {
+        novo(alto + 335, 'Escolher a fase', () => transicao(() => this.scene.start('mapa')), true);
+        if (sessao.presentes.length < 2) novo(alto + 405, this.copiado ? 'Link copiado!' : 'Chamar mais um', () => this.copiar());
+      } else if (dono) novo(alto + 345, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
       else if (sessao.conectado) texto(alto + 345, 'Esperando o amigo escolher a fase.', 16);
       else if (this.falha) novo(alto + 345, 'Tentar de novo', () => {
         this.falha = '';
@@ -141,16 +145,18 @@ export class Sala extends Phaser.Scene {
   }
 
   private avioes(y: number, por: <T extends { destroy(): void }>(o: T) => T) {
-    const meu = sessao.papel === 'anfitriao' ? 0 : 1;
-    const outro = sessao.papel === 'convidado' || sessao.conectado ? sessao.avioes[1 - meu] : -1;
+    const dono = sessao.papel === 'anfitriao';
+    const meu = dono ? 0 : sessao.lugar;
+    const outros = (dono || sessao.conectado ? [0, ...sessao.presentes] : []).filter((l) => l !== meu).map((l) => sessao.avioes[l]);
     AVIOES.forEach((aviao, i) => {
       const x = LARGURA / 2 + (i - 1) * 104;
-      const escolhido = sessao.avioes[meu] === i;
+      const escolhido = (dono || meu > 0) && sessao.avioes[meu] === i;
+      const usado = outros.includes(i);
       const fundo = por(this.add.rectangle(x, y, 96, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
-      por(this.add.image(x, y - 10, aviao.textura)).setScale(0.72 / RESOLUCAO).setAlpha(outro === i ? 0.35 : 1);
-      por(escrever(this, x, y + 40, outro === i ? 'do amigo' : aviao.nome, 14, 'Rye'));
+      por(this.add.image(x, y - 10, aviao.textura)).setScale(0.72 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
+      por(escrever(this, x, y + 40, usado ? 'do amigo' : aviao.nome, 14, 'Rye'));
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
-        if (i === outro && meu === 1) return;
+        if (usado && !dono) return;
         som.clique();
         sessao.escolherAviao(i);
       });

@@ -21,6 +21,8 @@ export type Fase = {
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | null;
+  /** chefe de elite: o da ilha, com menos vida, fechando o caminho */
+  elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
   mundo?: Mundo;
   /** quanto os inimigos já chegam mais resistentes */
@@ -59,24 +61,24 @@ export const FASES: Fase[] = [
     ondas: [{ intervalo: 1.9, fila: [g, n, c, g, n, c, g, n, c, g, n, c] }],
   },
   {
-    id: '2-1', mundo: 'trigal', ilha: 1, nome: 'Trigal zumbindo', chamada: 'As abelhas do Barão não deixam ninguém passar.', retrato: 'abelha',
-    chefe: null, forca: 2, reforcosIniciais: 2,
+    id: '2-1', mundo: 'trigal', ilha: 1, nome: 'Trigal zumbindo', chamada: 'As abelhas do Barão não deixam ninguém passar, e um moinho de elite vigia o fim.', retrato: 'barao',
+    chefe: 'barao', elite: true, forca: 2, reforcosIniciais: 2,
     ondas: [
       { intervalo: 1.3, fila: [a, a, a, n, a, a, a, n, a, a] },
       { intervalo: 1.3, fila: [a, a, c, a, a, a, c, a, a, n, a, a] },
     ],
   },
   {
-    id: '2-2', mundo: 'penhascos', ilha: 1, nome: 'Cata-ventos soltos', chamada: 'Os cata-ventos giram e cospem grãos para todo lado.', retrato: 'catavento',
-    chefe: null, forca: 2, reforcosIniciais: 2,
+    id: '2-2', mundo: 'penhascos', ilha: 1, nome: 'Cata-ventos soltos', chamada: 'Os cata-ventos cospem grãos, e o moinho de elite espera no penhasco.', retrato: 'barao',
+    chefe: 'barao', elite: true, forca: 2, reforcosIniciais: 2,
     ondas: [
       { intervalo: 2.2, fila: [v, a, a, v, n, a, v, a, a] },
       { intervalo: 2, fila: [v, c, a, a, v, c, v, a, a, v] },
     ],
   },
   {
-    id: '2-3', mundo: 'deserto', ilha: 1, nome: 'Colheita em fuga', chamada: 'Todo mundo saiu do celeiro de uma vez.', retrato: 'corvo',
-    chefe: null, forca: 3, reforcosIniciais: 2,
+    id: '2-3', mundo: 'deserto', ilha: 1, nome: 'Colheita em fuga', chamada: 'Todo mundo saiu do celeiro de uma vez. Cuidado com o vigia de elite.', retrato: 'barao-bravo',
+    chefe: 'barao', elite: true, forca: 3, reforcosIniciais: 2,
     ondas: [
       { intervalo: 1.8, fila: [g, a, a, c, v, a, a, g, c] },
       { intervalo: 1.7, fila: [v, a, a, g, c, a, v, a, c, g, a, a] },
@@ -89,24 +91,24 @@ export const FASES: Fase[] = [
     ondas: [{ intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] }],
   },
   {
-    id: '3-1', mundo: 'cidade', ilha: 2, nome: 'Rua dos selos', chamada: 'Os selos se soltaram e pingam cola por onde passam.', retrato: 'selo',
-    chefe: null, forca: 3, reforcosIniciais: 3,
+    id: '3-1', mundo: 'cidade', ilha: 2, nome: 'Rua dos selos', chamada: 'Os selos pingam cola, e uma gaveta de elite fecha a rua.', retrato: 'gaveta',
+    chefe: 'gaveta', elite: true, forca: 3, reforcosIniciais: 3,
     ondas: [
       { intervalo: 1.7, fila: [s, s, n, s, s, c, s, s, n] },
       { intervalo: 1.6, fila: [s, c, s, a, a, s, c, s, a, a, s] },
     ],
   },
   {
-    id: '3-2', mundo: 'neve', ilha: 2, nome: 'Carimbos em fila', chamada: 'Saia de baixo: os carimbos estão batendo em tudo.', retrato: 'carimbao',
-    chefe: null, forca: 3, reforcosIniciais: 3,
+    id: '3-2', mundo: 'neve', ilha: 2, nome: 'Carimbos em fila', chamada: 'Saia de baixo dos carimbos. No fim, uma gaveta de elite.', retrato: 'gaveta',
+    chefe: 'gaveta', elite: true, forca: 3, reforcosIniciais: 3,
     ondas: [
       { intervalo: 2, fila: [k, s, k, n, s, k, s, k] },
       { intervalo: 1.8, fila: [k, a, a, s, k, c, k, s, a, a, k] },
     ],
   },
   {
-    id: '3-3', mundo: 'vulcao', ilha: 2, nome: 'Expediente lotado', chamada: 'A fila do correio nunca foi tão perigosa.', retrato: 'guardachuva',
-    chefe: null, forca: 4, reforcosIniciais: 3,
+    id: '3-3', mundo: 'vulcao', ilha: 2, nome: 'Expediente lotado', chamada: 'A fila do correio nunca foi tão perigosa.', retrato: 'gaveta-brava',
+    chefe: 'gaveta', elite: true, forca: 4, reforcosIniciais: 3,
     ondas: [
       { intervalo: 1.7, fila: [s, a, a, g, s, k, a, a, c] },
       { intervalo: 1.6, fila: [k, v, s, s, a, a, k, g, c, s] },

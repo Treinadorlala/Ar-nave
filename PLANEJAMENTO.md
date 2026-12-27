@@ -1,7 +1,7 @@
 # Planta do jogo de nave (nome ainda não definido)
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, coop online e parte 3 completa (Ilhas do Moinho e da Caixa Postal) programados, aguardando teste do dono. Próxima: parte 4 (aviões, pilotos e equipamentos).
+- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, coop online para até 3, chefes de elite, chefes redesenhados e parte 3 completa programados, aguardando teste do dono. Próxima: parte 4 (aviões, pilotos e equipamentos).
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
@@ -99,13 +99,17 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
 ## Um chefe por fase (pedido do dono, por ilhas; aguardando teste)
-Ilha do Correio programada; Moinho (2-1 a 2-3) e Caixa Postal (3-1 a 3-3) a fazer. Código em `src/chefes-do-correio.ts`. Só o chefe da última fase da ilha guarda o maço e aparece desenhado no mapa. Todo ataque é avisado antes.
+Todas as fases terminam em um chefe. Código em `src/chefes-do-correio.ts`. Só o chefe da última fase da ilha guarda o maço e aparece desenhado no mapa. Todo ataque é avisado antes.
 
 | Fase | Chefe | Poderes | Vida (do chefão do modo) |
 |---|---|---|---|
 | 1-1 | Balão Bartolomeu | sacos de areia em colunas; chama nuvens; furado, voa desgovernado e solta tiros em roda | 0,38x |
 | 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | 0,48x |
 | 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | 0,58x |
+
+Chefes de elite (pedido do dono, 2026-12-27): 2-1 a 2-3 terminam no Barão Ventoinha e 3-1 a 3-3 na Dona Gaveta, com o mesmo desenho e os mesmos ataques, aura dourada e estrelas em volta. Vida: 40% no fácil, 50% no normal, 60% no difícil (`ELITE` em `src/config.ts`). Título "Elite". No mapa continuam sem desenho: só o chefe do fim da ilha aparece.
+
+Acabamento dos seis chefes (2026-12-27): contorno grosso, sombra, luz e aura que muda de cor por etapa; piscam, mexem as mãos, amassam ao levar tiro, fazem careta no golpe forte e na virada (com onda de choque); na última etapa ganham raios girando; ao perder, rodam, estouram e caem antes do quadro de fim. Quadros em `src/arte.ts` (`garantirQuadro`), animação em `src/chefe.ts`.
 
 ## Ilha do Moinho (parte 3, aguardando teste)
 Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
@@ -134,17 +138,19 @@ Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro n
 - Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
 - Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
 
-## Coop online, 2 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
+## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
 - Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
 - Cada um escolhe o avião (Pipoca, Paçoca ou Jujuba; só muda a cor, habilidades por avião são a parte 4). O dono da sala escolhe fase e modo.
-- Cada um vê os dois aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
-- O jogo só anda com os dois segurando a tela; se um soltar, pausa para os dois.
-- Vidas são de cada um; nível, cartas e pontos são da dupla. Quem cai volta com 1 coração quando o outro apanha 3 cartas. Perde quando os dois caem.
-- Estrelas valem para os dois celulares (o objetivo de golpes vira "no máximo 2"); recorde de pontos é só de quem joga sozinho.
+- Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
+- A fase começa (e volta da pausa) quando todos seguram a tela.
+- Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).
+- Com três, os aviões ficam 20% menores.
+- Vidas são de cada um; nível, cartas e pontos são do grupo. Quem cai volta com 1 coração quando os outros apanham 3 cartas. Perde quando todos caem.
+- Estrelas valem para os dois celulares (o objetivo de golpes vira no máximo um por jogador); recorde de pontos é só de quem joga sozinho.
 - Se a ligação cair, quem criou a sala pode seguir sozinho; o amigo tenta voltar e reentra na partida.
 
-Como funciona: o celular de quem criou a sala roda a partida (`src/cenas/Fase.ts`) e manda uma foto dos desenhos cerca de 20 vezes por segundo (`src/rede/espelho.ts`); o do amigo redesenha e move o próprio avião na hora (`src/cenas/Convidado.ts`). Ligação direta por PeerJS e, se não abrir, ponte MQTT pública (`src/rede/canal.ts`), o mesmo caminho do App-bingo. Passam só dados da partida; não há conta nem dado pessoal. Precisa de internet. Não funciona no link de teste dentro do Claude.
+Como funciona: o celular de quem criou a sala roda a partida (`src/cenas/Fase.ts`) e manda uma foto dos desenhos cerca de 20 vezes por segundo (`src/rede/espelho.ts`); os dos amigos redesenham e move o próprio avião na hora (`src/cenas/Convidado.ts`). Ligação direta por PeerJS e, se não abrir, ponte MQTT pública (`src/rede/canal.ts`), o mesmo caminho do App-bingo. Passam só dados da partida; não há conta nem dado pessoal. Precisa de internet. Não funciona no link de teste dentro do Claude.
 
 Inimigos em dupla (multiplica o número do modo, em `src/config.ts`):
 
@@ -154,7 +160,9 @@ Inimigos em dupla (multiplica o número do modo, em `src/config.ts`):
 | Normal | +50% | +80% | +35% | 18% menor | +10% |
 | Difícil | +75% | +110% | +45% | 25% menor | +18% |
 
-Nos três, em dupla os inimigos se irritam com metade da vida e perseguem mais.
+Com três, cada acréscimo da tabela é multiplicado por 1,6 (no normal: inimigos +80%, chefão +128%).
+
+Nos três modos, em grupo os inimigos se irritam com metade da vida e perseguem mais.
 
 ## Regra de originalidade
 - O jogo é original: nome, personagens, arte, fases e música próprios. De Cuphead vem só a inspiração de estilo e estrutura, sem copiar nada.
@@ -181,7 +189,8 @@ Nos três, em dupla os inimigos se irritam com metade da vida e perseguem mais.
 3. Som só começa depois de tocar em Jogar, e o mudo fica salvo: abrir sem tocar; silenciar, fechar e reabrir.
 4. Recorde continua depois de fechar e abrir.
 5. O jogo pausa sozinho quando sai da frente: trocar de app no meio da fase.
-6. O dedo não esconde a Pipoca e os botões são fáceis de tocar: jogar no celular.
+6. Em grupo, um dedo solto não para a partida dos outros: soltar e voltar 3 vezes no meio da fase.
+7. O dedo não esconde a Pipoca e os botões são fáceis de tocar: jogar no celular.
 
 ## Ideias aprovadas e descartadas
 - Aprovada: tela em pé, para jogar com uma mão.
@@ -233,3 +242,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: coop passou a ser online, um celular para cada um (o do mesmo aparelho saiu); publicação pelo GitHub Pages.
 - 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.
+- 2026-12-27: coop para 3, escudo no lugar da pausa em grupo, chefes de elite e chefes redesenhados (pedido do dono, depois de testar).

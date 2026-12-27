@@ -1,4 +1,4 @@
-/** Um avião na partida: controles, vidas, reforços e especial. Há um ou dois por partida. */
+/** Um avião na partida: controles, vidas, reforços e especial. Há de um a três por partida. */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import type { Id, Poderes } from './habilidades';
@@ -40,12 +40,18 @@ export class Jogador {
   ausente = false;
   /** em dupla: cartas que ainda faltam para quem caiu voltar */
   faltaParaVoltar = 0;
+  /** em grupo: tirou o dedo (não atira), está no escudo e quantas vezes já usou */
+  solto = false;
+  guarda = false;
+  saidas = 0;
+  /** lugar na sala (0 é quem criou) */
+  lugar = 0;
 
-  constructor(cena: Phaser.Scene, readonly indice: number, readonly modelo: number, x: number, y: number, vidas: number, readonly teclas: Teclas) {
+  constructor(cena: Phaser.Scene, readonly indice: number, readonly modelo: number, x: number, y: number, vidas: number, readonly teclas: Teclas, readonly escala = 1) {
     const { textura } = AVIOES[modelo];
     this.vidas = this.maxVidas = vidas;
-    this.aviao = cena.add.image(x, y, textura).setScale(1 / RESOLUCAO).setDepth(2);
-    this.helice = cena.add.image(x, y, 'helice').setScale(1 / RESOLUCAO).setDepth(3);
+    this.aviao = cena.add.image(x, y, textura).setScale(escala / RESOLUCAO).setDepth(2);
+    this.helice = cena.add.image(x, y, 'helice').setScale(escala / RESOLUCAO).setDepth(3);
     this.clarao = cena.add.image(x, y, 'clarao').setDepth(3).setVisible(false);
     this.pombo = cena.add.image(x + 62, y + 18, 'pombo').setScale(0.8 / RESOLUCAO).setDepth(2).setVisible(false);
     this.destino.set(x, y);

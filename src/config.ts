@@ -76,10 +76,19 @@ export const DUPLA: Record<Modo, { vida: number; chefe: number; quantidade: numb
   dificil: { vida: 1.75, chefe: 2.1, quantidade: 1.45, ritmo: 0.75, tiro: 1.18, maximo: 3, persegue: 28 },
 };
 
-export function perfilDe(modo: Modo, dupla: boolean): Perfil {
+/** Chefes de elite: a mesma luta, com cerca de metade da vida. */
+export const ELITE: Record<Modo, number> = { facil: 0.4, normal: 0.5, dificil: 0.6 };
+
+export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const base: Perfil = MODOS[modo];
-  if (!dupla) return base;
-  const d = DUPLA[modo];
+  if (jogadores < 2) return base;
+  // com três, cada diferença da dupla cresce mais um pouco
+  const k = jogadores > 2 ? 1.6 : 1;
+  const p = DUPLA[modo];
+  const d = {
+    vida: 1 + (p.vida - 1) * k, chefe: 1 + (p.chefe - 1) * k, quantidade: 1 + (p.quantidade - 1) * k,
+    ritmo: 1 - (1 - p.ritmo) * k, tiro: 1 + (p.tiro - 1) * k, maximo: Math.round(p.maximo * k), persegue: p.persegue * k,
+  };
   return {
     ...base,
     vidaInimigo: base.vidaInimigo * d.vida,
