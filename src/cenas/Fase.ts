@@ -220,7 +220,7 @@ export class Fase extends Phaser.Scene {
     // a neblina da Área 1 do capítulo 2; a Lanterna de bordo de qualquer um abre metade dela para todos
     if (this.capitulo === 2 && areaDe(this.fase.ilha) === 0) {
       const lanterna = this.jogadores.some((j) => j.equipe.item === 'lanterna');
-      this.nevoa = criarNevoa(this, () => this.altura, (this.modo === 'facil' ? 0.8 : 1) * (lanterna ? 0.5 : 1));
+      this.nevoa = criarNevoa(this, () => this.altura, (this.modo === 'facil' ? 0.4 : 0.5) * (lanterna ? 0.5 : 1));
     }
 
     prepararChefe(this, this.fase.chefe);

@@ -46,7 +46,8 @@
    "colunas": 2,
    "reforco": 10,
    "nuvensReforco": 2,
-   "ritmoChefe": 1
+   "ritmoChefe": 1,
+   "cadenciaNuvem": 1
   },
   "normal": {
    "nome": "Normal",
@@ -74,7 +75,8 @@
    "colunas": 2,
    "reforco": 8,
    "nuvensReforco": 2,
-   "ritmoChefe": 0.72
+   "ritmoChefe": 0.72,
+   "cadenciaNuvem": 0.75
   },
   "dificil": {
    "nome": "Difícil",
@@ -102,7 +104,8 @@
    "colunas": 3,
    "reforco": 6,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.65
+   "ritmoChefe": 0.65,
+   "cadenciaNuvem": 1
   }
  },
  "DUPLA": {
@@ -240,7 +243,8 @@
    "colunas": 2,
    "reforco": 10,
    "nuvensReforco": 2,
-   "ritmoChefe": 1
+   "ritmoChefe": 1,
+   "cadenciaNuvem": 1
   },
   "facil-2": {
    "nome": "Fácil",
@@ -268,7 +272,8 @@
    "colunas": 2,
    "reforco": 9,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.9
+   "ritmoChefe": 0.9,
+   "cadenciaNuvem": 1
   },
   "facil-3": {
    "nome": "Fácil",
@@ -296,7 +301,8 @@
    "colunas": 2,
    "reforco": 8.4,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.8400000000000001
+   "ritmoChefe": 0.8400000000000001,
+   "cadenciaNuvem": 1
   },
   "normal-1": {
    "nome": "Normal",
@@ -324,7 +330,8 @@
    "colunas": 2,
    "reforco": 8,
    "nuvensReforco": 2,
-   "ritmoChefe": 0.72
+   "ritmoChefe": 0.72,
+   "cadenciaNuvem": 0.75
   },
   "normal-2": {
    "nome": "Normal",
@@ -352,7 +359,8 @@
    "colunas": 2,
    "reforco": 6.56,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.5903999999999999
+   "ritmoChefe": 0.5903999999999999,
+   "cadenciaNuvem": 0.75
   },
   "normal-3": {
    "nome": "Normal",
@@ -380,7 +388,8 @@
    "colunas": 2,
    "reforco": 5.696,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.51264
+   "ritmoChefe": 0.51264,
+   "cadenciaNuvem": 0.75
   },
   "dificil-1": {
    "nome": "Difícil",
@@ -408,7 +417,8 @@
    "colunas": 3,
    "reforco": 6,
    "nuvensReforco": 3,
-   "ritmoChefe": 0.65
+   "ritmoChefe": 0.65,
+   "cadenciaNuvem": 1
   },
   "dificil-2": {
    "nome": "Difícil",
@@ -436,7 +446,8 @@
    "colunas": 3,
    "reforco": 4.5,
    "nuvensReforco": 4,
-   "ritmoChefe": 0.48750000000000004
+   "ritmoChefe": 0.48750000000000004,
+   "cadenciaNuvem": 1
   },
   "dificil-3": {
    "nome": "Difícil",
@@ -464,7 +475,8 @@
    "colunas": 3,
    "reforco": 3.5999999999999996,
    "nuvensReforco": 4,
-   "ritmoChefe": 0.39
+   "ritmoChefe": 0.39,
+   "cadenciaNuvem": 1
   }
  },
  "fases": {

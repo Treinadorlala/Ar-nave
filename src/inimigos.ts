@@ -57,7 +57,8 @@ export class Inimigo {
   }
 
   private recargaCheia() {
-    const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * (this.raivoso ? 0.7 : 1);
+    const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
+    const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
   }
 

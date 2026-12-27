@@ -92,7 +92,8 @@ Onde: `src/config.ts`, `MODOS` (G16 e G25 ficam fora dele). Vida de um chefe de 
 | G27 | Couraça máxima | `couracaTeto` | 150%/180%/140% |
 | G28 | Vida dos chefes do capítulo 2, em relação à dos chefes do capítulo 1 na mesma posição | `VIDA_DO_CAPITULO_2` | 1,35 |
 | G29 | Capítulo 2: força dos inimigos comuns a mais que na fase equivalente do capítulo 1 | função `gemea` em `src/fases.ts` | +2 |
-| G30 | Capítulo 2, área 1: opacidade da neblina (o equipamento prêmio da 1-2 corta pela metade) | `criarNevoa` em `src/cenas/Fase.ts` | 80%/100%/100% |
+| G30 | Capítulo 2, área 1: opacidade da neblina (o equipamento prêmio da 1-2 corta pela metade) | `criarNevoa` em `src/cenas/Fase.ts` | 40%/50%/50% |
+| G31 | Nuvenzinha (e gotinha do capítulo 2): intervalo entre tiros (multiplica G04; menor = atira mais) | `cadenciaNuvem` | 1/0,75/1 |
 
 ## C. Jogo em grupo
 
@@ -138,7 +139,7 @@ Onde: `src/config.ts` (`INIMIGOS`) e `src/inimigos.ts`. Vida = base × G03 × (1
 
 | Nº | Inimigo | Base | Vida (início → fim) | Tempo para matar (início) | Atira a cada | Ataque |
 |---|---|---|---|---|---|---|
-| I01 | Nuvenzinha | 6 | 6/8/11 → 17/21/32 | 1/1,3/1,8 s | 2,4/1,7/1,6 s | 1 tiro mirado, vel. 170 |
+| I01 | Nuvenzinha | 6 | 6/8/11 → 17/21/32 | 1/1,3/1,8 s | 2,4/1,2/1,6 s (G31) | 1 tiro mirado, vel. 170 |
 | I02 | Corvo | 4 | 4/5/8 → 11/14/21 | 0,7/0,8/1,3 s | 1,9/1,3/1,2 s | mergulha no avião, vel. G15 |
 | I03 | Guarda-chuva | 10 | 10/12/19 → 28/35/53 | 1,7/2/3,2 s | 2,7/1,9/1,8 s | 3/3/5 tiros em leque, vel. 170 |
 | I04 | Abelha | 3 | 3/4/6 → 8/10/16 | 0,5/0,7/1 s | 2/1,4/1,3 s | 1 ferrão mirado, vel. 240 |

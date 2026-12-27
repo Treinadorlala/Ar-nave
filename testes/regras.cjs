@@ -31,6 +31,14 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   await q.context().close();
 
   const r = await pagina(b, { teste: true });
+
+  // a neblina do capítulo 2 é só um véu: nunca cobre os tiros nem os aviões
+  for (const modo of ['facil', 'normal', 'dificil']) {
+    await ir(r, 'fase', { modo, fase: await indiceDaFase(r, 'c2-1-1') });
+    const veu = await r.evaluate(() => window.jogo.scene.getScene('fase').children.list.filter((o) => o.texture?.key === 'nevoa').map((o) => ({ camada: o.depth, forca: o.alpha })));
+    conferir(`neblina no ${modo}: abaixo dos aviões e dos tiros e meio transparente`, veu.length > 0 && veu.every((v) => v.camada < 2 && v.forca <= 0.5), JSON.stringify(veu));
+  }
+
   for (const id of ['1-1', 'c2-1-1']) {
     const fase = await indiceDaFase(r, id);
 

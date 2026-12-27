@@ -101,3 +101,4 @@ Entre parênteses, a verificação que cobre cada um.
 - O título da fase e o nome do chefe apareciam cortados no começo (`telas`).
 - Chefes sem progressão clara de vida entre as áreas (`numeros`).
 - Cada jogador vê os três aviões e só o próprio botão de especial (`coop`; pedido do dono).
+- A neblina do capítulo 2 escondia os inimigos e os tiros (`regras`).

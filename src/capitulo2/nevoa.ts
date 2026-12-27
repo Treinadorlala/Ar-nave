@@ -1,12 +1,12 @@
 /**
  * A novidade da Área 1 do capítulo 2: bancos de neblina que escondem um pedaço do céu.
- * Ficam por cima dos inimigos e dos tiros, mas por baixo dos avisos de golpe.
+ * Ficam por cima dos inimigos, meio transparentes, e por baixo dos aviões, dos tiros e dos avisos.
  */
 import type * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from '../config';
 
-/** Profundidade: acima dos tiros (3) e abaixo das exclamações (4). */
-const CAMADA = 3.5;
+/** Profundidade: acima dos inimigos (1) e abaixo dos aviões (2) e dos tiros (3), que nunca somem. */
+const CAMADA = 1.5;
 export const ACIMA_DA_NEVOA = 3.6;
 
 /** `onda`: alturas (fração da tela) enquanto há só inimigos comuns; `chefe`: com o chefe em cena, a neblina desce. */
