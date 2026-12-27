@@ -4,7 +4,7 @@ import { LARGURA, RESOLUCAO } from './config';
 import { botao, escrever } from './ui';
 import { AVIOES } from './jogador';
 import { som } from './som';
-import { PILOTOS, ITENS, ESPECIAIS, especialDe, minhaEquipe, guardarEquipe, guardarEspecial, pilotoLiberado, itemLiberado, proximo, especialLiberado, nivelDoAviao, HABILIDADES_DO_AVIAO, DEGRAUS, roupaLiberada, guardarRoupa } from './equipe';
+import { PILOTOS, ITENS, ESPECIAIS, especialDe, minhaEquipe, guardarEquipe, guardarEspecial, pilotoLiberado, itemLiberado, proximo, especialLiberado, nivelDoAviao, HABILIDADES_DO_AVIAO, DEGRAUS, meuAviao, roupaLiberada, guardarRoupa } from './equipe';
 import { ROUPAS, texturaDaRoupa } from './roupas';
 import { pontosDeVoo } from './progresso';
 
@@ -102,6 +102,28 @@ export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => 
           : undefined,
       };
     }),
+  );
+}
+
+/** Quem vai voar. A aventura é a mesma; cada avião ganha as próprias roupas e poderes. */
+export function mostrarAvioes(cena: Phaser.Scene, aoEscolher: () => void) {
+  const { roupas } = minhaEquipe();
+  const atual = meuAviao();
+  abrirLista(
+    cena,
+    'Quem vai voar?',
+    AVIOES.map((a, i) => ({
+      nome: a.nome,
+      texto: `Poderes ${nivelDoAviao(i)} de 5 · roupas ${ROUPAS[i].filter((_, n) => n && roupaLiberada(i, n)).length} de 5`,
+      icone: texturaDaRoupa(i, roupas[i]),
+      escala: 0.42,
+      marcado: i === atual,
+      aoTocar: () => {
+        guardarEquipe({ aviao: i });
+        aoEscolher();
+      },
+    })),
+    'A aventura continua de onde parou.',
   );
 }
 

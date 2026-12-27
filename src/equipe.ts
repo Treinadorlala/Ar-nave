@@ -1,6 +1,6 @@
 /** Aviões, pilotos e equipamentos: o que cada um faz e como se libera. */
 import { ATALHO_DO_CHEFE } from './config';
-import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe, pontosDeVoo } from './progresso';
+import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe, pontosDeVoo, venceuCom } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
 import { ROUPAS } from './roupas';
 import { AVIOES } from './jogador';
@@ -83,17 +83,12 @@ export type Item = (typeof ITENS)[number]['id'];
 /** `voo`: habilidades abertas em cada avião. `novos`: reforços de partida já liberados. */
 export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; voo: number[]; novos: Id[]; roupas: number[] };
 
-/** Avião sozinho: os outros dois chegam com os maços recuperados. Em grupo, os três valem. */
-const FASE_DO_AVIAO = ['', '1-4', '2-4'];
-
-export const aviaoLiberado = (i: number) => ATALHO_DO_CHEFE || !FASE_DO_AVIAO[i] || concluida(FASE_DO_AVIAO[i]);
 export const pilotoLiberado = (id: Piloto) => ATALHO_DO_CHEFE || totalDeEstrelas() >= PILOTOS.find((p) => p.id === id)!.estrelas;
 export const itemLiberado = (id: Item) => {
   const fase = ITENS.find((i) => i.id === id)!.fase;
   return ATALHO_DO_CHEFE || !fase || concluida(fase);
 };
 
-export const comoLiberarAviao = (i: number) => `Vença a ${FASE_DO_AVIAO[i]}`;
 export const comoLiberarPiloto = (id: Piloto) => `Junte ${PILOTOS.find((p) => p.id === id)!.estrelas} estrelas`;
 export const comoLiberarItem = (id: Item) => `Vença a ${ITENS.find((i) => i.id === id)!.fase}`;
 
@@ -124,7 +119,7 @@ export function minhaEquipe(): Equipe {
 
 export function meuAviao() {
   const i = equipeSalva()?.aviao ?? 0;
-  return AVIOES[i] && aviaoLiberado(i) ? i : 0;
+  return AVIOES[i] ? i : 0;
 }
 
 export function guardarEspecial(aviao: number, id: Especial) {
@@ -135,7 +130,7 @@ export function guardarEspecial(aviao: number, id: Especial) {
 
 export const roupaLiberada = (aviao: number, n: number) => {
   const fase = ROUPAS[aviao][n]?.fase;
-  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || concluida(fase));
+  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || venceuCom(aviao, fase));
 };
 
 export function guardarRoupa(aviao: number, n: number) {
@@ -160,7 +155,6 @@ export function proximo<T extends { id: string }>(lista: readonly T[], atual: st
 
 /** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
 export const liberacoes = (): string[] => [
-  ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
   ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
   ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),
   ...AVIOES.flatMap((a, i) => ROUPAS[i].filter((x, n) => n && roupaLiberada(i, n)).map((x) => `roupa ${x.nome} (${a.nome})`)),

@@ -9,7 +9,7 @@ import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas, garantirQuadro, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar } from '../ui';
-import { guardarResultado, somarVoo, resultado, contarEstrelas, objetivos } from '../progresso';
+import { guardarResultado, marcarVitoria, somarVoo, resultado, contarEstrelas, objetivos } from '../progresso';
 import { FASES, fimDaIlha } from '../fases';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
@@ -1376,6 +1376,7 @@ export class Fase extends Phaser.Scene {
 
   private guardar(estrelas = 0) {
     // em dupla valem as estrelas, mas o recorde de pontos continua sendo o de quem joga sozinho
+    if (!this.noChefe && estrelas & 1) marcarVitoria(this.jogadores[0].modelo, this.fase.id);
     if (!this.noChefe) guardarResultado(this.modo, this.fase.id, estrelas, this.dupla ? 0 : this.pontos);
   }
 

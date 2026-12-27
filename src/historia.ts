@@ -2,6 +2,10 @@
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, CORES } from './config';
 import { escrever, botao } from './ui';
+import { aviaoGrande } from './arte';
+import { AVIOES } from './jogador';
+import { meuAviao, minhaEquipe } from './equipe';
+import { texturaDaRoupa } from './roupas';
 
 type Figura = [textura: string, x: number, y: number, escala: number, giro?: number];
 export type Pagina = { titulo: string; texto: string; figuras: Figura[] };
@@ -56,6 +60,11 @@ export const TERCEIRO_MACO: Pagina[] = [
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;
+  // a história segue com o avião escolhido (os textos são escritos com a Pipoca)
+  const aviao = meuAviao();
+  const roupa = minhaEquipe().roupas[aviao];
+  const meu = (t: string) => (aviao ? t.replace('O carteiro', 'A carteira').replace(/Pipoca(?!-)/g, AVIOES[aviao].nome) : t);
+  const figura = (t: string) => (t === 'pipoca' ? texturaDaRoupa(aviao, roupa) : t === 'pipoca-grande' ? aviaoGrande(cena, aviao, roupa) : t);
   let pecas: { destroy(): void }[] = [];
 
   const limpar = () => {
@@ -74,10 +83,10 @@ export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pag
     const quadro = cena.add.rectangle(LARGURA / 2, meio - 20, 344, 470, 0xfff6e0).setStrokeStyle(6, 0x2b1d17).setDepth(31);
     const cena2 = cena.add.rectangle(LARGURA / 2, meio - 98, 316, 216, 0x77a8ae).setStrokeStyle(3, 0x2b1d17).setDepth(31);
     const figuras = pagina.figuras.map(([textura, x, y, escala, giro = 0]) =>
-      cena.add.image(LARGURA / 2 + x, meio - 98 + y, textura).setScale(escala / RESOLUCAO).setRotation(giro).setDepth(32),
+      cena.add.image(LARGURA / 2 + x, meio - 98 + y, figura(textura)).setScale(escala / RESOLUCAO).setRotation(giro).setDepth(32),
     );
-    const titulo = escrever(cena, LARGURA / 2, meio + 42, pagina.titulo, 23, 'Rye', '#B8432F').setDepth(33);
-    const texto = escrever(cena, LARGURA / 2, meio + 108, pagina.texto, 16, 'Quicksand', CORES.tinta).setWordWrapWidth(300).setDepth(33);
+    const titulo = escrever(cena, LARGURA / 2, meio + 42, meu(pagina.titulo), 23, 'Rye', '#B8432F').setDepth(33);
+    const texto = escrever(cena, LARGURA / 2, meio + 108, meu(pagina.texto), 16, 'Quicksand', CORES.tinta).setWordWrapWidth(300).setDepth(33);
     const seguir = botao(cena, LARGURA / 2, meio + 178, ultima ? 'Vamos lá!' : 'Continuar', () => {
       if (ultima) return terminar();
       indice++;

@@ -1,4 +1,5 @@
-/** As roupinhas dos aviões: só mudam o visual. A número 0 é o uniforme de carteiro. */
+/** As roupinhas dos aviões: só mudam o visual. A número 0 é o uniforme de carteiro.
+ * Cada avião libera as suas vencendo a fase com ele. */
 export type Enfeite =
   | 'quepe' | 'aviador' | 'pirata' | 'chef' | 'cauboi' | 'coroa' | 'marinheiro' | 'palha'
   | 'bombeiro' | 'mago' | 'flores' | 'cartola' | 'gorro' | 'astronauta';
@@ -19,18 +20,18 @@ export const ROUPAS: Roupa[][] = [
   ],
   [
     r('Carteira', '', '#2F7F79', '#E9A63A', 'quepe'),
-    r('Marinheira', '1-4', '#35619C', '#F6F1E4', 'marinheiro'),
-    r('Jardineira', '2-1', '#5E9C4A', '#E9B98A', 'palha'),
-    r('Bombeira', '2-3', '#C9452F', '#FFD85C', 'bombeiro'),
-    r('Mágica', '3-2', '#4B3F8F', '#FFD85C', 'mago'),
+    r('Marinheira', '1-1', '#35619C', '#F6F1E4', 'marinheiro'),
+    r('Jardineira', '1-4', '#5E9C4A', '#E9B98A', 'palha'),
+    r('Bombeira', '2-2', '#C9452F', '#FFD85C', 'bombeiro'),
+    r('Mágica', '3-1', '#4B3F8F', '#FFD85C', 'mago'),
     r('Meia-noite', '3-4', '#222B4A', '#7FD0E0', 'aviador'),
   ],
   [
     r('Carteirinha', '', '#7A4FA0', '#F2B93B', 'quepe'),
-    r('Florzinha', '2-4', '#E2709B', '#8CC46A', 'flores'),
-    r('Cartola', '3-1', '#4A3450', '#E2709B', 'cartola'),
-    r('Inverno', '3-2', '#5FA8C4', '#F6F1E4', 'gorro'),
-    r('Astronauta', '3-3', '#C9CFD8', '#E8733A', 'astronauta'),
+    r('Florzinha', '1-1', '#E2709B', '#8CC46A', 'flores'),
+    r('Cartola', '1-4', '#4A3450', '#E2709B', 'cartola'),
+    r('Inverno', '2-2', '#5FA8C4', '#F6F1E4', 'gorro'),
+    r('Astronauta', '3-1', '#C9CFD8', '#E8733A', 'astronauta'),
     r('Rainha', '3-4', '#9A2F5C', '#F2C230', 'coroa'),
   ],
 ];

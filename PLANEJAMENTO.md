@@ -149,11 +149,11 @@ Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro n
 ## Hangar, arquivo e instalação (partes 4 e 5 e etapa 6, 2026-12-27; aguardando teste)
 Números escolhidos pelo Claude quando o dono pediu "implemente os próximos passos"; o dono pode mudar. Em `src/equipe.ts`.
 
-| Avião | Especial | Libera (voando sozinho) |
+| Avião | Especial de fábrica | Libera |
 |---|---|---|
 | Pipoca | Carimbaço: limpa os tiros e causa 30 de dano | desde o começo |
-| Paçoca | Guarda-chuva: grupo protegido por 3,5 s e 10 de dano | vencer a 1-4 |
-| Jujuba | Curativo: +1 coração em quem estiver pior (senão, 30 de dano); carrega 30% mais devagar | vencer a 2-4 |
+| Paçoca | Guarda-chuva: grupo protegido por 3,5 s e 10 de dano | desde o começo |
+| Jujuba | Curativo: +1 coração em quem estiver pior (senão, 30 de dano); carrega 30% mais devagar | desde o começo |
 
 - Pilotos, por estrelas: Tico o pardal (5, ímã de cartas), Dona Gansa (12, +1 coração), Rato Faísca (20, especial 25% mais rápido), Professora Coruja (28, +15% de experiência para o grupo).
 - Equipamentos, por chefe de elite vencido: Hélice de cobre (1-2, cadência +10%), Tinta forte (2-1, dano +10%), Colete de lona (2-3, segura o primeiro golpe), Lata de reserva (3-2, começa com meio especial).
@@ -190,14 +190,15 @@ Requisitos e números escolhidos pelo Claude; o dono pode mudar. Em `src/equipe.
 
 - Reforços da partida novos, que entram no sorteio depois de vencer a fase: Foguete teleguiado (1-2), Laser do farol (2-1), Chuva de tempestade (3-1).
 - Mais quatro reforços: Selo bumerangue (1-4), Hélices em órbita (2-2), Bomba de tinta (2-4), Geada postal (3-3).
-- Roupinhas (só visual), 5 por avião além do uniforme, escolhidas no Hangar (`src/roupas.ts`):
+- Roupinhas (só visual), 5 por avião além do uniforme (`src/roupas.ts`). Cada avião ganha as suas vencendo com ele as fases 1-1, 1-4, 2-2, 3-1 e 3-4; o cartaz da fase mostra o prêmio.
 
-| Avião | Roupa (fase que libera) |
+| Avião | Roupas, na ordem das fases |
 |---|---|
-| Pipoca | Aviador (1-1), Pirata (1-4), Pipoqueiro (2-2), Caubói (3-1), Dourado (3-4) |
-| Paçoca | Marinheira (1-4), Jardineira (2-1), Bombeira (2-3), Mágica (3-2), Meia-noite (3-4) |
-| Jujuba | Florzinha (2-4), Cartola (3-1), Inverno (3-2), Astronauta (3-3), Rainha (3-4) |
+| Pipoca | Aviador, Pirata, Pipoqueiro, Caubói, Dourado |
+| Paçoca | Marinheira, Jardineira, Bombeira, Mágica, Meia-noite |
+| Jujuba | Florzinha, Cartola, Inverno, Astronauta, Rainha |
 
+- Os três aviões voam desde o começo (pedido do dono, 2026-12-27; substitui a trava da Paçoca e da Jujuba). Escolha na primeira partida, no mapa ou no Hangar. O mapa e as estrelas são um só; a história mostra o avião escolhido. Depois de zerar, dá para jogar de novo com outro e ganhar as roupas e poderes dele.
 - O quadro de fim avisa o que foi liberado.
 
 ### Liberações das áreas 4 e 5 (fazer junto com as áreas)
@@ -331,3 +332,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: 8 especiais à escolha para qualquer avião.
 - 2026-12-27: progressão (5 especiais de início, habilidades por avião, 3 reforços novos); áreas 4 e 5 e caminhos maiores anotados para depois.
 - 2026-12-27: 4 reforços e 15 roupinhas; liberações das áreas 4 e 5 anotadas.
+- 2026-12-27: três aviões desde o começo, história com o escolhido, roupas ganhas com cada avião.

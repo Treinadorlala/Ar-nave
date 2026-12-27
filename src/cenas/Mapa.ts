@@ -10,7 +10,11 @@ import { FASES, ILHAS, fimDaIlha } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
 import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { sessao } from '../rede/sessao';
-import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado, venceuCom } from '../progresso';
+import { AVIOES } from '../jogador';
+import { meuAviao, minhaEquipe } from '../equipe';
+import { ROUPAS, texturaDaRoupa } from '../roupas';
+import { mostrarAvioes } from '../seletor';
 
 /** A ilha aparece quando o maço da anterior foi recuperado. */
 const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(`${ilha}-4`)));
@@ -86,7 +90,7 @@ export class Mapa extends Phaser.Scene {
       if (i === atual) {
         const halo = this.add.ellipse(x, y, 52, 36).setStrokeStyle(4, 0xffd85c);
         this.tweens.add({ targets: halo, scale: 1.6, alpha: 0, duration: 1100, repeat: -1 });
-        const marcador = this.add.image(x, y - (chefao ? 20 : 42), 'pipoca').setScale(0.52 / RESOLUCAO);
+        const marcador = this.add.image(x, y - (chefao ? 20 : 42), texturaDaRoupa(meuAviao(), minhaEquipe().roupas[meuAviao()])).setScale(0.52 / RESOLUCAO);
         this.tweens.add({ targets: marcador, y: marcador.y - 9, duration: 800, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       pino.setInteractive(new Phaser.Geom.Rectangle(-12, -24, 76, 76), Phaser.Geom.Rectangle.Contains).on('pointerup', () => {
@@ -95,6 +99,19 @@ export class Mapa extends Phaser.Scene {
         this.abrirCartaz(i);
       });
     });
+
+    // trocar de avião sem sair da aventura (em grupo, a escolha é na sala)
+    if (!sessao.papel) {
+      const aviao = meuAviao();
+      const retrato = this.add.circle(46, 108 + topo, 30, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
+      this.add.image(46, 108 + topo, texturaDaRoupa(aviao, minhaEquipe().roupas[aviao])).setScale(0.42 / RESOLUCAO);
+      claro(46, 146 + topo, 'trocar', 11);
+      retrato.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.cartazAberto) return;
+        som.clique();
+        mostrarAvioes(this, () => this.scene.restart({ ilha: this.ilha }));
+      });
+    }
 
     const daIlha = FASES[atual].ilha === this.ilha ? atual : primeira;
     botao(this, 66, altura - 50 - base, 'Voltar', () => transicao(() => this.scene.start(sessao.papel ? 'sala' : 'menu', {})), false, 100);
@@ -255,6 +272,14 @@ export class Mapa extends Phaser.Scene {
       ),
     );
     atualizar();
+    // a roupa que esta fase dá a quem está voando
+    const voando = meuAviao();
+    const premio = ROUPAS[voando].findIndex((r, n) => n && r.fase === fase.id);
+    if (premio > 0 && !sessao.papel) {
+      const nome = `roupa ${ROUPAS[voando][premio].nome}`;
+      const texto = venceuCom(voando, fase.id) ? `✔ ${AVIOES[voando].nome} já ganhou a ${nome}` : `Vença com ${AVIOES[voando].nome} e ganhe a ${nome}`;
+      por(escrever(this, x, meio + 58, texto, 13, 'Quicksand', '#2F7F79').setWordWrapWidth(310), 23);
+    }
     // o amigo pode entrar ou cair com o cartaz aberto
     sessao.mudou = () => this.cartazAberto && atualizar();
     this.events.once('shutdown', () => (sessao.mudou = () => {}));

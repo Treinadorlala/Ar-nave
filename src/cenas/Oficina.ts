@@ -6,7 +6,7 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
 import { AVIOES } from '../jogador';
-import { aviaoLiberado, comoLiberarAviao, meuAviao, guardarEquipe, nivelDoAviao, minhaEquipe } from '../equipe';
+import { meuAviao, guardarEquipe, nivelDoAviao, minhaEquipe } from '../equipe';
 import { seletorDeEquipe, mostrarHabilidades, mostrarRoupas } from '../seletor';
 import { texturaDaRoupa } from '../roupas';
 
@@ -33,12 +33,9 @@ export class Oficina extends Phaser.Scene {
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
       const x = meio + (i - 1) * 104;
-      const livre = aviaoLiberado(i);
       const fundo = this.add.rectangle(x, alto + 68, 96, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
-      const img = this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.72 / RESOLUCAO);
-      if (!livre) img.setTint(0x555a72);
-      escrever(this, x, alto + 108, livre ? aviao.nome : comoLiberarAviao(i), livre ? 14 : 12, 'Rye');
-      if (!livre) return;
+      this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.72 / RESOLUCAO);
+      escrever(this, x, alto + 108, aviao.nome, 14, 'Rye');
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         som.clique();
         guardarEquipe({ aviao: i });
@@ -49,8 +46,8 @@ export class Oficina extends Phaser.Scene {
     seletorDeEquipe(this, meu, alto + 196, 68, () => this.scene.restart());
     botao(this, meio - 80, alto + 410, `Poderes ${nivelDoAviao(meu)}/5`, () => mostrarHabilidades(this, meu), false, 146);
     botao(this, meio + 80, alto + 410, 'Roupas', () => mostrarRoupas(this, meu, () => this.scene.restart()), false, 146);
-    escrever(this, meio, alto + 466, 'Especiais, roupas e equipamentos vêm vencendo fases;\npilotos, com estrelas.', 12);
-    escrever(this, meio, alto + 500, 'Voando em grupo, os três aviões ficam liberados.', 12, 'Quicksand', '#2F7F79');
+    escrever(this, meio, alto + 466, 'Cada avião ganha as próprias roupas e poderes.\nEspeciais e equipamentos vêm vencendo fases.', 12);
+    escrever(this, meio, alto + 500, 'Troque quando quiser: a aventura continua.', 12, 'Quicksand', '#2F7F79');
 
     botao(this, meio, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);
   }

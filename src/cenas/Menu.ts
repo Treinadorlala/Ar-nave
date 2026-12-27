@@ -7,6 +7,10 @@ import { som } from '../som';
 import { opcoes, salvarOpcoes } from '../opcoes';
 import { transicao, atualizarGrao } from '../tela';
 import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
+import { aviaoGrande } from '../arte';
+import { AVIOES } from '../jogador';
+import { meuAviao, minhaEquipe } from '../equipe';
+import { mostrarAvioes } from '../seletor';
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
 import { FASES, ILHAS } from '../fases';
 import { sessao } from '../rede/sessao';
@@ -46,7 +50,8 @@ export class Menu extends Phaser.Scene {
 
     // placa do alto
     this.add.rectangle(meio, 34 + topo, 370, 44, 0x2b1d17, 0.8).setStrokeStyle(2, 0xc9a46a);
-    escrever(this, 108, 34 + topo, 'Carteiro Pipoca', 16, 'Rye', CORES.creme);
+    const voando = meuAviao();
+    escrever(this, 108, 34 + topo, `${voando ? 'Carteira' : 'Carteiro'} ${AVIOES[voando].nome}`, 16, 'Rye', CORES.creme);
     escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
 
     claro(meio, altura * 0.155, 'Pipoca', 64, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
@@ -56,17 +61,20 @@ export class Menu extends Phaser.Scene {
     escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de 3`, 13);
 
     this.add.ellipse(meio, altura * 0.5 + 100, 210, 40, 0x140d18, 0.45);
-    const aviao = this.add.image(meio, altura * 0.5, 'pipoca-grande').setScale(1 / RESOLUCAO);
+    const aviao = this.add.image(meio, altura * 0.5, aviaoGrande(this, voando, minhaEquipe().roupas[voando])).setScale(1 / RESOLUCAO);
     this.tweens.add({ targets: aviao, y: aviao.y - 14, angle: -3, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
     const paraOMapa = () => transicao(() => this.scene.start('mapa'));
     const iniciar = () => {
       som.ligar(); // o navegador só libera o som depois de um toque
       if (jaViu('abertura')) return paraOMapa();
-      mostrarHistoria(this, altura, ABERTURA, () => {
-        marcarVista('abertura');
-        paraOMapa();
-      });
+      // na primeira vez, escolhe quem vai viver a história
+      mostrarAvioes(this, () =>
+        mostrarHistoria(this, altura, ABERTURA, () => {
+          marcarVista('abertura');
+          paraOMapa();
+        }),
+      );
     };
     botao(this, meio, altura - 188 - base, 'Iniciar', () => {
       sessao.sair();
