@@ -1,4 +1,4 @@
-/** Hangar: escolher o avião (cada um com um especial), o piloto e o equipamento. */
+/** Hangar: escolher o avião o especial de cada um, o piloto e o equipamento. */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, CORES } from '../config';
 import { criarTexturas } from '../arte';
@@ -43,12 +43,9 @@ export class Oficina extends Phaser.Scene {
         this.scene.restart();
       });
     });
-    escrever(this, meio, alto + 156, `Especial: ${AVIOES[meu].especial}`, 16, 'Rye', '#B8432F');
-    escrever(this, meio, alto + 188, AVIOES[meu].efeito, 13).setWordWrapWidth(310);
-
-    escrever(this, meio, alto + 232, 'Piloto e equipamento', 17, 'Rye');
-    seletorDeEquipe(this, alto + 282, 70, () => this.scene.restart());
-    escrever(this, meio, alto + 415, 'Toque para trocar. Pilotos vêm com estrelas;\nequipamentos, vencendo os chefes de elite.', 12);
+    escrever(this, meio, alto + 150, `Especial, piloto e equipamento de ${AVIOES[meu].nome}`, 13, 'Rye', '#B8432F');
+    seletorDeEquipe(this, meu, alto + 196, 68, () => this.scene.restart());
+    escrever(this, meio, alto + 415, 'Toque para trocar. Os especiais já vêm liberados.\nPilotos vêm com estrelas; equipamentos,\nvencendo os chefes de elite.', 12);
     escrever(this, meio, alto + 455, 'Voando em grupo, os três aviões ficam liberados.', 12, 'Quicksand', '#2F7F79');
 
     botao(this, meio, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);

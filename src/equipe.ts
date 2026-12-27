@@ -19,9 +19,25 @@ export const ITENS = [
   { id: 'lata', nome: 'Lata de reserva', texto: 'Começa com meio especial.', fase: '3-2' },
 ] as const;
 
+/** Todos liberados: qualquer avião usa qualquer um. `ritmo` é a velocidade com que carrega. */
+export const ESPECIAIS = [
+  { id: 'carimbaco', nome: 'Carimbaço', texto: 'Limpa os tiros e fere todos os inimigos.', ritmo: 1 },
+  { id: 'guarda', nome: 'Guarda-chuva', texto: 'O grupo fica protegido por 3,5 segundos.', ritmo: 1 },
+  { id: 'curativo', nome: 'Curativo', texto: '+1 coração no pior. Carrega devagar.', ritmo: 0.7 },
+  { id: 'trovao', nome: 'Trovão de bolso', texto: 'Golpe forte no chefe. Não limpa os tiros.', ritmo: 1 },
+  { id: 'rajada', nome: 'Rajada expressa', texto: 'Atira em dobro por 6 segundos.', ritmo: 1 },
+  { id: 'revoada', nome: 'Revoada de papel', texto: 'Solta 14 aviõezinhos que perseguem.', ritmo: 1 },
+  { id: 'relogio', nome: 'Relógio parado', texto: 'Inimigos e tiros lentos por 4 segundos.', ritmo: 0.85 },
+  { id: 'mala', nome: 'Mala postal', texto: 'Apanha as cartas da tela e traz mais 3.', ritmo: 1 },
+] as const;
+
+export type Especial = (typeof ESPECIAIS)[number]['id'];
+export const especialDe = (id: Especial) => ESPECIAIS.find((e) => e.id === id)!;
+
 export type Piloto = (typeof PILOTOS)[number]['id'];
 export type Item = (typeof ITENS)[number]['id'];
-export type Equipe = { piloto: Piloto; item: Item };
+/** `especiais` tem um por avião, então trocar de avião já troca o especial. */
+export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[] };
 
 /** Avião sozinho: os outros dois chegam com os maços recuperados. Em grupo, os três valem. */
 const FASE_DO_AVIAO = ['', '1-4', '2-4'];
@@ -43,17 +59,24 @@ export function validarEquipe(v: unknown): Equipe {
   return {
     piloto: PILOTOS.some((p) => p.id === e.piloto) ? e.piloto! : 'nenhum',
     item: ITENS.some((i) => i.id === e.item) ? e.item! : 'nenhum',
+    especiais: AVIOES.map((a, i) => ESPECIAIS.find((x) => x.id === e.especiais?.[i])?.id ?? a.especial),
   };
 }
 
 export function minhaEquipe(): Equipe {
   const e = validarEquipe(equipeSalva());
-  return { piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum', item: itemLiberado(e.item) ? e.item : 'nenhum' };
+  return { ...e, piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum', item: itemLiberado(e.item) ? e.item : 'nenhum' };
 }
 
 export function meuAviao() {
   const i = equipeSalva()?.aviao ?? 0;
   return AVIOES[i] && aviaoLiberado(i) ? i : 0;
+}
+
+export function guardarEspecial(aviao: number, id: Especial) {
+  const especiais = minhaEquipe().especiais;
+  especiais[aviao] = id;
+  guardarEquipe({ especiais });
 }
 
 export function guardarEquipe(mudanca: Partial<Equipe & { aviao: number }>) {

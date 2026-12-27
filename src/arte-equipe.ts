@@ -88,6 +88,58 @@ export function criarEquipe(cena: Phaser.Scene) {
     forma(g, '#C9CFD8', () => g.rect(-5, -18, 10, 7), 6, 0, -14);
     forma(g, '#FFD85C', () => caminho(g, [3, -5, -7, 6, 0, 6, -3, 14, 8, 2, 1, 2]), 10, 0, 4);
   });
+  // especiais
+  const disco = (g: G, cor: string) => bola(g, 0, 0, 20, 20, cor);
+  icone(cena, 'especial-carimbaco', (g) => {
+    disco(g, '#FFD85C');
+    forma(g, '#B8432F', () => caminho(g, [0, -15, 4, -5, 14, -5, 6, 2, 9, 13, 0, 7, -9, 13, -6, 2, -14, -5, -4, -5]), 14, 0, 0);
+  });
+  icone(cena, 'especial-guarda', (g) => {
+    disco(g, '#BFE4E0');
+    traco(g, 3, () => {
+      g.moveTo(0, -2);
+      g.lineTo(0, 11);
+      g.quadraticCurveTo(0, 16, -6, 13);
+    });
+    forma(g, '#2F7F79', () => {
+      g.arc(0, 0, 15, Math.PI, TAU);
+      g.closePath();
+    }, 14, 0, -8);
+  });
+  icone(cena, 'especial-curativo', (g) => {
+    disco(g, '#D9F2C8');
+    forma(g, '#B8432F', () => caminho(g, [-5, -13, 5, -13, 5, -5, 13, -5, 13, 5, 5, 5, 5, 13, -5, 13, -5, 5, -13, 5, -13, -5, -5, -5]), 14, 0, 0);
+  });
+  icone(cena, 'especial-trovao', (g) => {
+    disco(g, '#4E5A86');
+    forma(g, '#FFD85C', () => caminho(g, [5, -17, -10, 3, -1, 3, -5, 17, 11, -5, 2, -5]), 14, 0, 0);
+  });
+  icone(cena, 'especial-rajada', (g) => {
+    disco(g, '#F6C7A1');
+    for (const [x, y] of [[-9, 2], [0, -6], [9, 2]]) forma(g, '#B8432F', () => g.ellipse(x, y, 3.5, 9, 0, 0, TAU), 8, x, y);
+  });
+  icone(cena, 'especial-revoada', (g) => {
+    disco(g, '#9FC9E8');
+    for (const [x, y] of [[-7, 4], [7, 6], [1, -9]]) forma(g, CORES.creme, () => caminho(g, [x, y - 8, x + 7, y + 6, x, y + 2, x - 7, y + 6]), 8, x, y);
+  });
+  icone(cena, 'especial-relogio', (g) => {
+    disco(g, '#8A5A38');
+    elipse(g, 0, 0, 14, 14, CORES.creme);
+    traco(g, 3, () => {
+      g.moveTo(0, -10);
+      g.lineTo(0, 0);
+      g.lineTo(8, 4);
+    });
+  });
+  icone(cena, 'especial-mala', (g) => {
+    disco(g, '#E9DCC0');
+    forma(g, '#C9A46A', () => g.roundRect(-14, -8, 28, 19, 3), 14, 0, 2);
+    traco(g, 2, () => {
+      g.moveTo(-14, -8);
+      g.lineTo(0, 3);
+      g.lineTo(14, -8);
+    });
+  });
   // abas do menu
   icone(cena, 'aba-hangar', (g) => {
     forma(g, '#C9A46A', () => {

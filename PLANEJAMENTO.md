@@ -162,6 +162,20 @@ Números escolhidos pelo Claude quando o dono pediu "implemente os próximos pas
 - Instalação: botão em Ajustes; ícones novos, desenhados pelo próprio jogo (`npm run icones`, com o `npm run dev` aberto e o Playwright).
 - Desempenho: os quadros de animação dos chefes são desenhados ao abrir a fase, não no meio da luta. Falta medir no celular do dono (`#fps` no endereço).
 
+### Especiais à escolha (pedido do dono, 2026-12-27; aguardando teste)
+Qualquer avião usa qualquer especial, escolhido no Hangar ou na sala, em lista com explicação. Cada avião guarda o seu, e cada jogador do grupo escolhe o dele. O da tabela acima é só o de fábrica. Os 8 já vêm liberados (escolha do Claude).
+
+| Especial | Efeito | Carga |
+|---|---|---|
+| Carimbaço | limpa os tiros, 30 de dano em tudo | normal |
+| Guarda-chuva | grupo protegido 3,5 s, 10 de dano | normal |
+| Curativo | limpa os tiros, +1 coração no pior (senão 30 de dano) | 30% mais lenta |
+| Trovão de bolso | 80 no chefe, 25 em cada inimigo | normal |
+| Rajada expressa | cadência em dobro por 6 s | normal, parada enquanto dura |
+| Revoada de papel | 14 dobraduras que perseguem | normal |
+| Relógio parado | inimigos, chefe e tiros deles a 35% por 4 s | 15% mais lenta |
+| Mala postal | apanha as cartas da tela e traz mais 3 (contam para nível e resgate) | normal |
+
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
 - Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
@@ -269,3 +283,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: coop para 3, escudo no lugar da pausa em grupo, chefes de elite e chefes redesenhados (pedido do dono, depois de testar).
 - 2026-12-27: seis chefes de elite novos (2-1 a 3-3); antes repetiam o Barão e a Gaveta, e o dono pediu chefes diferentes.
 - 2026-12-27: partes 4 e 5 e etapa 6 (hangar, pilotos, equipamentos, especiais por avião, arquivo, instalar e ícones).
+- 2026-12-27: 8 especiais à escolha para qualquer avião.

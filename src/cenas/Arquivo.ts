@@ -8,7 +8,7 @@ import { transicao } from '../tela';
 import { FASES, type Fase } from '../fases';
 import { concluida } from '../progresso';
 import { AVIOES } from '../jogador';
-import { PILOTOS, ITENS, aviaoLiberado, pilotoLiberado, itemLiberado, comoLiberarAviao, comoLiberarPiloto, comoLiberarItem } from '../equipe';
+import { PILOTOS, ITENS, aviaoLiberado, pilotoLiberado, itemLiberado, comoLiberarAviao, comoLiberarPiloto, comoLiberarItem, especialDe } from '../equipe';
 
 type Cartao = { textura: string; nome: string; texto: string; visto: boolean; dica: string };
 
@@ -56,7 +56,7 @@ export class Arquivo extends Phaser.Scene {
         visto: concluida(f.id), dica: `Vença a ${f.id}`,
       }));
     return [
-      ...AVIOES.map((a, i) => ({ textura: a.textura, nome: a.nome, texto: a.especial, visto: aviaoLiberado(i), dica: comoLiberarAviao(i) })),
+      ...AVIOES.map((a, i) => ({ textura: a.textura, nome: a.nome, texto: especialDe(a.especial).nome, visto: aviaoLiberado(i), dica: comoLiberarAviao(i) })),
       ...PILOTOS.slice(1).map((p) => ({ textura: `piloto-${p.id}`, nome: p.nome, texto: p.texto, visto: pilotoLiberado(p.id), dica: comoLiberarPiloto(p.id) })),
       ...ITENS.slice(1).map((i) => ({ textura: `item-${i.id}`, nome: i.nome, texto: i.texto, visto: itemLiberado(i.id), dica: comoLiberarItem(i.id) })),
     ];

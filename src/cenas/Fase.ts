@@ -15,7 +15,7 @@ import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
 import { sessao } from '../rede/sessao';
-import { minhaEquipe, meuAviao, type Equipe } from '../equipe';
+import { minhaEquipe, meuAviao, especialDe, type Equipe } from '../equipe';
 import { fotografar, idDe } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo, type DadosDoPlacar } from '../hud';
 import type { Mensagem } from '../rede/canal';
@@ -24,7 +24,7 @@ import { sortear, type Id } from '../habilidades';
 import { mostrarEscolha } from '../escolha';
 
 type Bala = { img: Phaser.GameObjects.Image; vx: number; vy: number };
-type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador };
+type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador; semCarga?: boolean };
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
@@ -92,6 +92,8 @@ export class Fase extends Phaser.Scene {
   private pendentes = 0;
   private esperaEscolha = 0;
   private tempoRaio = 0;
+  /** tempo que ainda resta do especial Relógio parado */
+  private lento = 0;
 
   constructor() {
     super('fase');
@@ -147,7 +149,7 @@ export class Fase extends Phaser.Scene {
       estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
-      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0,
+      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0,
       // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
@@ -443,11 +445,13 @@ export class Fase extends Phaser.Scene {
     for (const j of this.vivos) if (!j.solto) this.usarReforcos(j, dt);
     this.moverDobraduras(dt);
     if (this.queda) return this.derrubar(dt);
-    if (!this.chefe) this.conduzirOnda(dt);
+    this.lento = Math.max(0, this.lento - dt);
+    const deles = this.lento > 0 ? dt * 0.35 : dt; // o relógio parado só atrasa o outro lado
+    if (!this.chefe) this.conduzirOnda(deles);
     if (this.terminou()) return;
-    this.moverInimigos(dt);
-    this.moverChefe(dt);
-    this.moverBalas(dt);
+    this.moverInimigos(deles);
+    this.moverChefe(deles);
+    this.moverBalas(deles);
     this.moverCartas(dt);
     this.conferirDano(dt);
     if (this.pendentes > 0 && this.estado === 'jogando') {
@@ -625,7 +629,7 @@ export class Fase extends Phaser.Scene {
       const noChefe = !inimigo && !!this.chefe?.presente && this.chefe.atinge(img.x, img.y);
       if (inimigo || noChefe) {
         this.explodir(img.x, img.y, 3, 0xfff6e0);
-        this.carregar(d.dono, dano);
+        if (!d.semCarga) this.carregar(d.dono, dano);
         if (inimigo) inimigo.ferir(dano);
         else this.ferirChefe(dano);
       } else if (d.vida > 0 && img.y > -40) return true;
@@ -763,17 +767,21 @@ export class Fase extends Phaser.Scene {
       }
       if (pegou) {
         this.cartasPegas++;
-        som.carta();
-        this.pontos += REGRAS.pontosCarta;
-        this.explodir(c.x, c.y, 8, 0xffd85c);
-        this.ganharXp(NIVEL.xpCarta);
-        this.chamarDeVolta();
+        this.receberCarta(c.x, c.y);
         this.atualizarPlacar();
       }
       if (!pegou && c.y < this.altura + 30) return true;
       c.destroy();
       return false;
     });
+  }
+
+  private receberCarta(x: number, y: number) {
+    som.carta();
+    this.pontos += REGRAS.pontosCarta;
+    this.explodir(x, y, 8, 0xffd85c);
+    this.ganharXp(NIVEL.xpCarta);
+    this.chamarDeVolta();
   }
 
   /** Em dupla, quem caiu volta depois de 3 cartas apanhadas pelo outro. */
@@ -1021,38 +1029,93 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * (j.modelo === 2 ? 0.7 : 1);
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo;
+    if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }
 
-  /** Cada avião tem o seu: limpar o céu (Pipoca), proteger o grupo (Paçoca) ou curar (Jujuba). */
+  /** O especial é o que o piloto escolheu para o avião (lista em equipe.ts). */
   private especial(j: Jogador) {
     if (this.estado !== 'jogando' || !j.vivo || j.carga < 1) return;
     j.carga = 0;
     som.especial();
-    let dano: number = ESPECIAL.dano;
-    if (j.modelo === 1) {
-      dano = 10;
-      for (const o of this.vivos) {
-        o.graca = o.bolha = 3.5;
-        this.explodir(o.x, o.y, 12, 0x6fb0a6);
-      }
-    } else if (j.modelo === 2) {
-      this.limparBalas();
-      const pior = this.vivos.filter((o) => o.vidas < o.maxVidas).sort((a, b) => a.vidas - b.vidas)[0];
-      if (pior) {
-        dano = 0;
+    this.explodir(j.x, j.y, 40, 0xffd85c);
+    switch (j.especial) {
+      case 'carimbaco':
+        this.limparBalas();
+        this.ferirTodos(ESPECIAL.dano);
+        break;
+      case 'guarda':
+        for (const o of this.vivos) {
+          o.graca = o.bolha = 3.5;
+          this.explodir(o.x, o.y, 12, 0x6fb0a6);
+        }
+        this.ferirTodos(10);
+        break;
+      case 'curativo': {
+        this.limparBalas();
+        const pior = this.vivos.filter((o) => o.vidas < o.maxVidas).sort((a, b) => a.vidas - b.vidas)[0];
+        if (!pior) return this.ferirTodos(ESPECIAL.dano);
         pior.vidas++;
         this.explodir(pior.x, pior.y, 24, 0x9ae07a);
         this.anunciar(`${AVIOES[pior.modelo].nome} +1 coração`);
         this.atualizarPlacar();
+        break;
       }
-    } else this.limparBalas();
-    this.explodir(j.x, j.y, 40, 0xffd85c);
-    if (!dano) return;
+      case 'trovao':
+        this.trovejar(j);
+        break;
+      case 'rajada':
+        j.rajada = 6;
+        break;
+      case 'revoada':
+        for (let i = 0; i < 14; i++) {
+          const angulo = -Math.PI / 2 + (i - 6.5) * 0.3;
+          const img = this.add.image(j.x, j.y, 'dobradura').setScale(1 / RESOLUCAO).setDepth(3);
+          this.dobraduras.push({ img, vx: Math.cos(angulo) * 320, vy: Math.sin(angulo) * 320, vida: 2.8, dono: j, semCarga: true });
+        }
+        break;
+      case 'relogio':
+        this.lento = 4;
+        this.anunciar('Relógio parado!');
+        break;
+      case 'mala':
+        for (const c of this.cartas) {
+          this.cartasPegas++;
+          this.receberCarta(c.x, c.y);
+          c.destroy();
+        }
+        this.cartas = [];
+        // as 3 extras não entram na conta da estrela das cartas
+        for (let i = 0; i < 3; i++) this.receberCarta(j.x + (i - 1) * 46, j.y - 56);
+        this.atualizarPlacar();
+        break;
+    }
+  }
+
+  private ferirTodos(dano: number) {
     for (const e of this.inimigos) e.ferir(dano);
     this.recolherInimigos();
     if (this.chefe?.presente) this.ferirChefe(dano);
+  }
+
+  /** Um raio em cada alvo: fraco nos pequenos, forte no chefe. */
+  private trovejar(j: Jogador) {
+    const g = this.desenhoRaio.clear();
+    const alvos: { x: number; y: number }[] = this.inimigos.filter((e) => e.img.y > 0).map((e) => e.img);
+    if (this.chefe?.presente) alvos.push(this.chefe.img);
+    for (const alvo of alvos) {
+      const pontos = [0, 0.25, 0.5, 0.75, 1].map(
+        (f, i) => new Phaser.Math.Vector2(j.x + (alvo.x - j.x) * f + (i % 4 ? (i % 2 ? 18 : -14) : 0), j.y + (alvo.y - j.y) * f),
+      );
+      g.lineStyle(12, 0x2b1d17).strokePoints(pontos).lineStyle(6, 0xffd85c).strokePoints(pontos);
+      this.explodir(alvo.x, alvo.y, 9, 0xaee8ff);
+    }
+    this.tempoRaio = 0.3;
+    som.raio();
+    for (const e of this.inimigos) e.ferir(25);
+    this.recolherInimigos();
+    if (this.chefe?.presente) this.ferirChefe(80);
   }
 
   private limparBalas() {
@@ -1235,12 +1298,13 @@ export class Fase extends Phaser.Scene {
     }
     for (const j of this.vivos) {
       j.esperaTiro -= dt;
+      j.rajada = Math.max(0, j.rajada - dt);
       if (j.esperaTiro > 0 || j.solto) continue;
       const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1);
       for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')])
         this.disparar(j, j.x + desloca, j.y - 40, angulo, fracao * forca);
       som.tiro();
-      j.esperaTiro = 1 / (PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1));
+      j.esperaTiro = 1 / (PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1));
     }
   }
 }

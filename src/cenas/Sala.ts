@@ -109,10 +109,10 @@ export class Sala extends Phaser.Scene {
     } else {
       this.tirarCampo();
       const dono = sessao.papel === 'anfitriao';
-      texto(alto + 30, dono ? 'Código da sala' : 'Sala', 15);
-      texto(alto + 72, sessao.codigo, 46, 'Rye', '#B8432F');
+      texto(alto + 4, dono ? 'Código da sala' : 'Sala', 15);
+      texto(alto + 42, sessao.codigo, 46, 'Rye', '#B8432F');
       texto(
-        alto + 116,
+        alto + 84,
         this.falha ||
           (sessao.conectado
             ? dono
@@ -125,17 +125,17 @@ export class Sala extends Phaser.Scene {
         'Quicksand',
         sessao.conectado ? '#2F7F79' : '#B8432F',
       );
-      texto(alto + 156, 'Escolha o seu avião', 17, 'Rye');
-      this.avioes(alto + 230, por);
-      for (const p of seletorDeEquipe(this, alto + 318, 58, () => {
+      texto(alto + 116, 'Escolha o seu avião', 17, 'Rye');
+      this.avioes(alto + 184, por);
+      for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 272, 58, () => {
         sessao.avisarEquipe();
         this.desenhar();
       }))
         por(p);
       if (dono && sessao.conectado) {
         const cheia = sessao.presentes.length === 2;
-        novo(alto + 440, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
-        if (!cheia) novo(alto + 440, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
+        novo(alto + 450, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
+        if (!cheia) novo(alto + 450, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
       } else if (dono) novo(alto + 445, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
       else if (sessao.conectado) texto(alto + 445, 'Esperando o amigo escolher a fase.', 16);
       else if (this.falha) novo(alto + 445, 'Tentar de novo', () => {

@@ -5,9 +5,9 @@ import type { Id, Poderes } from './habilidades';
 import type { Equipe } from './equipe';
 
 export const AVIOES = [
-  { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'Carimbaço', efeito: 'Limpa os tiros da tela e fere todos os inimigos.' },
-  { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79, especial: 'Guarda-chuva', efeito: 'Todos do grupo ficam protegidos por 3,5 segundos, e os inimigos levam um tranco.' },
-  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'Curativo', efeito: 'Cura 1 coração de quem estiver pior. Se ninguém precisar, fere os inimigos. Carrega mais devagar.' },
+  { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'carimbaco' },
+  { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79, especial: 'guarda' },
+  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'curativo' },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -47,7 +47,9 @@ export class Jogador {
   saidas = 0;
   /** proteção do especial Guarda-chuva */
   bolha = 0;
-  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum' };
+  /** tempo que ainda resta do especial Rajada */
+  rajada = 0;
+  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial) };
   /** lugar na sala (0 é quem criou) */
   lugar = 0;
 
@@ -72,6 +74,11 @@ export class Jogador {
 
   get vivo() {
     return this.vidas > 0 && !this.ausente;
+  }
+
+  /** o especial que este piloto escolheu para este avião */
+  get especial() {
+    return this.equipe.especiais[this.modelo];
   }
 
   get textura() {
