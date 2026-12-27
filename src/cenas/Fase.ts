@@ -3,12 +3,13 @@ import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVE
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
+import { Balao, Rainha, Baleia } from '../chefes-do-correio';
 import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar } from '../ui';
 import { guardarResultado, resultado, contarEstrelas, objetivos } from '../progresso';
-import { FASES } from '../fases';
+import { FASES, fimDaIlha } from '../fases';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
@@ -859,7 +860,8 @@ export class Fase extends Phaser.Scene {
   }
 
   private chamarChefe() {
-    this.chefe = this.fase.chefe === 'barao' ? new Barao(this, this.perfil) : this.fase.chefe === 'gaveta' ? new Gaveta(this, this.perfil) : new Maestro(this, this.perfil);
+    const Tipo = { balao: Balao, rainha: Rainha, baleia: Baleia, maestro: Maestro, barao: Barao, gaveta: Gaveta }[this.fase.chefe!];
+    this.chefe = new Tipo(this, this.perfil);
     this.anunciar(this.chefe.nome);
     this.atualizarPlacar();
     this.musica('chefe1');
@@ -1026,7 +1028,7 @@ export class Fase extends Phaser.Scene {
 
     const meio = this.altura / 2;
     const quadro = {
-      titulo: !venceu ? 'Molhou!' : fase.chefe ? 'Maço recuperado!' : 'Entrega feita!',
+      titulo: !venceu ? 'Molhou!' : fimDaIlha(this.indice) ? 'Maço recuperado!' : fase.chefe ? 'Chefe vencido!' : 'Entrega feita!',
       estrelas: contarEstrelas(ganhas),
       objetivos: objetivos(this.dupla).map((o, i) => `${ganhas & (1 << i) ? '✔' : '✘'} ${o}`).join('\n'),
       resumo: `${fase.id} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
@@ -1044,7 +1046,7 @@ export class Fase extends Phaser.Scene {
         transicao(() => this.scene.start('mapa', { ilha: this.fase.ilha }));
       };
       // chefão vencido: volta ao mapa para ver a história
-      const fimDeIlha = venceu && !!fase.chefe;
+      const fimDeIlha = venceu && fimDaIlha(this.indice);
       const principal = fimDeIlha ? mapa : jogar(proxima ?? this.indice);
       const rotulo = fimDeIlha ? 'Seguir viagem' : proxima !== null ? 'Próxima fase' : venceu ? 'Jogar de novo' : 'Tentar de novo';
       botao(this, LARGURA / 2, meio + 60, rotulo, principal, true);

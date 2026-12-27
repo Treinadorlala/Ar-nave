@@ -6,6 +6,7 @@
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
+import { criarChefesDoCorreio } from './arte-chefes';
 import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
@@ -960,6 +961,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   inimigos(cena);
   inimigosDoMoinho(cena);
   criarInimigosDaCaixa(cena);
+  criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);
   reforcos(cena);

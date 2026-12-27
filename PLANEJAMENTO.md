@@ -62,9 +62,9 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 
 | Fase | Nome | O que tem | Reforços ao começar |
 |---|---|---|---|
-| 1-1 | Primeira entrega | 2 ondas, nuvenzinhas e alguns corvos | 0 |
-| 1-2 | Ninho dos corvos | 2 ondas, corvos e nuvenzinhas | 0 |
-| 1-3 | Dia de chuva | 2 ondas com guarda-chuvas | 1 |
+| 1-1 | Primeira entrega | 2 ondas e o Balão Bartolomeu | 0 |
+| 1-2 | Ninho dos corvos | 2 ondas e a Rainha Corvo | 0 |
+| 1-3 | Dia de chuva | 2 ondas e o Capitão Jorro | 1 |
 | 1-4 | O concerto do Maestro | 1 onda e o chefão | 3 |
 
 - Inimigos: nuvenzinha brava (um tiro), corvo (ziguezague e mergulho avisado), guarda-chuva (3 ou 5 tiros conforme o modo); ficam mais resistentes a cada onda, fase e modo.
@@ -97,6 +97,15 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 | 5 | Arquivo de coleção (inimigos, histórias, aviões) | a fazer |
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
+
+## Um chefe por fase (pedido do dono, por ilhas; aguardando teste)
+Ilha do Correio programada; Moinho (2-1 a 2-3) e Caixa Postal (3-1 a 3-3) a fazer. Código em `src/chefes-do-correio.ts`. Só o chefe da última fase da ilha guarda o maço e aparece desenhado no mapa. Todo ataque é avisado antes.
+
+| Fase | Chefe | Poderes | Vida (do chefão do modo) |
+|---|---|---|---|
+| 1-1 | Balão Bartolomeu | sacos de areia em colunas; chama nuvens; furado, voa desgovernado e solta tiros em roda | 0,38x |
+| 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | 0,48x |
+| 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | 0,58x |
 
 ## Ilha do Moinho (parte 3, aguardando teste)
 Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
@@ -218,6 +227,7 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-27: chefes próprios para as fases 1-1, 1-2 e 1-3.
 - 2026-12-27: um mundo diferente por fase (parte A do pedido; a parte B, chefes e habilidades variados, a fazer). O dono ainda não chegou aos chefões nos testes.
 - 2026-12-27: Ilha da Caixa Postal (3-1 a 3-4, selo, carimbo, Dona Gaveta e final da história); parte 3 completa.
 - 2026-12-27: coop passou a ser online, um celular para cada um (o do mesmo aparelho saiu); publicação pelo GitHub Pages.

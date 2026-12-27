@@ -20,7 +20,7 @@ export type Fase = {
   /** textura que aparece no cartaz da fase */
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
-  chefe: 'maestro' | 'barao' | 'gaveta' | null;
+  chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | null;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
   mundo?: Mundo;
   /** quanto os inimigos já chegam mais resistentes */
@@ -30,24 +30,24 @@ export type Fase = {
 
 export const FASES: Fase[] = [
   {
-    id: '1-1', ilha: 0, nome: 'Primeira entrega', chamada: 'As nuvens bravas acordaram de mau humor.', retrato: 'nuvenzinha',
-    chefe: null, forca: 0, reforcosIniciais: 0,
+    id: '1-1', ilha: 0, nome: 'Primeira entrega', chamada: 'O Balão Bartolomeu não quer deixar o carteiro sair.', retrato: 'balao-bravo',
+    chefe: 'balao', forca: 0, reforcosIniciais: 0,
     ondas: [
       { intervalo: 2.1, fila: [n, n, n, n, n, n, n, n] },
       { intervalo: 1.9, fila: [n, n, c, n, n, c, n, n, c, n] },
     ],
   },
   {
-    id: '1-2', mundo: 'floresta', ilha: 0, nome: 'Ninho dos corvos', chamada: 'Os corvos estão levando as cartas no bico.', retrato: 'corvo',
-    chefe: null, forca: 1, reforcosIniciais: 0,
+    id: '1-2', mundo: 'floresta', ilha: 0, nome: 'Ninho dos corvos', chamada: 'A Rainha Corvo está levando as cartas no bico.', retrato: 'rainha',
+    chefe: 'rainha', forca: 1, reforcosIniciais: 0,
     ondas: [
       { intervalo: 1.8, fila: [c, c, c, c, c, c, c, c, c, c] },
       { intervalo: 1.9, fila: [c, c, n, c, c, n, c, c, n, c, c, n] },
     ],
   },
   {
-    id: '1-3', mundo: 'mar', ilha: 0, nome: 'Dia de chuva', chamada: 'Guarda-chuvas rabugentos fecharam o caminho.', retrato: 'guardachuva',
-    chefe: null, forca: 1, reforcosIniciais: 1,
+    id: '1-3', mundo: 'mar', ilha: 0, nome: 'Dia de chuva', chamada: 'O Capitão Jorro fechou o caminho pelo mar.', retrato: 'baleia-brava',
+    chefe: 'baleia', forca: 1, reforcosIniciais: 1,
     ondas: [
       { intervalo: 2.1, fila: [g, n, c, g, n, c, g, n, c] },
       { intervalo: 2, fila: [g, c, g, n, c, g, c, g, n, c, g, c] },
@@ -119,3 +119,6 @@ export const FASES: Fase[] = [
     ondas: [{ intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] }],
   },
 ];
+
+/** Última fase da ilha: é onde fica o maço de cartas. */
+export const fimDaIlha = (indice: number) => FASES[indice + 1]?.ilha !== FASES[indice].ilha;

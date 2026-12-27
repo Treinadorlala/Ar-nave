@@ -6,7 +6,7 @@ import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES, ILHAS } from '../fases';
+import { FASES, ILHAS, fimDaIlha } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
 import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { sessao } from '../rede/sessao';
@@ -67,7 +67,9 @@ export class Mapa extends Phaser.Scene {
       if (fase.ilha !== this.ilha) return;
       const [x, y] = onde(PONTOS[this.ilha][i - primeira]);
       const aberta = liberada(i);
-      if (fase.chefe) {
+      // no desenho do mapa só aparece o chefão do maço; os outros ficam no cartaz
+      const chefao = fimDaIlha(i);
+      if (chefao) {
         const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
@@ -84,7 +86,7 @@ export class Mapa extends Phaser.Scene {
       if (i === atual) {
         const halo = this.add.ellipse(x, y, 52, 36).setStrokeStyle(4, 0xffd85c);
         this.tweens.add({ targets: halo, scale: 1.6, alpha: 0, duration: 1100, repeat: -1 });
-        const marcador = this.add.image(x, y - (fase.chefe ? 20 : 42), 'pipoca').setScale(0.52 / RESOLUCAO);
+        const marcador = this.add.image(x, y - (chefao ? 20 : 42), 'pipoca').setScale(0.52 / RESOLUCAO);
         this.tweens.add({ targets: marcador, y: marcador.y - 9, duration: 800, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       pino.setInteractive(new Phaser.Geom.Rectangle(-12, -24, 76, 76), Phaser.Geom.Rectangle.Contains).on('pointerup', () => {
