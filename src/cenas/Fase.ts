@@ -20,12 +20,15 @@ import { fotografar, idDe } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo, type DadosDoPlacar } from '../hud';
 import type { Mensagem } from '../rede/canal';
 import { Inimigo, type MundoDoChefe } from '../inimigos';
-import { sortear, type Id } from '../habilidades';
+import { HABILIDADES, sortear, sortearBrinde, type Id } from '../habilidades';
 import { mostrarEscolha } from '../escolha';
 
 type Bala = { img: Phaser.GameObjects.Image; vx: number; vy: number };
 type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador; semCarga?: boolean; forca?: number };
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
+
+/** A cada quantos segundos de jogo um reforço cai do céu. */
+const INTERVALO_DO_BRINDE = 10;
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
 const CANHOES: [number, number, number][][] = [
@@ -68,6 +71,9 @@ export class Fase extends Phaser.Scene {
   private efeitos: Efeito[] = [];
   private dobraduras: Dobradura[] = [];
   private cartas: Phaser.GameObjects.Image[] = [];
+  /** reforços caindo do céu */
+  private brindes: { id: Id; img: Phaser.GameObjects.Image; icone: Phaser.GameObjects.Image; x: number }[] = [];
+  private esperaBrinde = 0;
   private onda = 0;
   private proximoDaFila = 0;
   private esperaInimigo = 0;
@@ -152,7 +158,7 @@ export class Fase extends Phaser.Scene {
     // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
     const reforcos = this.noChefe ? (avioes > 2 ? 3 : 4) : 0;
     Object.assign(this, {
-      estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], mochila: [],
+      estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], brindes: [], esperaBrinde: INTERVALO_DO_BRINDE, mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
       pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [], bumerangues: [],
@@ -475,6 +481,7 @@ export class Fase extends Phaser.Scene {
     this.moverChefe(deles);
     this.moverBalas(deles);
     this.moverCartas(dt);
+    this.moverBrindes(dt);
     this.conferirDano(dt);
     if (this.primeiroReforco > 0) {
       this.primeiroReforco -= dt;
@@ -581,6 +588,16 @@ export class Fase extends Phaser.Scene {
   }
 
   private aplicar(j: Jogador, id: Id) {
+    this.conceder(j, id);
+    this.pendentes--;
+    this.estado = 'jogando';
+    this.atualizarPlacar();
+    if (this.pendentes > 0) return this.abrirEscolha();
+    for (const outro of this.jogadores) outro.graca = 0.8;
+    this.avisoPausa.setText(this.comoVoar()).setVisible(true);
+  }
+
+  private conceder(j: Jogador, id: Id) {
     if (id === 'gorjeta') this.pontos += 500;
     else if (id === 'curativo') j.vidas = Math.min(j.maxVidas, j.vidas + 1);
     else j.poderes[id] = j.nivelDe(id) + 1;
@@ -590,12 +607,43 @@ export class Fase extends Phaser.Scene {
     }
     if (id === 'escudo') j.escudoPronto = true;
     if (id === 'pombo') j.pombo.setVisible(true);
-    this.pendentes--;
-    this.estado = 'jogando';
+  }
+
+  private moverBrindes(dt: number) {
+    this.esperaBrinde -= dt;
+    if (this.esperaBrinde <= 0) {
+      this.esperaBrinde = INTERVALO_DO_BRINDE;
+      const id = sortearBrinde(this.jogadores.flatMap((j) => j.equipe.novos));
+      const x = 60 + Math.random() * (LARGURA - 120);
+      const img = this.add.image(x, -50, 'brinde').setScale(1 / RESOLUCAO).setDepth(2);
+      const icone = this.add.image(x, -32, `hab-${id}`).setScale(0.7 / RESOLUCAO).setDepth(2.1);
+      this.brindes.push({ id, img, icone, x });
+    }
+    this.brindes = this.brindes.filter((b) => {
+      b.img.y += 85 * dt;
+      b.img.x = b.x + Math.sin(b.img.y / 55) * 24;
+      // o que se apanha é a bolha, embaixo do paraquedas
+      b.icone.setPosition(b.img.x, b.img.y + 18);
+      const quem = this.vivos.find((j) => Phaser.Math.Distance.Between(b.icone.x, b.icone.y, j.x, j.y) < 44);
+      if (quem) this.apanharBrinde(quem, b.id, b.icone.x, b.icone.y);
+      if (!quem && b.img.y < this.altura + 60) return true;
+      b.img.destroy();
+      b.icone.destroy();
+      return false;
+    });
+  }
+
+  private apanharBrinde(j: Jogador, id: Id, x: number, y: number) {
+    const { nome, max } = HABILIDADES[id];
+    // no nível máximo, vira pontos
+    const cheio = j.nivelDe(id) >= max;
+    if (cheio) this.pontos += REGRAS.pontosCarta * 2;
+    else this.conceder(j, id);
+    som.carta();
+    this.explodir(x, y, 12, 0xffd85c);
+    const texto = cheio ? '+500 pontos' : nome;
+    this.anunciar(this.dupla ? `${AVIOES[j.modelo].nome}\n${texto}` : texto);
     this.atualizarPlacar();
-    if (this.pendentes > 0) return this.abrirEscolha();
-    for (const outro of this.jogadores) outro.graca = 0.8;
-    this.avisoPausa.setText(this.comoVoar()).setVisible(true);
   }
 
   private usarReforcos(j: Jogador, dt: number) {

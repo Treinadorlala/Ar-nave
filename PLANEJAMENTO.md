@@ -97,6 +97,8 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 
 Reforços (pedido do dono): nenhuma fase começa com reforço. O 1º vem aos 3 segundos de voo (um para cada avião) e os seguintes quando a barrinha enche.
 
+Reforço do céu (pedido do dono): a cada 10 segundos de jogo cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo vira 500 pontos. É além das cartas de escolha.
+
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
 ## Um chefe por fase (pedido do dono, por ilhas; aguardando teste)
@@ -372,3 +374,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: de 2 a 4 ondas por fase e 5 antes de cada chefão de área.
 - 2026-12-27: o dono achou o difícil fácil. Difícil reforçado (chefão 860 → 1200, elite 516 → 780, inimigos, ritmo e tiros); fácil e normal iguais. Em grupo, o acréscimo por jogador (até 3) continua o da tabela do coop. Números escolhidos pelo Claude.
 - 2026-12-27: sem reforços na largada; o 1º aos 3 segundos e os outros pela barrinha.
+- 2026-12-27: reforço caindo do céu a cada 10 segundos.

@@ -127,3 +127,12 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
       return { id, nivel: (m.poderes[id] ?? 0) + 1, motivo };
     });
 }
+
+/**
+ * Reforço que cai do céu: sorteio puro entre os já liberados, sem olhar vida, inimigos ou chefe.
+ * A gorjeta fica de fora por não ser habilidade.
+ */
+export function sortearBrinde(novos: string[], acaso: () => number = Math.random): Id {
+  const lista = (Object.keys(HABILIDADES) as Id[]).filter((id) => id !== 'gorjeta' && (!('fase' in HABILIDADES[id]) || novos.includes(id)));
+  return lista[Math.floor(acaso() * lista.length)];
+}

@@ -890,6 +890,23 @@ function reforcos(cena: Phaser.Scene) {
       g.lineWidth = 3;
       desenhar(g);
     });
+  // o reforço que cai do céu: paraquedas e, pendurada, a bolha onde vai o ícone
+  textura(cena, 'brinde', 60, 92, (g) => {
+    g.lineWidth = 2;
+    traco(g, 2, () => {
+      for (const x of [6, 30, 54]) {
+        g.moveTo(x, 26);
+        g.lineTo(30, 46);
+      }
+    });
+    forma(g, '#4FB0C6', () => {
+      g.moveTo(4, 27);
+      g.bezierCurveTo(6, -6, 54, -6, 56, 27);
+      g.quadraticCurveTo(43, 19, 30, 27);
+      g.quadraticCurveTo(17, 19, 4, 27);
+    }, 28, 30, 14);
+    bola(g, 30, 64, 24, 24, '#FFD85C');
+  });
   const papel = (g: G, x: number, y: number, e = 1) =>
     forma(g, '#FFFDF4', () => {
       g.moveTo(x, y - 14 * e);
