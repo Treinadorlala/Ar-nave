@@ -1,0 +1,664 @@
+# Balanceamento do ArCrafit
+
+Todos os números que mudam a dificuldade, numerados. Para ajustar, peça pelo número: "nerfar B07.2 em 20%", "buffar R05", "mudar G03 no difícil".
+
+- **Nerfar** é enfraquecer; **buffar** é fortalecer.
+- Quando aparecem três valores, são **Fácil / Normal / Difícil**.
+- **Dano**: todo golpe inimigo tira **1 coração**. Não existe golpe mais forte que outro; a intensidade é quantidade de tiros, velocidade e frequência.
+- **Tempo para matar** é o tempo até derrubar o alvo.
+- Depois de mudar um número no código, atualize o item aqui.
+
+## Resumo dos chefes
+
+Tempo para matar sem nenhum reforço (avião sempre embaixo do chefe) e tiros por segundo, medidos no jogo.
+
+| Nº | Fase | Chefe | Tipo | Tempo para matar | Tiros/s |
+|---|---|---|---|---|---|
+| B01 | 1-1 | Balão Bartolomeu | Elite | 80 s / 2 min 12 s / 4 min 33 s | 0,9/1,5/2,3 |
+| B02 | 1-2 | Rainha Corvo | Elite | 49 s / 86 s / 3 min 00 s | 1,2/2/3,5 |
+| B03 | 1-3 | Capitão Jorro | Elite | 43 s / 72 s / 2 min 25 s | 0,9/1,7/3 |
+| B04 | 1-4 | Maestro Trovoada | Chefão | 1 min 46 s / 2 min 23 s / 3 min 48 s | 2,1/2,9/4,7 |
+| B05 | 2-1 | Dona Zumbidela | Elite | 1 min 33 s / 2 min 31 s / 5 min 27 s | 1,4/2,8/5,3 |
+| B06 | 2-2 | Capitão Rabiola | Elite | 66 s / 1 min 52 s / 3 min 45 s | 1/2/3,6 |
+| B07 | 2-3 | Xerife Espinho | Elite | 43 s / 72 s / 2 min 25 s | 0,7/1,5/2,2 |
+| B08 | 2-4 | Major Espantalho | Elite | 46 s / 77 s / 2 min 58 s | 2,1/4,2/7,1 |
+| B09 | 2-5 | Barão Ventoinha | Chefão | 2 min 02 s / 2 min 43 s / 4 min 19 s | 3,9/5,4/10,1 |
+| B10 | 3-1 | Seu Ponteiro | Elite | 43 s / 72 s / 2 min 25 s | 4,4/6,1/10,1 |
+| B11 | 3-2 | Coronel Nevasca | Elite | 43 s / 72 s / 2 min 25 s | 2,8/4,5/6,6 |
+| B12 | 3-3 | Tio Brasa | Elite | 43 s / 72 s / 2 min 25 s | 2,3/4,7/8,7 |
+| B13 | 3-4 | Seu Tinteiro | Elite | 43 s / 72 s / 2 min 25 s | 1,5/3/6 |
+| B14 | 3-5 | Dona Tesoura | Elite | 65 s / 1 min 50 s / 3 min 42 s | 2,1/2,8/3,8 |
+| B15 | 3-6 | Dona Gaveta | Chefão | 2 min 18 s / 3 min 06 s / 4 min 53 s | 3,7/5,4/11 |
+| B16 | 4-1 | Dona Lamparina | Elite | 48 s / 80 s / 2 min 41 s | 2,1/3,2/5,4 |
+| B17 | 4-2 | Mestre Bambu | Elite | 51 s / 85 s / 2 min 51 s | 1,6/2,9/4,3 |
+| B18 | 4-3 | Dona Carpa | Elite | 43 s / 72 s / 2 min 25 s | 2/4,9/8,4 |
+| B19 | 4-4 | Zé Zabumba | Elite | 51 s / 85 s / 2 min 53 s | 3,9/5,4/8,3 |
+| B20 | 4-5 | Mestre Rojão | Chefão | 2 min 32 s / 3 min 24 s / 5 min 20 s | 3,1/4/5,9 |
+| B21 | 5-1 | Guarda Chaveiro | Elite | 43 s / 72 s / 2 min 25 s | 1,3/2,6/3,9 |
+| B22 | 5-2 | Sapo Selador | Elite | 43 s / 72 s / 2 min 25 s | 0,7/1,7/2,7 |
+| B23 | 5-3 | Madame Traça | Elite | 63 s / 1 min 45 s / 3 min 34 s | 3,5/4,8/6,3 |
+| B24 | 5-4 | Dom Cadeado | Elite | 43 s / 72 s / 2 min 24 s | 2,1/3,4/5,2 |
+| B25 | 5-5 | Capitão Engrenagem | Elite | 43 s / 72 s / 2 min 25 s | 4,4/7,5/9,9 |
+| B26 | 5-6 | Sombra Carteira | Elite | 68 s / 1 min 55 s / 3 min 54 s | 2,2/2,7/3,7 |
+| B27 | 5-7 | Conde Extravio | Chefão | 3 min 09 s / 4 min 13 s / 6 min 37 s | 4,3/6,2/9,1 |
+
+## G. Ajustes gerais (mudam o jogo inteiro)
+
+Onde: `src/config.ts`, `MODOS` (G16: `ELITE`).
+
+| Nº | O que é | Nome no código | Valor |
+|---|---|---|---|
+| G01 | Corações do avião | `coracoes` | 4/3/2 |
+| G02 | Vida base dos chefes | `vidaChefe` | 624/840/1320 |
+| G03 | Vida dos inimigos (multiplica) | `vidaInimigo` | 1/1,25/1,9 |
+| G04 | Intervalo entre tiros dos inimigos (menor = atira mais) | `cadencia` | 0,85/0,65/0,56 |
+| G05 | Velocidade dos tiros inimigos (multiplica) | `fatorTiro` | 0,95/1,15/1,45 |
+| G06 | Tempo de aviso antes do golpe (s) | `aviso` | 0,85/0,7/0,5 |
+| G07 | Descanso dos chefes entre golpes (menor = mais golpes) | `ritmoChefe` | 1/0,8/0,65 |
+| G08 | Tiros por leque dos chefes (T) | `tirosLeque` | 5/7/9 |
+| G09 | Braços de espiral dos chefes | `bracos` | 2/2/3 |
+| G10 | Colunas/objetos por golpe | `colunas` | 2/2/3 |
+| G11 | Inimigos por onda (multiplica) | `quantidade` | 1/1,25/1,5 |
+| G12 | Máximo de inimigos na tela | `maximo` | 5/6/8 |
+| G13 | Intervalo entre um inimigo e outro (multiplica) | `intervalo` | 1/0,82/0,62 |
+| G14 | Velocidade com que perseguem | `persegue` | 0/24/48 |
+| G15 | Velocidade do mergulho | `mergulho` | 370/430/500 |
+| G16 | Vida do chefe de elite (parte da base) | `ELITE` | 0,4/0,5/0,65 |
+| G17 | Tiros dos inimigos especiais | `tirosGuarda` | 3/3/5 |
+| G18 | Mira à frente do avião (s) | `antecipa` | 0/0/0,45 |
+| G19 | Inimigo machucado se irrita | `raiva` | não/sim/sim |
+| G20 | Intervalo dos ajudantes do chefe (s) | `reforco` | 10/8/6 |
+| G21 | Quantos ajudantes o chefe mantém | `nuvensReforco` | 2/2/3 |
+
+## C. Jogo em grupo
+
+Onde: `src/config.ts`, `DUPLA` e `perfilDe`. Com três, cada diferença da dupla cresce 1,6 vez.
+
+| Nº | O que muda | Em 2 | Em 3 |
+|---|---|---|---|
+| C01 | Vida dos chefes | +60/+80/+110% | +96/+128/+176% |
+| C02 | Vida dos inimigos | +30/+50/+75% | +48/+80/+120% |
+| C03 | Quantidade de inimigos | +25/+35/+45% | +40/+56/+72% |
+| C04 | Intervalos (menor = mais agressivo) | -10/-18/-25% | -16/-29/-40% |
+| C05 | Velocidade dos tiros | +5/+10/+18% | +8/+16/+29% |
+| C06 | Máximo de inimigos na tela | +1/+2/+3 | +2/+3/+5 |
+| C07 | Reforço do céu cai a cada (sozinho: 10 s) | 5 s | 3 s |
+| C08 | Chance da carta Reviver | 30% com 1 caído | 40% com 2 caídos |
+
+## A. Aviões
+
+Onde: `src/jogador.ts` (`AVIOES`), `src/config.ts` (`PIPOCA`, `ESPECIAL`) e `atirar` em `src/cenas/Fase.ts`.
+
+Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar. Velocidade do tiro: 620.
+
+| Nº | Avião | Tiros por segundo | Dano por tiro | Especial de fábrica | Libera |
+|---|---|---|---|---|---|
+| A01 | Pipoca | 6 | 1 | Carimbaço | sempre |
+| A02 | Paçoca | 6 pares | 0,5 + 0,5 | Guarda-chuva | sempre |
+| A03 | Jujuba | 6 (rajadas de 3) | 1 | Curativo | sempre |
+| A04 | Cocada | 2 | 3 | Trovão de bolso | vencer 2-2 |
+| A05 | Brigadeiro | 12 | 0,5 | Rajada expressa | vencer 3-2 |
+| A06 | Quindim | 6 trios | 3 × 0,33 | Quindão gigante | vencer 4-3 |
+
+| Nº | Regra do avião | Valor |
+|---|---|---|
+| A07 | Área que leva dano (raio; difícil / trio / Jeitinho reduz 20%) | 21 (fácil e normal), 17,9 (difícil), 16,8 (trio) |
+| A08 | Proteção depois de levar um golpe | 1,6 s (+0,8 s com Casco duro) |
+| A09 | Tempo mínimo para o avião cair (golpes seguidos) | 4,8 / 3,2 / 1,6 s |
+| A10 | Dano para encher o especial | 83 |
+| A11 | Dano do especial básico (`ESPECIAL.dano`) | 30 |
+
+## I. Inimigos
+
+Onde: `src/config.ts` (`INIMIGOS`) e `src/inimigos.ts`. Vida = base × G03 × (1 + 0,18 × (força da fase + onda)). Do começo (1-1) ao fim (5-7) a vida cresce até 2,8 vezes.
+
+| Nº | Inimigo | Base | Vida (início → fim) | Tempo para matar (início) | Atira a cada | Ataque |
+|---|---|---|---|---|---|---|
+| I01 | Nuvenzinha | 6 | 6/8/11 → 17/21/32 | 1/1,3/1,8 s | 2,4/1,8/1,6 s | 1 tiro mirado, vel. 170 |
+| I02 | Corvo | 4 | 4/5/8 → 11/14/21 | 0,7/0,8/1,3 s | 1,9/1,4/1,2 s | mergulha no avião, vel. G15 |
+| I03 | Guarda-chuva | 10 | 10/12/19 → 28/35/53 | 1,7/2/3,2 s | 2,7/2,1/1,8 s | 3/3/5 tiros em leque, vel. 170 |
+| I04 | Abelha | 3 | 3/4/6 → 8/10/16 | 0,5/0,7/1 s | 2/1,6/1,3 s | 1 ferrão mirado, vel. 240 |
+| I05 | Cata-vento | 12 | 12/15/23 → 34/42/64 | 2/2,5/3,8 s | 2,5/2/1,7 s | roda de 6/6/10 grãos, vel. 130 |
+| I06 | Selo | 5 | 5/6/10 → 14/18/27 | 0,8/1/1,7 s | 2/1,6/1,3 s | 2/2/4 gotas caindo, vel. 150 |
+| I07 | Carimbão | 9 | 9/11/17 → 25/31/48 | 1,5/1,8/2,8 s | 2,2/1,7/1,5 s | desce batendo, vel. 463/538/625 |
+| I08 | Lanterninha | 11 | 11/14/21 → 31/38/59 | 1,8/2,3/3,5 s | 2,9/2,2/1,9 s | roda de 6/6/8, vel. 105 |
+| I09 | Traça | 4 | 4/5/8 → 11/14/21 | 0,7/0,8/1,3 s | 1,7/1,3/1,1 s | 2 pitadas de pó, vel. 185 |
+
+## R. Reforços da partida
+
+Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e funções `mover...` de `src/cenas/Fase.ts`.
+
+| Nº | Reforço | Nível máx. | Efeito e números | Libera |
+|---|---|---|---|---|
+| R01 | Carimbo pesado | 3 | +20% de dano por nível | - |
+| R02 | Manivela | 3 | +15% de tiros por segundo por nível | - |
+| R03 | Selo duplo | 3 | dano total ×1,3 / ×1,8 / ×2,1 (`CANHOES`) | - |
+| R04 | Dobraduras | 3 | 1/2/3 aviões de papel a cada 2,4 s, 4 de dano cada | - |
+| R05 | Pombo ajudante | 2 | 0,6 de dano a cada 0,55 / 0,28 s | - |
+| R06 | Raio na garrafa | 2 | 10 de dano a cada 6 / 4 s | - |
+| R07 | Foguete teleguiado | 3 | 1/2/3 foguetes a cada 3 s, 7 de dano cada | 1-2 |
+| R08 | Laser do farol | 2 | 30 de dano/s por 0,9 s, a cada 7 / 5 s | 2-1 |
+| R09 | Chuva de tempestade | 2 | 6 / 10 raios de 8 de dano a cada 9 s | 3-1 |
+| R10 | Selo bumerangue | 2 | 1 / 2 selos a cada 3,5 s, 36 de dano/s enquanto encosta | 1-4 |
+| R11 | Hélices em órbita | 3 | 1/2/3 lâminas, 24 de dano/s cada, seguram tiros | 2-2 |
+| R12 | Bomba de tinta | 2 | 20 de dano em área de 110 a cada 9 / 7 s | 2-4 |
+| R13 | Geada postal | 2 | inimigos a 35% da velocidade por 2 / 3 s, a cada 12 s | 3-3 |
+| R14 | Dragão de papel | 2 | 45 de dano/s enquanto encosta, a cada 8 / 6 s | 4-1 |
+| R15 | Canhão do correio | 2 | explosão de 24 em área de 90, a cada 4 / 3 s | 4-4 |
+| R16 | Cometa de selos | 2 | 1 / 2 cometas a cada 6 s, 55 de dano/s | 5-2 |
+| R17 | Espelho mágico | 2 | reflexo dá 1 de dano a cada 0,5 / 0,25 s | 5-6 |
+| R18 | Guarda-correio (escudo) | 3 | segura 1 golpe; volta em 22 / 17 / 12 s | - |
+| R19 | Coração extra | 2 | +1 coração máximo e cura 1 | - |
+| R20 | Curativo | - | cura 1 | - |
+| R21 | Ímã de cartas | 2 | alcance 130 / 200 | - |
+| R22 | Tinta carregada | 3 | especial carrega +30% por nível | - |
+| R23 | Gorjeta | - | +500 pontos | - |
+| R24 | Reviver | - | traz um amigo de volta com vida cheia | grupo |
+
+| Nº | Ritmo dos reforços | Valor |
+|---|---|---|
+| R25 | Primeira escolha | 3 s de partida |
+| R26 | Próximas escolhas | barra de nível: 8, depois +7 a cada nível |
+| R27 | Reforço do céu | a cada 10 / 5 / 3 s (1, 2 ou 3 jogadores) |
+| R28 | Reforço repetido no máximo | especial +10% |
+| R29 | Carta caindo | a cada 6 s |
+
+## E. Especiais
+
+Onde: lista em `src/equipe.ts` (`ESPECIAIS`); efeito em `especial` de `src/cenas/Fase.ts`. "Carga" menor que 1 carrega mais devagar.
+
+| Nº | Especial | Efeito e números | Carga | Libera |
+|---|---|---|---|---|
+| E01 | Carimbaço | limpa os tiros, 30 de dano em todos | 1 | - |
+| E02 | Guarda-chuva | 3,5 s protegido, 10 de dano | 1 | - |
+| E03 | Curativo | +1 coração (ou 30 de dano) | 0,7 | - |
+| E04 | Trovão de bolso | 80 no chefe, 25 nos outros | 1 | - |
+| E05 | Rajada expressa | tiro em dobro por 6 s (+36 de dano) | 1 | - |
+| E06 | Revoada de papel | 14 aviões de 4 de dano (56) | 1 | 1-3 |
+| E07 | Relógio parado | 4 s de câmera lenta | 0,85 | 2-3 |
+| E08 | Mala postal | apanha as cartas e traz mais 3 | 1 | 3-2 |
+| E09 | Quindão gigante | 75 de dano/s, raio 80, apaga tiros | 1 | 4-3 |
+| E10 | Fogos de artifício | 10 estouros de 11 (110) | 0,9 | 4-5 |
+| E11 | Redemoinho postal | 4 s: 22/s no chefe, 10/s nos outros, engole tiros | 0,85 | 5-4 |
+
+## P. Poderes, pilotos e equipamentos
+
+Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes ligados.
+
+| Nº | Nome | Efeito |
+|---|---|---|
+| P01 | Tanque cheio | começa com 25% do especial |
+| P02 | Pontaria | +8% de dano |
+| P03 | Ferradura | ímã nível 1 |
+| P04 | Casco duro | +0,8 s de proteção |
+| P05 | Couro grosso | +1 coração |
+| P06 | Hélice afinada | +8% de tiros |
+| P07 | Capa de chuva | começa com escudo |
+| P08 | Gorjeta gorda | cartas +50% pontos |
+| P09 | Lancheira | cura 1 a cada 12 cartas |
+| P10 | Professora | +10% de experiência |
+| P11 | Ás do correio | especial carrega +20% |
+| P12 | Segunda chance | 1 vez por fase não cai |
+| P13 | Arrancada | golpe enche 30% do especial |
+| P14 | Amigo pombo | começa com o pombo |
+| P15 | Jeitinho | área de dano 20% menor |
+| P16 | Selo premiado | reforço do céu 20% mais cedo |
+| P17 | Caça-chefe | +12% de dano nos chefes |
+| P18 | Troco do correio | 2 s de proteção ao usar o especial |
+| P19 | Pressa de entrega | +20% de tiros com 1 coração |
+| P20 | Isca de carta | cartas 25% mais cedo |
+| P21 | Piloto Tico | ímã nível 1 |
+| P22 | Piloto Dona Gansa | +1 coração |
+| P23 | Piloto Rato Faísca | especial carrega +25% |
+| P24 | Piloto Professora Coruja | +15% de experiência |
+| P25 | Hélice de cobre | +10% de tiros |
+| P26 | Tinta forte | +10% de dano |
+| P27 | Colete de lona | segura o primeiro golpe |
+| P28 | Lata de reserva | começa com 50% do especial |
+
+## B. Chefes, um por um
+
+A vida se divide em partes iguais entre as etapas. Na troca de etapa os tiros somem, o chefe para 2 s e o grupo ganha um reforço. Nos chefes de `chefes-de-elite.ts` e `chefes-novos.ts`, cada etapa libera um golpe novo (B..1 na primeira, B..2 na segunda e assim por diante).
+
+Tiros marcados com "vel." ainda são multiplicados por G05. "T" é G08.
+
+"Com reforços" = Carimbo pesado, Manivela e Selo duplo no nível 1, mais o Carimbaço quando enche.
+
+### B01 · 1-1 · Balão Bartolomeu (elite)
+
+Onde: `src/chefes-do-correio.ts`, `Balao`. Etapas: Lastro → Nuvens amigas → Furado!.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 80 s | 2 min 12 s | 4 min 33 s |
+| Tempo para matar com reforços | 33 s | 55 s | 1 min 55 s |
+| Tiros por segundo | 0,9 | 1,5 | 2,3 |
+| Máximo de tiros na tela | 11 | 13 | 17 |
+
+- **B01.1** Sacos de areia (todas): 2/2/3 colunas marcadas; a cada 2,8/2,3/2 s.
+- **B01.2** Nuvenzinhas (etapa 2): mantém 2/2/3 a cada 10/8/6 s.
+- **B01.3** Ar escapando (etapa 3, alterna com os sacos): roda de 7/9/11 tiros, vel. 125; pausa 1,4/1,1/0,9 s.
+
+### B02 · 1-2 · Rainha Corvo (elite)
+
+Onde: `src/chefes-do-correio.ts`, `Rainha`. Etapas: Penas ao vento → Rasante → O bando inteiro.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 49 s | 86 s | 3 min 00 s |
+| Tempo para matar com reforços | 22 s | 40 s | 79 s |
+| Tiros por segundo | 1,2 | 2 | 3,5 |
+| Máximo de tiros na tela | 15 | 21 | 25 |
+
+- **B02.1** Penas (todas): 2 leques na etapa 1, 3 depois, de 5/7/9 penas, vel. 165; pausa 1,9/1,5/1,2 s.
+- **B02.2** Rasante (etapas 2 e 3, alterna): faixa de 140 marcada, desce a 426/495/575.
+- **B02.3** Bando de corvos (etapa 3): mantém 2/2/3 a cada 10/8/6 s.
+
+### B03 · 1-3 · Capitão Jorro (elite)
+
+Onde: `src/chefes-do-correio.ts`, `Baleia`. Etapas: Maré → Ressaca → Tromba d'água.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 0,9 | 1,7 | 3 |
+| Máximo de tiros na tela | 18 | 17 | 21 |
+
+- **B03.1** Jatos e bolhas (etapas 1 e 2): 2/2/3 jatos + leque de 3/5/7 bolhas, vel. 130; pausa 2,8/2,3/2 s.
+- **B03.2** Ressaca (etapas 2 e 3): 5 jatos em fila com um buraco; pausa 3,8/3,2/2,7 s.
+- **B03.3** Tromba (etapa 3): 2,6 s, 2/2/3 bolhas a cada 0,22 s, vel. 145; pausa 1,5/1,2/1 s.
+
+### B04 · 1-4 · Maestro Trovoada (chefão)
+
+Onde: `src/chefe.ts`, `Maestro`; `CHEFE` no config. Etapas: Ensaio → Temporal → Gran finale.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 624 | 840 | 1320 |
+| Tempo para matar sem reforço | 1 min 46 s | 2 min 23 s | 3 min 48 s |
+| Tempo para matar com reforços | 47 s | 60 s | 1 min 39 s |
+| Tiros por segundo | 2,1 | 2,9 | 4,7 |
+| Máximo de tiros na tela | 20 | 18 | 24 |
+
+- **B04.1** Leque de notas (etapa 1): 5/7/9 notas, vel. 160; a cada 2,4/2,1/1,7 s.
+- **B04.2** Raios em colunas (etapas 2 e 3): 2/2/3 colunas de 56; pausa 1,6/1,3/1 s. Na etapa 2 mantém 2/2/3 nuvenzinhas.
+- **B04.3** Espiral (etapa 3, alterna com os raios): 3 s, 2/2/3 braços, 1 nota a cada 0,2 s; pausa 1,5/1,2/1 s.
+
+### B05 · 2-1 · Dona Zumbidela (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Zumbidela`. Etapas: Ferroadas → Enxame → Colmeia em fúria.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 1 min 33 s | 2 min 31 s | 5 min 27 s |
+| Tempo para matar com reforços | 39 s | 61 s | 2 min 04 s |
+| Tiros por segundo | 1,4 | 2,8 | 5,3 |
+| Máximo de tiros na tela | 11 | 16 | 22 |
+
+- **B05.1** 3 ferroadas miradas de 2/4/6, vel. 205. Próximo golpe em 3,1/2,5/1,9 s.
+- **B05.2** Enxame: mantém 2/2/3 abelhas + roda de 10/12/14, vel. 120. Próximo golpe em 3,5/2,8/2,2 s.
+- **B05.3** 2 ferrões gigantes cruzando em X por avião. Próximo golpe em 3,9/3,1/2,5 s.
+
+### B06 · 2-2 · Capitão Rabiola (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Rabiola`. Etapas: Cerol → Vendaval → Ao abordar!.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 66 s | 1 min 52 s | 3 min 45 s |
+| Tempo para matar com reforços | 28 s | 50 s | 1 min 35 s |
+| Tiros por segundo | 1 | 2 | 3,6 |
+| Máximo de tiros na tela | 15 | 21 | 24 |
+
+- **B06.1** Cerol: 2/2/3 linhas atravessando. Próximo golpe em 3,6/2,9/2,3 s.
+- **B06.2** Vendaval de 2,2 s (empurra 70) + 4 leques de 3/5/7, vel. 150. Próximo golpe em 4/3,3/2,6 s.
+- **B06.3** 3 mergulhos em zigue-zague + roda de 9/11/13, vel. 125. Próximo golpe em 3,9/3,1/2,5 s.
+
+### B07 · 2-3 · Xerife Espinho (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Espinho`. Etapas: Duelo → Bola de palha → Lei do deserto.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 21 s | 35 s | 67 s |
+| Tiros por segundo | 0,7 | 1,5 | 2,2 |
+| Máximo de tiros na tela | 8 | 27 | 34 |
+
+- **B07.1** 3 saques dos dois braços (8 tiros), vel. 190. Próximo golpe em 3,2/2,6/2,1 s.
+- **B07.2** 2/2/3 bolas de palha quicando. Próximo golpe em 4/3,2/2,5 s.
+- **B07.3** 2 rodas de 16/18/20 com vão, vel. 135. Próximo golpe em 3,6/2,9/2,3 s.
+
+### B08 · 2-4 · Major Espantalho (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Espantalho`. Etapas: Semeadura → Espanta-pássaros → Ceifa.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 46 s | 77 s | 2 min 58 s |
+| Tempo para matar com reforços | 19 s | 33 s | 64 s |
+| Tiros por segundo | 2,1 | 4,2 | 7,1 |
+| Máximo de tiros na tela | 20 | 27 | 31 |
+
+- **B08.1** 3 leques de semente, de 2/4/6 até 4/6/8, vel. 180. Próximo golpe em 3,2/2,6/2,1 s.
+- **B08.2** Mantém 2/2/3 corvos + roda de 11/13/15, vel. 125. Próximo golpe em 3,6/2,9/2,3 s.
+- **B08.3** 3/3/4 foices caindo nas colunas. Próximo golpe em 3,9/3,1/2,5 s.
+
+### B09 · 2-5 · Barão Ventoinha (chefão)
+
+Onde: `src/barao.ts`, `Barao` (vida ×1,15). Etapas: Moagem → Ventania → Moinho doido.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 718 | 966 | 1518 |
+| Tempo para matar sem reforço | 2 min 02 s | 2 min 43 s | 4 min 19 s |
+| Tempo para matar com reforços | 52 s | 70 s | 1 min 50 s |
+| Tiros por segundo | 3,9 | 5,4 | 10,1 |
+| Máximo de tiros na tela | 30 | 28 | 37 |
+
+- **B09.1** Sacos que estouram (todas): 2/2/3 sacos, cada um vira 6/8/10 grãos, vel. 135; pausa 2,6/2,2/1,8 s.
+- **B09.2** Ventania (etapas 2 e 3): 3,2 s empurrando 100/121/152; 3 grãos a cada 1,1/1/0,8 s. Mantém 3/3/4 abelhas.
+- **B09.3** Pás (etapa 3): 3,2 s, 3/3/4 grãos a cada 0,24 s, vel. 140; pausa 1,5/1,2/1 s.
+
+### B10 · 3-1 · Seu Ponteiro (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Ponteiro`. Etapas: Tique-taque → Hora do rush → Meia-noite.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 4,4 | 6,1 | 10,1 |
+| Máximo de tiros na tela | 33 | 37 | 40 |
+
+- **B10.1** 3 rodas de 14/16/18 com vão, vel. 120. Próximo golpe em 4/3,3/2,6 s.
+- **B10.2** 1 ponteiro de luz varre o céu (2,6 s). Próximo golpe em 4,5/3,6/2,8 s.
+- **B10.3** 2 ponteiros se fecham + leque de 3, vel. 150. Próximo golpe em 4,2/3,4/2,7 s.
+
+### B11 · 3-2 · Coronel Nevasca (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Nevasca`. Etapas: Guerra de neve → Geada → Avalanche.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 2,8 | 4,5 | 6,6 |
+| Máximo de tiros na tela | 38 | 39 | 39 |
+
+- **B11.1** Bolão em cada avião (vira 6 flocos) + leque de 3/5/7, vel. 160. Próximo golpe em 3,6/2,9/2,3 s.
+- **B11.2** 4 fileiras de flocos com corredor, vel. 190. Próximo golpe em 4,1/3,3/2,6 s.
+- **B11.3** 3/3/4 bolões gigantes rolando. Próximo golpe em 3,9/3,1/2,5 s.
+
+### B12 · 3-3 · Tio Brasa (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Brasa`. Etapas: Cusparada → Chuva de pedra → Erupção.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 2,3 | 4,7 | 8,7 |
+| Máximo de tiros na tela | 23 | 25 | 33 |
+
+- **B12.1** 4 leques de 3/5/7 faíscas, vel. 175. Próximo golpe em 3,5/2,8/2,2 s.
+- **B12.2** 2 pedras de fogo por avião. Próximo golpe em 3,9/3,1/2,5 s.
+- **B12.3** Erupção: 14 pulsos de 2/2/3 brasas + 2/2/3 pedras. Próximo golpe em 4,6/3,7/3 s.
+
+### B13 · 3-4 · Seu Tinteiro (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Tinteiro`. Etapas: Respingos → Borrões → Maré de tinta.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 1,5 | 3 | 6 |
+| Máximo de tiros na tela | 24 | 49 | 52 |
+
+- **B13.1** 4 leques alternando 3/5/7 e 1/3/5, vel. 170. Próximo golpe em 3,6/2,9/2,3 s.
+- **B13.2** 2 borrões por avião. Próximo golpe em 3,9/3,1/2,5 s.
+- **B13.3** 2 ondas de 3 fileiras com corredor, vel. 200. Próximo golpe em 5,2/4,2/3,4 s.
+
+### B14 · 3-5 · Dona Tesoura (elite)
+
+Onde: `src/chefes-de-elite.ts`, `Tesoura`. Etapas: Alfinetadas → Corte reto → Picote geral.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 65 s | 1 min 50 s | 3 min 42 s |
+| Tempo para matar com reforços | 26 s | 44 s | 84 s |
+| Tiros por segundo | 2,1 | 2,8 | 3,8 |
+| Máximo de tiros na tela | 14 | 15 | 17 |
+
+- **B14.1** 3 vezes 4 agulhas, vel. 195. Próximo golpe em 3,4/2,7/2,1 s.
+- **B14.2** 3/3/4 cortes de cima a baixo. Próximo golpe em 4/3,2/2,5 s.
+- **B14.3** 2 cortes em X + roda de 13/15/17, vel. 130. Próximo golpe em 4,2/3,4/2,7 s.
+
+### B15 · 3-6 · Dona Gaveta (chefão)
+
+Onde: `src/gaveta.ts`, `Gaveta` (vida ×1,3). Etapas: Expediente → Carimbada → Greve geral.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 811 | 1092 | 1716 |
+| Tempo para matar sem reforço | 2 min 18 s | 3 min 06 s | 4 min 53 s |
+| Tempo para matar com reforços | 58 s | 78 s | 2 min 02 s |
+| Tiros por segundo | 3,7 | 5,4 | 11 |
+| Máximo de tiros na tela | 52 | 54 | 67 |
+
+- **B15.1** Leques de envelopes (todas): 2 na etapa 1, 3 depois, de 5/7/9, vel. 165; pausa 2,4/1,9/1,6 s.
+- **B15.2** Carimbadas (etapas 2 e 3): 3/3/4 marcas de raio 42; pausa 2,6/2,2/1,9 s. Mantém 2/2/3 selos.
+- **B15.3** Greve (etapa 3): 3,6 s de chuva com corredor de 124, uma fileira a cada 0,62 s, vel. 190; pausa 1,6/1,3/1 s.
+
+### B16 · 4-1 · Dona Lamparina (elite)
+
+Onde: `src/chefes-novos.ts`, `Lamparina`. Etapas: Pavio aceso → Chuva de luzes → Incêndio de papel.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 48 s | 80 s | 2 min 41 s |
+| Tempo para matar com reforços | 23 s | 40 s | 76 s |
+| Tiros por segundo | 2,1 | 3,2 | 5,4 |
+| Máximo de tiros na tela | 38 | 33 | 30 |
+
+- **B16.1** 3 leques de 3/5/7, vel. 170. Próximo golpe em 3,4/2,7/2,1 s.
+- **B16.2** 2 estouros por avião (raio 48). Próximo golpe em 3,6/2,9/2,3 s.
+- **B16.3** Espiral de 3 braços, 14 pulsos, vel. 135 + leque de 3. Próximo golpe em 4,8/3,9/3,1 s.
+
+### B17 · 4-2 · Mestre Bambu (elite)
+
+Onde: `src/chefes-novos.ts`, `Bambu`. Etapas: Aquecimento → Golpe do junco → Faixa preta.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 51 s | 85 s | 2 min 51 s |
+| Tempo para matar com reforços | 23 s | 39 s | 75 s |
+| Tiros por segundo | 1,6 | 2,9 | 4,3 |
+| Máximo de tiros na tela | 20 | 24 | 28 |
+
+- **B17.1** 2 rodas de 10/12/14, vel. 150. Próximo golpe em 3,2/2,6/2,1 s.
+- **B17.2** 2/2/3 varas cortando de lado a lado. Próximo golpe em 3,9/3,1/2,5 s.
+- **B17.3** Cortes em X em cada avião + leque de 3/5/7, vel. 200. Próximo golpe em 4,2/3,4/2,7 s.
+
+### B18 · 4-3 · Dona Carpa (elite)
+
+Onde: `src/chefes-novos.ts`, `Carpa`. Etapas: Borbulhas → Correnteza → Enchente.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 2 | 4,9 | 8,4 |
+| Máximo de tiros na tela | 18 | 49 | 50 |
+
+- **B18.1** 3 rodas de 6/8/10 bolhas, vel. 105. Próximo golpe em 3,6/2,9/2,3 s.
+- **B18.2** Correnteza de 2,4 s (empurra 65) + 4 leques de 2/4/6, vel. 160. Próximo golpe em 4/3,3/2,6 s.
+- **B18.3** 2 corredores de 3 fileiras, um de baixo e um de cima, vel. 190. Próximo golpe em 5,4/4,4/3,5 s.
+
+### B19 · 4-4 · Zé Zabumba (elite)
+
+Onde: `src/chefes-novos.ts`, `Zabumba`. Etapas: Marcação → Baião → Quadrilha.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 51 s | 85 s | 2 min 53 s |
+| Tempo para matar com reforços | 23 s | 39 s | 75 s |
+| Tiros por segundo | 3,9 | 5,4 | 8,3 |
+| Máximo de tiros na tela | 30 | 38 | 39 |
+
+- **B19.1** 3 rodas de 14/16/18 com vão, vel. 140. Próximo golpe em 4/3,2/2,5 s.
+- **B19.2** 3 estouros por avião (raio 42). Próximo golpe em 3,9/3,1/2,5 s.
+- **B19.3** 4 badalos rolando + roda de 11/13/15, vel. 130. Próximo golpe em 4,5/3,6/2,8 s.
+
+### B20 · 4-5 · Mestre Rojão (chefão)
+
+Onde: `src/chefes-novos.ts`, `Rojao` (vida ×1,45). Etapas: Estalinhos → Busca-pé → Girândola → Show final.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 905 | 1218 | 1914 |
+| Tempo para matar sem reforço | 2 min 32 s | 3 min 24 s | 5 min 20 s |
+| Tempo para matar com reforços | 73 s | 1 min 39 s | 2 min 33 s |
+| Tiros por segundo | 3,1 | 4 | 5,9 |
+| Máximo de tiros na tela | 55 | 48 | 43 |
+
+- **B20.1** 2 fogos por avião (raio 46), cada um solta 6 faíscas, vel. 115. Próximo golpe em 3,8/3/2,4 s.
+- **B20.2** 3 rojões cruzando + leque de 3/5/7 (vel. 190) + 1 estouro. Próximo golpe em 4,1/3,3/2,6 s.
+- **B20.3** Girândola: espiral de 4 braços, 18 pulsos, vel. 130. Próximo golpe em 4,6/3,7/3 s.
+- **B20.4** Show: fogos + espiral de 2 braços + roda de 15/17/19, vel. 150. Próximo golpe em 5,4/4,4/3,5 s.
+
+### B21 · 5-1 · Guarda Chaveiro (elite)
+
+Onde: `src/chefes-novos.ts`, `Chaveiro`. Etapas: Ronda → Trancas → Segurança máxima.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 23 s | 39 s | 74 s |
+| Tiros por segundo | 1,3 | 2,6 | 3,9 |
+| Máximo de tiros na tela | 14 | 48 | 50 |
+
+- **B21.1** 4 leques de 3 e 4 chaves, vel. 215. Próximo golpe em 3,5/2,8/2,2 s.
+- **B21.2** 3/3/4 grades de pé e 1 deitada. Próximo golpe em 4,6/3,7/3 s.
+- **B21.3** Corredor de 4 fileiras (vel. 200) + roda de 12/14/16. Próximo golpe em 4,8/3,9/3,1 s.
+
+### B22 · 5-2 · Sapo Selador (elite)
+
+Onde: `src/chefes-novos.ts`, `Sapo`. Etapas: Coaxo → Saltos → Brejo fervendo.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 0,7 | 1,7 | 2,7 |
+| Máximo de tiros na tela | 10 | 16 | 22 |
+
+- **B22.1** 3 leques de 4/6/8, 2/4/6 e 4/6/8, vel. 180. Próximo golpe em 3,5/2,8/2,2 s.
+- **B22.2** Selo cai 3 vezes onde o avião está (na etapa 3 espirra 5 bolhas). Próximo golpe em 4,2/3,4/2,7 s.
+- **B22.3** 6 bolhas grandes subindo + roda de 11/13/15, vel. 120. Próximo golpe em 4,6/3,7/3 s.
+
+### B23 · 5-3 · Madame Traça (elite)
+
+Onde: `src/chefes-novos.ts`, `Mariposa`. Etapas: Poeira → Voo cego → Roeção.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 63 s | 1 min 45 s | 3 min 34 s |
+| Tempo para matar com reforços | 28 s | 47 s | 1 min 31 s |
+| Tiros por segundo | 3,5 | 4,8 | 6,3 |
+| Máximo de tiros na tela | 36 | 36 | 43 |
+
+- **B23.1** Espiral de 3 braços, 10 pulsos, vel. 125. Próximo golpe em 3,9/3,1/2,5 s.
+- **B23.2** 2 nuvens de pó e 2 estouros por avião. Próximo golpe em 4,1/3,3/2,6 s.
+- **B23.3** 3 rodas de 15/17/19 com vão + leque de 2/4/6, vel. 220. Próximo golpe em 4,5/3,6/2,8 s.
+
+### B24 · 5-4 · Dom Cadeado (elite)
+
+Onde: `src/chefes-novos.ts`, `Cadeado`. Etapas: Trinco → Correntes → Cofre fechado.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 24 s |
+| Tempo para matar com reforços | 19 s | 32 s | 62 s |
+| Tiros por segundo | 2,1 | 3,4 | 5,2 |
+| Máximo de tiros na tela | 21 | 25 | 31 |
+
+- **B24.1** 2 rodas de 13/15/17 com vão, vel. 135. Próximo golpe em 3,6/2,9/2,3 s.
+- **B24.2** 3 correntes em leque. Próximo golpe em 3,6/2,9/2,3 s.
+- **B24.3** 2 grades e 2 estouros por avião. Próximo golpe em 4,3/3,5/2,8 s.
+
+### B25 · 5-5 · Capitão Engrenagem (elite)
+
+Onde: `src/chefes-novos.ts`, `Engrenagem`. Etapas: Ajuste → Esteira → Sobrecarga.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 43 s | 72 s | 2 min 25 s |
+| Tempo para matar com reforços | 21 s | 35 s | 68 s |
+| Tiros por segundo | 4,4 | 7,5 | 9,9 |
+| Máximo de tiros na tela | 43 | 40 | 37 |
+
+- **B25.1** Espiral de 4 braços, 12 pulsos, vel. 145. Próximo golpe em 3,6/2,9/2,3 s.
+- **B25.2** Esteira de 2,6 s (empurra 85) + 4 engrenagens rolando. Próximo golpe em 4,3/3,5/2,8 s.
+- **B25.3** Espiral de 3 braços + estouros + leque de 3/5/7, vel. 210. Próximo golpe em 4,8/3,9/3,1 s.
+
+### B26 · 5-6 · Sombra Carteira (elite)
+
+Onde: `src/chefes-novos.ts`, `Sombra`. Etapas: Imitação → Rasante → Eclipse.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 250 | 420 | 858 |
+| Tempo para matar sem reforço | 68 s | 1 min 55 s | 3 min 54 s |
+| Tempo para matar com reforços | 29 s | 50 s | 1 min 37 s |
+| Tiros por segundo | 2,2 | 2,7 | 3,7 |
+| Máximo de tiros na tela | 48 | 48 | 40 |
+
+- **B26.1** 6 disparos duplos das asas, vel. 200. Próximo golpe em 3,9/3,1/2,5 s.
+- **B26.2** Cortes em cruz em cada avião. Próximo golpe em 3,9/3,1/2,5 s.
+- **B26.3** Espiral de 3 braços + corredor de 3 fileiras, vel. 210. Próximo golpe em 5,1/4,1/3,3 s.
+
+### B27 · 5-7 · Conde Extravio (chefão)
+
+Onde: `src/chefes-novos.ts`, `Extravio` (vida ×1,8). Etapas: Extraviadas → Devolvidas → Selos de chumbo → Buraco sem fundo → Último endereço.
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1123 | 1512 | 2376 |
+| Tempo para matar sem reforço | 3 min 09 s | 4 min 13 s | 6 min 37 s |
+| Tempo para matar com reforços | 80 s | 1 min 46 s | 2 min 45 s |
+| Tiros por segundo | 4,3 | 6,2 | 9,1 |
+| Máximo de tiros na tela | 52 | 52 | 52 |
+
+- **B27.1** 3 leques de 5/7/9 e 4/6/8, vel. 175. Próximo golpe em 3,5/2,8/2,2 s.
+- **B27.2** Corredores de cartas, de baixo (vel. 185) e de cima (vel. 200). Próximo golpe em 5,4/4,4/3,5 s.
+- **B27.3** 3 estouros por avião + roda de 13/15/17, vel. 130. Próximo golpe em 4,5/3,6/2,8 s.
+- **B27.4** Buraco puxa por 2,8 s + 4 rodas de 15/17/19, vel. 125. Próximo golpe em 5/4,1/3,2 s.
+- **B27.5** Cortes em X + espiral + estouros. Próximo golpe em 5,6/4,5/3,6 s.
+
+## Como os números foram medidos
+
+`node ferramentas/medir-chefes.mjs` roda as 27 lutas no próprio jogo. O avião fica sempre embaixo do chefe e não leva dano, por isso o tempo é o mais curto possível: quem desvia demora mais. Os tiros por segundo variam um pouco a cada medição.

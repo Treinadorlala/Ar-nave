@@ -4,6 +4,8 @@ Jogo 2D em PWA, para celular e navegador: nave/avião, chefões, estilo desenho 
 
 Antes de qualquer mudança, leia o `PLANEJAMENTO.md`. Antes de desenhar telas, leia o `DESIGN.md`. Ao terminar, atualize a planta.
 
+Os números de equilíbrio estão numerados no `BALANCEAMENTO.md` (o dono pede ajustes pelo número). Mudou um número no código, atualize o item lá; `node ferramentas/medir-chefes.mjs` mede os chefes de novo.
+
 ## Comandos
 - Instalar: `npm install`
 - Rodar: `npm run dev`
