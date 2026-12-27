@@ -45,6 +45,18 @@ Tempo para matar sem nenhum reforço (avião sempre embaixo do chefe) e tiros po
 | B26 | 5-6 | Sombra Carteira | Elite | 7 min 21 s / 10 min 27 s / 14 min 23 s | 2,5/3,4/3,9 |
 | B27 | 5-7 | Conde Extravio | Chefão | 5 min 52 s / 8 min 20 s / 11 min 27 s | 4,4/7/9,1 |
 
+## Progressão de vida dos chefes por área
+
+Todos os chefes saem da mesma base (G02). Mudar a base muda os 27. Um pedido de vida depois de testar um chefe vale para todos, a não ser que o pedido seja só para aquele.
+
+| Área | Elites (todos da área) | Chefão da área |
+|---|---|---|
+| 1 | 899/1278/1757 | 1169/1661/2284 |
+| 2 | 1034/1470/2021 | 1344/1911/2627 |
+| 3 | 1169/1661/2284 | 1519/2160/2969 |
+| 4 | 1304/1853/2548 | 1695/2409/3312 |
+| 5 | 1618/2300/3163 | 2104/2991/4111 |
+
 ## G. Ajustes gerais (mudam o jogo inteiro)
 
 Onde: `src/config.ts`, `MODOS` (G16 e G25 ficam fora dele). Vida de um chefe de elite = G02 × G25; do chefão da área = G02 × G25 × G16.

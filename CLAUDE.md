@@ -6,6 +6,8 @@ Antes de qualquer mudança, leia o `PLANEJAMENTO.md`. Antes de desenhar telas, l
 
 Os números de equilíbrio estão numerados no `BALANCEAMENTO.md` (o dono pede ajustes pelo número). Mudou um número no código, atualize o item lá; `node ferramentas/medir-chefes.mjs` mede os chefes de novo e `node ferramentas/medir-ondas.mjs` mede as ondas.
 
+Pedido de vida ou de força depois de testar um chefe vale para todos os chefes (elite e de área), mantendo a progressão por área. Só ajuste um chefe sozinho se o dono pedir só aquele.
+
 ## Comandos
 - Instalar: `npm install`
 - Rodar: `npm run dev`
