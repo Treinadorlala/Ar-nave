@@ -65,31 +65,35 @@ Gotinha de neblina (I01), andorinha de papel (I02), guarda-sol (I03), vaga-lume 
 Madame Borracha apagava endereços porque esqueceram o dela. Pipoca entrega a carta sem endereço na mão dela: era um convite de volta, escrito por todos os chefes do capítulo 1.
 
 ## Aviões novos
-| Nº | Avião | Tiro | Especial de fábrica | Libera |
-|---|---|---|---|---|
-| A101 | Pamonha | dois tiros de 0,5 em onda, 6 pares por segundo; pega mais largo | Bolha gigante | B109 |
-| A102 | Rapadura | 6 tiros de 1 por segundo que atravessam inimigos comuns | Avião fantasma | B120 |
+Todos dão 6 de dano por segundo. Cada vantagem vem com uma desvantagem.
+
+| Nº | Avião | Arma | Vantagem e desvantagem | Especial de fábrica | Libera |
+|---|---|---|---|---|---|
+| A101 | Pamonha | canhão laser: feixe contínuo, 6 de dano por segundo | acerta na hora e atravessa inimigos comuns; feixe fino, exige mira | Rajada elétrica | B109 |
+| A102 | Rapadura | lança-torpedos: 1 por segundo, 4 no alvo + 2 em área de raio 60 | pega o grupo em volta; torpedo lento | Torpedo gigante | B114 |
+| A103 | Cajuzinho | bobina elétrica: 6 descargas de 1 por segundo | procura o inimigo mais perto; alcance de meia tela | Buraco negro | B120 |
+| A104 | Canjica | estilingue: 2 pedras de 3 por segundo | a pedra quica nas bordas; tiros espaçados | Chuva de meteoros | B125 |
 
 ## Especiais novos
-| Nº | Especial | Efeito | Libera |
+| Nº | Especial | Efeito e números | Libera |
 |---|---|---|---|
-| E101 | Bolha gigante | 4 s protegido, os tiros que encostam somem; 40 de dano ao estourar | B103 |
-| E102 | Corneta do correio | apaga os tiros, 40 de dano em todos, inimigos parados 2 s | B107 |
-| E103 | Avião fantasma | 4 s intocável, 20 de dano por segundo no que encostar | B112 |
-| E104 | Correio expresso | os reforços que você tem sobem 1 nível por 8 s | B118 |
-| E105 | Constelação | 6 estrelas atiram, 12 de dano cada | B123 |
+| E101 | Torpedo gigante | 3 torpedos com explosão, 25 de dano cada (75) | B103 |
+| E102 | Rajada elétrica | raios em todos: 40 de dano, apaga os tiros, inimigos parados 2 s | B107 |
+| E103 | Esfera de energia | bola enorme que sobe devagar engolindo tiros, 30 de dano por segundo (até 75) | B112 |
+| E104 | Buraco negro | 3 s puxando tiros e inimigos comuns, depois implode: 70 de dano | B118 |
+| E105 | Chuva de meteoros | estilingue gigante lança 5 meteoros que quicam, 16 de dano cada (80) | B123 |
 
 ## Reforços novos da partida
 | Nº | Reforço | Nível máx. | Efeito e números | Libera |
 |---|---|---|---|---|
-| R101 | Ioiô de corda | 2 | desce e sobe à frente, 12 de dano a cada 5 / 3,5 s | B101 |
+| R101 | Estilingue de bolso | 3 | 1/2/3 pedras a cada 3 s, 6 de dano cada, quicam nas bordas | B101 |
 | R102 | Bolha de sabão | 2 | apaga tiros num raio de 70 a cada 8 / 6 s | B105 |
-| R103 | Bolas de gude | 3 | 1/2/3 bolas a cada 3 s, quicam nas bordas, 6 de dano cada | B110 |
+| R103 | Torpedo de bordo | 3 | 1/2/3 torpedos a cada 4 s, 8 de dano em área de raio 50 | B110 |
 | R104 | Rede de borboletas | 2 | apanha os tiros próximos a cada 10 / 7 s; cada um dá 0,5% / 1% de especial | B113 |
 | R105 | Soldadinho de chumbo | 2 | fica 4 s atirando 3 / 5 de dano por segundo, a cada 8 s | B116 |
-| R106 | Corrente de clipes | 2 | 9 de dano que salta para 2 / 3 inimigos, a cada 4 / 3 s | B119 |
-| R107 | Chiclete | 2 | gruda no chefe: 3 / 5 de dano por segundo durante 4 s, a cada 9 s | B121 |
-| R108 | Sino do carteiro | 2 | onda que empurra os tiros para longe a cada 9 / 7 s | B124 |
+| R106 | Arco voltaico | 2 | 9 de dano que salta para 2 / 3 inimigos, a cada 4 / 3 s | B119 |
+| R107 | Esfera de plasma | 2 | esfera que sobe devagar, 14 de dano por segundo no que encosta, a cada 8 / 6 s | B121 |
+| R108 | Mini buraco negro | 2 | abre por 2 s engolindo tiros num raio de 90, 10 de dano por segundo, a cada 10 / 8 s | B124 |
 
 ## Poderes novos
 | Nº | Poder | Efeito | Libera |
@@ -97,11 +101,9 @@ Madame Borracha apagava endereços porque esqueceram o dela. Pipoca entrega a ca
 | P101 | Segunda olhada | troca as 3 cartas de reforço 1 vez por fase | B104 |
 | P102 | Respiro | ao levar um golpe, apaga tiros num raio de 90 | B106 |
 | P103 | Paraquedas guiado | o reforço do céu cai perto do avião | B111 |
-| P104 | Embalo | 10 s sem levar golpe: especial carrega 15% mais rápido | B114 |
-| P105 | Escudo teimoso | o Guarda-correio volta 25% mais rápido | B117 |
-| P106 | Ombro amigo | no grupo, a carta Reviver aparece 15% mais | B122 |
-| P107 | Maré boa | com 1 coração, o Curativo aparece bem mais | B125 |
-| P108 | Última carta | 1 vez por fase, ao ficar com 1 coração, ganha um escudo | B127 |
+| P104 | Escudo teimoso | o Guarda-correio volta 25% mais rápido | B117 |
+| P105 | Ombro amigo | no grupo, a carta Reviver aparece 15% mais | B122 |
+| P106 | Última carta | 1 vez por fase, ao ficar com 1 coração, ganha um escudo | B127 |
 
 ## Equipamentos novos
 | Nº | Equipamento | Efeito | Libera |
@@ -130,5 +132,7 @@ Madame Borracha apagava endereços porque esqueceram o dela. Pipoca entrega a ca
 | Quindim | Padeiro | Palhaço | Estelar |
 | Pamonha | Roceira | Seresteira | Estelar |
 | Rapadura | Tropeira | Vaqueira | Estelar |
+| Cajuzinho | Eletricista | Inventor | Estelar |
+| Canjica | Cozinheira | Arqueira | Estelar |
 
 Avião novo chega com o uniforme de carteiro. Quem venceu o chefe antes de liberar o avião já recebe as skins dele.

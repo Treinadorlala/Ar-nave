@@ -41,19 +41,21 @@ A testar no capítulo 2: se os corações e escudos dos poderes deixam o jogo f�
 ## Prêmios
 Um prêmio principal em cada um dos 27 caminhos, mais pilotos por estrelas e skins. Nomes e efeitos estão no arquivo de segredos.
 
+Armas e habilidades novas, a pedido do dono: laser, torpedo, rajada de eletricidade, estilingue, esfera de energia e buraco negro.
+
 | O que | Quantidade | Como libera |
 |---|---|---|
-| Aviões | 2 (A101 e A102) | chefes das áreas 2 e 4 |
+| Aviões | 4 (A101 a A104) | chefes das áreas 2 a 5 |
 | Especiais | 5 (E101 a E105) | um por área |
 | Reforços da partida | 8 (R101 a R108) | ao longo das áreas |
-| Poderes | 8 (P101 a P108) | ao longo das áreas |
+| Poderes | 6 (P101 a P106) | ao longo das áreas |
 | Equipamentos | 4 (P125 a P128) | ao longo das áreas |
 | Pilotos | 4 (P121 a P124) | 90, 105, 120 e 140 estrelas (o capítulo 1 dá até 81, os dois juntos até 162) |
-| Skins | 24 | chefes das áreas 1 e 3 e o último chefe |
+| Skins | 30 | chefes das áreas 1 e 3 e o último chefe |
 
 ### Regras de equilíbrio dos prêmios
 - Nenhum poder, piloto ou equipamento novo aumenta o dano ou a quantidade de tiros. Assim o K01 continua valendo.
-- Avião novo dá 6 de dano por segundo, como os outros.
+- Avião novo dá 6 de dano por segundo, como os outros. Arma com vantagem (mira sozinha, acerta na hora) ganha uma desvantagem.
 - Reforço novo de ataque dá no nível 1 de 1,5 a 3 de dano por segundo; os demais são de defesa.
 - Especial novo dá de 40 a 80 de dano, ou um efeito de defesa.
 - Skin só muda o visual.
