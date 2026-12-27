@@ -248,7 +248,7 @@ export class Rojao extends Novo {
   protected readonly corpo: [number, number] = [64, 86];
 
   constructor(cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'rojao', Math.round(perfil.vidaChefe * 1.45));
+    super(cena, perfil, 'rojao', perfil.vidaChefe);
   }
 
   protected mover() {
@@ -552,7 +552,7 @@ export class Extravio extends Novo {
   private sucao = 0;
 
   constructor(cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'extravio', Math.round(perfil.vidaChefe * 1.8));
+    super(cena, perfil, 'extravio', perfil.vidaChefe);
   }
 
   protected mover() {

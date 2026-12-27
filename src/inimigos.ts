@@ -36,10 +36,10 @@ export class Inimigo {
   private piscar = 0;
   private giro = 0;
 
-  constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number) {
+  constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1) {
     this.baseX = 70 + Math.random() * (LARGURA - 140);
-    // cada onda vem um pouco mais resistente
-    this.vida = this.vidaCheia = Math.round(INIMIGOS[tipo].vida * perfil.vidaInimigo * (1 + onda * 0.18));
+    // cada onda vem um pouco mais resistente, e a couraça acompanha a força do avião
+    this.vida = this.vidaCheia = Math.round(INIMIGOS[tipo].vida * perfil.vidaInimigo * (1 + onda * 0.18) * couraca);
     this.recarga = this.recargaCheia() + Math.random();
     this.img = cena.add.image(this.baseX, -50, tipo).setScale(1 / RESOLUCAO).setDepth(1);
     this.exclamacao = cena.add

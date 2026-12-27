@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, ELITE, perfilDe, type Modo, type Perfil } from '../config';
+import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, perfilDe, type Modo, type Perfil } from '../config';
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
@@ -204,7 +204,7 @@ export class Fase extends Phaser.Scene {
 
     prepararChefe(this, this.fase.chefe);
     this.hud = criarPlacar(this);
-    this.faixa = this.escrever(LARGURA / 2, this.altura * 0.4, 34, 'Rye');
+    this.faixa = this.escrever(LARGURA / 2, this.altura * 0.4, 34, 'Rye').setWordWrapWidth(LARGURA - 32);
     this.atualizarPlacar();
     this.botao = this.add.graphics().setDepth(8);
     this.medidor = this.add.graphics().setDepth(5);
@@ -547,11 +547,21 @@ export class Fase extends Phaser.Scene {
     return Object.values(j.poderes).reduce((soma, n) => soma + (n ?? 0), j.sobras);
   }
 
-  /** O quanto os inimigos comuns se enfurecem: só conta o que se ganhou nesta fase (em grupo, a média). */
-  private get furia() {
+  /** Reforços ganhos nesta fase (em grupo, a média). */
+  private get ganhos() {
     const nossos = this.jogadores.filter((j) => !j.ausente);
-    const ganhos = nossos.reduce((soma, j) => soma + this.forcaDe(j) - j.forcaInicial, 0) / Math.max(1, nossos.length);
-    return 1 + Math.min(this.perfil.furiaTeto, this.perfil.furiaPasso * Math.max(0, ganhos));
+    const soma = nossos.reduce((total, j) => total + this.forcaDe(j) - j.forcaInicial, 0);
+    return Math.max(0, soma / Math.max(1, nossos.length));
+  }
+
+  /** O quanto os inimigos comuns se enfurecem: atiram e perseguem mais. */
+  private get furia() {
+    return 1 + Math.min(this.perfil.furiaTeto, this.perfil.furiaPasso * this.ganhos);
+  }
+
+  /** O quanto os inimigos comuns que entram agora vêm mais resistentes. */
+  private get couraca() {
+    return 1 + Math.min(this.perfil.couracaTeto, this.perfil.couracaPasso * this.ganhos);
   }
 
   private ganharXp(quanto: number) {
@@ -1074,7 +1084,7 @@ export class Fase extends Phaser.Scene {
     if (this.proximoDaFila < total) {
       if (this.esperaInimigo <= 0 && this.inimigos.length < this.perfil.maximo) {
         const tipo = onda.fila[this.proximoDaFila++ % onda.fila.length];
-        this.inimigos.push(new Inimigo(this, tipo, this.perfil, this.fase.forca + this.onda));
+        this.inimigos.push(new Inimigo(this, tipo, this.perfil, this.fase.forca + this.onda, this.couraca));
         this.esperaInimigo = onda.intervalo * this.perfil.intervalo;
       }
       return;
@@ -1347,7 +1357,7 @@ export class Fase extends Phaser.Scene {
       atirar: (x, y, a, textura, velocidade) => this.soltarBala(x, y, a, textura, velocidade),
       nota: (x, y, a) => this.soltarBala(x, y, a, 'nota', CHEFE.velocidadeNota),
       chamar: (tipo, quantos) => {
-        while (this.inimigos.length < quantos) this.inimigos.push(new Inimigo(this, tipo, this.perfil, 1));
+        while (this.inimigos.length < quantos) this.inimigos.push(new Inimigo(this, tipo, this.perfil, 1, this.couraca));
       },
       ventar: (velocidade, dt) => {
         this.vento = velocidade;
@@ -1368,7 +1378,8 @@ export class Fase extends Phaser.Scene {
       ...CHEFES_NOVOS,
     }[this.fase.chefe!];
     const perfil = this.perfil;
-    this.chefe = new Tipo(this, this.fase.elite ? { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * ELITE[this.modo]) } : perfil);
+    const forca = VIDA_DA_AREA[this.fase.ilha] * (this.fase.elite ? 1 : CHEFAO_DA_AREA);
+    this.chefe = new Tipo(this, { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * forca) });
     this.chefe.elite = !!this.fase.elite;
     this.anunciar(this.fase.elite ? `Elite\n${this.chefe.nome}` : this.chefe.nome);
     this.atualizarPlacar();

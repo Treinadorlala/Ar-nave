@@ -77,7 +77,7 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 - Progresso, modo escolhido e história já vista ficam no aparelho (`pipoca.progresso`). Os recordes antigos, de antes do mapa, não são aproveitados.
 - Com `#teste` no endereço, todas as fases ficam abertas e a 1-4 mostra "Testar chefão".
 
-| Modo | Corações | Vida do chefão | Tiros inimigos | Aviso | Comportamento |
+| Modo | Corações | Vida base dos chefes | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
 | Fácil | 4 | 899 | 0,95x | 0,85 s | parados na deles; 5 por vez |
 | Normal | 4 | 1111 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
@@ -109,13 +109,13 @@ Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chef�
 ## Um chefe por fase (pedido do dono, por ilhas; aguardando teste)
 Todas as fases terminam em um chefe. Código em `src/chefes-do-correio.ts`. Só o chefe da última fase da ilha guarda o maço e aparece desenhado no mapa. Todo ataque é avisado antes.
 
-| Fase | Chefe | Poderes | Vida (do chefão do modo) |
+| Fase | Chefe | Poderes | Vida |
 |---|---|---|---|
 | 1-1 | Balão Bartolomeu | sacos de areia em colunas; chama nuvens; furado, voa desgovernado e solta tiros em roda | elite |
 | 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | elite |
 | 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | elite |
 
-Chefes de elite (pedido do dono, 2026-12-27): todo caminho termina num chefe de elite próprio, diferente do chefão da área. Vida: 40% do chefão do modo no fácil, 50% no normal, 65% no difícil (`ELITE` em `src/config.ts`), o que vale também para 1-1 a 1-3. Aura dourada e título "Elite". Cada um abre um golpe novo por etapa. Os de 2-1 a 3-3 estão em `src/chefes-de-elite.ts` e `src/arte-elites.ts`. No mapa só o chefão do fim da ilha aparece desenhado.
+Chefes de elite (pedido do dono, 2026-12-27): todo caminho termina num chefe de elite próprio, diferente do chefão da área. Vida (ajuste do dono, 2026-12-27): o elite tem a vida base do modo multiplicada pela área (`VIDA_DA_AREA`: 1, 1,15, 1,3, 1,45, 1,8), e o chefão da área tem 30% a mais (`CHEFAO_DA_AREA`). Aura dourada e título "Elite". Cada um abre um golpe novo por etapa. Os de 2-1 a 3-3 estão em `src/chefes-de-elite.ts` e `src/arte-elites.ts`. No mapa só o chefão do fim da ilha aparece desenhado.
 
 | Fase | Chefe de elite | Golpes |
 |---|---|---|
@@ -139,7 +139,7 @@ Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 | 2-4 | A moagem do Barão | 5 ondas e o chefão |
 
 - Abelha: voa em oito e dá uma ferroada rápida, avisada. Cata-vento: gira mais rápido antes de soltar a roda de grãos.
-- Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
+- Chefão Barão Ventoinha (vida da área 1,15x, mais os 30% de chefão), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
 - Ao recuperar o segundo maço há mais um quadro de história. A música do chefão é a mesma do Maestro (pode ganhar tema próprio).
 
 ## Ilha da Caixa Postal (parte 3, aguardando teste)
@@ -153,7 +153,7 @@ Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro n
 | 3-4 | O balcão da Dona Gaveta | 5 ondas e o chefão final |
 
 - Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
-- Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
+- Chefão Dona Gaveta (vida da área 1,3x, mais os 30% de chefão), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
 
 ## Hangar, arquivo e instalação (partes 4 e 5 e etapa 6, 2026-12-27; aguardando teste)
 Números escolhidos pelo Claude quando o dono pediu "implemente os próximos passos"; o dono pode mudar. Em `src/equipe.ts`.
@@ -245,14 +245,14 @@ Nomes, chefes, números e requisitos escolhidos pelo Claude; o dono pode mudar. 
 | 4-2 | Bambuzal ligeiro | Mestre Bambu (elite) | 4 |
 | 4-3 | Lago das carpas | Dona Carpa (elite) | 3 |
 | 4-4 | Tambores do arraial | Zé Zabumba (elite) | 4 |
-| 4-5 | A noite dos rojões | Mestre Rojão (chefão, 4 etapas, vida 1,45x) | 5 |
+| 4-5 | A noite dos rojões | Mestre Rojão (chefão, 4 etapas, vida da área 1,45x, mais 30%) | 5 |
 | 5-1 | Achados e perdidos | Guarda Chaveiro (elite) | 3 |
 | 5-2 | Pântano das cartas | Sapo Selador (elite) | 4 |
 | 5-3 | Cemitério de selos | Madame Traça (elite) | 3 |
 | 5-4 | Geleira dos esquecidos | Dom Cadeado (elite) | 4 |
 | 5-5 | Engrenagens do desvio | Capitão Engrenagem (elite) | 4 |
 | 5-6 | Torre do remetente | Sombra Carteira (elite) | 4 |
-| 5-7 | O Conde Extravio | Conde Extravio (chefão final, 5 etapas com golpes combinados, vida 1,8x) | 5 |
+| 5-7 | O Conde Extravio | Conde Extravio (chefão final, 5 etapas com golpes combinados, vida da área 1,8x, mais 30%) | 5 |
 
 - Inimigos novos: lanterninha (estoura em roda) na área 4 e traça (voa nervosa e joga pó) na área 5.
 - História: Pipoca escreve ao Maestro, os convites da festa somem, o Mestre Rojão os usava e o resto está com o Conde Extravio, que guarda as cartas que nunca chegaram.
@@ -413,3 +413,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: 4 corações em todos os modos (o dono pediu 4 ou 5; o Claude escolheu 4) e reforço do céu a cada 13 s sozinho, 9 s em dupla (o dono pediu 8 ou 9) e 5 s em trio.
 - 2026-12-27: reforço do céu a cada 15 s sozinho. Fúria no normal e no difícil (pedido do dono): os inimigos comuns atiram e perseguem mais conforme o avião ganha reforços na fase, sem encurtar o aviso; 2% por reforço, até 30% e 40% (números escolhidos pelo Claude). Os chefes não mudam.
 - 2026-12-27: o capítulo 2 passa a herdar por escrito o equilíbrio atual do capítulo 1, com a fúria (pedido do dono).
+- 2026-12-27: pedido do dono depois de testar o 3-6: elites passam a ter a vida que o chefão da área tinha; chefões das áreas ganham 30%; inimigos comuns ganham vida conforme os reforços (normal e difícil); título da fase quebra em duas linhas em vez de cortar.

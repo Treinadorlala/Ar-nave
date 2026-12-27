@@ -43,13 +43,16 @@ São as regras aprovadas nos testes do capítulo 1. O `BALANCEAMENTO.md` é quem
 |---|---|---|
 | Corações, nos três modos | 4 | G01 |
 | Vida base dos chefes (fácil / normal / difícil), antes do K01 | 899 / 1111 / 1597 | G02 |
+| Vida cresce por área (1 à 5) | 1 · 1,15 · 1,3 · 1,45 · 1,8 | G25 |
+| Chefão da área em relação aos elites dela | 30% a mais | G16 |
+| Couraça: inimigos comuns ganham vida a cada reforço | fácil não tem; normal 8% até 150%; difícil 6% até 120% | G26 e G27 |
 | Ondas maiores | 1,5 vez os inimigos | G22 |
 | Barra de reforço durante as ondas | pede 1,5 vez mais | R26 |
 | Paraquedas (sozinho / dupla / trio) | 15 / 9 / 5 s | R27 |
 | Fúria: inimigos comuns sobem a cada reforço ganho na fase | fácil não tem; normal 2% até 30%; difícil 2% até 40% | G23 e G24 |
 
-- A força do avião sobe durante a fase e os inimigos comuns sobem junto. Cada fase começa no nível base.
-- Os reforços novos (R101 a R108) contam para a fúria como os outros. Bônus que dura poucos segundos não conta.
+- A força do avião sobe durante a fase e os inimigos comuns sobem junto, em agressividade e em vida. Cada fase começa no nível base.
+- Os reforços novos (R101 a R108) contam para a fúria e a couraça como os outros. Bônus que dura poucos segundos não conta.
 - Poder ou piloto que já começa com um reforço não conta: só o que se ganha na fase.
 - A fúria nunca encurta o aviso do golpe, nem nas mecânicas novas.
 

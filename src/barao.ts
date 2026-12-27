@@ -29,7 +29,7 @@ export class Barao extends Chefe {
   private esperaReforco = 3;
 
   constructor(private readonly cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'barao', Math.round(perfil.vidaChefe * 1.15));
+    super(cena, perfil, 'barao', perfil.vidaChefe);
     this.pas = cena.add.image(LARGURA / 2, -130, 'pas').setScale(2.1 / RESOLUCAO).setDepth(0.9);
     this.folhas = Array.from({ length: 16 }, () => cena.add.image(0, 0, 'folha').setScale(1 / RESOLUCAO).setDepth(3).setVisible(false));
   }

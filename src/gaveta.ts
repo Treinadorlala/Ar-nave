@@ -29,7 +29,7 @@ export class Gaveta extends Chefe {
   private esperaReforco = 3;
 
   constructor(private readonly cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'gaveta', Math.round(perfil.vidaChefe * 1.3));
+    super(cena, perfil, 'gaveta', perfil.vidaChefe);
   }
 
   protected interromper() {

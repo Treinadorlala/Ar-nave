@@ -25,7 +25,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio' | null;
-  /** chefe de elite: fecha um caminho, com cerca de metade da vida do chefão da ilha */
+  /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
   mundo?: Mundo;

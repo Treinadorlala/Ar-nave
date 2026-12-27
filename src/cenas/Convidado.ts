@@ -62,7 +62,7 @@ export class Convidado extends Phaser.Scene {
     this.placar = criarPlacar(this);
     this.botao = this.add.graphics().setDepth(8);
     this.medidor = this.add.graphics().setDepth(5);
-    this.faixa = textoDeJogo(this, LARGURA / 2, this.altura * 0.4, 34, 'Rye');
+    this.faixa = textoDeJogo(this, LARGURA / 2, this.altura * 0.4, 34, 'Rye').setWordWrapWidth(LARGURA - 32);
     this.aviso = textoDeJogo(this, LARGURA / 2, this.altura * 0.55, 20).setDepth(8).setStroke(CORES.tinta, 6).setText('Ligando...');
     this.sair = botao(this, LARGURA / 2, this.altura * 0.25, 'Sair', () => this.voltar(true), false, 220);
     this.meu.set(LARGURA * 0.72, this.altura - 150);

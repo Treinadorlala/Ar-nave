@@ -46,19 +46,19 @@ export const MODOS = {
   facil: {
     nome: 'Fácil', resumo: 'para aprender os ataques', coracoes: 4, aviso: 0.85, fatorTiro: 0.95,
     cadencia: 0.85, vidaInimigo: 1, quantidade: 1, maximo: 5, intervalo: 1, persegue: 0, mergulho: 370,
-    tirosGuarda: 3, antecipa: 0, raiva: false, furiaPasso: 0, furiaTeto: 0,
+    tirosGuarda: 3, antecipa: 0, raiva: false, furiaPasso: 0, furiaTeto: 0, couracaPasso: 0, couracaTeto: 0,
     vidaChefe: 899, tirosLeque: 5, bracos: 2, colunas: 2, reforco: 10, nuvensReforco: 2, ritmoChefe: 1,
   },
   normal: {
     nome: 'Normal', resumo: 'inimigos perseguem e se irritam', coracoes: 4, aviso: 0.7, fatorTiro: 1.15,
     cadencia: 0.59, vidaInimigo: 1.25, quantidade: 1.25, maximo: 6, intervalo: 0.82, persegue: 26, mergulho: 430,
-    tirosGuarda: 3, antecipa: 0, raiva: true, furiaPasso: 0.02, furiaTeto: 0.3,
+    tirosGuarda: 3, antecipa: 0, raiva: true, furiaPasso: 0.02, furiaTeto: 0.3, couracaPasso: 0.08, couracaTeto: 1.5,
     vidaChefe: 1111, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.72,
   },
   dificil: {
     nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 4, aviso: 0.5, fatorTiro: 1.45,
     cadencia: 0.56, vidaInimigo: 1.9, quantidade: 1.5, maximo: 8, intervalo: 0.62, persegue: 48, mergulho: 500,
-    tirosGuarda: 5, antecipa: 0.45, raiva: true, furiaPasso: 0.02, furiaTeto: 0.4,
+    tirosGuarda: 5, antecipa: 0.45, raiva: true, furiaPasso: 0.02, furiaTeto: 0.4, couracaPasso: 0.06, couracaTeto: 1.2,
     vidaChefe: 1597, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
   },
 } as const;
@@ -78,8 +78,10 @@ export const DUPLA: Record<Modo, { vida: number; chefe: number; quantidade: numb
   dificil: { vida: 1.75, chefe: 2.1, quantidade: 1.45, ritmo: 0.75, tiro: 1.18, maximo: 3, persegue: 28 },
 };
 
-/** Chefes de elite: a mesma luta, com cerca de metade da vida. */
-export const ELITE: Record<Modo, number> = { facil: 0.4, normal: 0.5, dificil: 0.65 };
+/** A vida dos chefes cresce a cada área; o elite usa a base da área dele. */
+export const VIDA_DA_AREA = [1, 1.15, 1.3, 1.45, 1.8];
+/** O chefão que fecha a área tem isto a mais que os elites dela. */
+export const CHEFAO_DA_AREA = 1.3;
 
 export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const base: Perfil = MODOS[modo];
