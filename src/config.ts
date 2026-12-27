@@ -48,20 +48,20 @@ export const MODOS = {
   facil: {
     nome: 'Fácil', resumo: 'para aprender os ataques', coracoes: 4, aviso: 0.85, fatorTiro: 0.95,
     cadencia: 0.85, vidaInimigo: 1, quantidade: 1, maximo: 5, intervalo: 1, persegue: 0, mergulho: 370,
-    tirosGuarda: 3, antecipa: 0, raiva: false, furiaPasso: 0, furiaTeto: 0, couracaPasso: 0, couracaTeto: 0,
+    tirosGuarda: 3, antecipa: 0, raiva: false, furiaPasso: 0, furiaTeto: 0, couracaPasso: 0.08, couracaTeto: 1.5,
     vidaChefe: 899, tirosLeque: 5, bracos: 2, colunas: 2, reforco: 10, nuvensReforco: 2, ritmoChefe: 1,
   },
   normal: {
     nome: 'Normal', resumo: 'inimigos perseguem e se irritam', coracoes: 4, aviso: 0.7, fatorTiro: 1.15,
     cadencia: 0.59, vidaInimigo: 1.25, quantidade: 1.25, maximo: 6, intervalo: 0.82, persegue: 26, mergulho: 430,
     tirosGuarda: 3, antecipa: 0, raiva: true, furiaPasso: 0.02, furiaTeto: 0.3, couracaPasso: 0.1, couracaTeto: 1.8,
-    vidaChefe: 1278, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.72,
+    vidaChefe: 1406, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.72,
   },
   dificil: {
     nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 4, aviso: 0.5, fatorTiro: 1.45,
     cadencia: 0.56, vidaInimigo: 1.9, quantidade: 1.5, maximo: 8, intervalo: 0.62, persegue: 48, mergulho: 500,
     tirosGuarda: 5, antecipa: 0.45, raiva: true, furiaPasso: 0.02, furiaTeto: 0.4, couracaPasso: 0.07, couracaTeto: 1.4,
-    vidaChefe: 1757, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
+    vidaChefe: 1933, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
   },
 } as const;
 

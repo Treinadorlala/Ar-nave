@@ -80,8 +80,8 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 | Modo | Corações | Vida base dos chefes | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
 | Fácil | 4 | 899 | 0,95x | 0,85 s | parados na deles; 5 por vez |
-| Normal | 4 | 1278 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
-| Difícil | 4 | 1757 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
+| Normal | 4 | 1406 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
+| Difícil | 4 | 1933 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
 - Ajuste do difícil depois do teste do dono ("quase impossível"): inimigos atiram com menos frequência, 8 por vez em vez de 9, chefes um pouco mais espaçados e avião 15% menor (área de acerto junto). No fácil o dono achou tranquilo; o normal ele ainda não testou.
 - Segundo teste do dono (com atenção, o difícil ficou fácil e os chefes caíam depressa): o corte de tiros dos inimigos no difícil passou de 30% para 25%, e a vida de todos os chefes (elite e de área) subiu 30% no fácil, 20% no normal e 10% no difícil (números dele).
@@ -416,3 +416,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: pedido do dono depois de testar o 3-6: elites passam a ter a vida que o chefão da área tinha; chefões das áreas ganham 30%; inimigos comuns ganham vida conforme os reforços (normal e difícil); título da fase quebra em duas linhas em vez de cortar.
 - 2026-12-27: pedido do dono: chefes mais resistentes em grupo (dupla +100% no fácil e normal e +120% no difícil; trio +200% e +220%).
 - 2026-12-27: pedido do dono depois de testar a área 2: chefes +15% no normal e +10% no difícil; inimigos comuns ganham mais vida por reforço; especial carrega mais devagar (100 de dano, e reforço repetido vale +5%).
+- 2026-12-27: o dono testou a área 3 e aprovou o normal e o difícil; pediu mais 10% de vida em todos os chefes desses dois modos, e no fácil só a vida crescente dos inimigos comuns (sem fúria). Número do fácil (8% por reforço, até 150%) escolhido pelo Claude.
