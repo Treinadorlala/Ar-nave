@@ -7,13 +7,14 @@ import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
 import { criarChefesDoCorreio } from './arte-chefes';
+import { criarElites } from './arte-elites';
 import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
 
 /** Pose usada ao desenhar os quadros dos chefes: olhos (0 abertos, 1 piscando, 2 doendo) e mãos. */
 const pose = { olhos: 0, gesto: 0 };
-const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia)/;
+const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|elite-)/;
 const receitas = new Map<string, { w: number; h: number; desenhar: (g: G) => void }>();
 
 /** Cria, só quando precisa, um quadro de animação: "balao~p" pisca, "~a" dói, "~1" e "~2" mexem as mãos. */
@@ -1024,6 +1025,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   inimigos(cena);
   inimigosDoMoinho(cena);
   criarInimigosDaCaixa(cena);
+  criarElites(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);

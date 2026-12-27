@@ -103,13 +103,22 @@ Todas as fases terminam em um chefe. Código em `src/chefes-do-correio.ts`. Só 
 
 | Fase | Chefe | Poderes | Vida (do chefão do modo) |
 |---|---|---|---|
-| 1-1 | Balão Bartolomeu | sacos de areia em colunas; chama nuvens; furado, voa desgovernado e solta tiros em roda | 0,38x |
-| 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | 0,48x |
-| 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | 0,58x |
+| 1-1 | Balão Bartolomeu | sacos de areia em colunas; chama nuvens; furado, voa desgovernado e solta tiros em roda | elite |
+| 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | elite |
+| 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | elite |
 
-Chefes de elite (pedido do dono, 2026-12-27): 2-1 a 2-3 terminam no Barão Ventoinha e 3-1 a 3-3 na Dona Gaveta, com o mesmo desenho e os mesmos ataques, aura dourada e estrelas em volta. Vida: 40% no fácil, 50% no normal, 60% no difícil (`ELITE` em `src/config.ts`). Título "Elite". No mapa continuam sem desenho: só o chefe do fim da ilha aparece.
+Chefes de elite (pedido do dono, 2026-12-27): todo caminho termina num chefe de elite próprio, diferente do chefão da área. Vida: 40% do chefão do modo no fácil, 50% no normal, 60% no difícil (`ELITE` em `src/config.ts`), o que vale também para 1-1 a 1-3. Aura dourada e título "Elite". Cada um abre um golpe novo por etapa. Os de 2-1 a 3-3 estão em `src/chefes-de-elite.ts` e `src/arte-elites.ts`. No mapa só o chefão do fim da ilha aparece desenhado.
 
-Acabamento dos seis chefes (2026-12-27): contorno grosso, sombra, luz e aura que muda de cor por etapa; piscam, mexem as mãos, amassam ao levar tiro, fazem careta no golpe forte e na virada (com onda de choque); na última etapa ganham raios girando; ao perder, rodam, estouram e caem antes do quadro de fim. Quadros em `src/arte.ts` (`garantirQuadro`), animação em `src/chefe.ts`.
+| Fase | Chefe de elite | Golpes |
+|---|---|---|
+| 2-1 | Dona Zumbidela (abelha-rainha) | ferroadas miradas; enxame e ferrões em roda; ferrões gigantes em X |
+| 2-2 | Capitão Rabiola (pipa pirata) | linhas de cerol; vendaval com losangos; rabiola em zigue-zague |
+| 2-3 | Xerife Espinho (cacto) | tiro dos dois braços; bolas de palha que quicam; rodas de espinhos com vão |
+| 3-1 | Seu Ponteiro (relógio) | badaladas em roda; ponteiro de luz varrendo; dois ponteiros se fechando |
+| 3-2 | Coronel Nevasca (boneco de neve) | bolões no alvo; cortina de flocos com corredor; avalanche |
+| 3-3 | Tio Brasa (vulcãozinho) | faíscas em leque; pedras que deixam fogo; erupção em espiral |
+
+Acabamento dos chefes (2026-12-27): contorno grosso, sombra, luz e aura que muda de cor por etapa; piscam, mexem as mãos, amassam ao levar tiro, fazem careta no golpe forte e na virada (com onda de choque); na última etapa ganham raios girando; ao perder, rodam, estouram e caem antes do quadro de fim. Quadros em `src/arte.ts` (`garantirQuadro`), animação em `src/chefe.ts`.
 
 ## Ilha do Moinho (parte 3, aguardando teste)
 Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
@@ -243,3 +252,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.
 - 2026-12-27: coop para 3, escudo no lugar da pausa em grupo, chefes de elite e chefes redesenhados (pedido do dono, depois de testar).
+- 2026-12-27: seis chefes de elite novos (2-1 a 3-3); antes repetiam o Barão e a Gaveta, e o dono pediu chefes diferentes.

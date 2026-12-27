@@ -35,7 +35,7 @@ export class Balao extends Chefe {
   private fase = 0;
 
   constructor(private readonly cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'balao', Math.round(perfil.vidaChefe * 0.38));
+    super(cena, perfil, 'balao', perfil.vidaChefe);
   }
 
   protected interromper() {
@@ -129,7 +129,7 @@ export class Rainha extends Chefe {
   private esperaReforco = 3;
 
   constructor(cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'rainha', Math.round(perfil.vidaChefe * 0.48));
+    super(cena, perfil, 'rainha', perfil.vidaChefe);
   }
 
   protected interromper() {
@@ -216,7 +216,7 @@ export class Baleia extends Chefe {
   private angulo = 0;
 
   constructor(cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'baleia', Math.round(perfil.vidaChefe * 0.58));
+    super(cena, perfil, 'baleia', perfil.vidaChefe);
   }
 
   protected interromper() {

@@ -4,6 +4,7 @@ import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
 import { Balao, Rainha, Baleia } from '../chefes-do-correio';
+import { Zumbidela, Rabiola, Espinho, Ponteiro, Nevasca, Brasa } from '../chefes-de-elite';
 import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas, garantirQuadro } from '../arte';
 import { criarCenario } from '../cenario';
@@ -912,7 +913,10 @@ export class Fase extends Phaser.Scene {
   }
 
   private chamarChefe() {
-    const Tipo = { balao: Balao, rainha: Rainha, baleia: Baleia, maestro: Maestro, barao: Barao, gaveta: Gaveta }[this.fase.chefe!];
+    const Tipo = {
+      balao: Balao, rainha: Rainha, baleia: Baleia, maestro: Maestro, barao: Barao, gaveta: Gaveta,
+      zumbidela: Zumbidela, rabiola: Rabiola, espinho: Espinho, ponteiro: Ponteiro, nevasca: Nevasca, brasa: Brasa,
+    }[this.fase.chefe!];
     const perfil = this.perfil;
     this.chefe = new Tipo(this, this.fase.elite ? { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * ELITE[this.modo]) } : perfil);
     this.chefe.elite = !!this.fase.elite;
