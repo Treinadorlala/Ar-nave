@@ -56,6 +56,18 @@ São as regras aprovadas nos testes do capítulo 1. O `BALANCEAMENTO.md` é quem
 - Poder ou piloto que já começa com um reforço não conta: só o que se ganha na fase.
 - A fúria nunca encurta o aviso do golpe, nem nas mecânicas novas.
 
+## Visual que o capítulo 2 já herda
+Pedido do dono (2026-12-27): o visual novo do capítulo 1 vale para o capítulo 2.
+
+| Onde | Regra |
+|---|---|
+| Mapa das áreas | ilha que flutua, fita no título, cinco selos de área com as estrelas de cada uma, marcos redondos com estrelas em arco, barra com Voltar, trocar avião e próxima fase; cada área nova ganha a sua cor de selo |
+| Escolha de capítulo | entra acima dos selos das áreas, no mesmo estilo |
+| Avião novo (A101 a A104) | chega com um jeito próprio de se mexer e um efeito próprio (`src/animacoes.ts`), piscada e demonstração do tiro no Hangar |
+| Hangar | mesmo palco; com 10 aviões, os selos passam para duas fileiras de 5 |
+| Na fase | o avião não ganha o movimento de cartaz, para não atrapalhar o desvio |
+| Celular que pede menos movimento | só sobe e desce, sem efeitos |
+
 ## Prêmios
 Um prêmio principal em cada um dos 27 caminhos, mais pilotos por estrelas e skins. Nomes e efeitos estão no arquivo de segredos.
 
