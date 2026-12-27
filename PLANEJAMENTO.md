@@ -218,6 +218,7 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-27: um mundo diferente por fase (parte A do pedido; a parte B, chefes e habilidades variados, a fazer). O dono ainda não chegou aos chefões nos testes.
 - 2026-12-27: Ilha da Caixa Postal (3-1 a 3-4, selo, carimbo, Dona Gaveta e final da história); parte 3 completa.
 - 2026-12-27: coop passou a ser online, um celular para cada um (o do mesmo aparelho saiu); publicação pelo GitHub Pages.
 - 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.

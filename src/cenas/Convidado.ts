@@ -51,7 +51,7 @@ export class Convidado extends Phaser.Scene {
     this.altura = enquadrar(this);
     Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
-    this.cenario = criarCenario(this, () => this.altura, true, fase.ilha);
+    this.cenario = criarCenario(this, () => this.altura, true, fase.ilha, fase.mundo);
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
     this.events.on('anoiteceu', () => astro.setTexture('lua'));
     this.events.once('shutdown', () => this.events.off('anoiteceu'));

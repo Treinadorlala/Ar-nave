@@ -1,5 +1,6 @@
 /** Fases da campanha "Cartas roubadas". */
 import type { TipoInimigo } from './config';
+import type { Mundo } from './chao';
 
 const n: TipoInimigo = 'nuvenzinha', c: TipoInimigo = 'corvo', g: TipoInimigo = 'guardachuva';
 const a: TipoInimigo = 'abelha', v: TipoInimigo = 'catavento';
@@ -20,6 +21,8 @@ export type Fase = {
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'maestro' | 'barao' | 'gaveta' | null;
+  /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
+  mundo?: Mundo;
   /** quanto os inimigos já chegam mais resistentes */
   forca: number;
   reforcosIniciais: number;
@@ -35,7 +38,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '1-2', ilha: 0, nome: 'Ninho dos corvos', chamada: 'Os corvos estão levando as cartas no bico.', retrato: 'corvo',
+    id: '1-2', mundo: 'floresta', ilha: 0, nome: 'Ninho dos corvos', chamada: 'Os corvos estão levando as cartas no bico.', retrato: 'corvo',
     chefe: null, forca: 1, reforcosIniciais: 0,
     ondas: [
       { intervalo: 1.8, fila: [c, c, c, c, c, c, c, c, c, c] },
@@ -43,7 +46,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '1-3', ilha: 0, nome: 'Dia de chuva', chamada: 'Guarda-chuvas rabugentos fecharam o caminho.', retrato: 'guardachuva',
+    id: '1-3', mundo: 'mar', ilha: 0, nome: 'Dia de chuva', chamada: 'Guarda-chuvas rabugentos fecharam o caminho.', retrato: 'guardachuva',
     chefe: null, forca: 1, reforcosIniciais: 1,
     ondas: [
       { intervalo: 2.1, fila: [g, n, c, g, n, c, g, n, c] },
@@ -51,12 +54,12 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '1-4', ilha: 0, nome: 'O concerto do Maestro', chamada: 'O Maestro Trovoada está com o primeiro maço.', retrato: 'maestro-bravo',
+    id: '1-4', mundo: 'montanhas', ilha: 0, nome: 'O concerto do Maestro', chamada: 'O Maestro Trovoada está com o primeiro maço.', retrato: 'maestro-bravo',
     chefe: 'maestro', forca: 1, reforcosIniciais: 3,
     ondas: [{ intervalo: 1.9, fila: [g, n, c, g, n, c, g, n, c, g, n, c] }],
   },
   {
-    id: '2-1', ilha: 1, nome: 'Trigal zumbindo', chamada: 'As abelhas do Barão não deixam ninguém passar.', retrato: 'abelha',
+    id: '2-1', mundo: 'trigal', ilha: 1, nome: 'Trigal zumbindo', chamada: 'As abelhas do Barão não deixam ninguém passar.', retrato: 'abelha',
     chefe: null, forca: 2, reforcosIniciais: 2,
     ondas: [
       { intervalo: 1.3, fila: [a, a, a, n, a, a, a, n, a, a] },
@@ -64,7 +67,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '2-2', ilha: 1, nome: 'Cata-ventos soltos', chamada: 'Os cata-ventos giram e cospem grãos para todo lado.', retrato: 'catavento',
+    id: '2-2', mundo: 'penhascos', ilha: 1, nome: 'Cata-ventos soltos', chamada: 'Os cata-ventos giram e cospem grãos para todo lado.', retrato: 'catavento',
     chefe: null, forca: 2, reforcosIniciais: 2,
     ondas: [
       { intervalo: 2.2, fila: [v, a, a, v, n, a, v, a, a] },
@@ -72,7 +75,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '2-3', ilha: 1, nome: 'Colheita em fuga', chamada: 'Todo mundo saiu do celeiro de uma vez.', retrato: 'corvo',
+    id: '2-3', mundo: 'deserto', ilha: 1, nome: 'Colheita em fuga', chamada: 'Todo mundo saiu do celeiro de uma vez.', retrato: 'corvo',
     chefe: null, forca: 3, reforcosIniciais: 2,
     ondas: [
       { intervalo: 1.8, fila: [g, a, a, c, v, a, a, g, c] },
@@ -81,12 +84,12 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '2-4', ilha: 1, nome: 'A moagem do Barão', chamada: 'O Barão Ventoinha está moendo o segundo maço!', retrato: 'barao-bravo',
+    id: '2-4', mundo: 'outono', ilha: 1, nome: 'A moagem do Barão', chamada: 'O Barão Ventoinha está moendo o segundo maço!', retrato: 'barao-bravo',
     chefe: 'barao', forca: 3, reforcosIniciais: 4,
     ondas: [{ intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] }],
   },
   {
-    id: '3-1', ilha: 2, nome: 'Rua dos selos', chamada: 'Os selos se soltaram e pingam cola por onde passam.', retrato: 'selo',
+    id: '3-1', mundo: 'cidade', ilha: 2, nome: 'Rua dos selos', chamada: 'Os selos se soltaram e pingam cola por onde passam.', retrato: 'selo',
     chefe: null, forca: 3, reforcosIniciais: 3,
     ondas: [
       { intervalo: 1.7, fila: [s, s, n, s, s, c, s, s, n] },
@@ -94,7 +97,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '3-2', ilha: 2, nome: 'Carimbos em fila', chamada: 'Saia de baixo: os carimbos estão batendo em tudo.', retrato: 'carimbao',
+    id: '3-2', mundo: 'neve', ilha: 2, nome: 'Carimbos em fila', chamada: 'Saia de baixo: os carimbos estão batendo em tudo.', retrato: 'carimbao',
     chefe: null, forca: 3, reforcosIniciais: 3,
     ondas: [
       { intervalo: 2, fila: [k, s, k, n, s, k, s, k] },
@@ -102,7 +105,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '3-3', ilha: 2, nome: 'Expediente lotado', chamada: 'A fila do correio nunca foi tão perigosa.', retrato: 'guardachuva',
+    id: '3-3', mundo: 'vulcao', ilha: 2, nome: 'Expediente lotado', chamada: 'A fila do correio nunca foi tão perigosa.', retrato: 'guardachuva',
     chefe: null, forca: 4, reforcosIniciais: 3,
     ondas: [
       { intervalo: 1.7, fila: [s, a, a, g, s, k, a, a, c] },
@@ -111,7 +114,7 @@ export const FASES: Fase[] = [
     ],
   },
   {
-    id: '3-4', ilha: 2, nome: 'O balcão da Dona Gaveta', chamada: 'Dona Gaveta trancou o último maço e não quer devolver!', retrato: 'gaveta-brava',
+    id: '3-4', mundo: 'telhados', ilha: 2, nome: 'O balcão da Dona Gaveta', chamada: 'Dona Gaveta trancou o último maço e não quer devolver!', retrato: 'gaveta-brava',
     chefe: 'gaveta', forca: 4, reforcosIniciais: 5,
     ondas: [{ intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] }],
   },

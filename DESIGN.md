@@ -53,3 +53,7 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 ## Ilha da Caixa Postal
 - Céu anil (textura `ceu-anil`), vila de pedra cinza e lilás com a caixa postal gigante no alto do mapa (`mapa-2`).
 - Desenhos em `src/arte-caixa.ts`. Tiros desta ilha (envelope e gota de cola) são rosa com contorno escuro, como todo perigo.
+
+## Um mundo por fase (pedido do dono)
+- A 1-1 segue com o céu e as ilhas. As outras 11 têm um chão próprio que passa por baixo (`src/chao.ts`): floresta, mar com chuva, montanhas, plantações, penhascos, deserto, outono, cidade, neve, vulcões e telhados à noite.
+- O chão fica mais apagado que aviões, inimigos e tiros; escurece quando o chefão anoitece a luta.

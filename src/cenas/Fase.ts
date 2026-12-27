@@ -141,7 +141,7 @@ export class Fase extends Phaser.Scene {
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null,
     });
 
-    this.cenario = criarCenario(this, () => this.altura, true, this.fase.ilha);
+    this.cenario = criarCenario(this, () => this.altura, true, this.fase.ilha, this.fase.mundo);
     this.astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
 
     // reaproveita os tiros em vez de criar e apagar (evita engasgos no celular)
