@@ -79,3 +79,37 @@ export function marcarVista(cena: string) {
   atual.vistas = [...(atual.vistas ?? []), cena];
   salvar();
 }
+
+/** O progresso inteiro em texto, para a pessoa guardar num arquivo. */
+export const exportarSave = () => JSON.stringify({ jogo: 'pipoca', versao: 1, progresso: atual });
+
+const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/**
+ * Junta o arquivo com o que já está no aparelho: estrelas somam, fica o maior placar.
+ * Nada é apagado; o avião e as escolhas passam a ser os do arquivo.
+ * Devolve falso se o arquivo não for um save deste jogo.
+ */
+export function importarSave(texto: string): boolean {
+  let arquivo: Record<string, unknown>;
+  try {
+    arquivo = objeto(JSON.parse(texto));
+  } catch {
+    return false;
+  }
+  if (arquivo.jogo !== 'pipoca') return false;
+  const salvo = objeto(arquivo.progresso);
+  for (const modo of Object.keys(MODOS) as Modo[])
+    for (const { id } of FASES) {
+      const r = objeto(objeto(objeto(salvo.fases)[modo])[id]);
+      const estrelas = Number(r.estrelas) & 7;
+      const pontos = Number.isFinite(r.pontos) ? Math.max(0, r.pontos as number) : 0;
+      if (estrelas || pontos) guardarResultado(modo, id, estrelas, pontos);
+    }
+  if (Array.isArray(salvo.vistas)) for (const cena of salvo.vistas) if (typeof cena === 'string') marcarVista(cena);
+  // a equipe é conferida de novo na leitura (validarEquipe)
+  if (Object.keys(objeto(salvo.equipe)).length) atual.equipe = salvo.equipe as Salva;
+  if (typeof salvo.modo === 'string' && salvo.modo in MODOS) atual.modo = salvo.modo as Modo;
+  salvar();
+  return true;
+}

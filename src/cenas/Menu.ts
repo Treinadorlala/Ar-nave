@@ -14,11 +14,14 @@ import { mostrarAvioes } from '../seletor';
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
 import { FASES, ILHAS } from '../fases';
 import { sessao } from '../rede/sessao';
+import { baixarSave, carregarSave } from '../save';
 import { instalar } from '../instalar';
 import { fixarAltura } from '../tela';
 
 export class Menu extends Phaser.Scene {
   private altura = 0;
+  /** aviso para mostrar nos Ajustes depois de recarregar o menu */
+  private recado = '';
 
   constructor() {
     super('menu');
@@ -87,6 +90,8 @@ export class Menu extends Phaser.Scene {
     this.input.keyboard!.once('keydown-ENTER', iniciar);
 
     this.barra(base);
+    if (this.recado) this.painelAjustes(this.recado);
+    this.recado = '';
   }
 
   private barra(base: number) {
@@ -127,23 +132,40 @@ export class Menu extends Phaser.Scene {
     return { meio, pecas, fechar };
   }
 
-  private painelAjustes() {
-    const { meio, pecas } = this.painel('Ajustes', 420);
+  private painelAjustes(aviso = '') {
+    const { meio, pecas } = this.painel('Ajustes', 540);
     const rotuloSom = () => (opcoes.som ? 'Som: sim' : 'Som: não');
     const rotuloFilme = () => (opcoes.efeitos ? 'Filme: sim' : 'Filme: não');
-    const botaoSom = botao(this, LARGURA / 2, meio - 100, rotuloSom(), () => {
+    const item = (dy: number, rotulo: string, aoTocar: () => void) => {
+      const b = botao(this, LARGURA / 2, meio + dy, rotulo, aoTocar, false, 220, 22);
+      pecas.push({ destroy: b.destruir });
+      return b;
+    };
+    const botaoSom = item(-162, rotuloSom(), () => {
       som.alternar();
       botaoSom.texto.setText(rotuloSom());
-    }, false, 220, 22);
-    const botaoFilme = botao(this, LARGURA / 2, meio - 30, rotuloFilme(), () => {
+    });
+    const botaoFilme = item(-100, rotuloFilme(), () => {
       opcoes.efeitos = !opcoes.efeitos;
       salvarOpcoes();
       atualizarGrao();
       botaoFilme.texto.setText(rotuloFilme());
-    }, false, 220, 22);
-    const recado = escrever(this, LARGURA / 2, meio + 100, '', 13).setDepth(23);
-    const botaoInstalar = botao(this, LARGURA / 2, meio + 40, 'Instalar o jogo', () => recado.setText(instalar()), false, 220, 22);
-    pecas.push({ destroy: botaoSom.destruir }, { destroy: botaoFilme.destruir }, { destroy: botaoInstalar.destruir }, recado);
+    });
+    const recado = escrever(this, LARGURA / 2, meio + 168, aviso || 'Guarde o save para não perder o progresso.', 13)
+      .setWordWrapWidth(310)
+      .setDepth(23);
+    pecas.push(recado);
+    const avisar = (texto: string) => recado.active && recado.setText(texto);
+    item(-38, 'Instalar o jogo', () => avisar(instalar()));
+    item(36, 'Baixar save', () => baixarSave(avisar));
+    item(98, 'Carregar save', () =>
+      carregarSave((deu) => {
+        if (!this.scene.isActive()) return;
+        if (!deu) return void avisar('Esse arquivo não é um save do jogo.');
+        this.recado = 'Save carregado.';
+        this.scene.restart();
+      }),
+    );
   }
 
   private painelCartas() {
