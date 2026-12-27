@@ -2,7 +2,7 @@
 
 **Atenção: aqui estão as surpresas.** Para jogar sem saber o que vem, feche este arquivo. A estrutura e os números estão em `CAPITULO-2.md`.
 
-Proposta, nomes provisórios, aguardando aprovação.
+Aprovado pelo dono (2026-12-27). Nomes provisórios; números ajustáveis no teste.
 
 ## Uma mecânica nova por área
 1. Neblina que esconde parte do céu (os avisos aparecem por cima dela).

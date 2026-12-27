@@ -2,7 +2,7 @@
 
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
-- Capítulo 2: proposto em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`), aguardando aprovação do tema. Nada programado.
+- Capítulo 2: proposto em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`), aprovado pelo dono. Começa depois que o equilíbrio do capítulo 1 for aprovado. Nada programado.
 - Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
@@ -406,3 +406,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: reforço caindo do céu a cada 10 segundos.
 - 2026-12-27: no grupo, quem cai volta pela carta "Reviver" (30% com um caído, 40% com dois); saiu a volta por 3 cartas.
 - 2026-12-27: balanceamento numerado (`BALANCEAMENTO.md`) e planejamento do capítulo 2 (pedido do dono; tema e nomes propostos pelo Claude).
+- 2026-12-27: o dono aprovou o capítulo 2 (tema "Correio além das nuvens", armas novas e prêmios).

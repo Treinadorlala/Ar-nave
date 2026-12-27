@@ -1,15 +1,13 @@
 # Capítulo 2 (planejamento)
 
-**Estado: proposta, aguardando aprovação do dono. Nada foi programado.**
+**Estado: aprovado pelo dono (2026-12-27). Nada foi programado: começa depois que ele aprovar o equilíbrio do capítulo 1.**
 
 Este arquivo não tem surpresas: só a estrutura e os números. Nomes, golpes, inimigos e mecânicas estão em `CAPITULO-2-SEGREDOS.md`. Quem quiser jogar sem saber o que vem, não abre aquele.
 
 O capítulo 1 é o que existe hoje: as 5 áreas, até o Conde Extravio.
 
-## Tema proposto
+## Tema aprovado
 **Correio além das nuvens.** Chega uma carta sem endereço, só com o recado "para quem mora depois das nuvens", e Pipoca sobe para entregar. O controle e a rolagem continuam iguais e o cenário fica todo novo.
-
-Outras opções: correio do fundo do mar; cartas atrasadas no tempo; ou uma ideia do dono.
 
 ## Estrutura (igual à do capítulo 1)
 | Área | Caminhos | Ondas por caminho | Chefes |
@@ -30,7 +28,7 @@ Cada fase do capítulo 2 copia a fase na mesma posição do capítulo 1: ondas, 
 - Ajuste num golpe do capítulo 1 é repetido no gêmeo na mesma força (mesma quantidade de tiros por segundo), porque o golpe é outro.
 - Um chefe do capítulo 2 pode ser ajustado sozinho pelo número dele.
 
-| Nº | O que é | Valor proposto | Por quê |
+| Nº | O que é | Valor | Por quê |
 |---|---|---|---|
 | K01 | Vida dos chefes, sobre a do gêmeo | ×1,35 | quem terminou o capítulo 1 pode causar até 1,44 vez mais dano (Pontaria, Hélice afinada, Caça-chefe e um equipamento) |
 | K02 | Força dos inimigos | a da fase gêmea + 2 | cerca de 36% mais vida no começo e 17% no fim |
