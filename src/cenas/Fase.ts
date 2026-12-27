@@ -847,8 +847,7 @@ export class Fase extends Phaser.Scene {
     if (this.proximoDaFila < total) {
       if (this.esperaInimigo <= 0 && this.inimigos.length < this.perfil.maximo) {
         const tipo = onda.fila[this.proximoDaFila++ % onda.fila.length];
-        // da 3ª onda em diante a força não sobe mais: as extras só alongam a fase
-        this.inimigos.push(new Inimigo(this, tipo, this.perfil, this.fase.forca + Math.min(this.onda, 2)));
+        this.inimigos.push(new Inimigo(this, tipo, this.perfil, this.fase.forca + this.onda));
         this.esperaInimigo = onda.intervalo * this.perfil.intervalo;
       }
       return;

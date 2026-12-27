@@ -54,10 +54,10 @@ export const MODOS = {
     vidaChefe: 700, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.8,
   },
   dificil: {
-    nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 2, aviso: 0.55, fatorTiro: 1.35,
-    cadencia: 0.5, vidaInimigo: 1.6, quantidade: 1.5, maximo: 8, intervalo: 0.68, persegue: 48, mergulho: 500,
+    nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 2, aviso: 0.5, fatorTiro: 1.45,
+    cadencia: 0.45, vidaInimigo: 1.9, quantidade: 1.5, maximo: 9, intervalo: 0.62, persegue: 48, mergulho: 500,
     tirosGuarda: 5, antecipa: 0.45, raiva: true,
-    vidaChefe: 860, tirosLeque: 7, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
+    vidaChefe: 1200, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.55,
   },
 } as const;
 
@@ -77,7 +77,7 @@ export const DUPLA: Record<Modo, { vida: number; chefe: number; quantidade: numb
 };
 
 /** Chefes de elite: a mesma luta, com cerca de metade da vida. */
-export const ELITE: Record<Modo, number> = { facil: 0.4, normal: 0.5, dificil: 0.6 };
+export const ELITE: Record<Modo, number> = { facil: 0.4, normal: 0.5, dificil: 0.65 };
 
 export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const base: Perfil = MODOS[modo];

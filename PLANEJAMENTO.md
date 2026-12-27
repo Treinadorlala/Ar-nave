@@ -79,7 +79,7 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 |---|---|---|---|---|---|
 | Fácil | 4 | 480 | 0,95x | 0,85 s | parados na deles; 5 por vez |
 | Normal | 3 | 700 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
-| Difícil | 2 | 860 | 1,35x | 0,55 s | 50% mais inimigos, miram à frente, leques maiores |
+| Difícil | 2 | 1200 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
 ## Redesenho visual (pedido do dono, 2026-12-26; aguardando teste)
 - Visual refeito no clima das fases de avião mostradas pelo dono, com arte própria. Detalhes no `DESIGN.md`; substitui a paleta Cartão-postal no céu.
@@ -106,7 +106,7 @@ Todas as fases terminam em um chefe. Código em `src/chefes-do-correio.ts`. Só 
 | 1-2 | Rainha Corvo | leques de penas; rasante na faixa marcada; chama o bando | elite |
 | 1-3 | Capitão Jorro (baleia) | jatos que sobem do mar; ressaca com um corredor livre; tromba d'água de bolhas | elite |
 
-Chefes de elite (pedido do dono, 2026-12-27): todo caminho termina num chefe de elite próprio, diferente do chefão da área. Vida: 40% do chefão do modo no fácil, 50% no normal, 60% no difícil (`ELITE` em `src/config.ts`), o que vale também para 1-1 a 1-3. Aura dourada e título "Elite". Cada um abre um golpe novo por etapa. Os de 2-1 a 3-3 estão em `src/chefes-de-elite.ts` e `src/arte-elites.ts`. No mapa só o chefão do fim da ilha aparece desenhado.
+Chefes de elite (pedido do dono, 2026-12-27): todo caminho termina num chefe de elite próprio, diferente do chefão da área. Vida: 40% do chefão do modo no fácil, 50% no normal, 65% no difícil (`ELITE` em `src/config.ts`), o que vale também para 1-1 a 1-3. Aura dourada e título "Elite". Cada um abre um golpe novo por etapa. Os de 2-1 a 3-3 estão em `src/chefes-de-elite.ts` e `src/arte-elites.ts`. No mapa só o chefão do fim da ilha aparece desenhado.
 
 | Fase | Chefe de elite | Golpes |
 |---|---|---|
@@ -248,7 +248,7 @@ Ondas antes do chefe (pedido do dono), pela numeração da tela:
 | 2 | 3, 2, 3, 4 | 5 |
 | 3 | 3, 3, 4, 3, 4 | 5 |
 
-A força dos inimigos sobe só até a 3ª onda; da 4ª em diante a fase fica mais longa, sem endurecer (escolha do Claude).
+A força dos inimigos sobe a cada onda, inclusive na 4ª e na 5ª.
 
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
@@ -368,3 +368,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: ícone novo do app (brasão com asas e estrelas).
 - 2026-12-27: mais 1 caminho na área 2 e 2 na área 3, com três chefes de elite novos; 3 ondas antes de cada chefão de área.
 - 2026-12-27: de 2 a 4 ondas por fase e 5 antes de cada chefão de área.
+- 2026-12-27: o dono achou o difícil fácil. Difícil reforçado (chefão 860 → 1200, elite 516 → 780, inimigos, ritmo e tiros); fácil e normal iguais. Em grupo, o acréscimo por jogador (até 3) continua o da tabela do coop. Números escolhidos pelo Claude.
