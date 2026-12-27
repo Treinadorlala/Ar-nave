@@ -34,8 +34,10 @@ export const CHEFE = {
 
 export const ESPECIAL = {
   dano: 30,
-  /** quanto a barra enche por ponto de dano causado (83 de dano = cheia) */
-  cargaPorAcerto: 0.012,
+  /** quanto a barra enche por ponto de dano causado (100 de dano = cheia) */
+  cargaPorAcerto: 0.01,
+  /** quanto cada reforço apanhado já no nível máximo acelera a barra */
+  porSobra: 0.05,
 } as const;
 
 /** "Testar chefão" (não grava recorde) só aparece para quem abrir o endereço com #teste. */
@@ -52,14 +54,14 @@ export const MODOS = {
   normal: {
     nome: 'Normal', resumo: 'inimigos perseguem e se irritam', coracoes: 4, aviso: 0.7, fatorTiro: 1.15,
     cadencia: 0.59, vidaInimigo: 1.25, quantidade: 1.25, maximo: 6, intervalo: 0.82, persegue: 26, mergulho: 430,
-    tirosGuarda: 3, antecipa: 0, raiva: true, furiaPasso: 0.02, furiaTeto: 0.3, couracaPasso: 0.08, couracaTeto: 1.5,
-    vidaChefe: 1111, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.72,
+    tirosGuarda: 3, antecipa: 0, raiva: true, furiaPasso: 0.02, furiaTeto: 0.3, couracaPasso: 0.1, couracaTeto: 1.8,
+    vidaChefe: 1278, tirosLeque: 7, bracos: 2, colunas: 2, reforco: 8, nuvensReforco: 2, ritmoChefe: 0.72,
   },
   dificil: {
     nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 4, aviso: 0.5, fatorTiro: 1.45,
     cadencia: 0.56, vidaInimigo: 1.9, quantidade: 1.5, maximo: 8, intervalo: 0.62, persegue: 48, mergulho: 500,
-    tirosGuarda: 5, antecipa: 0.45, raiva: true, furiaPasso: 0.02, furiaTeto: 0.4, couracaPasso: 0.06, couracaTeto: 1.2,
-    vidaChefe: 1597, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
+    tirosGuarda: 5, antecipa: 0.45, raiva: true, furiaPasso: 0.02, furiaTeto: 0.4, couracaPasso: 0.07, couracaTeto: 1.4,
+    vidaChefe: 1757, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
   },
 } as const;
 

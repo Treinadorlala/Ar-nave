@@ -688,7 +688,7 @@ export class Fase extends Phaser.Scene {
     else this.conceder(j, id);
     som.carta();
     this.explodir(x, y, 12, 0xffd85c);
-    const texto = cheio ? 'Especial +10%' : nome;
+    const texto = cheio ? `Especial +${ESPECIAL.porSobra * 100}%` : nome;
     this.anunciar(this.dupla ? `${AVIOES[j.modelo].nome}\n${texto}` : texto);
     this.atualizarPlacar();
   }
@@ -1470,7 +1470,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1) * (1 + 0.1 * j.sobras);
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1) * (1 + ESPECIAL.porSobra * j.sobras);
     if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }

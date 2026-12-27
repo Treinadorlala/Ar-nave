@@ -80,8 +80,8 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 | Modo | Corações | Vida base dos chefes | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
 | Fácil | 4 | 899 | 0,95x | 0,85 s | parados na deles; 5 por vez |
-| Normal | 4 | 1111 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
-| Difícil | 4 | 1597 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
+| Normal | 4 | 1278 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
+| Difícil | 4 | 1757 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
 - Ajuste do difícil depois do teste do dono ("quase impossível"): inimigos atiram com menos frequência, 8 por vez em vez de 9, chefes um pouco mais espaçados e avião 15% menor (área de acerto junto). No fácil o dono achou tranquilo; o normal ele ainda não testou.
 - Segundo teste do dono (com atenção, o difícil ficou fácil e os chefes caíam depressa): o corte de tiros dos inimigos no difícil passou de 30% para 25%, e a vida de todos os chefes (elite e de área) subiu 30% no fácil, 20% no normal e 10% no difícil (números dele).
@@ -102,7 +102,7 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 
 Reforços (pedido do dono): nenhuma fase começa com reforço. O 1º vem aos 3 segundos de voo (um para cada avião) e os seguintes quando a barrinha enche.
 
-Reforço do céu (pedido do dono): a cada 15 segundos de jogo (em dupla 9, em trio 5) cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo (ou curativo com a vida cheia) o especial passa a carregar 10% mais rápido até o fim da fase, acumulando (pedido do dono; número escolhido pelo Claude). É além das cartas de escolha.
+Reforço do céu (pedido do dono): a cada 15 segundos de jogo (em dupla 9, em trio 5) cai um paraquedas com um reforço sorteado entre os liberados, sem olhar o momento da partida. Quem encostar ganha; no nível máximo (ou curativo com a vida cheia) o especial passa a carregar 5% mais rápido até o fim da fase, acumulando (pedido do dono; número escolhido pelo Claude). É além das cartas de escolha.
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
@@ -415,3 +415,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: o capítulo 2 passa a herdar por escrito o equilíbrio atual do capítulo 1, com a fúria (pedido do dono).
 - 2026-12-27: pedido do dono depois de testar o 3-6: elites passam a ter a vida que o chefão da área tinha; chefões das áreas ganham 30%; inimigos comuns ganham vida conforme os reforços (normal e difícil); título da fase quebra em duas linhas em vez de cortar.
 - 2026-12-27: pedido do dono: chefes mais resistentes em grupo (dupla +100% no fácil e normal e +120% no difícil; trio +200% e +220%).
+- 2026-12-27: pedido do dono depois de testar a área 2: chefes +15% no normal e +10% no difícil; inimigos comuns ganham mais vida por reforço; especial carrega mais devagar (100 de dano, e reforço repetido vale +5%).
