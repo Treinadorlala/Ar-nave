@@ -91,6 +91,8 @@ export class Fase extends Phaser.Scene {
   private nivel = 1;
   private pendentes = 0;
   private esperaEscolha = 0;
+  /** segundos de voo até o primeiro reforço; os outros vêm da barrinha */
+  private primeiroReforco = 0;
   private tempoRaio = 0;
   private desenhoLaser!: Phaser.GameObjects.Graphics;
   private lasers: { j: Jogador; resta: number }[] = [];
@@ -147,15 +149,15 @@ export class Fase extends Phaser.Scene {
 
     // a cena é reaproveitada ao recomeçar, então tudo volta ao zero aqui
     const avioes = this.lugares.length;
-    // com três, menos cartas para escolher antes de começar
-    const reforcos = Math.min(this.noChefe ? 4 : this.fase.reforcosIniciais, avioes > 2 ? 3 : 9);
+    // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
+    const reforcos = this.noChefe ? (avioes > 2 ? 3 : 4) : 0;
     Object.assign(this, {
       estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
       pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [], bumerangues: [],
-      // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
+      primeiroReforco: this.noChefe ? 0 : 3,
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
     });
 
@@ -474,6 +476,13 @@ export class Fase extends Phaser.Scene {
     this.moverBalas(deles);
     this.moverCartas(dt);
     this.conferirDano(dt);
+    if (this.primeiroReforco > 0) {
+      this.primeiroReforco -= dt;
+      if (this.primeiroReforco <= 0) {
+        this.pendentes += this.jogadores.length; // um para cada avião
+        this.esperaEscolha = 0;
+      }
+    }
     if (this.pendentes > 0 && this.estado === 'jogando') {
       this.esperaEscolha -= dt;
       if (this.esperaEscolha <= 0) this.abrirEscolha();

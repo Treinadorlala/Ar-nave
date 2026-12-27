@@ -27,13 +27,12 @@ export type Fase = {
   mundo?: Mundo;
   /** quanto os inimigos já chegam mais resistentes */
   forca: number;
-  reforcosIniciais: number;
 };
 
 export const FASES: Fase[] = [
   {
     id: '1-1', ilha: 0, nome: 'Primeira entrega', chamada: 'O Balão Bartolomeu não quer deixar o carteiro sair.', retrato: 'balao-bravo',
-    chefe: 'balao', elite: true, forca: 0, reforcosIniciais: 0,
+    chefe: 'balao', elite: true, forca: 0,
     ondas: [
       { intervalo: 2.1, fila: [n, n, n, n, n, n, n, n] },
       { intervalo: 1.9, fila: [n, n, c, n, n, c, n, n, c, n] },
@@ -41,7 +40,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '1-2', mundo: 'floresta', ilha: 0, nome: 'Ninho dos corvos', chamada: 'A Rainha Corvo está levando as cartas no bico.', retrato: 'rainha',
-    chefe: 'rainha', elite: true, forca: 1, reforcosIniciais: 0,
+    chefe: 'rainha', elite: true, forca: 1,
     ondas: [
       { intervalo: 1.8, fila: [c, c, c, c, c, c, c, c, c, c] },
       { intervalo: 1.9, fila: [c, c, n, c, c, n, c, c, n, c, c, n] },
@@ -49,7 +48,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '1-3', mundo: 'mar', ilha: 0, nome: 'Dia de chuva', chamada: 'O Capitão Jorro fechou o caminho pelo mar.', retrato: 'baleia-brava',
-    chefe: 'baleia', elite: true, forca: 1, reforcosIniciais: 1,
+    chefe: 'baleia', elite: true, forca: 1,
     ondas: [
       { intervalo: 2.1, fila: [g, n, c, g, n, c, g, n, c] },
       { intervalo: 2, fila: [g, c, g, n, c, g, c, g, n, c, g, c] },
@@ -58,7 +57,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '1-4', mundo: 'montanhas', ilha: 0, nome: 'O concerto do Maestro', chamada: 'O Maestro Trovoada está com o primeiro maço.', retrato: 'maestro-bravo',
-    chefe: 'maestro', forca: 1, reforcosIniciais: 3,
+    chefe: 'maestro', forca: 1,
     ondas: [
       { intervalo: 2, fila: [n, c, n, c, g, n, c, n, c, g] },
       { intervalo: 1.9, fila: [c, g, c, n, g, c, n, c, g, c] },
@@ -69,7 +68,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '2-1', mundo: 'trigal', ilha: 1, nome: 'Trigal zumbindo', chamada: 'Dona Zumbidela, a elite do trigal, fechou a passagem.', retrato: 'elite-zumbidela',
-    chefe: 'zumbidela', elite: true, forca: 2, reforcosIniciais: 2,
+    chefe: 'zumbidela', elite: true, forca: 2,
     ondas: [
       { intervalo: 1.3, fila: [a, a, a, n, a, a, a, n, a, a] },
       { intervalo: 1.3, fila: [a, a, c, a, a, a, c, a, a, n, a, a] },
@@ -78,7 +77,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '2-2', mundo: 'penhascos', ilha: 1, nome: 'Cata-ventos soltos', chamada: 'O Capitão Rabiola quer as cartas como tesouro.', retrato: 'elite-rabiola',
-    chefe: 'rabiola', elite: true, forca: 2, reforcosIniciais: 2,
+    chefe: 'rabiola', elite: true, forca: 2,
     ondas: [
       { intervalo: 2.2, fila: [v, a, a, v, n, a, v, a, a] },
       { intervalo: 2, fila: [v, c, a, a, v, c, v, a, a, v] },
@@ -86,7 +85,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '2-3', mundo: 'deserto', ilha: 1, nome: 'Colheita em fuga', chamada: 'O Xerife Espinho diz que ninguém passa pelo deserto.', retrato: 'elite-espinho',
-    chefe: 'espinho', elite: true, forca: 3, reforcosIniciais: 2,
+    chefe: 'espinho', elite: true, forca: 3,
     ondas: [
       { intervalo: 1.8, fila: [g, a, a, c, v, a, a, g, c] },
       { intervalo: 1.7, fila: [v, a, a, g, c, a, v, a, c, g, a, a] },
@@ -95,7 +94,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '2-m', mundo: 'aboboral', ilha: 1, nome: 'Aboboral assombrado', chamada: 'O Major Espantalho não deixa nada voar na horta dele.', retrato: 'elite-espantalho',
-    chefe: 'espantalho', elite: true, forca: 3, reforcosIniciais: 3,
+    chefe: 'espantalho', elite: true, forca: 3,
     ondas: [
       { intervalo: 1.7, fila: [c, c, a, c, v, a, c, c, g] },
       { intervalo: 1.6, fila: [c, g, a, a, c, v, c, a, g, c] },
@@ -105,7 +104,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '2-4', mundo: 'outono', ilha: 1, nome: 'A moagem do Barão', chamada: 'O Barão Ventoinha está moendo o segundo maço!', retrato: 'barao-bravo',
-    chefe: 'barao', forca: 3, reforcosIniciais: 4,
+    chefe: 'barao', forca: 3,
     ondas: [
       { intervalo: 1.8, fila: [a, a, c, a, a, g, a, a, c, n] },
       { intervalo: 1.7, fila: [v, c, a, a, v, g, c, a, a, c] },
@@ -116,7 +115,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-1', mundo: 'cidade', ilha: 2, nome: 'Rua dos selos', chamada: 'Seu Ponteiro parou a rua inteira na hora da entrega.', retrato: 'elite-ponteiro',
-    chefe: 'ponteiro', elite: true, forca: 3, reforcosIniciais: 3,
+    chefe: 'ponteiro', elite: true, forca: 3,
     ondas: [
       { intervalo: 1.7, fila: [s, s, n, s, s, c, s, s, n] },
       { intervalo: 1.6, fila: [s, c, s, a, a, s, c, s, a, a, s] },
@@ -125,7 +124,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-2', mundo: 'neve', ilha: 2, nome: 'Carimbos em fila', chamada: 'O Coronel Nevasca declarou guerra ao carteiro.', retrato: 'elite-nevasca',
-    chefe: 'nevasca', elite: true, forca: 3, reforcosIniciais: 3,
+    chefe: 'nevasca', elite: true, forca: 3,
     ondas: [
       { intervalo: 2, fila: [k, s, k, n, s, k, s, k] },
       { intervalo: 1.8, fila: [k, a, a, s, k, c, k, s, a, a, k] },
@@ -134,7 +133,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-3', mundo: 'vulcao', ilha: 2, nome: 'Expediente lotado', chamada: 'Tio Brasa acordou de mau humor e vai cuspir fogo.', retrato: 'elite-brasa',
-    chefe: 'brasa', elite: true, forca: 4, reforcosIniciais: 3,
+    chefe: 'brasa', elite: true, forca: 4,
     ondas: [
       { intervalo: 1.7, fila: [s, a, a, g, s, k, a, a, c] },
       { intervalo: 1.6, fila: [k, v, s, s, a, a, k, g, c, s] },
@@ -144,7 +143,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-m', mundo: 'porto', ilha: 2, nome: 'Cais dos pacotes', chamada: 'Seu Tinteiro derramou tinta no porto inteiro.', retrato: 'elite-tinteiro',
-    chefe: 'tinteiro', elite: true, forca: 4, reforcosIniciais: 4,
+    chefe: 'tinteiro', elite: true, forca: 4,
     ondas: [
       { intervalo: 1.7, fila: [s, s, g, s, k, a, s, s, g] },
       { intervalo: 1.6, fila: [k, s, a, a, s, g, k, s, a, s] },
@@ -153,7 +152,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-n', mundo: 'retalhos', ilha: 2, nome: 'Sala das remessas', chamada: 'Dona Tesoura quer picotar as cartas que sobraram.', retrato: 'elite-tesoura',
-    chefe: 'tesoura', elite: true, forca: 4, reforcosIniciais: 4,
+    chefe: 'tesoura', elite: true, forca: 4,
     ondas: [
       { intervalo: 1.6, fila: [k, s, s, c, c, k, a, a, s] },
       { intervalo: 1.5, fila: [v, s, k, g, s, a, a, k, c, s] },
@@ -163,7 +162,7 @@ export const FASES: Fase[] = [
   },
   {
     id: '3-4', mundo: 'telhados', ilha: 2, nome: 'O balcão da Dona Gaveta', chamada: 'Dona Gaveta trancou o último maço e não quer devolver!', retrato: 'gaveta-brava',
-    chefe: 'gaveta', forca: 4, reforcosIniciais: 5,
+    chefe: 'gaveta', forca: 4,
     ondas: [
       { intervalo: 1.7, fila: [s, s, c, s, a, a, s, k, s, c] },
       { intervalo: 1.6, fila: [k, g, s, s, a, a, k, v, s, c] },

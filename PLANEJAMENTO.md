@@ -60,12 +60,12 @@ O Maestro espalha as cartas; cada ilha tem um chefão com um pedaço. São 3 ilh
 
 Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases.ts`):
 
-| Fase | Nome | O que tem | Reforços ao começar |
-|---|---|---|---|
-| 1-1 | Primeira entrega | 2 ondas e o Balão Bartolomeu | 0 |
-| 1-2 | Ninho dos corvos | 2 ondas e a Rainha Corvo | 0 |
-| 1-3 | Dia de chuva | 3 ondas e o Capitão Jorro | 1 |
-| 1-4 | O concerto do Maestro | 5 ondas e o chefão | 3 |
+| Fase | Nome | O que tem |
+|---|---|---|
+| 1-1 | Primeira entrega | 2 ondas e o Balão Bartolomeu |
+| 1-2 | Ninho dos corvos | 2 ondas e a Rainha Corvo |
+| 1-3 | Dia de chuva | 3 ondas e o Capitão Jorro |
+| 1-4 | O concerto do Maestro | 5 ondas e o chefão |
 
 - Inimigos: nuvenzinha brava (um tiro), corvo (ziguezague e mergulho avisado), guarda-chuva (3 ou 5 tiros conforme o modo); ficam mais resistentes a cada onda, fase e modo.
 - Chefão Maestro Trovoada, três etapas, sem barra de vida (pedido do dono): leque de notas; raios em colunas marcadas antes, mais nuvenzinhas; anoitece, espiral de notas com raios.
@@ -95,6 +95,8 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 | 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | programada (aguarda teste) |
 | 5 | Arquivo de coleção (inimigos, histórias, aviões) | programada (aguarda teste) |
 
+Reforços (pedido do dono): nenhuma fase começa com reforço. O 1º vem aos 3 segundos de voo (um para cada avião) e os seguintes quando a barrinha enche.
+
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
 ## Um chefe por fase (pedido do dono, por ilhas; aguardando teste)
@@ -122,12 +124,12 @@ Acabamento dos chefes (2026-12-27): contorno grosso, sombra, luz e aura que muda
 ## Ilha do Moinho (parte 3, aguardando teste)
 Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 
-| Fase | Nome | O que tem | Reforços ao começar |
-|---|---|---|---|
-| 2-1 | Trigal zumbindo | 3 ondas: abelhas em enxame, nuvenzinhas, corvos | 2 |
-| 2-2 | Cata-ventos soltos | 2 ondas: cata-ventos que soltam grãos em roda, abelhas | 2 |
-| 2-3 | Colheita em fuga | 3 ondas misturadas | 2 |
-| 2-4 | A moagem do Barão | 5 ondas e o chefão | 4 |
+| Fase | Nome | O que tem |
+|---|---|---|
+| 2-1 | Trigal zumbindo | 3 ondas: abelhas em enxame, nuvenzinhas, corvos |
+| 2-2 | Cata-ventos soltos | 2 ondas: cata-ventos que soltam grãos em roda, abelhas |
+| 2-3 | Colheita em fuga | 3 ondas misturadas |
+| 2-4 | A moagem do Barão | 5 ondas e o chefão |
 
 - Abelha: voa em oito e dá uma ferroada rápida, avisada. Cata-vento: gira mais rápido antes de soltar a roda de grãos.
 - Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
@@ -136,12 +138,12 @@ Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 ## Ilha da Caixa Postal (parte 3, aguardando teste)
 Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro nunca tinha recebido uma carta.
 
-| Fase | Nome | O que tem | Reforços ao começar |
-|---|---|---|---|
-| 3-1 | Rua dos selos | 3 ondas: selos voadores, corvos, abelhas | 3 |
-| 3-2 | Carimbos em fila | 3 ondas: carimbos que batem de cima, selos | 3 |
-| 3-3 | Expediente lotado | 4 ondas com inimigos das três ilhas | 3 |
-| 3-4 | O balcão da Dona Gaveta | 5 ondas e o chefão final | 5 |
+| Fase | Nome | O que tem |
+|---|---|---|
+| 3-1 | Rua dos selos | 3 ondas: selos voadores, corvos, abelhas |
+| 3-2 | Carimbos em fila | 3 ondas: carimbos que batem de cima, selos |
+| 3-3 | Expediente lotado | 4 ondas com inimigos das três ilhas |
+| 3-4 | O balcão da Dona Gaveta | 5 ondas e o chefão final |
 
 - Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
 - Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
@@ -369,3 +371,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: mais 1 caminho na área 2 e 2 na área 3, com três chefes de elite novos; 3 ondas antes de cada chefão de área.
 - 2026-12-27: de 2 a 4 ondas por fase e 5 antes de cada chefão de área.
 - 2026-12-27: o dono achou o difícil fácil. Difícil reforçado (chefão 860 → 1200, elite 516 → 780, inimigos, ritmo e tiros); fácil e normal iguais. Em grupo, o acréscimo por jogador (até 3) continua o da tabela do coop. Números escolhidos pelo Claude.
+- 2026-12-27: sem reforços na largada; o 1º aos 3 segundos e os outros pela barrinha.
