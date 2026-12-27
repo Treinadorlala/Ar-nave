@@ -79,9 +79,9 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 
 | Modo | Corações | Vida do chefão | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
-| Fácil | 4 | 624 | 0,95x | 0,85 s | parados na deles; 5 por vez |
-| Normal | 3 | 840 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
-| Difícil | 2 | 1320 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
+| Fácil | 4 | 749 | 0,95x | 0,85 s | parados na deles; 5 por vez |
+| Normal | 3 | 966 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
+| Difícil | 2 | 1452 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
 - Ajuste do difícil depois do teste do dono ("quase impossível"): inimigos atiram com menos frequência, 8 por vez em vez de 9, chefes um pouco mais espaçados e avião 15% menor (área de acerto junto). No fácil o dono achou tranquilo; o normal ele ainda não testou.
 - Segundo teste do dono (com atenção, o difícil ficou fácil e os chefes caíam depressa): o corte de tiros dos inimigos no difícil passou de 30% para 25%, e a vida de todos os chefes (elite e de área) subiu 30% no fácil, 20% no normal e 10% no difícil (números dele).
@@ -407,3 +407,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: no grupo, quem cai volta pela carta "Reviver" (30% com um caído, 40% com dois); saiu a volta por 3 cartas.
 - 2026-12-27: balanceamento numerado (`BALANCEAMENTO.md`) e planejamento do capítulo 2 (pedido do dono; tema e nomes propostos pelo Claude).
 - 2026-12-27: o dono aprovou o capítulo 2 (tema "Correio além das nuvens", armas novas e prêmios).
+- 2026-12-27: terceiro teste do dono. Ondas 50% maiores nos três modos; vida dos chefes (elite e de área) +20% no fácil, +15% no normal e +10% no difícil; no normal, inimigos e chefes cerca de 10% mais agressivos (números dele; o tamanho da onda foi escolhido pelo Claude).

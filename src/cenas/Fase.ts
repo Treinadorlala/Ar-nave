@@ -1054,7 +1054,7 @@ export class Fase extends Phaser.Scene {
 
   private conduzirOnda(dt: number) {
     const onda = this.fase.ondas[this.onda];
-    const total = Math.round(onda.fila.length * this.perfil.quantidade);
+    const total = Math.round(onda.fila.length * this.perfil.quantidade * REGRAS.tamanhoDaOnda);
     this.esperaInimigo -= dt;
     if (this.proximoDaFila < total) {
       if (this.esperaInimigo <= 0 && this.inimigos.length < this.perfil.maximo) {
