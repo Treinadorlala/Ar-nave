@@ -1,0 +1,213 @@
+/**
+ * Liga dois celulares pelo código da sala: primeiro direto (PeerJS/WebRTC) e, se não abrir,
+ * por uma ponte MQTT pública (mesmo caminho do App-bingo). Só passam dados da partida.
+ */
+import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
+import type { MqttClient } from 'mqtt';
+
+export type Mensagem = { t: string; [chave: string]: any };
+
+export type Canal = {
+  /** ligação direta; pela ponte os quadros são mandados mais devagar */
+  direto: boolean;
+  enviar(m: Mensagem): void;
+  ouvir: (m: Mensagem) => void;
+  caiu: () => void;
+  fechar(): void;
+};
+
+declare global {
+  interface Window {
+    /** para testes: outro servidor de encontro e outras pontes */
+    OPCOES_PEER?: PeerOptions;
+    PONTE_URLS?: string[];
+    SEM_DIRETO?: boolean;
+  }
+}
+
+const PONTES = () => window.PONTE_URLS ?? ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const idDaSala = (codigo: string) => `pipocanave-${codigo}`;
+const topico = (codigo: string, resto: string) => `pipocanave/v1/${codigo}/${resto}`;
+const novoPeer = (id?: string) => (id ? new Peer(id, window.OPCOES_PEER ?? {}) : new Peer(window.OPCOES_PEER ?? {}));
+
+/** Manda um "oi" e desiste de quem ficou mudo (celular que some não avisa). */
+function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: () => void) {
+  let ouvidoEm = Date.now();
+  let vivo = true;
+  const canal: Canal = {
+    direto,
+    enviar: (m) => vivo && mandar(m),
+    ouvir: () => {},
+    caiu: () => {},
+    fechar() {
+      if (!vivo) return;
+      vivo = false;
+      clearInterval(pulso);
+      desligar();
+    },
+  };
+  const pulso = setInterval(() => {
+    if (Date.now() - ouvidoEm > 12000) return morrer();
+    canal.enviar({ t: 'oi' });
+  }, 2000);
+  const morrer = () => {
+    if (!vivo) return;
+    canal.fechar();
+    canal.caiu();
+  };
+  const chegou = (dado: unknown) => {
+    if (!vivo || typeof dado !== 'object' || !dado || typeof (dado as Mensagem).t !== 'string') return;
+    ouvidoEm = Date.now();
+    if ((dado as Mensagem).t === 'tchau') return morrer();
+    if ((dado as Mensagem).t !== 'oi') canal.ouvir(dado as Mensagem);
+  };
+  return { canal, chegou, morrer };
+}
+
+function direto(c: DataConnection) {
+  const k = criarCanal(true, (m) => void (c.open && c.send(m)), () => setTimeout(() => c.close(), 300));
+  c.on('data', k.chegou);
+  c.on('close', k.morrer);
+  return k.canal;
+}
+
+async function ligarServidores() {
+  const { default: mqtt } = await import('mqtt');
+  return PONTES().map((url) => mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 8000 }));
+}
+
+const lerJSON = (m: { toString(): string; length: number }) => {
+  try {
+    return m.length < 120_000 ? JSON.parse(m.toString()) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Quem cria a sala. `chegou` é chamado a cada amigo (ou reconexão). */
+export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: (texto: string) => void) {
+  let fechada = false;
+  let peer: Peer | null = null;
+  let clientes: MqttClient[] = [];
+  const pelaPonte = new Map<string, ReturnType<typeof criarCanal>>();
+
+  const escutarDireto = () => {
+    if (fechada || window.SEM_DIRETO) return;
+    peer = novoPeer(idDaSala(codigo));
+    peer.on('connection', (c) => c.on('open', () => chegou(direto(c))));
+    peer.on('disconnected', () => setTimeout(() => !fechada && peer && !peer.destroyed && peer.reconnect(), 3000));
+    peer.on('error', (e) => {
+      // sem servidor de encontro, a ponte continua valendo
+      if ((e as { type?: string }).type !== 'peer-unavailable' && peer && !peer.open) {
+        peer.destroy();
+        setTimeout(escutarDireto, 4000);
+      }
+    });
+  };
+  escutarDireto();
+
+  void ligarServidores().then((lista) => {
+    if (fechada) return lista.forEach((x) => x.end(true));
+    clientes = lista;
+    for (const cliente of clientes) {
+      cliente.on('connect', () => cliente.subscribe(topico(codigo, 'org')));
+      cliente.on('message', (_, bruto) => {
+        const d = lerJSON(bruto);
+        if (!d || !/^[a-z0-9]{8,20}$/.test(d.de)) return;
+        let k = pelaPonte.get(d.de);
+        if (!k) {
+          if (d.m?.t !== 'ola') return;
+          let via = cliente;
+          k = criarCanal(
+            false,
+            (m) => void via.publish(topico(codigo, `j/${d.de}`), JSON.stringify(m)),
+            () => pelaPonte.delete(d.de),
+          );
+          pelaPonte.set(d.de, k);
+          chegou(k.canal);
+        }
+        k.chegou(d.m);
+      });
+    }
+  }, () => problema('Sem a ponte reserva; só a ligação direta.'));
+
+  return () => {
+    fechada = true;
+    for (const k of pelaPonte.values()) k.canal.fechar();
+    setTimeout(() => {
+      peer?.destroy();
+      clientes.forEach((x) => x.end());
+    }, 500);
+  };
+}
+
+/** Quem entra com o código. Resolve quando a sala responde; devolve também como desistir. */
+export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Canal) => void, falhou: () => void) {
+  let acabou = false;
+  let peer: Peer | null = null;
+  let clientes: MqttClient[] = [];
+  const limpar = () => {
+    acabou = true;
+    clearTimeout(reserva);
+    clearTimeout(prazo);
+  };
+  const desistir = () => {
+    limpar();
+    peer?.destroy();
+    clientes.forEach((x) => x.end(true));
+  };
+  const prazo = setTimeout(() => {
+    desistir();
+    falhou();
+  }, 22000);
+
+  const tentarDireto = () => {
+    if (window.SEM_DIRETO) return;
+    peer = novoPeer();
+    peer.on('open', () => {
+      const c = peer!.connect(idDaSala(codigo), { reliable: true });
+      c.on('open', () => {
+        if (acabou) return;
+        limpar();
+        clientes.forEach((x) => x.end(true));
+        const canal = direto(c);
+        ligou(canal);
+        canal.enviar(ola());
+      });
+    });
+    peer.on('error', () => {});
+  };
+
+  const tentarPonte = async () => {
+    const lista = await ligarServidores();
+    if (acabou) return lista.forEach((x) => x.end(true));
+    clientes = lista;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('');
+    let escolhido: MqttClient | null = null; // o primeiro servidor por onde a sala responder
+    let k: ReturnType<typeof criarCanal> | null = null;
+    const publicar = (m: Mensagem) => {
+      for (const x of escolhido ? [escolhido] : clientes) if (x.connected) x.publish(topico(codigo, 'org'), JSON.stringify({ de: id, m }));
+    };
+    for (const cliente of clientes) {
+      cliente.on('connect', () => cliente.subscribe(topico(codigo, `j/${id}`), () => !escolhido && publicar(ola())));
+      cliente.on('message', (_, bruto) => {
+        const d = lerJSON(bruto);
+        if (!d) return;
+        if (!escolhido) {
+          if (acabou) return;
+          limpar();
+          peer?.destroy();
+          escolhido = cliente;
+          clientes.filter((x) => x !== cliente).forEach((x) => x.end(true));
+          k = criarCanal(false, publicar, () => setTimeout(() => cliente.end(), 300));
+          ligou(k.canal);
+        }
+        if (cliente === escolhido) k!.chegou(d);
+      });
+    }
+  };
+
+  tentarDireto();
+  const reserva = setTimeout(() => void tentarPonte().catch(() => {}), window.SEM_DIRETO ? 0 : 6000);
+  return desistir;
+}

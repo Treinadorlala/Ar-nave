@@ -9,6 +9,8 @@ import { transicao, atualizarGrao } from '../tela';
 import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO } from '../historia';
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
 import { FASES, ILHAS } from '../fases';
+import { sessao } from '../rede/sessao';
+import { fixarAltura } from '../tela';
 
 export class Menu extends Phaser.Scene {
   private altura = 0;
@@ -19,6 +21,14 @@ export class Menu extends Phaser.Scene {
 
   create() {
     criarTexturas(this);
+    fixarAltura(this.game, null);
+    // convite pelo link: vai direto para a sala
+    const convite = new URLSearchParams(location.search).get('sala')?.toUpperCase();
+    if (convite && /^[A-Z]{5}$/.test(convite)) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      this.scene.start('sala', { codigo: convite });
+      return;
+    }
     som.musica('passeio');
     som.abaixar(false);
     const altura = (this.altura = enquadrar(this));
@@ -57,7 +67,14 @@ export class Menu extends Phaser.Scene {
         paraOMapa();
       });
     };
-    botao(this, meio, altura - 160 - base, 'Iniciar', iniciar, true, 250);
+    botao(this, meio, altura - 188 - base, 'Iniciar', () => {
+      sessao.sair();
+      iniciar();
+    }, true, 250);
+    botao(this, meio, altura - 121 - base, 'Jogar com um amigo', () => {
+      som.ligar();
+      transicao(() => this.scene.start('sala', {}));
+    }, false, 250);
     this.input.keyboard!.once('keydown-ENTER', iniciar);
 
     this.barra(base);

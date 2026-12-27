@@ -9,8 +9,8 @@ import { transicao } from '../tela';
 import { FASES, ILHAS } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
 import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO } from '../historia';
-import { AVIOES } from '../jogador';
-import { objetivos, concluida, contarEstrelas, escolherModo, escolherDupla, emDupla, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { sessao } from '../rede/sessao';
+import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 
 /** A ilha aparece quando o maço da anterior foi recuperado; a terceira ainda não existe. */
 const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(`${ilha}-4`)));
@@ -58,6 +58,8 @@ export class Mapa extends Phaser.Scene {
     this.vida(onde, escala);
     this.titulo(topo, claro);
 
+    if (sessao.papel) claro(meio, altura - 100 - base, sessao.conectado ? `Voando em dupla · sala ${sessao.codigo}` : `Amigo fora do ar · sala ${sessao.codigo}`, 13);
+
     const primeira = FASES.findIndex((f) => f.ilha === this.ilha);
     const atual = faseAtual();
     const modo = modoEscolhido();
@@ -93,7 +95,7 @@ export class Mapa extends Phaser.Scene {
     });
 
     const daIlha = FASES[atual].ilha === this.ilha ? atual : primeira;
-    botao(this, 66, altura - 50 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 100);
+    botao(this, 66, altura - 50 - base, 'Voltar', () => transicao(() => this.scene.start(sessao.papel ? 'sala' : 'menu', {})), false, 100);
     botao(this, 260, altura - 50 - base, `Fase ${FASES[daIlha].id}`, () => this.abrirCartaz(daIlha), true, 240);
     const teclaEnter = () => (this.cartazAberto ? this.jogar(daIlha) : this.abrirCartaz(daIlha));
     this.input.keyboard!.on('keydown-ENTER', teclaEnter);
@@ -171,7 +173,7 @@ export class Mapa extends Phaser.Scene {
 
   private jogar(indice: number, noChefe = false) {
     som.ligar();
-    transicao(() => this.scene.start('fase', { modo: modoEscolhido(), fase: indice, noChefe, dupla: emDupla() }));
+    transicao(() => this.scene.start('fase', { modo: modoEscolhido(), fase: indice, noChefe }));
   }
 
   private abrirCartaz(indice: number) {
@@ -188,6 +190,7 @@ export class Mapa extends Phaser.Scene {
     const fechar = () => {
       for (const p of pecas) p.destroy();
       this.cartazAberto = false;
+      sessao.mudou = () => {};
     };
 
     por(this.add.rectangle(x, meio, LARGURA, this.altura, 0x140d18, 0.75), 20).setInteractive();
@@ -212,29 +215,19 @@ export class Mapa extends Phaser.Scene {
     };
     const lista = por(escrever(this, x, meio - 56, '', 14).setLineSpacing(6), 23);
     const recorde = por(escrever(this, x, meio + 6, '', 13).setWordWrapWidth(310), 23);
-    const jogadores: Botao[] = [];
     const modos: Botao[] = [];
     const atualizar = () => {
       const modo = modoEscolhido();
-      const dupla = emDupla();
+      const dupla = sessao.conectado;
       const r = resultado(modo, fase.id);
       lista.setText(objetivos(dupla).map((o, i) => `${r.estrelas & (1 << i) ? '★' : '☆'} ${o}`).join('\n'));
       recorde.setText(
         dupla
-          ? `${AVIOES[0].nome} e ${AVIOES[1].nome}: inimigos mais bravos,\ncom +${Math.round((DUPLA[modo].vida - 1) * 100)}% de vida (chefão +${Math.round((DUPLA[modo].chefe - 1) * 100)}%)`
+          ? `Em dupla: inimigos mais bravos,\ncom +${Math.round((DUPLA[modo].vida - 1) * 100)}% de vida (chefão +${Math.round((DUPLA[modo].chefe - 1) * 100)}%)`
           : `${MODOS[modo].resumo}\nrecorde: ${r.pontos}`,
       );
-      jogadores.forEach((b, i) => marcar(b, dupla === (i === 1)));
       (Object.keys(MODOS) as Modo[]).forEach((m, i) => marcar(modos[i], m === modo));
     };
-    ['1 jogador', '2 jogadores'].forEach((rotulo, i) =>
-      jogadores.push(
-        novo(x + (i ? 76 : -76), meio + 62, rotulo, () => {
-          escolherDupla(i === 1);
-          atualizar();
-        }, false, 142),
-      ),
-    );
     (Object.keys(MODOS) as Modo[]).forEach((modo, i) =>
       modos.push(
         novo(x + (i - 1) * 104, meio + 128, MODOS[modo].nome, () => {
@@ -244,6 +237,9 @@ export class Mapa extends Phaser.Scene {
       ),
     );
     atualizar();
+    // o amigo pode entrar ou cair com o cartaz aberto
+    sessao.mudou = () => this.cartazAberto && atualizar();
+    this.events.once('shutdown', () => (sessao.mudou = () => {}));
 
     novo(x, meio + 204, 'Iniciar', () => this.jogar(indice), true, 250);
     novo(x, meio + 270, 'Fechar', fechar, false, 160);

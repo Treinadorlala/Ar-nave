@@ -1,0 +1,192 @@
+/** Sala para jogar com um amigo, cada um no seu celular. */
+import * as Phaser from 'phaser';
+import { LARGURA, RESOLUCAO, CORES } from '../config';
+import { criarTexturas } from '../arte';
+import { criarCenario } from '../cenario';
+import { enquadrar, escrever, botao, margens } from '../ui';
+import { som } from '../som';
+import { transicao, fixarAltura } from '../tela';
+import { AVIOES } from '../jogador';
+import { sessao } from '../rede/sessao';
+
+export class Sala extends Phaser.Scene {
+  private altura = 0;
+  private pecas: { destroy(): void }[] = [];
+  private campo: HTMLInputElement | null = null;
+  private falha = '';
+  private copiado = false;
+
+  constructor() {
+    super('sala');
+  }
+
+  init(dados: { codigo?: string }) {
+    this.falha = '';
+    this.copiado = false;
+    if (dados.codigo) sessao.entrar(dados.codigo);
+  }
+
+  create() {
+    criarTexturas(this);
+    fixarAltura(this.game, null);
+    som.musica('passeio');
+    som.abaixar(false);
+    this.altura = enquadrar(this);
+    this.pecas = [];
+    this.campo = null;
+    const cenario = criarCenario(this, () => this.altura, false);
+    const mover = (_: number, delta: number) => cenario.mover(Math.min(delta / 1000, 0.05));
+    const refazer = () => this.scene.restart({});
+    this.events.on('update', mover);
+    this.scale.once('resize', refazer);
+    // as teclas do jogo não podem roubar as letras do código
+    this.input.keyboard!.disableGlobalCapture();
+
+    sessao.mudou = (falha) => {
+      this.falha = falha ?? '';
+      this.desenhar();
+    };
+    sessao.ouvir = (m) => {
+      if (m.t === 'fase') this.scene.start('convidado', m);
+    };
+    this.events.once('shutdown', () => {
+      this.events.off('update', mover);
+      this.scale.off('resize', refazer);
+      this.input.keyboard!.enableGlobalCapture();
+      this.campo?.remove();
+      this.campo = null;
+      sessao.mudou = () => {};
+      sessao.ouvir = () => {};
+    });
+    this.desenhar();
+  }
+
+  private desenhar() {
+    for (const p of this.pecas) p.destroy();
+    this.pecas = [];
+    const meio = LARGURA / 2;
+    const { topo, base } = margens(this);
+    const por = <T extends { destroy(): void }>(o: T) => {
+      this.pecas.push(o);
+      return o;
+    };
+    const texto = (y: number, t: string, tamanho: number, fonte = 'Quicksand', cor: string = CORES.tinta) =>
+      por(escrever(this, meio, y, t, tamanho, fonte, cor)).setWordWrapWidth(310);
+    const novo = (y: number, rotulo: string, acao: () => void, principal = false) => {
+      const b = botao(this, meio, y, rotulo, () => {
+        som.ligar();
+        acao();
+      }, principal, 260);
+      this.pecas.push({ destroy: b.destruir });
+    };
+
+    por(this.add.rectangle(meio, 40 + topo, 290, 50, 0xb8432f)).setStrokeStyle(4, 0x2b1d17);
+    texto(40 + topo, 'Voar em dupla', 24, 'Rye', CORES.nuvem);
+    por(this.add.rectangle(meio, this.altura / 2 - 10, 344, 520, 0xfff6e0)).setStrokeStyle(6, 0x2b1d17);
+    const alto = this.altura / 2 - 250;
+
+    if (!sessao.papel) {
+      texto(alto + 40, 'Cada um no seu celular, no mesmo céu.', 15);
+      novo(alto + 115, 'Criar sala', () => {
+        sessao.criar();
+        this.desenhar();
+      }, true);
+      texto(alto + 200, 'ou entre com o código do amigo', 15);
+      this.pedirCodigo();
+      novo(alto + 320, 'Entrar', () => {
+        const codigo = (this.campo?.value ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (codigo.length !== 5) {
+          this.falha = 'O código tem 5 letras.';
+          return this.desenhar();
+        }
+        this.tirarCampo();
+        sessao.entrar(codigo);
+        this.desenhar();
+      });
+      texto(alto + 390, this.falha, 14, 'Quicksand', '#B8432F');
+    } else {
+      this.tirarCampo();
+      const dono = sessao.papel === 'anfitriao';
+      texto(alto + 30, dono ? 'Código da sala' : 'Sala', 15);
+      texto(alto + 72, sessao.codigo, 46, 'Rye', '#B8432F');
+      texto(
+        alto + 116,
+        this.falha ||
+          (sessao.conectado
+            ? `Amigo ligado (${sessao.canal!.direto ? 'ligação direta' : 'pela ponte'})`
+            : dono
+              ? 'Esperando o amigo entrar...'
+              : 'Procurando a sala...'),
+        14,
+        'Quicksand',
+        sessao.conectado ? '#2F7F79' : '#B8432F',
+      );
+      texto(alto + 156, 'Escolha o seu avião', 17, 'Rye');
+      this.avioes(alto + 230, por);
+      if (dono && sessao.conectado) novo(alto + 345, 'Escolher a fase', () => transicao(() => this.scene.start('mapa')), true);
+      else if (dono) novo(alto + 345, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      else if (sessao.conectado) texto(alto + 345, 'Esperando o amigo escolher a fase.', 16);
+      else if (this.falha) novo(alto + 345, 'Tentar de novo', () => {
+        this.falha = '';
+        sessao.ligar();
+        this.desenhar();
+      });
+    }
+
+    novo(this.altura - 52 - base, sessao.papel ? 'Sair da sala' : 'Voltar', () => {
+      sessao.sair();
+      this.tirarCampo();
+      transicao(() => this.scene.start('menu'));
+    });
+  }
+
+  private avioes(y: number, por: <T extends { destroy(): void }>(o: T) => T) {
+    const meu = sessao.papel === 'anfitriao' ? 0 : 1;
+    const outro = sessao.papel === 'convidado' || sessao.conectado ? sessao.avioes[1 - meu] : -1;
+    AVIOES.forEach((aviao, i) => {
+      const x = LARGURA / 2 + (i - 1) * 104;
+      const escolhido = sessao.avioes[meu] === i;
+      const fundo = por(this.add.rectangle(x, y, 96, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
+      por(this.add.image(x, y - 10, aviao.textura)).setScale(0.72 / RESOLUCAO).setAlpha(outro === i ? 0.35 : 1);
+      por(escrever(this, x, y + 40, outro === i ? 'do amigo' : aviao.nome, 14, 'Rye'));
+      fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (i === outro && meu === 1) return;
+        som.clique();
+        sessao.escolherAviao(i);
+      });
+    });
+  }
+
+  /** Campo de texto de verdade por cima do jogo, para o celular abrir o teclado. */
+  private pedirCodigo() {
+    if (this.campo) return;
+    const campo = (this.campo = document.createElement('input'));
+    campo.maxLength = 5;
+    campo.autocomplete = 'off';
+    campo.autocapitalize = 'characters';
+    campo.setAttribute('aria-label', 'Código da sala');
+    campo.placeholder = 'ABCDE';
+    const caixa = this.game.canvas.getBoundingClientRect();
+    const fator = caixa.width / LARGURA;
+    campo.style.cssText =
+      `position:fixed;left:${caixa.left + 80 * fator}px;top:${caixa.top + (this.altura / 2 - 250 + 232) * fator}px;` +
+      `width:${240 * fator}px;height:${46 * fator}px;box-sizing:border-box;text-align:center;text-transform:uppercase;` +
+      `font:700 ${26 * fator}px Quicksand,sans-serif;letter-spacing:${6 * fator}px;border:${3 * fator}px solid #2B1D17;border-radius:8px;background:#fff;color:#2B1D17`;
+    document.body.append(campo);
+  }
+
+  private tirarCampo() {
+    this.campo?.remove();
+    this.campo = null;
+  }
+
+  private copiar() {
+    const link = `${location.origin}${location.pathname}?sala=${sessao.codigo}`;
+    const pronto = () => {
+      this.copiado = true;
+      this.desenhar();
+    };
+    if (navigator.share) void navigator.share({ title: 'Voa comigo no Pipoca', url: link }).catch(() => {});
+    else void navigator.clipboard?.writeText(link).then(pronto, () => {});
+  }
+}

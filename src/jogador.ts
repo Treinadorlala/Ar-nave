@@ -6,6 +6,7 @@ import type { Id, Poderes } from './habilidades';
 export const AVIOES = [
   { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f },
   { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79 },
+  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0 },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -35,12 +36,13 @@ export class Jogador {
   esperaFumaca = 0;
   vx = 0;
   xAnterior: number;
+  /** o amigo perdeu a ligação: o avião sai do céu até ele voltar */
+  ausente = false;
   /** em dupla: cartas que ainda faltam para quem caiu voltar */
   faltaParaVoltar = 0;
-  readonly coracoes: Phaser.GameObjects.Image[] = [];
 
-  constructor(private readonly cena: Phaser.Scene, readonly indice: number, x: number, y: number, vidas: number, readonly teclas: Teclas) {
-    const { textura } = AVIOES[indice];
+  constructor(cena: Phaser.Scene, readonly indice: number, readonly modelo: number, x: number, y: number, vidas: number, readonly teclas: Teclas) {
+    const { textura } = AVIOES[modelo];
     this.vidas = this.maxVidas = vidas;
     this.aviao = cena.add.image(x, y, textura).setScale(1 / RESOLUCAO).setDepth(2);
     this.helice = cena.add.image(x, y, 'helice').setScale(1 / RESOLUCAO).setDepth(3);
@@ -59,11 +61,11 @@ export class Jogador {
   }
 
   get vivo() {
-    return this.vidas > 0;
+    return this.vidas > 0 && !this.ausente;
   }
 
   get textura() {
-    return AVIOES[this.indice].textura;
+    return AVIOES[this.modelo].textura;
   }
 
   nivelDe(id: Id) {
@@ -76,12 +78,6 @@ export class Jogador {
 
   eixo(mais: Tecla[], menos: Tecla[]) {
     return Number(mais.some((t) => t.isDown)) - Number(menos.some((t) => t.isDown));
-  }
-
-  desenharCoracoes(x: number, y: number) {
-    while (this.coracoes.length < this.maxVidas)
-      this.coracoes.push(this.cena.add.image(x + this.coracoes.length * 27, y, 'coracao').setScale(0.8 / RESOLUCAO).setDepth(5));
-    this.coracoes.forEach((c, i) => c.setTexture(i < this.vidas ? AVIOES[this.indice].coracao : 'coracao-vazio'));
   }
 
   mostrar(visivel: boolean) {

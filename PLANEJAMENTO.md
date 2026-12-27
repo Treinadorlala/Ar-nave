@@ -6,7 +6,7 @@
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
-- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para a branch main-dnzjjq). Publicação no Cloudflare adiada pelo dono.
+- Código no GitHub (privado): https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para a branch main-dnzjjq). Publicação: GitHub Pages pelo `.github/workflows/publicar.yml` (dono pediu como no App-bingo; substitui o Cloudflare). Falta o dono deixar o repositório público e ligar Settings > Pages > GitHub Actions, e autorizar o envio para a main.
 - Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
@@ -112,14 +112,19 @@ Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 - Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
 - Ao recuperar o segundo maço há mais um quadro de história. A música do chefão é a mesma do Maestro (pode ganhar tema próprio).
 
-## Coop local, 2 jogadores no mesmo aparelho (pedido do dono, aguardando teste)
-- Escolha "1 jogador / 2 jogadores" no cartaz da fase (fica salva). Segundo avião: Paçoca, verde-água.
-- Toque: cada dedo leva o avião livre mais perto. O jogo só anda com os dois segurando; se um soltar, pausa. Especial: Pipoca à esquerda, Paçoca à direita.
-- Teclado: Pipoca com WASD e espaço; Paçoca com setas e Enter.
-- Vidas, reforços e especial são de cada um; nível, cartas e pontos são da dupla. Escolhem reforço em turnos.
-- Quem cai volta com 1 coração quando o outro apanha 3 cartas. Perde quando os dois caem.
-- Estrelas valem (o objetivo de golpes passa a ser "no máximo 2"); recorde de pontos é só de quem joga sozinho.
-- Inimigos (multiplica o número do modo, em `src/config.ts`):
+## Coop online, 2 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
+Substitui o coop no mesmo aparelho, que o dono descartou.
+- Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
+- Cada um escolhe o avião (Pipoca, Paçoca ou Jujuba; só muda a cor, habilidades por avião são a parte 4). O dono da sala escolhe fase e modo.
+- Cada um vê os dois aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
+- O jogo só anda com os dois segurando a tela; se um soltar, pausa para os dois.
+- Vidas são de cada um; nível, cartas e pontos são da dupla. Quem cai volta com 1 coração quando o outro apanha 3 cartas. Perde quando os dois caem.
+- Estrelas valem para os dois celulares (o objetivo de golpes vira "no máximo 2"); recorde de pontos é só de quem joga sozinho.
+- Se a ligação cair, quem criou a sala pode seguir sozinho; o amigo tenta voltar e reentra na partida.
+
+Como funciona: o celular de quem criou a sala roda a partida (`src/cenas/Fase.ts`) e manda uma foto dos desenhos cerca de 20 vezes por segundo (`src/rede/espelho.ts`); o do amigo redesenha e move o próprio avião na hora (`src/cenas/Convidado.ts`). Ligação direta por PeerJS e, se não abrir, ponte MQTT pública (`src/rede/canal.ts`), o mesmo caminho do App-bingo. Passam só dados da partida; não há conta nem dado pessoal. Precisa de internet. Não funciona no link de teste dentro do Claude.
+
+Inimigos em dupla (multiplica o número do modo, em `src/config.ts`):
 
 | Modo | Vida dos inimigos | Vida do chefão | Quantidade | Intervalo entre ataques | Velocidade dos tiros |
 |---|---|---|---|---|---|
@@ -179,7 +184,7 @@ Nos três, em dupla os inimigos se irritam com metade da vida e perseguem mais.
 
 ## Arquitetura (aprovado)
 - Phaser 4.3.0 (conferida em 2026-12-26), TypeScript e Vite. PWA em pé, funcionando sem internet depois da primeira abertura.
-- Sem servidor, conta ou dado pessoal; recorde e volume no aparelho.
+- Sem servidor próprio, conta ou dado pessoal; recorde e volume no aparelho. O coop usa serviços públicos de encontro (PeerJS e MQTT).
 - Arte: desenhos originais feitos em código. Música: jazz original gerado por código. Os dois podem ser trocados depois.
 
 ## Custos
@@ -200,5 +205,6 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-27: coop passou a ser online, um celular para cada um (o do mesmo aparelho saiu); publicação pelo GitHub Pages.
 - 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.

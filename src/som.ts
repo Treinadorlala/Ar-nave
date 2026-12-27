@@ -185,7 +185,12 @@ function pronto(nome: string, intervalo: number) {
   return true;
 }
 
+/** A dois, quem roda a partida repassa os sons ao outro celular. */
+let escuta: ((nome: string) => void) | null = null;
+export const escutarSons = (f: typeof escuta) => (escuta = f);
+
 function efeito(nome: string, intervalo: number, tocar: (agora: number) => void) {
+  escuta?.(nome);
   if (pronto(nome, intervalo)) tocar(ctx!.currentTime);
 }
 

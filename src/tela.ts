@@ -1,11 +1,28 @@
 /** Efeitos por cima do jogo: transição em círculo e grão de filme antigo. */
+import type * as Phaser from 'phaser';
 import { opcoes } from './opcoes';
+import { LARGURA, RESOLUCAO } from './config';
 
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const circulo = document.createElement('div');
 const grao = document.createElement('div');
 let ocupado = false;
 let aparelhoFraco = false;
+
+let alturaFixa: number | null = null;
+
+export function alturaNatural() {
+  const caixa = document.getElementById('jogo')!;
+  return Math.round((LARGURA * caixa.clientHeight) / caixa.clientWidth);
+}
+
+/** A dois, os celulares usam a mesma altura de céu (a do menor); o que sobrar vira moldura. */
+export function fixarAltura(jogo: Phaser.Game, altura: number | null) {
+  alturaFixa = altura;
+  jogo.scale.setGameSize(LARGURA * RESOLUCAO, (alturaFixa ?? alturaNatural()) * RESOLUCAO);
+}
+
+export const alturaDoJogo = () => alturaFixa ?? alturaNatural();
 
 export function prepararTela() {
   circulo.id = 'circulo';

@@ -5,10 +5,11 @@ import { LARGURA, RESOLUCAO, CORES } from './config';
 import { Fase } from './cenas/Fase';
 import { Menu } from './cenas/Menu';
 import { Mapa } from './cenas/Mapa';
-import { prepararTela, vigiarDesempenho } from './tela';
+import { prepararTela, vigiarDesempenho, alturaNatural, alturaDoJogo } from './tela';
+import { Sala } from './cenas/Sala';
+import { Convidado } from './cenas/Convidado';
 
 const caixa = document.getElementById('jogo')!;
-const altura = () => Math.round((LARGURA * caixa.clientHeight) / caixa.clientWidth);
 
 // espera as letras carregarem para o placar não sair com outra fonte
 await Promise.allSettled([document.fonts.load('20px Rye'), document.fonts.load('700 20px Quicksand')]);
@@ -22,10 +23,11 @@ const jogo = new Phaser.Game({
   backgroundColor: CORES.creme,
   scale: {
     mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
     width: LARGURA * RESOLUCAO,
-    height: altura() * RESOLUCAO,
+    height: alturaNatural() * RESOLUCAO,
   },
-  scene: [Menu, Mapa, Fase],
+  scene: [Menu, Mapa, Fase, Sala, Convidado],
 });
 
 if (import.meta.env.DEV) Object.assign(window, { jogo });
@@ -36,4 +38,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-addEventListener('resize', () => jogo.scale.setGameSize(LARGURA * RESOLUCAO, altura() * RESOLUCAO));
+addEventListener('resize', () => jogo.scale.setGameSize(LARGURA * RESOLUCAO, alturaDoJogo() * RESOLUCAO));

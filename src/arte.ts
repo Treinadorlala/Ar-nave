@@ -972,7 +972,13 @@ export function criarTexturas(cena: Phaser.Scene) {
       g.translate(10, 0);
       pipoca(g, ferido, '#2F7F79', '#E9A63A');
     });
+  for (const [nome, ferido] of [['pipoca3', false], ['pipoca3-ai', true]] as const)
+    textura(cena, nome, 130, 100, (g) => {
+      g.translate(10, 0);
+      pipoca(g, ferido, '#7A4FA0', '#F2B93B');
+    });
   textura(cena, 'coracao-2', 32, 32, (g) => coracao(g, '#2F9E92'));
+  textura(cena, 'coracao-3', 32, 32, (g) => coracao(g, '#9A62C4'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));
