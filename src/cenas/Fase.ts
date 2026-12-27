@@ -193,8 +193,9 @@ export class Fase extends Phaser.Scene {
       const x = LARGURA * (avioes === 1 ? 0.5 : avioes === 2 ? [0.28, 0.72][i] : [0.5, 0.18, 0.82][i]);
       const lugar = this.lugares[i];
       const modelo = this.dupla ? sessao.avioes[lugar] : meuAviao();
-      // com três no céu, os aviões ficam um pouco menores
-      const j = new Jogador(this, i, modelo, x, this.altura - 150, this.perfil.coracoes, i ? nenhuma : minhas, avioes > 2 ? 0.8 : 1);
+      // no difícil (e com três no céu) os aviões ficam menores, para caber entre os tiros
+      const escala = avioes > 2 ? 0.8 : this.modo === 'dificil' ? 0.85 : 1;
+      const j = new Jogador(this, i, modelo, x, this.altura - 150, this.perfil.coracoes, i ? nenhuma : minhas, escala);
       j.lugar = lugar;
       this.equipar(j, i ? sessao.equipes[lugar] : minhaEquipe());
       this.jogadores.push(j);

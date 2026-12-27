@@ -55,9 +55,9 @@ export const MODOS = {
   },
   dificil: {
     nome: 'Difícil', resumo: 'rápidos, em bando e miram à frente', coracoes: 2, aviso: 0.5, fatorTiro: 1.45,
-    cadencia: 0.45, vidaInimigo: 1.9, quantidade: 1.5, maximo: 9, intervalo: 0.62, persegue: 48, mergulho: 500,
+    cadencia: 0.6, vidaInimigo: 1.9, quantidade: 1.5, maximo: 8, intervalo: 0.62, persegue: 48, mergulho: 500,
     tirosGuarda: 5, antecipa: 0.45, raiva: true,
-    vidaChefe: 1200, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.55,
+    vidaChefe: 1200, tirosLeque: 9, bracos: 3, colunas: 3, reforco: 6, nuvensReforco: 3, ritmoChefe: 0.65,
   },
 } as const;
 

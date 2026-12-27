@@ -96,7 +96,7 @@ export const grupo = { naSala: false };
 const PRESENTE = { roupa: 1, poderes: ['tanque', 'ferradura'] as string[], reforcos: ['foguete'] as string[] };
 
 export const aviaoLiberado = (i: number) => !!AVIOES[i] && (ATALHO_DO_CHEFE || !AVIOES[i].fase || concluida(AVIOES[i].fase));
-export const comoLiberarAviao = (i: number) => `Vença a ${rotulo(AVIOES[i].fase!)}`;
+export const comoLiberarAviao = (i: number) => (AVIOES[i].fase ? `Vença a ${rotulo(AVIOES[i].fase!)}` : '');
 
 export const pilotoLiberado = (id: Piloto) => ATALHO_DO_CHEFE || totalDeEstrelas() >= PILOTOS.find((p) => p.id === id)!.estrelas;
 export const itemLiberado = (id: Item) => {
