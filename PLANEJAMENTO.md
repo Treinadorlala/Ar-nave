@@ -346,3 +346,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: presente de boas-vindas no grupo; roupas e poderes também na sala.
 - 2026-12-27: Ajustes ganhou Baixar save e Carregar save (arquivo .json). Carregar junta com o progresso do aparelho: estrelas somam, fica o maior placar, escolhas vêm do arquivo. Opções de som e filme não entram. Código em `src/save.ts`.
 - 2026-12-27: o jogo passa a se chamar ArCrafit (pedido do dono). Pipoca é só o avião. Chaves internas (`pipoca.*`, save) não mudam, para não perder progresso.
+- 2026-12-27: ícone novo do app (brasão com asas e estrelas).

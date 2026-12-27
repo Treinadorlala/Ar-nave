@@ -62,3 +62,6 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 - Só os chefes têm contorno grosso de 5 px, sombra solta, luz de cima e aura: é o que os separa do fundo e dos inimigos comuns.
 - Aura por etapa: creme, laranja, vermelha. Elite: dourada, com raios e estrelas em órbita.
 - Reações: piscar, mãos, amassar no tiro, careta no golpe forte, queda com estouros na derrota.
+
+## Ícone do app (escolha do dono, 2026-12-27)
+Brasão do correio: medalha dourada com o Pipoca, asas prateadas e três estrelas, sobre fundo marrom escuro (#2B1D17 → #4A2C25). Gerado por `ferramentas/icones.mjs`.
