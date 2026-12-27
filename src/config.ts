@@ -71,11 +71,12 @@ export type Perfil = Alargar<(typeof MODOS)['normal']>;
 /**
  * Dois jogadores: os inimigos ficam com mais vida, mais numerosos e mais agressivos,
  * e a diferença cresce com a dificuldade. Cada número multiplica o do modo.
+ * A vida dos chefes com três tem número próprio (`chefeTrio`): o chefe não fica mais fácil por avião do que sozinho.
  */
-export const DUPLA: Record<Modo, { vida: number; chefe: number; quantidade: number; ritmo: number; tiro: number; maximo: number; persegue: number }> = {
-  facil: { vida: 1.3, chefe: 1.6, quantidade: 1.25, ritmo: 0.9, tiro: 1.05, maximo: 1, persegue: 12 },
-  normal: { vida: 1.5, chefe: 1.8, quantidade: 1.35, ritmo: 0.82, tiro: 1.1, maximo: 2, persegue: 20 },
-  dificil: { vida: 1.75, chefe: 2.1, quantidade: 1.45, ritmo: 0.75, tiro: 1.18, maximo: 3, persegue: 28 },
+export const DUPLA: Record<Modo, { vida: number; chefe: number; chefeTrio: number; quantidade: number; ritmo: number; tiro: number; maximo: number; persegue: number }> = {
+  facil: { vida: 1.3, chefe: 2, chefeTrio: 3, quantidade: 1.25, ritmo: 0.9, tiro: 1.05, maximo: 1, persegue: 12 },
+  normal: { vida: 1.5, chefe: 2, chefeTrio: 3, quantidade: 1.35, ritmo: 0.82, tiro: 1.1, maximo: 2, persegue: 20 },
+  dificil: { vida: 1.75, chefe: 2.2, chefeTrio: 3.2, quantidade: 1.45, ritmo: 0.75, tiro: 1.18, maximo: 3, persegue: 28 },
 };
 
 /** A vida dos chefes cresce a cada área; o elite usa a base da área dele. */
@@ -90,7 +91,7 @@ export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const k = jogadores > 2 ? 1.6 : 1;
   const p = DUPLA[modo];
   const d = {
-    vida: 1 + (p.vida - 1) * k, chefe: 1 + (p.chefe - 1) * k, quantidade: 1 + (p.quantidade - 1) * k,
+    vida: 1 + (p.vida - 1) * k, chefe: jogadores > 2 ? p.chefeTrio : p.chefe, quantidade: 1 + (p.quantidade - 1) * k,
     ritmo: 1 - (1 - p.ritmo) * k, tiro: 1 + (p.tiro - 1) * k, maximo: Math.round(p.maximo * k), persegue: p.persegue * k,
   };
   return {

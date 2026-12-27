@@ -301,11 +301,11 @@ Inimigos em dupla (multiplica o número do modo, em `src/config.ts`):
 
 | Modo | Vida dos inimigos | Vida do chefão | Quantidade | Intervalo entre ataques | Velocidade dos tiros |
 |---|---|---|---|---|---|
-| Fácil | +30% | +60% | +25% | 10% menor | +5% |
-| Normal | +50% | +80% | +35% | 18% menor | +10% |
-| Difícil | +75% | +110% | +45% | 25% menor | +18% |
+| Fácil | +30% | +100% | +25% | 10% menor | +5% |
+| Normal | +50% | +100% | +35% | 18% menor | +10% |
+| Difícil | +75% | +120% | +45% | 25% menor | +18% |
 
-Com três, cada acréscimo da tabela é multiplicado por 1,6 (no normal: inimigos +80%, chefão +128%).
+Com três, cada acréscimo da tabela é multiplicado por 1,6 (no normal: inimigos +80%), menos a vida do chefão, que é própria: +200% no fácil e no normal e +220% no difícil.
 
 Nos três modos, em grupo os inimigos se irritam com metade da vida e perseguem mais.
 
@@ -414,3 +414,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: reforço do céu a cada 15 s sozinho. Fúria no normal e no difícil (pedido do dono): os inimigos comuns atiram e perseguem mais conforme o avião ganha reforços na fase, sem encurtar o aviso; 2% por reforço, até 30% e 40% (números escolhidos pelo Claude). Os chefes não mudam.
 - 2026-12-27: o capítulo 2 passa a herdar por escrito o equilíbrio atual do capítulo 1, com a fúria (pedido do dono).
 - 2026-12-27: pedido do dono depois de testar o 3-6: elites passam a ter a vida que o chefão da área tinha; chefões das áreas ganham 30%; inimigos comuns ganham vida conforme os reforços (normal e difícil); título da fase quebra em duas linhas em vez de cortar.
+- 2026-12-27: pedido do dono: chefes mais resistentes em grupo (dupla +100% no fácil e normal e +120% no difícil; trio +200% e +220%).

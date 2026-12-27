@@ -81,11 +81,11 @@ Onde: `src/config.ts`, `MODOS` (G16 e G25 ficam fora dele). Vida de um chefe de 
 
 ## C. Jogo em grupo
 
-Onde: `src/config.ts`, `DUPLA` e `perfilDe`. Com três, cada diferença da dupla cresce 1,6 vez.
+Onde: `src/config.ts`, `DUPLA` e `perfilDe`. Com três, cada diferença da dupla cresce 1,6 vez, menos a vida dos chefes, que tem número próprio (`chefeTrio`).
 
 | Nº | O que muda | Em 2 | Em 3 |
 |---|---|---|---|
-| C01 | Vida dos chefes | +60/+80/+110% | +96/+128/+176% |
+| C01 | Vida dos chefes | +100/+100/+120% | +200/+200/+220% |
 | C02 | Vida dos inimigos | +30/+50/+75% | +48/+80/+120% |
 | C03 | Quantidade de inimigos | +25/+35/+45% | +40/+56/+72% |
 | C04 | Intervalos (menor = mais agressivo) | -10/-18/-25% | -16/-29/-40% |
