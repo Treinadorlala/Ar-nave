@@ -636,13 +636,13 @@ export class Fase extends Phaser.Scene {
 
   private apanharBrinde(j: Jogador, id: Id, x: number, y: number) {
     const { nome, max } = HABILIDADES[id];
-    // no nível máximo, vira pontos
-    const cheio = j.nivelDe(id) >= max;
-    if (cheio) this.pontos += REGRAS.pontosCarta * 2;
+    // o que não serviria (nível máximo, ou curativo com a vida cheia) acelera o especial até o fim da fase
+    const cheio = j.nivelDe(id) >= max || (id === 'curativo' && j.vidas >= j.maxVidas);
+    if (cheio) j.sobras++;
     else this.conceder(j, id);
     som.carta();
     this.explodir(x, y, 12, 0xffd85c);
-    const texto = cheio ? '+500 pontos' : nome;
+    const texto = cheio ? 'Especial +10%' : nome;
     this.anunciar(this.dupla ? `${AVIOES[j.modelo].nome}\n${texto}` : texto);
     this.atualizarPlacar();
   }
@@ -1284,7 +1284,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1);
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1) * (1 + 0.1 * j.sobras);
     if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }
