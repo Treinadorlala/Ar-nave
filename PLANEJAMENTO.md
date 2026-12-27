@@ -77,11 +77,12 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 
 | Modo | Corações | Vida do chefão | Tiros inimigos | Aviso | Comportamento |
 |---|---|---|---|---|---|
-| Fácil | 4 | 480 | 0,95x | 0,85 s | parados na deles; 5 por vez |
-| Normal | 3 | 700 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
-| Difícil | 2 | 1200 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
+| Fácil | 4 | 624 | 0,95x | 0,85 s | parados na deles; 5 por vez |
+| Normal | 3 | 840 | 1,15x | 0,7 s | 25% mais inimigos, perseguem e se irritam com metade da vida |
+| Difícil | 2 | 1320 | 1,45x | 0,5 s | 50% mais inimigos, miram à frente, leques maiores |
 
 - Ajuste do difícil depois do teste do dono ("quase impossível"): inimigos atiram com menos frequência, 8 por vez em vez de 9, chefes um pouco mais espaçados e avião 15% menor (área de acerto junto). No fácil o dono achou tranquilo; o normal ele ainda não testou.
+- Segundo teste do dono (com atenção, o difícil ficou fácil e os chefes caíam depressa): o corte de tiros dos inimigos no difícil passou de 30% para 25%, e a vida de todos os chefes (elite e de área) subiu 30% no fácil, 20% no normal e 10% no difícil (números dele).
 
 ## Redesenho visual (pedido do dono, 2026-12-26; aguardando teste)
 - Visual refeito no clima das fases de avião mostradas pelo dono, com arte própria. Detalhes no `DESIGN.md`; substitui a paleta Cartão-postal no céu.
