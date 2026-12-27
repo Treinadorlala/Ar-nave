@@ -10,7 +10,7 @@ export const RARIDADES: Record<Raridade, { nome: string; fundo: number; borda: n
 
 type Tipo = 'ataque' | 'area' | 'defesa' | 'apoio';
 
-type Habilidade = { nome: string; raridade: Raridade; tipo: Tipo; max: number; texto: (nivel: number) => string };
+type Habilidade = { nome: string; raridade: Raridade; tipo: Tipo; max: number; texto: (nivel: number) => string; fase?: string };
 
 export const HABILIDADES = {
   carimbo: { nome: 'Carimbo pesado', raridade: 'comum', tipo: 'ataque', max: 3, texto: () => '+20% de dano em todos os tiros' },
@@ -31,6 +31,18 @@ export const HABILIDADES = {
     nome: 'Raio na garrafa', raridade: 'epico', tipo: 'area', max: 2,
     texto: (n) => `Um raio acerta um inimigo a cada ${n === 1 ? 6 : 4} s`,
   },
+  foguete: {
+    nome: 'Foguete teleguiado', raridade: 'raro', tipo: 'ataque', max: 3, fase: '1-2',
+    texto: (n) => (n === 1 ? 'Um foguete persegue o inimigo a cada 3 s' : `${n} foguetes a cada 3 s`),
+  },
+  laser: {
+    nome: 'Laser do farol', raridade: 'epico', tipo: 'area', max: 2, fase: '2-1',
+    texto: (n) => `Um facho reto para cima a cada ${n === 1 ? 7 : 5} s`,
+  },
+  tempestade: {
+    nome: 'Chuva de tempestade', raridade: 'epico', tipo: 'area', max: 2, fase: '3-1',
+    texto: (n) => `${n === 1 ? 6 : 10} raios caem do céu a cada 9 s`,
+  },
   escudo: {
     nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
     texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,
@@ -46,7 +58,7 @@ export type Id = keyof typeof HABILIDADES;
 export type Poderes = Partial<Record<Id, number>>;
 export type Oferta = { id: Id; nivel: number; motivo?: string };
 
-export type Momento = { poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number };
+export type Momento = { poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number; novos?: string[] };
 
 /** Sorteia 3 reforços diferentes, pesando o que ajuda agora, sem entregar tudo de bandeja. */
 export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[] {
@@ -55,6 +67,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
   const peso = (id: Id) => {
     const h = HABILIDADES[id];
     if (id === 'gorjeta' || (m.poderes[id] ?? 0) >= h.max) return 0;
+    if ('fase' in h && !m.novos?.includes(id)) return 0;
     if (id === 'curativo' && m.faltando === 0) return 0;
     let p = RARIDADES[h.raridade].peso;
     if (h.tipo === 'defesa' && m.faltando > 0) p *= id === 'curativo' ? 2.5 : 1.5;

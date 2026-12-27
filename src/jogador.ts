@@ -34,6 +34,9 @@ export class Jogador {
   esperaDobradura = 1;
   esperaPombo = 0;
   esperaRaio = 2;
+  esperaFoguete = 1;
+  esperaLaser = 2;
+  esperaChuva = 3;
   esperaFumaca = 0;
   vx = 0;
   xAnterior: number;
@@ -49,7 +52,11 @@ export class Jogador {
   bolha = 0;
   /** tempo que ainda resta do especial Rajada */
   rajada = 0;
-  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial) };
+  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), voo: [0, 0, 0], novos: [] };
+  /** Segunda chance (Paçoca): ainda não usada nesta fase */
+  reserva = false;
+  /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
+  lanche = 0;
   /** lugar na sala (0 é quem criou) */
   lugar = 0;
 
@@ -79,6 +86,11 @@ export class Jogador {
   /** o especial que este piloto escolheu para este avião */
   get especial() {
     return this.equipe.especiais[this.modelo];
+  }
+
+  /** a habilidade número n (1 a 5) deste avião está aberta? */
+  tem(n: number) {
+    return this.equipe.voo[this.modelo] >= n;
   }
 
   get textura() {

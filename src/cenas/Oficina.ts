@@ -6,8 +6,8 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
 import { AVIOES } from '../jogador';
-import { aviaoLiberado, comoLiberarAviao, meuAviao, guardarEquipe } from '../equipe';
-import { seletorDeEquipe } from '../seletor';
+import { aviaoLiberado, comoLiberarAviao, meuAviao, guardarEquipe, nivelDoAviao } from '../equipe';
+import { seletorDeEquipe, mostrarHabilidades } from '../seletor';
 
 export class Oficina extends Phaser.Scene {
   constructor() {
@@ -45,8 +45,9 @@ export class Oficina extends Phaser.Scene {
     });
     escrever(this, meio, alto + 150, `Especial, piloto e equipamento de ${AVIOES[meu].nome}`, 13, 'Rye', '#B8432F');
     seletorDeEquipe(this, meu, alto + 196, 68, () => this.scene.restart());
-    escrever(this, meio, alto + 415, 'Toque para trocar. Os especiais já vêm liberados.\nPilotos vêm com estrelas; equipamentos,\nvencendo os chefes de elite.', 12);
-    escrever(this, meio, alto + 455, 'Voando em grupo, os três aviões ficam liberados.', 12, 'Quicksand', '#2F7F79');
+    botao(this, meio, alto + 410, `Habilidades: ${nivelDoAviao(meu)} de 5`, () => mostrarHabilidades(this, meu), false, 300);
+    escrever(this, meio, alto + 466, 'Novos especiais e equipamentos vêm vencendo fases;\npilotos, com estrelas.', 12);
+    escrever(this, meio, alto + 500, 'Voando em grupo, os três aviões ficam liberados.', 12, 'Quicksand', '#2F7F79');
 
     botao(this, meio, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);
   }

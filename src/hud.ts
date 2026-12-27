@@ -80,7 +80,7 @@ export function desenharMedidor(g: Phaser.GameObjects.Graphics, ax: number, ay: 
 export type Fim = { titulo: string; estrelas: number; objetivos: string; resumo: string };
 
 /** Quadro de fim de fase; os botões são de quem chama. */
-export function quadroDeFim(cena: Phaser.Scene, altura: number, fim: Fim) {
+export function quadroDeFim(cena: Phaser.Scene, altura: number, fim: Fim, novidade = '') {
   const meio = altura / 2;
   cena.add.rectangle(LARGURA / 2 + 6, meio + 7, 334, 500, 0x2b1d17, 0.45).setDepth(7);
   cena.add.rectangle(LARGURA / 2, meio, 334, 500, 0xfff6e0).setStrokeStyle(5, 0x2b1d17).setDepth(7);
@@ -89,4 +89,5 @@ export function quadroDeFim(cena: Phaser.Scene, altura: number, fim: Fim) {
   escrever(cena, LARGURA / 2, meio - 160, '★'.repeat(fim.estrelas) + '☆'.repeat(3 - fim.estrelas), 44, 'Quicksand', '#C98A12');
   escrever(cena, LARGURA / 2, meio - 98, fim.objetivos, 13);
   escrever(cena, LARGURA / 2, meio - 28, fim.resumo, 14);
+  if (novidade) escrever(cena, LARGURA / 2, meio + 15, novidade, 12, 'Quicksand', '#2F7F79').setWordWrapWidth(310);
 }

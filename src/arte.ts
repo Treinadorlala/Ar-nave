@@ -847,6 +847,49 @@ function reforcos(cena: Phaser.Scene) {
     papel(g, 10, -7, 0.9);
   });
   icone('pombo', pombo);
+  icone('foguete', (g) => {
+    g.rotate(0.6);
+    forma(g, '#B8432F', () => {
+      g.moveTo(-9, 8);
+      g.lineTo(-17, 20);
+      g.lineTo(17, 20);
+      g.lineTo(9, 8);
+      g.closePath();
+    }, 14, 0, 14);
+    forma(g, '#F6F1E4', () => g.ellipse(0, 0, 10, 19, 0, 0, Math.PI * 2), 16, 0, 0);
+    elipse(g, 0, -4, 4, 4, '#6FB0D8');
+  });
+  icone('laser', (g) => {
+    forma(g, '#F0605A', () => g.rect(-9, -22, 18, 34), 14, 0, -5);
+    forma(g, '#FFF3C4', () => g.rect(-3, -22, 6, 34), 6, 0, -5);
+    bola(g, 0, 14, 12, 9, '#4E5A86');
+  });
+  icone('tempestade', (g) => {
+    for (const x of [-10, 9]) forma(g, '#FFD85C', () => {
+      g.moveTo(x + 3, -2);
+      g.lineTo(x - 7, 12);
+      g.lineTo(x, 12);
+      g.lineTo(x - 3, 22);
+      g.lineTo(x + 8, 7);
+      g.lineTo(x + 1, 7);
+      g.closePath();
+    }, 10, x, 10);
+    bola(g, -7, -9, 13, 10, '#8C93A8');
+    bola(g, 9, -8, 12, 9, '#8C93A8');
+  });
+  textura(cena, 'foguete', 20, 36, (g) => {
+    g.translate(10, 16);
+    g.lineWidth = 2.5;
+    forma(g, '#FFD85C', () => g.ellipse(0, 14, 4, 6, 0, 0, Math.PI * 2), 6, 0, 14);
+    forma(g, '#B8432F', () => {
+      g.moveTo(-4, 3);
+      g.lineTo(-9, 13);
+      g.lineTo(9, 13);
+      g.lineTo(4, 3);
+      g.closePath();
+    }, 9, 0, 9);
+    forma(g, '#F6F1E4', () => g.ellipse(0, -1, 5.5, 12, 0, 0, Math.PI * 2), 10, 0, -1);
+  });
   icone('raio', (g) => {
     forma(g, '#BFE3E0', () => g.roundRect(-14, -12, 28, 34, 9), 20, 0, 5);
     forma(g, '#8A5A3E', () => g.rect(-9, -21, 18, 9), 10, 0, -16);

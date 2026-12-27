@@ -9,13 +9,13 @@ import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas, garantirQuadro, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar } from '../ui';
-import { guardarResultado, resultado, contarEstrelas, objetivos } from '../progresso';
+import { guardarResultado, somarVoo, resultado, contarEstrelas, objetivos } from '../progresso';
 import { FASES, fimDaIlha } from '../fases';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
 import { sessao } from '../rede/sessao';
-import { minhaEquipe, meuAviao, especialDe, type Equipe } from '../equipe';
+import { minhaEquipe, meuAviao, especialDe, liberacoes, novidadeDesde, type Equipe } from '../equipe';
 import { fotografar, idDe } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo, type DadosDoPlacar } from '../hud';
 import type { Mensagem } from '../rede/canal';
@@ -24,7 +24,7 @@ import { sortear, type Id } from '../habilidades';
 import { mostrarEscolha } from '../escolha';
 
 type Bala = { img: Phaser.GameObjects.Image; vx: number; vy: number };
-type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador; semCarga?: boolean };
+type Dobradura = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; dono: Jogador; semCarga?: boolean; forca?: number };
 type Efeito = { img: Phaser.GameObjects.Image; vx: number; vy: number; vida: number; total: number; de: number; ate: number };
 
 /** Canhão por nível do "Selo duplo": [deslocamento, ângulo, fração do dano]. */
@@ -92,6 +92,9 @@ export class Fase extends Phaser.Scene {
   private pendentes = 0;
   private esperaEscolha = 0;
   private tempoRaio = 0;
+  private desenhoLaser!: Phaser.GameObjects.Graphics;
+  private lasers: { j: Jogador; resta: number }[] = [];
+  private tempestades: { resta: number; espera: number }[] = [];
   /** tempo que ainda resta do especial Relógio parado */
   private lento = 0;
 
@@ -149,7 +152,7 @@ export class Fase extends Phaser.Scene {
       estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
-      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0,
+      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, lasers: [], tempestades: [],
       // o teste do chefão começa com reforços para escolher, como se tivesse passado pelas ondas
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
@@ -183,6 +186,7 @@ export class Fase extends Phaser.Scene {
     this.botao = this.add.graphics().setDepth(8);
     this.medidor = this.add.graphics().setDepth(5);
     this.desenhoRaio = this.add.graphics().setDepth(4);
+    this.desenhoLaser = this.add.graphics().setDepth(1.6);
     this.avisoPausa = this.escrever(LARGURA / 2, this.altura * 0.55, 20).setDepth(8).setColor(CORES.creme).setStroke(CORES.tinta, 6);
     this.avisoPausa.setText(this.comoVoar());
 
@@ -283,6 +287,23 @@ export class Fase extends Phaser.Scene {
     if (equipe.piloto === 'pardal') j.poderes.ima = 1;
     if (equipe.item === 'colete') j.escudoPronto = true;
     if (equipe.item === 'lata') j.carga = 0.5;
+    // as habilidades que o avião abriu voando
+    if (j.modelo === 0) {
+      if (j.tem(1)) j.carga = Math.min(1, j.carga + 0.25);
+      if (j.tem(4)) j.vidas = j.maxVidas += 1;
+    } else if (j.modelo === 1) {
+      if (j.tem(2)) j.vidas = j.maxVidas += 1;
+      if (j.tem(3)) j.escudoPronto = true;
+      if (j.tem(4)) j.poderes.ima = 1;
+      j.reserva = j.tem(5);
+    } else {
+      if (j.tem(1)) j.poderes.ima = 1;
+      if (j.tem(3)) j.vidas = j.maxVidas += 1;
+      if (j.tem(5)) {
+        j.poderes.pombo = 1;
+        j.pombo.setVisible(true);
+      }
+    }
   }
 
   private comoVoar() {
@@ -444,6 +465,8 @@ export class Fase extends Phaser.Scene {
     this.atirar(dt);
     for (const j of this.vivos) if (!j.solto) this.usarReforcos(j, dt);
     this.moverDobraduras(dt);
+    this.moverLasers(dt);
+    this.moverTempestades(dt);
     if (this.queda) return this.derrubar(dt);
     this.lento = Math.max(0, this.lento - dt);
     const deles = this.lento > 0 ? dt * 0.35 : dt; // o relógio parado só atrasa o outro lado
@@ -488,7 +511,9 @@ export class Fase extends Phaser.Scene {
   // ---------- nível e reforços ----------
 
   private ganharXp(quanto: number) {
-    this.xp += quanto * (this.jogadores.some((j) => j.equipe.piloto === 'coruja') ? 1.15 : 1);
+    const coruja = this.jogadores.some((j) => j.equipe.piloto === 'coruja');
+    const professora = this.jogadores.some((j) => j.modelo === 2 && j.tem(4));
+    this.xp += quanto * (coruja ? 1.15 : 1) * (professora ? 1.1 : 1);
     while (this.xp >= NIVEL.precisa(this.nivel)) {
       this.xp -= NIVEL.precisa(this.nivel);
       this.subirDeNivel();
@@ -524,6 +549,7 @@ export class Fase extends Phaser.Scene {
       faltando: quem.maxVidas - quem.vidas,
       noChefe: !!this.chefe,
       inimigos: this.inimigos.length,
+      novos: quem.equipe.novos,
     });
     this.ofertas = ofertas.map((o) => o.id);
     this.escolhendo = quem.indice;
@@ -597,6 +623,38 @@ export class Fase extends Phaser.Scene {
       }
     }
 
+    const nivelFoguete = j.nivelDe('foguete');
+    if (nivelFoguete) {
+      j.esperaFoguete -= dt;
+      if (j.esperaFoguete <= 0) {
+        j.esperaFoguete = 3;
+        for (let i = 0; i < nivelFoguete; i++) {
+          const angulo = -Math.PI / 2 + (i - (nivelFoguete - 1) / 2) * 1.3;
+          const img = this.add.image(a.x, a.y, 'foguete').setScale(1 / RESOLUCAO).setDepth(3);
+          this.dobraduras.push({ img, vx: Math.cos(angulo) * 260, vy: Math.sin(angulo) * 260, vida: 3, dono: j, semCarga: true, forca: 7 });
+        }
+      }
+    }
+
+    const nivelLaser = j.nivelDe('laser');
+    if (nivelLaser) {
+      j.esperaLaser -= dt;
+      if (j.esperaLaser <= 0) {
+        j.esperaLaser = nivelLaser === 1 ? 7 : 5;
+        this.lasers.push({ j, resta: 0.9 });
+        som.raio();
+      }
+    }
+
+    const nivelChuva = j.nivelDe('tempestade');
+    if (nivelChuva) {
+      j.esperaChuva -= dt;
+      if (j.esperaChuva <= 0) {
+        j.esperaChuva = 9;
+        this.tempestades.push({ resta: nivelChuva === 1 ? 6 : 10, espera: 0 });
+      }
+    }
+
     const nivelRaio = j.nivelDe('raio');
     if (nivelRaio) {
       j.esperaRaio -= dt;
@@ -607,7 +665,7 @@ export class Fase extends Phaser.Scene {
   private moverDobraduras(dt: number) {
     this.dobraduras = this.dobraduras.filter((d) => {
       const { img } = d;
-      const dano = 4 * (1 + 0.2 * d.dono.nivelDe('carimbo'));
+      const dano = (d.forca ?? 4) * (1 + 0.2 * d.dono.nivelDe('carimbo'));
       d.vida -= dt;
       // procura o alvo mais perto e vira na direção dele
       let alvo: { x: number; y: number } | null = this.chefe?.presente ? this.chefe.img : null;
@@ -636,6 +694,49 @@ export class Fase extends Phaser.Scene {
       img.destroy();
       return false;
     });
+  }
+
+  /** Facho contínuo à frente do avião: fere o que estiver na coluna. */
+  private moverLasers(dt: number) {
+    const g = this.desenhoLaser.clear();
+    this.lasers = this.lasers.filter((l) => {
+      l.resta -= dt;
+      if (l.resta <= 0 || !l.j.vivo || this.estado !== 'jogando') return false;
+      const x = l.j.x;
+      const y = l.j.y - 40;
+      for (const [largura, cor, alfa] of [[30, 0xf0605a, 0.45], [18, 0xffd85c, 0.85], [8, 0xfff6e0, 1]])
+        g.fillStyle(cor, alfa).fillRect(x - largura / 2, 0, largura + Math.sin(l.resta * 40) * 2, y);
+      for (const e of this.inimigos) if (e.img.y > 0 && e.img.y < y && Math.abs(e.img.x - x) < e.raio + 14) e.ferir(30 * dt);
+      const chefe = this.chefe;
+      if (chefe?.presente && chefe.img.y < y && chefe.atinge(x, chefe.img.y, 14)) this.ferirChefe(30 * dt);
+      return true;
+    });
+    this.recolherInimigos();
+  }
+
+  /** Raios caindo um depois do outro, nos alvos ou a esmo. */
+  private moverTempestades(dt: number) {
+    this.tempestades = this.tempestades.filter((t) => {
+      t.espera -= dt;
+      if (t.espera > 0) return true;
+      t.espera = 0.15;
+      t.resta--;
+      const visiveis = this.inimigos.filter((e) => e.vida > 0 && e.img.y > 0);
+      const chefe = this.chefe?.presente ? this.chefe : null;
+      const sorte = Math.floor(Math.random() * (visiveis.length + (chefe ? 1 : 0)));
+      const inimigo = visiveis[sorte];
+      const alvo = inimigo?.img ?? chefe?.img ?? { x: 40 + Math.random() * (LARGURA - 80), y: 120 + Math.random() * this.altura * 0.5 };
+      const pontos = [0, 0.25, 0.5, 0.75, 1].map(
+        (f, i) => new Phaser.Math.Vector2(alvo.x + (i % 2 ? 18 : -14) * (1 - f), alvo.y * f),
+      );
+      this.desenhoRaio.clear().lineStyle(10, 0x2b1d17).strokePoints(pontos).lineStyle(5, 0xaee8ff).strokePoints(pontos);
+      this.tempoRaio = 0.12;
+      this.explodir(alvo.x, alvo.y, 6, 0xaee8ff);
+      if (inimigo) inimigo.ferir(8);
+      else if (chefe) this.ferirChefe(8);
+      return t.resta > 0;
+    });
+    this.recolherInimigos();
   }
 
   private soltarRaio(j: Jogador, espera: number) {
@@ -753,11 +854,13 @@ export class Fase extends Phaser.Scene {
       c.y += 75 * dt;
       c.rotation = Math.sin(c.y / 40) * 0.25;
       let pegou = false;
+      let quem: Jogador | null = null;
       for (const j of this.vivos) {
         const ima = j.nivelDe('ima');
         const distancia = Phaser.Math.Distance.Between(c.x, c.y, j.x, j.y);
         if (distancia < 40) {
           pegou = true;
+          quem = j;
           break;
         }
         if (ima && distancia < 60 + ima * 70) {
@@ -768,6 +871,10 @@ export class Fase extends Phaser.Scene {
       if (pegou) {
         this.cartasPegas++;
         this.receberCarta(c.x, c.y);
+        if (quem?.modelo === 2 && quem.tem(2) && ++quem.lanche >= 12) {
+          quem.lanche = 0;
+          quem.vidas = Math.min(quem.maxVidas, quem.vidas + 1);
+        }
         this.atualizarPlacar();
       }
       if (!pegou && c.y < this.altura + 30) return true;
@@ -829,9 +936,14 @@ export class Fase extends Phaser.Scene {
       return;
     }
     j.vidas--;
+    if (j.vidas <= 0 && j.reserva) {
+      j.reserva = false;
+      j.vidas = 1;
+      this.anunciar('Segunda chance!');
+    }
     this.golpes++;
     som.dano();
-    j.invencivel = REGRAS.invencivel;
+    j.invencivel = REGRAS.invencivel + (j.modelo === 1 && j.tem(1) ? 0.8 : 0);
     this.explodir(a.x, a.y, 20, AVIOES[j.modelo].cor);
     if (opcoes.efeitos) this.cameras.main.shake(250, 0.008);
     this.tremeu = true;
@@ -1029,7 +1141,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo;
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.modelo === 0 && j.tem(5) ? 1.2 : 1);
     if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }
@@ -1203,7 +1315,11 @@ export class Fase extends Phaser.Scene {
     const soltas = this.cartasSoltas - this.cartas.length;
     const ganhas = venceu ? 1 | (this.golpes <= this.lugares.length ? 2 : 0) | (this.cartasPegas >= Math.ceil(soltas * 0.7) ? 4 : 0) : 0;
     const anterior = resultado(this.modo, fase.id).pontos;
+    const antes = liberacoes();
     this.guardar(ganhas);
+    // o teste do chefão não conta; perder na primeira onda também não
+    const voo = this.noChefe ? 0 : venceu ? 3 : this.onda > 0 || this.chefe ? 1 : 0;
+    somarVoo(this.jogadores[0].modelo, voo);
     const recorde = this.noChefe ? 'Teste do chefão: não grava' : this.dupla ? 'Em grupo valem só as estrelas' : this.pontos > anterior ? 'Novo recorde!' : `Recorde: ${anterior}`;
     const proxima = venceu && FASES[this.indice + 1]?.ilha === fase.ilha ? this.indice + 1 : null;
 
@@ -1214,9 +1330,9 @@ export class Fase extends Phaser.Scene {
       objetivos: objetivos(this.lugares.length).map((o, i) => `${ganhas & (1 << i) ? '✔' : '✘'} ${o}`).join('\n'),
       resumo: `${fase.id} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
     };
-    quadroDeFim(this, this.altura, quadro);
+    quadroDeFim(this, this.altura, quadro, novidadeDesde(antes));
     if (this.dupla) {
-      this.ultimaFim = { t: 'fim', ganhas, modo: this.modo, id: fase.id, teste: this.noChefe, quadro };
+      this.ultimaFim = { t: 'fim', ganhas, modo: this.modo, id: fase.id, teste: this.noChefe, voo, quadro };
       sessao.enviar(this.ultimaFim);
     }
     // espera um instante para ninguém tocar num botão sem ver
@@ -1300,11 +1416,11 @@ export class Fase extends Phaser.Scene {
       j.esperaTiro -= dt;
       j.rajada = Math.max(0, j.rajada - dt);
       if (j.esperaTiro > 0 || j.solto) continue;
-      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1);
+      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1) * (j.modelo === 0 && j.tem(2) ? 1.08 : 1);
       for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')])
         this.disparar(j, j.x + desloca, j.y - 40, angulo, fracao * forca);
       som.tiro();
-      j.esperaTiro = 1 / (PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1));
+      j.esperaTiro = 1 / (PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.modelo === 0 && j.tem(3) ? 1.08 : 1));
     }
   }
 }

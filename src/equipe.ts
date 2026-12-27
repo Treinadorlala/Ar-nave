@@ -1,6 +1,7 @@
 /** Aviões, pilotos e equipamentos: o que cada um faz e como se libera. */
 import { ATALHO_DO_CHEFE } from './config';
-import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe } from './progresso';
+import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe, pontosDeVoo } from './progresso';
+import { HABILIDADES, type Id } from './habilidades';
 import { AVIOES } from './jogador';
 
 export const PILOTOS = [
@@ -19,25 +20,67 @@ export const ITENS = [
   { id: 'lata', nome: 'Lata de reserva', texto: 'Começa com meio especial.', fase: '3-2' },
 ] as const;
 
-/** Todos liberados: qualquer avião usa qualquer um. `ritmo` é a velocidade com que carrega. */
+/** Qualquer avião usa qualquer um dos liberados (`fase` vencida libera). `ritmo` é a velocidade com que carrega. */
 export const ESPECIAIS = [
-  { id: 'carimbaco', nome: 'Carimbaço', texto: 'Limpa os tiros e fere todos os inimigos.', ritmo: 1 },
-  { id: 'guarda', nome: 'Guarda-chuva', texto: 'O grupo fica protegido por 3,5 segundos.', ritmo: 1 },
-  { id: 'curativo', nome: 'Curativo', texto: '+1 coração no pior. Carrega devagar.', ritmo: 0.7 },
-  { id: 'trovao', nome: 'Trovão de bolso', texto: 'Golpe forte no chefe. Não limpa os tiros.', ritmo: 1 },
-  { id: 'rajada', nome: 'Rajada expressa', texto: 'Atira em dobro por 6 segundos.', ritmo: 1 },
-  { id: 'revoada', nome: 'Revoada de papel', texto: 'Solta 14 aviõezinhos que perseguem.', ritmo: 1 },
-  { id: 'relogio', nome: 'Relógio parado', texto: 'Inimigos e tiros lentos por 4 segundos.', ritmo: 0.85 },
-  { id: 'mala', nome: 'Mala postal', texto: 'Apanha as cartas da tela e traz mais 3.', ritmo: 1 },
+  { id: 'carimbaco', nome: 'Carimbaço', texto: 'Limpa os tiros e fere todos os inimigos.', fase: '', ritmo: 1 },
+  { id: 'guarda', nome: 'Guarda-chuva', texto: 'O grupo fica protegido por 3,5 segundos.', fase: '', ritmo: 1 },
+  { id: 'curativo', nome: 'Curativo', texto: '+1 coração no pior. Carrega devagar.', fase: '', ritmo: 0.7 },
+  { id: 'trovao', nome: 'Trovão de bolso', texto: 'Golpe forte no chefe. Não limpa os tiros.', fase: '', ritmo: 1 },
+  { id: 'rajada', nome: 'Rajada expressa', texto: 'Atira em dobro por 6 segundos.', fase: '', ritmo: 1 },
+  { id: 'revoada', nome: 'Revoada de papel', texto: 'Solta 14 aviõezinhos que perseguem.', fase: '1-3', ritmo: 1 },
+  { id: 'relogio', nome: 'Relógio parado', texto: 'Inimigos e tiros lentos por 4 segundos.', fase: '2-3', ritmo: 0.85 },
+  { id: 'mala', nome: 'Mala postal', texto: 'Apanha as cartas da tela e traz mais 3.', fase: '3-2', ritmo: 1 },
 ] as const;
 
 export type Especial = (typeof ESPECIAIS)[number]['id'];
 export const especialDe = (id: Especial) => ESPECIAIS.find((e) => e.id === id)!;
 
+export const especialLiberado = (id: Especial) => {
+  const { fase } = especialDe(id);
+  return ATALHO_DO_CHEFE || !fase || concluida(fase);
+};
+
+/** Cinco habilidades por avião, sempre ligadas depois de liberadas. Nesta ordem. */
+export const HABILIDADES_DO_AVIAO = [
+  [
+    { nome: 'Tanque cheio', texto: 'Começa com um quarto do especial.' },
+    { nome: 'Pontaria', texto: 'Tiros 8% mais fortes.' },
+    { nome: 'Hélice afinada', texto: 'Atira 8% mais rápido.' },
+    { nome: 'Couro grosso', texto: '+1 coração.' },
+    { nome: 'Ás do correio', texto: 'O especial carrega 20% mais rápido.' },
+  ],
+  [
+    { nome: 'Casco duro', texto: 'Pisca protegido por mais tempo após um golpe.' },
+    { nome: 'Barriga cheia', texto: '+1 coração.' },
+    { nome: 'Capa de chuva', texto: 'Começa com um escudo.' },
+    { nome: 'Ferradura', texto: 'Puxa as cartas de perto.' },
+    { nome: 'Segunda chance', texto: 'Uma vez por fase, não cai: fica com 1 coração.' },
+  ],
+  [
+    { nome: 'Faro de carteiro', texto: 'Puxa as cartas de perto.' },
+    { nome: 'Lancheira', texto: 'A cada 12 cartas que apanha, cura 1 coração.' },
+    { nome: 'Coração mole', texto: '+1 coração.' },
+    { nome: 'Professora', texto: 'O grupo ganha 10% mais experiência.' },
+    { nome: 'Amigo pombo', texto: 'Já começa com o pombo ajudante.' },
+  ],
+] as const;
+
+/** Pontos de voo que cada uma das cinco pede. */
+export const DEGRAUS = [3, 9, 18, 30, 45];
+export const nivelDoAviao = (i: number) => (ATALHO_DO_CHEFE ? DEGRAUS.length : DEGRAUS.filter((d) => pontosDeVoo(i) >= d).length);
+
+/** Os reforços da partida que só entram no sorteio depois de vencer uma fase. */
+const TRAVADOS = (Object.keys(HABILIDADES) as Id[]).filter((id) => 'fase' in HABILIDADES[id]);
+const reforcoLiberado = (id: Id) => {
+  const h = HABILIDADES[id];
+  return ATALHO_DO_CHEFE || !('fase' in h) || concluida(h.fase);
+};
+
 export type Piloto = (typeof PILOTOS)[number]['id'];
 export type Item = (typeof ITENS)[number]['id'];
 /** `especiais` tem um por avião, então trocar de avião já troca o especial. */
-export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[] };
+/** `voo`: habilidades abertas em cada avião. `novos`: reforços de partida já liberados. */
+export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; voo: number[]; novos: Id[] };
 
 /** Avião sozinho: os outros dois chegam com os maços recuperados. Em grupo, os três valem. */
 const FASE_DO_AVIAO = ['', '1-4', '2-4'];
@@ -60,12 +103,20 @@ export function validarEquipe(v: unknown): Equipe {
     piloto: PILOTOS.some((p) => p.id === e.piloto) ? e.piloto! : 'nenhum',
     item: ITENS.some((i) => i.id === e.item) ? e.item! : 'nenhum',
     especiais: AVIOES.map((a, i) => ESPECIAIS.find((x) => x.id === e.especiais?.[i])?.id ?? a.especial),
+    voo: AVIOES.map((_, i) => Math.min(DEGRAUS.length, Math.max(0, Math.floor(Number(e.voo?.[i]) || 0)))),
+    novos: TRAVADOS.filter((id) => Array.isArray(e.novos) && e.novos.includes(id)),
   };
 }
 
 export function minhaEquipe(): Equipe {
   const e = validarEquipe(equipeSalva());
-  return { ...e, piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum', item: itemLiberado(e.item) ? e.item : 'nenhum' };
+  return {
+    piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum',
+    item: itemLiberado(e.item) ? e.item : 'nenhum',
+    especiais: e.especiais.map((id, i) => (especialLiberado(id) ? id : AVIOES[i].especial)),
+    voo: AVIOES.map((_, i) => nivelDoAviao(i)),
+    novos: TRAVADOS.filter(reforcoLiberado),
+  };
 }
 
 export function meuAviao() {
@@ -91,4 +142,20 @@ export function proximo<T extends { id: string }>(lista: readonly T[], atual: st
     if (liberado(x.id)) return x;
   }
   return lista[0];
+}
+
+/** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
+export const liberacoes = (): string[] => [
+  ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
+  ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
+  ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),
+  ...PILOTOS.filter((x) => pilotoLiberado(x.id)).map((x) => x.nome),
+  ...ITENS.filter((x) => itemLiberado(x.id)).map((x) => x.nome),
+  ...AVIOES.flatMap((a, i) => HABILIDADES_DO_AVIAO[i].slice(0, nivelDoAviao(i)).map((h) => `${h.nome} (${a.nome})`)),
+];
+
+export function novidadeDesde(antes: string[]) {
+  const novas = liberacoes().filter((n) => !antes.includes(n));
+  if (!novas.length) return '';
+  return `Liberado: ${novas[0]}${novas.length > 1 ? ` e mais ${novas.length - 1}` : ''}`;
 }

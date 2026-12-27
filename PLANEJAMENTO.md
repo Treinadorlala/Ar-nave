@@ -163,7 +163,7 @@ Números escolhidos pelo Claude quando o dono pediu "implemente os próximos pas
 - Desempenho: os quadros de animação dos chefes são desenhados ao abrir a fase, não no meio da luta. Falta medir no celular do dono (`#fps` no endereço).
 
 ### Especiais à escolha (pedido do dono, 2026-12-27; aguardando teste)
-Qualquer avião usa qualquer especial, escolhido no Hangar ou na sala, em lista com explicação. Cada avião guarda o seu, e cada jogador do grupo escolhe o dele. O da tabela acima é só o de fábrica. Os 8 já vêm liberados (escolha do Claude).
+Qualquer avião usa qualquer especial, escolhido no Hangar ou na sala, em lista com explicação. Cada avião guarda o seu, e cada jogador do grupo escolhe o dele. O da tabela acima é só o de fábrica. Cinco vêm liberados (pedido do dono); Revoada abre ao vencer a 1-3, Relógio a 2-3 e Mala a 3-2.
 
 | Especial | Efeito | Carga |
 |---|---|---|
@@ -175,6 +175,36 @@ Qualquer avião usa qualquer especial, escolhido no Hangar ou na sala, em lista 
 | Revoada de papel | 14 dobraduras que perseguem | normal |
 | Relógio parado | inimigos, chefe e tiros deles a 35% por 4 s | 15% mais lenta |
 | Mala postal | apanha as cartas da tela e traz mais 3 (contam para nível e resgate) | normal |
+
+## Progressão (pedido do dono, 2026-12-27; aguardando teste)
+Requisitos e números escolhidos pelo Claude; o dono pode mudar. Em `src/equipe.ts`.
+
+- Pontos de voo por avião: vitória 3, derrota depois da primeira onda 1. Em grupo, cada um guarda os do avião que usou, no próprio aparelho.
+- Cinco habilidades por avião, abertas com 3, 9, 18, 30 e 45 pontos, sempre ligadas:
+
+| Avião | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Pipoca | começa com 1/4 do especial | tiro +8% | cadência +8% | +1 coração | especial 20% mais rápido |
+| Paçoca | mais tempo protegido após golpe | +1 coração | começa com escudo | ímã | segunda chance (1 vez por fase) |
+| Jujuba | ímã | cura 1 a cada 12 cartas | +1 coração | grupo +10% experiência | começa com o pombo |
+
+- Reforços da partida novos, que entram no sorteio depois de vencer a fase: Foguete teleguiado (1-2), Laser do farol (2-1), Chuva de tempestade (3-1).
+- O quadro de fim avisa o que foi liberado.
+
+## Áreas 4 e 5 e caminhos maiores (pedido do dono; fazer depois)
+Hoje são 3 áreas com 4 caminhos cada. O pedido é chegar a 5 áreas, com o número de caminhos variando:
+
+| Área | Caminhos | Situação |
+|---|---|---|
+| 1 Ilha do Correio | 4 | pronta |
+| 2 Ilha do Moinho | 5 | falta 1 caminho |
+| 3 Ilha da Caixa Postal | 6 | faltam 2 caminhos |
+| 4 (nome a definir) | 5 | nova |
+| 5 (nome a definir) | 7 | nova, com o chefão final do jogo |
+
+- Cada caminho termina em chefe de elite próprio; o último de cada área é o chefão dela.
+- Chefão final: mais difícil e complexo que os demais (mais etapas e golpes combinados).
+- Também a decidir: a história hoje fecha na área 3 e precisa continuar; especiais, reforços e habilidades novos para as áreas novas; o mapa precisa caber 7 caminhos.
 
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
@@ -284,3 +314,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: seis chefes de elite novos (2-1 a 3-3); antes repetiam o Barão e a Gaveta, e o dono pediu chefes diferentes.
 - 2026-12-27: partes 4 e 5 e etapa 6 (hangar, pilotos, equipamentos, especiais por avião, arquivo, instalar e ícones).
 - 2026-12-27: 8 especiais à escolha para qualquer avião.
+- 2026-12-27: progressão (5 especiais de início, habilidades por avião, 3 reforços novos); áreas 4 e 5 e caminhos maiores anotados para depois.

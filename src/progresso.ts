@@ -6,7 +6,7 @@ const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
 export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[] };
-type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
+type Progresso = { voo?: number[]; equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */
 export const objetivos = (jogadores: number) =>
@@ -36,6 +36,16 @@ export const equipeSalva = (): Salva | undefined => atual.equipe;
 
 export function salvarEquipe(equipe: Salva) {
   atual.equipe = equipe;
+  salvar();
+}
+
+/** Pontos de voo de cada avião: é o que libera as habilidades dele. */
+export const pontosDeVoo = (aviao: number) => atual.voo?.[aviao] ?? 0;
+
+export function somarVoo(aviao: number, pontos: number) {
+  const voo = [0, 1, 2].map(pontosDeVoo);
+  voo[aviao] += pontos;
+  atual.voo = voo;
   salvar();
 }
 

@@ -10,7 +10,8 @@ import { transicao, fixarAltura } from '../tela';
 import { mostrarEscolha } from '../escolha';
 import { AVIOES } from '../jogador';
 import { FASES } from '../fases';
-import { guardarResultado } from '../progresso';
+import { guardarResultado, somarVoo } from '../progresso';
+import { liberacoes, novidadeDesde } from '../equipe';
 import { sessao } from '../rede/sessao';
 import { criarReflexo } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo } from '../hud';
@@ -150,8 +151,10 @@ export class Convidado extends Phaser.Scene {
     this.faixa.setVisible(false);
     this.sair.mostrar(false);
     // as estrelas também ficam guardadas no celular do amigo
+    const antes = liberacoes();
     if (m.ganhas && !m.teste) guardarResultado(m.modo, m.id, m.ganhas, 0);
-    quadroDeFim(this, this.altura, m.quadro);
+    somarVoo(sessao.avioes[this.inicio.lugar], [1, 3].includes(m.voo) ? m.voo : 0);
+    quadroDeFim(this, this.altura, m.quadro, novidadeDesde(antes));
     const meio = this.altura / 2;
     escrever(this, LARGURA / 2, meio + 66, 'Esperando o amigo escolher\na próxima...', 16);
     botao(this, LARGURA / 2, meio + 180, 'Sair', () => this.voltar(true));
