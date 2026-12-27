@@ -5,7 +5,7 @@ import { criarTexturas } from '../arte';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES, type Fase } from '../fases';
+import { FASES, rotulo, type Fase } from '../fases';
 import { concluida } from '../progresso';
 import { AVIOES } from '../jogador';
 import { PILOTOS, ITENS, pilotoLiberado, itemLiberado, comoLiberarPiloto, comoLiberarItem, aviaoLiberado, comoLiberarAviao } from '../equipe';
@@ -26,6 +26,7 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   balao: 'Balão Bartolomeu', rainha: 'Rainha Corvo', baleia: 'Capitão Jorro', maestro: 'Maestro Trovoada',
   zumbidela: 'Dona Zumbidela', rabiola: 'Capitão Rabiola', espinho: 'Xerife Espinho', barao: 'Barão Ventoinha',
   ponteiro: 'Seu Ponteiro', nevasca: 'Coronel Nevasca', brasa: 'Tio Brasa', gaveta: 'Dona Gaveta',
+  espantalho: 'Major Espantalho', tinteiro: 'Seu Tinteiro', tesoura: 'Dona Tesoura',
 };
 
 const ABAS = ['Inimigos', 'Chefes', 'Equipe'] as const;
@@ -48,12 +49,12 @@ export class Arquivo extends Phaser.Scene {
     if (this.aba === 0)
       return (Object.keys(INIMIGOS) as TipoInimigo[]).map((tipo) => {
         const onde = FASES.filter((f) => f.ondas.some((o) => o.fila.includes(tipo)));
-        return { textura: tipo, nome: INIMIGOS[tipo][0], texto: INIMIGOS[tipo][1], visto: onde.some((f) => concluida(f.id)), dica: `Aparece na ${onde[0].id}` };
+        return { textura: tipo, nome: INIMIGOS[tipo][0], texto: INIMIGOS[tipo][1], visto: onde.some((f) => concluida(f.id)), dica: `Aparece na ${rotulo(onde[0].id)}` };
       });
     if (this.aba === 1)
       return FASES.filter((f) => f.chefe).map((f) => ({
-        textura: f.retrato, nome: CHEFES[f.chefe!], texto: `${f.elite ? 'Elite' : 'Chefão'} da ${f.id}`,
-        visto: concluida(f.id), dica: `Vença a ${f.id}`,
+        textura: f.retrato, nome: CHEFES[f.chefe!], texto: `${f.elite ? 'Elite' : 'Chefão'} da ${rotulo(f.id)}`,
+        visto: concluida(f.id), dica: `Vença a ${rotulo(f.id)}`,
       }));
     return [
       ...AVIOES.map((a, i) => ({ textura: a.textura, nome: a.nome, texto: a.arma, visto: aviaoLiberado(i), dica: comoLiberarAviao(i) })),

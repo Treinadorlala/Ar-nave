@@ -231,6 +231,88 @@ function brasa(g: G) {
   for (const lado of [-1, 1]) luva(g, lado * 80, 20, 13, lado);
 }
 
+/** Major Espantalho: o guarda da horta. */
+function espantalho(g: G) {
+  g.translate(95, 95);
+  forma(g, '#8A5A38', () => g.rect(-7, 40, 14, 56), 20, 0, 66);
+  forma(g, '#8A5A38', () => g.rect(-84, 4, 168, 11), 80, 0, 10);
+  forma(g, '#4F6F9A', () => caminho(g, [-58, 0, 58, 0, 42, 24, 34, 66, -34, 66, -42, 24]), 60, 0, 30);
+  traco(g, 4, () => {
+    for (const x of [-30, -10, 10, 30]) {
+      g.moveTo(x, 64);
+      g.lineTo(x + 4, 80);
+    }
+  });
+  forma(g, '#C9452F', () => g.rect(14, 30, 18, 18), 12, 23, 39);
+  bola(g, 0, -28, 42, 40, '#E3C078');
+  olho(g, -15, -34, 12, 15);
+  olho(g, 15, -34, 12, 15);
+  sobrancelhas(g, -50, 30);
+  traco(g, 3, () => {
+    g.moveTo(-20, -8);
+    g.lineTo(20, -8);
+    for (const x of [-12, 0, 12]) {
+      g.moveTo(x, -13);
+      g.lineTo(x, -3);
+    }
+  });
+  forma(g, '#A8744A', () => g.ellipse(0, -60, 60, 13, 0, 0, TAU), 60, 0, -60);
+  forma(g, '#C9973F', () => caminho(g, [-34, -62, -20, -90, 20, -90, 34, -62]), 34, 0, -74);
+  forma(g, CORES.perigo, () => g.rect(-30, -70, 60, 8), 30, 0, -66);
+  for (const lado of [-1, 1]) luva(g, lado * 80, 10, 12, lado);
+}
+
+/** Seu Tinteiro: o vidro de tinta que entornou. */
+function tinteiro(g: G) {
+  g.translate(95, 95);
+  for (const lado of [-1, 1]) forma(g, '#2B1D17', () => g.ellipse(lado * 30, 78, 22, 10, 0, 0, TAU), 20, lado * 30, 78);
+  forma(g, '#9CC9D2', () => g.roundRect(-58, -36, 116, 108, 28), 80, 0, 18);
+  forma(g, '#303A78', () => {
+    g.moveTo(-50, 4);
+    g.quadraticCurveTo(-24, -14, 0, 4);
+    g.quadraticCurveTo(24, 20, 50, 2);
+    g.lineTo(50, 46);
+    g.quadraticCurveTo(46, 64, 26, 64);
+    g.lineTo(-26, 64);
+    g.quadraticCurveTo(-46, 64, -50, 46);
+    g.closePath();
+  }, 60, 0, 34);
+  forma(g, '#9CC9D2', () => g.rect(-30, -54, 60, 20), 30, 0, -44);
+  forma(g, '#C99A3D', () => g.roundRect(-38, -76, 76, 24, 8), 40, 0, -64);
+  forma(g, '#FFFDF4', () => {
+    g.moveTo(24, -74);
+    g.quadraticCurveTo(46, -96, 76, -90);
+    g.quadraticCurveTo(62, -70, 30, -66);
+    g.closePath();
+  }, 30, 50, -80);
+  olho(g, -19, -14, 13, 17);
+  olho(g, 19, -14, 13, 17);
+  sobrancelhas(g, -32, 34);
+  boca(g, 30, 19);
+  for (const lado of [-1, 1]) luva(g, lado * 76, 16, 12, lado);
+}
+
+/** Dona Tesoura: a costureira de maus bofes. */
+function tesoura(g: G, fechada: boolean) {
+  g.translate(95, 95);
+  const abre = fechada ? 0.16 : 0.34;
+  for (const lado of [-1, 1]) {
+    g.save();
+    g.scale(lado, 1);
+    g.rotate(-abre);
+    forma(g, '#D5DCE4', () => caminho(g, [-9, -4, 11, -4, 4, 94]), 40, 2, 40);
+    forma(g, '#C9452F', () => g.ellipse(14, -54, 27, 33, 0.35, 0, TAU), 34, 14, -54);
+    elipse(g, 15, -56, 12, 17, '#4A1420');
+    g.restore();
+  }
+  bola(g, 0, -4, 38, 36, '#E9EEF4');
+  olho(g, -13, -10, 11, 14);
+  olho(g, 13, -10, 11, 14);
+  sobrancelhas(g, -26, 28);
+  boca(g, 17, 12);
+  for (const lado of [-1, 1]) luva(g, lado * 68, 6, 12, lado);
+}
+
 /** Projétil redondinho: miolo colorido e contorno de perigo. */
 function tiro(cena: Phaser.Scene, nome: string, lado: number, desenhar: (g: G) => void) {
   textura(cena, nome, lado, lado, (g) => {
@@ -259,6 +341,29 @@ export function criarElites(cena: Phaser.Scene) {
   textura(cena, 'elite-ponteiro', 190, 196, ponteiro);
   textura(cena, 'elite-nevasca', 190, 204, nevasca);
   textura(cena, 'elite-brasa', 200, 186, brasa);
+  textura(cena, 'elite-espantalho', 190, 196, espantalho);
+  textura(cena, 'elite-tinteiro', 190, 196, tinteiro);
+  textura(cena, 'elite-tesoura', 190, 196, (g) => tesoura(g, false));
+  textura(cena, 'elite-tesoura2', 190, 196, (g) => tesoura(g, true));
+  tiro(cena, 'semente', 22, (g) => {
+    elipse(g, 0, 0, 7, 10, CORES.perigo);
+    elipse(g, 0, -2, 2.5, 4, '#FFD85C', false);
+  });
+  tiro(cena, 'pingo', 24, (g) => {
+    elipse(g, 0, 0, 9.5, 9.5, CORES.perigo);
+    elipse(g, 0, 0, 5.5, 5.5, '#303A78', false);
+  });
+  tiro(cena, 'agulha', 24, (g) => pontas(g, 2, 11, 4, CORES.perigo));
+  textura(cena, 'foice', 52, 52, (g) => {
+    forma(g, '#D5DCE4', () => {
+      g.arc(26, 24, 21, Math.PI * 0.9, Math.PI * 2.1);
+      g.quadraticCurveTo(26, 14, 7, 31);
+    }, 24, 26, 18);
+    traco(g, 7, () => {
+      g.moveTo(45, 30);
+      g.lineTo(36, 48);
+    });
+  });
   tiro(cena, 'ferrao', 22, (g) => {
     elipse(g, 0, 0, 8.5, 8.5, CORES.perigo);
     elipse(g, 0, 0, 3.5, 3.5, '#FFD85C', false);

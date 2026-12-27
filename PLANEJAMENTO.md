@@ -216,20 +216,31 @@ O cartaz de cada fase mostra o prêmio e o quadro de fim avisa o que foi liberad
 - Roupinhas: mais duas por avião, uma em cada área, e uma especial por vencer o chefão final.
 - Especiais: um novo em cada área.
 
-## Áreas 4 e 5 e caminhos maiores (pedido do dono; fazer depois)
-Hoje são 3 áreas com 4 caminhos cada. O pedido é chegar a 5 áreas, com o número de caminhos variando:
+## Áreas 4 e 5 e caminhos maiores (pedido do dono)
+As áreas 1 a 3 já têm os caminhos da tabela. Faltam as áreas 4 e 5 (fazer depois). O pedido é chegar a 5 áreas, com o número de caminhos variando:
 
 | Área | Caminhos | Situação |
 |---|---|---|
 | 1 Ilha do Correio | 4 | pronta |
-| 2 Ilha do Moinho | 5 | falta 1 caminho |
-| 3 Ilha da Caixa Postal | 6 | faltam 2 caminhos |
+| 2 Ilha do Moinho | 5 | pronta (aguarda teste) |
+| 3 Ilha da Caixa Postal | 6 | pronta (aguarda teste) |
 | 4 (nome a definir) | 5 | nova |
 | 5 (nome a definir) | 7 | nova, com o chefão final do jogo |
 
 - Cada caminho termina em chefe de elite próprio; o último de cada área é o chefão dela.
 - Chefão final: mais difícil e complexo que os demais (mais etapas e golpes combinados).
 - Também a decidir: a história hoje fecha na área 3 e precisa continuar; especiais, reforços e habilidades novos para as áreas novas; o mapa precisa caber 7 caminhos.
+
+### Caminhos novos (2026-12-27; aguardando teste)
+A numeração na tela é a posição no caminho (`rotulo` em `src/fases.ts`). O `id` é a chave do progresso salvo e não muda: a moagem do Barão continua `2-4` por dentro (aparece 2-5) e o balcão da Dona Gaveta continua `3-4` (aparece 3-6). Nas outras tabelas desta planta, `2-4` e `3-4` são esses ids. Fase já concluída continua aberta.
+
+| Na tela | id | Nome | Chefe de elite | Golpes |
+|---|---|---|---|---|
+| 2-4 | 2-m | Aboboral assombrado | Major Espantalho | sementes em leque; corvos e palha em roda; foices caindo |
+| 3-4 | 3-m | Cais dos pacotes | Seu Tinteiro | respingos mirados; borrões no alvo; maré com corredor |
+| 3-5 | 3-n | Sala das remessas | Dona Tesoura | agulhas das lâminas; cortes retos; X e agulhas em roda |
+
+A última fase de cada área passou de 1 para 3 ondas antes do chefão (pedido do dono).
 
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
@@ -347,3 +358,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: Ajustes ganhou Baixar save e Carregar save (arquivo .json). Carregar junta com o progresso do aparelho: estrelas somam, fica o maior placar, escolhas vêm do arquivo. Opções de som e filme não entram. Código em `src/save.ts`.
 - 2026-12-27: o jogo passa a se chamar ArCrafit (pedido do dono). Pipoca é só o avião. Chaves internas (`pipoca.*`, save) não mudam, para não perder progresso.
 - 2026-12-27: ícone novo do app (brasão com asas e estrelas).
+- 2026-12-27: mais 1 caminho na área 2 e 2 na área 3, com três chefes de elite novos; 3 ondas antes de cada chefão de área.

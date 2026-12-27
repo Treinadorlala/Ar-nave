@@ -35,6 +35,7 @@ export function garantirQuadro(cena: Phaser.Scene, chave: string) {
 export function prepararChefe(cena: Phaser.Scene, chefe: string | null) {
   if (!chefe) return;
   const exatas = chefe === 'maestro' ? ['maestro-0', 'maestro-1', 'maestro-bravo'] : [chefe, `${chefe}-brava`, `${chefe}-bravo`, `${chefe}-2`, `elite-${chefe}`, `elite-${chefe}2`];
+  if (chefe === 'tesoura') exatas.push('elite-tesoura2');
   if (chefe === 'zumbidela') exatas.push('elite-zumbidela');
   for (const base of exatas) if (receitas.has(base)) for (const q of ['p', 'a', '1', '2']) garantirQuadro(cena, `${base}~${q}`);
 }

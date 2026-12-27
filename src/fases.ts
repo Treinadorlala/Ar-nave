@@ -20,7 +20,7 @@ export type Fase = {
   /** textura que aparece no cartaz da fase */
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
-  chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | null;
+  chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura' | null;
   /** chefe de elite: fecha um caminho, com cerca de metade da vida do chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -58,7 +58,11 @@ export const FASES: Fase[] = [
   {
     id: '1-4', mundo: 'montanhas', ilha: 0, nome: 'O concerto do Maestro', chamada: 'O Maestro Trovoada está com o primeiro maço.', retrato: 'maestro-bravo',
     chefe: 'maestro', forca: 1, reforcosIniciais: 3,
-    ondas: [{ intervalo: 1.9, fila: [g, n, c, g, n, c, g, n, c, g, n, c] }],
+    ondas: [
+      { intervalo: 2, fila: [n, c, n, c, g, n, c, n, c, g] },
+      { intervalo: 1.9, fila: [c, g, c, n, g, c, n, c, g, c] },
+      { intervalo: 1.9, fila: [g, n, c, g, n, c, g, n, c, g, n, c] },
+    ],
   },
   {
     id: '2-1', mundo: 'trigal', ilha: 1, nome: 'Trigal zumbindo', chamada: 'Dona Zumbidela, a elite do trigal, fechou a passagem.', retrato: 'elite-zumbidela',
@@ -86,9 +90,22 @@ export const FASES: Fase[] = [
     ],
   },
   {
+    id: '2-m', mundo: 'aboboral', ilha: 1, nome: 'Aboboral assombrado', chamada: 'O Major Espantalho não deixa nada voar na horta dele.', retrato: 'elite-espantalho',
+    chefe: 'espantalho', elite: true, forca: 3, reforcosIniciais: 3,
+    ondas: [
+      { intervalo: 1.7, fila: [c, c, a, c, v, a, c, c, g] },
+      { intervalo: 1.6, fila: [c, g, a, a, c, v, c, a, g, c] },
+      { intervalo: 1.5, fila: [v, c, c, a, a, g, c, v, c, c] },
+    ],
+  },
+  {
     id: '2-4', mundo: 'outono', ilha: 1, nome: 'A moagem do Barão', chamada: 'O Barão Ventoinha está moendo o segundo maço!', retrato: 'barao-bravo',
     chefe: 'barao', forca: 3, reforcosIniciais: 4,
-    ondas: [{ intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] }],
+    ondas: [
+      { intervalo: 1.8, fila: [a, a, c, a, a, g, a, a, c, n] },
+      { intervalo: 1.7, fila: [v, c, a, a, v, g, c, a, a, c] },
+      { intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] },
+    ],
   },
   {
     id: '3-1', mundo: 'cidade', ilha: 2, nome: 'Rua dos selos', chamada: 'Seu Ponteiro parou a rua inteira na hora da entrega.', retrato: 'elite-ponteiro',
@@ -116,11 +133,42 @@ export const FASES: Fase[] = [
     ],
   },
   {
+    id: '3-m', mundo: 'porto', ilha: 2, nome: 'Cais dos pacotes', chamada: 'Seu Tinteiro derramou tinta no porto inteiro.', retrato: 'elite-tinteiro',
+    chefe: 'tinteiro', elite: true, forca: 4, reforcosIniciais: 4,
+    ondas: [
+      { intervalo: 1.7, fila: [s, s, g, s, k, a, s, s, g] },
+      { intervalo: 1.6, fila: [k, s, a, a, s, g, k, s, a, s] },
+      { intervalo: 1.5, fila: [s, k, v, s, a, a, k, g, s, s, k] },
+    ],
+  },
+  {
+    id: '3-n', mundo: 'retalhos', ilha: 2, nome: 'Sala das remessas', chamada: 'Dona Tesoura quer picotar as cartas que sobraram.', retrato: 'elite-tesoura',
+    chefe: 'tesoura', elite: true, forca: 4, reforcosIniciais: 4,
+    ondas: [
+      { intervalo: 1.6, fila: [k, s, s, c, c, k, a, a, s] },
+      { intervalo: 1.5, fila: [v, s, k, g, s, a, a, k, c, s] },
+      { intervalo: 1.4, fila: [k, k, s, a, a, v, g, s, c, k, s] },
+    ],
+  },
+  {
     id: '3-4', mundo: 'telhados', ilha: 2, nome: 'O balcão da Dona Gaveta', chamada: 'Dona Gaveta trancou o último maço e não quer devolver!', retrato: 'gaveta-brava',
     chefe: 'gaveta', forca: 4, reforcosIniciais: 5,
-    ondas: [{ intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] }],
+    ondas: [
+      { intervalo: 1.7, fila: [s, s, c, s, a, a, s, k, s, c] },
+      { intervalo: 1.6, fila: [k, g, s, s, a, a, k, v, s, c] },
+      { intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] },
+    ],
   },
 ];
+
+/**
+ * Número mostrado na tela: a posição no caminho da ilha.
+ * O `id` é a chave do progresso salvo e não muda quando entra um caminho novo.
+ */
+export const rotulo = (id: string) => {
+  const fase = FASES.find((f) => f.id === id)!;
+  return `${fase.ilha + 1}-${FASES.filter((f) => f.ilha === fase.ilha).indexOf(fase) + 1}`;
+};
 
 /** Última fase da ilha: é onde fica o maço de cartas. */
 export const fimDaIlha = (indice: number) => FASES[indice + 1]?.ilha !== FASES[indice].ilha;

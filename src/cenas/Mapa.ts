@@ -6,7 +6,7 @@ import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES, ILHAS, fimDaIlha } from '../fases';
+import { FASES, ILHAS, fimDaIlha, rotulo } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
 import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { sessao } from '../rede/sessao';
@@ -79,7 +79,7 @@ export class Mapa extends Phaser.Scene {
       this.add.ellipse(x + 3, y + 8, 56, 26, 0x2b1d17, 0.45);
       const pino = this.add.ellipse(x, y, 52, 36, aberta ? (concluida(fase.id) ? 0x2f7f79 : 0xb8432f) : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
       this.add.ellipse(x, y, 42, 27).setStrokeStyle(2, 0xf2e3c2, aberta ? 0.9 : 0.4);
-      claro(x, y, fase.id, 15, 'Rye');
+      claro(x, y, rotulo(fase.id), 15, 'Rye');
       if (!aberta) this.add.image(x, y - 24, 'cadeado').setScale(0.75 / RESOLUCAO);
       const estrelas = contarEstrelas(resultado(modo, fase.id).estrelas);
       if (aberta) {
@@ -114,7 +114,7 @@ export class Mapa extends Phaser.Scene {
 
     const daIlha = FASES[atual].ilha === this.ilha ? atual : primeira;
     botao(this, 66, altura - 50 - base, 'Voltar', () => transicao(() => this.scene.start(sessao.papel ? 'sala' : 'menu', {})), false, 100);
-    botao(this, 260, altura - 50 - base, `Fase ${FASES[daIlha].id}`, () => this.abrirCartaz(daIlha), true, 240);
+    botao(this, 260, altura - 50 - base, `Fase ${rotulo(FASES[daIlha].id)}`, () => this.abrirCartaz(daIlha), true, 240);
     const teclaEnter = () => (this.cartazAberto ? this.jogar(daIlha) : this.abrirCartaz(daIlha));
     this.input.keyboard!.on('keydown-ENTER', teclaEnter);
     this.events.once('shutdown', () => this.input.keyboard!.off('keydown-ENTER', teclaEnter));
@@ -234,7 +234,7 @@ export class Mapa extends Phaser.Scene {
     por(this.add.image(x, meio - 238, fase.retrato).setScale((fase.chefe === 'maestro' ? 0.42 : fase.chefe ? 0.5 : 1.05) / RESOLUCAO));
     if (fase.chefe) por(escrever(this, 88, meio - 284, 'Alerta!', 24, 'Rye', '#B8432F').setAngle(-14), 23);
     por(this.add.rectangle(x, meio - 156, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));
-    por(escrever(this, x, meio - 156, `${fase.id} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);
+    por(escrever(this, x, meio - 156, `${rotulo(fase.id)} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);
     por(escrever(this, x, meio - 116, fase.chamada, 14).setWordWrapWidth(300), 23);
 
     type Botao = ReturnType<typeof botao>;

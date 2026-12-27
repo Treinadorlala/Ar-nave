@@ -60,7 +60,7 @@ const todasAsEstrelas = (fase: string) =>
 
 export const concluida = (fase: string) => (todasAsEstrelas(fase) & 1) === 1;
 
-export const liberada = (indice: number) => ATALHO_DO_CHEFE || indice === 0 || concluida(FASES[indice - 1].id);
+export const liberada = (indice: number) => ATALHO_DO_CHEFE || indice === 0 || concluida(FASES[indice - 1].id) || concluida(FASES[indice].id);
 
 /** A fase que o mapa destaca: a primeira liberada que ainda falta concluir. */
 export function faseAtual() {

@@ -4,13 +4,13 @@ import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
 import { Balao, Rainha, Baleia } from '../chefes-do-correio';
-import { Zumbidela, Rabiola, Espinho, Ponteiro, Nevasca, Brasa } from '../chefes-de-elite';
+import { Zumbidela, Rabiola, Espinho, Ponteiro, Nevasca, Brasa, Espantalho, Tinteiro, Tesoura } from '../chefes-de-elite';
 import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas, garantirQuadro, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar } from '../ui';
 import { guardarResultado, resultado, contarEstrelas, objetivos } from '../progresso';
-import { FASES, fimDaIlha } from '../fases';
+import { FASES, fimDaIlha, rotulo } from '../fases';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
@@ -249,7 +249,7 @@ export class Fase extends Phaser.Scene {
 
     if (this.dupla) this.ligarDupla();
     if (this.noChefe) this.chamarChefe();
-    else this.anunciar(`${this.fase.id}\n${this.fase.nome}`);
+    else this.anunciar(`${rotulo(this.fase.id)}\n${this.fase.nome}`);
     this.musica(this.noChefe ? 'chefe1' : 'passeio');
     som.abaixar(true);
 
@@ -499,7 +499,7 @@ export class Fase extends Phaser.Scene {
       pontos: this.pontos,
       cartas: this.cartasPegas,
       cheio: Math.min(1, this.xp / NIVEL.precisa(this.nivel)),
-      texto: `${this.fase.id} · ${onde} · Nv. ${this.nivel}`,
+      texto: `${rotulo(this.fase.id)} · ${onde} · Nv. ${this.nivel}`,
       jogadores: this.jogadores.map((j) => ({ aviao: j.modelo, vidas: j.vidas, max: j.maxVidas })),
     };
     this.hud(this.dadosDoPlacar);
@@ -1132,6 +1132,7 @@ export class Fase extends Phaser.Scene {
     const Tipo = {
       balao: Balao, rainha: Rainha, baleia: Baleia, maestro: Maestro, barao: Barao, gaveta: Gaveta,
       zumbidela: Zumbidela, rabiola: Rabiola, espinho: Espinho, ponteiro: Ponteiro, nevasca: Nevasca, brasa: Brasa,
+      espantalho: Espantalho, tinteiro: Tinteiro, tesoura: Tesoura,
     }[this.fase.chefe!];
     const perfil = this.perfil;
     this.chefe = new Tipo(this, this.fase.elite ? { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * ELITE[this.modo]) } : perfil);
@@ -1409,7 +1410,7 @@ export class Fase extends Phaser.Scene {
       titulo: !venceu ? 'Molhou!' : fimDaIlha(this.indice) ? 'Maço recuperado!' : fase.chefe ? 'Chefe vencido!' : 'Entrega feita!',
       estrelas: contarEstrelas(ganhas),
       objetivos: objetivos(this.lugares.length).map((o, i) => `${ganhas & (1 << i) ? '✔' : '✘'} ${o}`).join('\n'),
-      resumo: `${fase.id} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
+      resumo: `${rotulo(fase.id)} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
     };
     quadroDeFim(this, this.altura, quadro, novidadeDesde(antes));
     if (this.dupla) {

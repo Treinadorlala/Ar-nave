@@ -11,8 +11,8 @@ export const MAPA = { largura: 400, altura: 600 };
 /** Onde fica o marco de cada fase sobre o desenho da ilha, na ordem das fases. */
 export const PONTOS: P[][] = [
   [[112, 480], [286, 392], [112, 288], [262, 196]],
-  [[284, 482], [112, 402], [288, 296], [140, 184]],
-  [[116, 488], [290, 404], [116, 300], [256, 204]],
+  [[284, 492], [112, 424], [276, 354], [110, 280], [152, 178]],
+  [[116, 502], [290, 438], [122, 372], [290, 310], [120, 244], [262, 192]],
 ];
 
 /** Contorno irregular em volta de um centro, sempre igual para a mesma semente. */

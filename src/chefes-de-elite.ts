@@ -497,3 +497,197 @@ export class Brasa extends DeElite {
     },
   ];
 }
+
+export class Espantalho extends DeElite {
+  readonly nome = 'Major Espantalho';
+  readonly etapas = ['Semeadura', 'Espanta-pássaros', 'Ceifa'] as const;
+  protected readonly corpo: [number, number] = [60, 78];
+
+  constructor(cena: Phaser.Scene, perfil: Perfil) {
+    super(cena, perfil, 'elite-espantalho');
+  }
+
+  protected mover() {
+    // balança no pau que o segura
+    this.img.x = LARGURA / 2 + Math.sin(this.idade * 0.6) * 105;
+    this.img.setRotation(Math.sin(this.idade * 1.8) * 0.16);
+  }
+
+  protected golpes = [
+    // punhados de semente, abrindo cada vez mais
+    (mundo: MundoDoChefe) => {
+      for (let i = 0; i < 3; i++) this.agendar(this.antecedencia + i * 0.45, () => this.leque(mundo, this.tiros - 3 + i, 0.2, 'semente', 180));
+      return 2.4;
+    },
+    // chama os corvos amigos e solta palha em roda
+    (mundo: MundoDoChefe) => {
+      this.agendar(this.antecedencia, () => {
+        mundo.chamar('corvo', this.perfil.nuvensReforco);
+        this.roda(mundo, this.tiros + 6, this.idade, 'semente', 125);
+      });
+      return 2.8;
+    },
+    // foices caem girando pelas colunas marcadas
+    (mundo: MundoDoChefe) => {
+      const x0 = mundo.alvos()[0].x;
+      for (let i = 0; i <= this.perfil.colunas; i++) {
+        const x = limitar(i === 0 ? x0 : (x0 + i * 151) % LARGURA);
+        this.rolar('foice', 22, [x, -30], [x, mundo.altura + 40], this.antecedencia + i * 0.35, 1.25);
+      }
+      return 3;
+    },
+  ];
+}
+
+export class Tinteiro extends DeElite {
+  readonly nome = 'Seu Tinteiro';
+  readonly etapas = ['Respingos', 'Borrões', 'Maré de tinta'] as const;
+  protected readonly corpo: [number, number] = [64, 68];
+
+  constructor(cena: Phaser.Scene, perfil: Perfil) {
+    super(cena, perfil, 'elite-tinteiro');
+  }
+
+  protected mover() {
+    this.img.x = LARGURA / 2 + Math.sin(this.idade * 0.65) * 100;
+    if (this.img.y >= 180) this.img.y = 188 + Math.sin(this.idade * 3) * 10;
+  }
+
+  /** Borrão: marca o lugar, depois mancha e machuca por um instante. */
+  private borrao(x: number, y: number, aviso: number) {
+    this.marcar({
+      t: -aviso,
+      dura: 1.6,
+      passo: (t, g) => {
+        if (t < 0) {
+          g.lineStyle(3, ROSA).strokeCircle(x, y, 42).fillStyle(ROSA, 0.16).fillCircle(x, y, 42);
+          return;
+        }
+        const resta = Math.min(1, (1.6 - t) * 2);
+        g.fillStyle(ROSA, resta).fillCircle(x, y, 44);
+        g.fillStyle(0x232a55, resta).fillCircle(x, y, 38);
+        for (let i = 0; i < 7; i++) {
+          const a = (i * TAU) / 7;
+          g.fillCircle(x + Math.cos(a) * 36, y + Math.sin(a) * 36, 9 + (i % 3) * 3);
+        }
+      },
+      fere: (px, py, t) => t < 1.3 && Math.hypot(px - x, py - y) < 40,
+    });
+  }
+
+  protected golpes = [
+    // respingos mirados, alternando largo e fechado
+    (mundo: MundoDoChefe) => {
+      for (let i = 0; i < 4; i++) this.agendar(this.antecedencia + i * 0.4, () => this.leque(mundo, this.tiros - (i % 2 ? 4 : 2), i % 2 ? 0.16 : 0.3, 'pingo', 170));
+      return 2.7;
+    },
+    // borrões nos aviões e ao lado
+    (mundo: MundoDoChefe) => {
+      mundo.alvos().slice(0, 3).forEach((a, i) => {
+        this.borrao(limitar(a.x), a.y, this.antecedencia + i * 0.2);
+        this.borrao(limitar(a.x + (a.x > LARGURA / 2 ? -120 : 120)), a.y - 100, this.antecedencia + 0.55 + i * 0.2);
+      });
+      return 3;
+    },
+    // maré: fileiras de pingos com um corredor que muda de lugar
+    (mundo: MundoDoChefe) => {
+      const primeiro = limitar(mundo.alvos()[0].x, 90);
+      const segundo = limitar(primeiro + (primeiro > LARGURA / 2 ? -100 : 100), 60);
+      [primeiro, segundo].forEach((vao, onda) => {
+        const quando = this.antecedencia + onda * 1.6;
+        this.marcar({
+          t: -quando,
+          dura: 1.3,
+          passo: (t, g, altura) => {
+            if (t > -this.antecedencia) g.fillStyle(0x6fe0a8, 0.16).fillRect(vao - 42, 260, 84, altura - 260);
+          },
+        });
+        for (let r = 0; r < 3; r++)
+          this.agendar(quando + r * 0.32, () => {
+            for (let x = 20 + (r % 2) * 18; x < LARGURA; x += 36) if (Math.abs(x - vao) > 48) mundo.atirar(x, 70, Math.PI / 2, 'pingo', 200);
+          });
+      });
+      return 4.4;
+    },
+  ];
+}
+
+export class Tesoura extends DeElite {
+  readonly nome = 'Dona Tesoura';
+  readonly etapas = ['Alfinetadas', 'Corte reto', 'Picote geral'] as const;
+  protected readonly corpo: [number, number] = [52, 80];
+
+  constructor(cena: Phaser.Scene, perfil: Perfil) {
+    super(cena, perfil, 'elite-tesoura');
+  }
+
+  protected mover() {
+    this.img.x = LARGURA / 2 + Math.sin(this.idade * 0.9) * 90;
+    this.img.setRotation(Math.sin(this.idade * 1.3) * 0.12);
+    this.img.setTexture(Math.floor(this.idade * 4) % 2 ? 'elite-tesoura2' : 'elite-tesoura');
+  }
+
+  /** Linha de corte: aparece pontilhada e depois corta de uma vez. */
+  private corte(x0: number, y0: number, x1: number, y1: number, aviso: number) {
+    const dura = 0.45;
+    const passo = 1 / Math.hypot(x1 - x0, y1 - y0);
+    this.marcar({
+      t: -aviso,
+      dura,
+      passo: (t, g) => {
+        if (t < 0) {
+          g.lineStyle(22, ROSA, 0.16).lineBetween(x0, y0, x1, y1);
+          g.lineStyle(3, ROSA, 0.9);
+          for (let k = 0; k < 1; k += 22 * passo) {
+            const f = Math.min(1, k + 12 * passo);
+            g.lineBetween(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+          }
+          return;
+        }
+        g.lineStyle(20, 0x2b1d17).lineBetween(x0, y0, x1, y1);
+        g.lineStyle(13, ROSA).lineBetween(x0, y0, x1, y1);
+        g.lineStyle(4, 0xfff6e0).lineBetween(x0, y0, x1, y1);
+      },
+      fere: (px, py) => {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const k = Phaser.Math.Clamp(((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy), 0, 1);
+        return Math.hypot(px - x0 - dx * k, py - y0 - dy * k) < 13;
+      },
+    });
+  }
+
+  protected golpes = [
+    // agulhas saindo das duas lâminas
+    (mundo: MundoDoChefe) => {
+      for (let i = 0; i < 3; i++)
+        this.agendar(this.antecedencia + i * 0.5, () => {
+          const alvo = mundo.alvo(this.img.x, this.img.y);
+          for (const lamina of [-40, 40]) {
+            const x = this.img.x + lamina;
+            const y = this.img.y + 50;
+            const mira = Math.atan2(alvo.y - y, alvo.x - x);
+            for (const a of [-0.13, 0.13]) mundo.atirar(x, y, mira + a, 'agulha', 195);
+          }
+        });
+      return 2.5;
+    },
+    // cortes de cima a baixo, um depois do outro
+    (mundo: MundoDoChefe) => {
+      const x0 = mundo.alvos()[0].x;
+      for (let i = 0; i <= this.perfil.colunas; i++) {
+        const x = limitar(x0 + [0, -110, 110, -220][i], 24);
+        this.corte(x, 250, x, mundo.altura, this.antecedencia + i * 0.45);
+      }
+      return 3.1;
+    },
+    // dois cortes em X e uma chuva de agulhas
+    (mundo: MundoDoChefe) => {
+      const y = Phaser.Math.Clamp(mundo.alvos()[0].y, 380, mundo.altura - 130);
+      this.corte(0, y - 140, LARGURA, y + 140, this.antecedencia + 0.2);
+      this.corte(LARGURA, y - 140, 0, y + 140, this.antecedencia + 0.6);
+      this.agendar(this.antecedencia + 1.3, () => this.roda(mundo, this.tiros + 8, this.idade, 'agulha', 130));
+      return 3.4;
+    },
+  ];
+}

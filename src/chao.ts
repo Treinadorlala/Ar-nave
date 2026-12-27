@@ -16,7 +16,8 @@ const VOLTA = Math.PI * 2;
 
 export type Mundo =
   | 'floresta' | 'mar' | 'montanhas' | 'trigal' | 'penhascos' | 'deserto'
-  | 'outono' | 'cidade' | 'neve' | 'vulcao' | 'telhados';
+  | 'outono' | 'cidade' | 'neve' | 'vulcao' | 'telhados'
+  | 'aboboral' | 'porto' | 'retalhos';
 
 /** Desenha três vezes, para o que passa da borda de baixo continuar em cima. */
 function volta(g: G, y: number, desenhar: (y: number) => void) {
@@ -168,6 +169,84 @@ function lago(g: G, x: number, y: number, rx: number, ry: number, agua: string, 
 }
 
 const pintores: Record<Mundo, (g: G) => void> = {
+  aboboral(g) {
+    base(g, '#6E5A3C', ['rgba(150,110,55,.4)', 'rgba(50,40,55,.45)'], 101);
+    faixa(g, 200, 70, 1, [[30, '#4A3524'], [22, '#B99A6C']], 2);
+    espalhar(103, 70, 62, (x, y, t) => {
+      if (Math.abs(x - 200 - Math.sin((y / H) * VOLTA) * 70) < 40 || t() < 0.2) return;
+      const e = 0.8 + t() * 0.6;
+      if (t() < 0.2) return copa(g, x, y, 14 * e, '#5F6B3E');
+      traco(g, 2.5, () => {
+        g.moveTo(x - 18 * e, y + 10 * e);
+        g.quadraticCurveTo(x - 6, y + 20, x + 4, y + 9 * e);
+      });
+      for (const dx of [-7, 7, 0]) forma(g, '#B8692F', () => g.ellipse(x + dx * e, y, 7 * e, 9 * e, 0, 0, VOLTA), 9 * e, x + dx * e, y);
+      forma(g, '#4F6B42', () => g.rect(x - 2, y - 13 * e, 4, 6 * e), 5, x, y - 11);
+    });
+    for (const [x, y] of [[330, 260], [74, 760]]) volta(g, y, (yy) => casinha(g, x, yy, 1.1, '#8A5C46', '#4A3450'));
+  },
+
+  porto(g) {
+    base(g, '#35607A', ['rgba(100,160,180,.35)', 'rgba(20,35,75,.5)'], 107);
+    g.strokeStyle = 'rgba(220,240,245,.45)';
+    espalhar(109, 80, 66, (x, y) => traco(g, 2.5, () => {
+      g.moveTo(x - 12, y);
+      g.quadraticCurveTo(x - 6, y - 6, x, y);
+      g.quadraticCurveTo(x + 6, y - 6, x + 12, y);
+    }));
+    g.strokeStyle = '#2B1D17';
+    for (let l = 0; l < 4; l++) {
+      const y = 90 + l * 250;
+      const dir = l % 2;
+      const t = dado(113 + l);
+      volta(g, y, (yy) => {
+        const x = dir ? W - 190 : -10;
+        forma(g, '#9A7048', () => g.rect(x, yy, 200, 46), 120, x + 100, yy + 23);
+        traco(g, 2, () => {
+          for (let i = 22; i < 200; i += 22) {
+            g.moveTo(x + i, yy);
+            g.lineTo(x + i, yy + 46);
+          }
+        });
+        for (let i = 0; i < 4; i++) {
+          const cx = x + 24 + i * 44;
+          forma(g, ['#C9A46A', '#A9503F', '#3F8A84', '#D9C7A6'][(i + l) % 4], () => g.roundRect(cx, yy + 8 + (i % 2) * 8, 26, 24, 4), 20, cx + 13, yy + 20);
+        }
+        const bx = dir ? 70 + t() * 60 : 280 + t() * 40;
+        forma(g, '#8A4A38', () => {
+          g.moveTo(bx - 34, yy + 118);
+          g.lineTo(bx + 34, yy + 118);
+          g.lineTo(bx + 20, yy + 140);
+          g.lineTo(bx - 20, yy + 140);
+          g.closePath();
+        }, 36, bx, yy + 128);
+        forma(g, '#EFE2C4', () => g.rect(bx - 12, yy + 100, 24, 18), 16, bx, yy + 108);
+      });
+    }
+  },
+
+  retalhos(g) {
+    base(g, '#6D5468', ['rgba(150,110,140,.3)', 'rgba(35,20,55,.35)'], 127);
+    const panos = ['#8E5560', '#4F6F7A', '#9A7A4C', '#5E7452', '#6E628A'];
+    const lado = 100;
+    for (let l = 0; l < H / lado; l++)
+      for (let c = 0; c < W / lado; c++) {
+        const t = dado(131 + l * 7 + c);
+        const x = c * lado, y = l * lado;
+        g.fillStyle = panos[Math.floor(t() * panos.length)];
+        g.fillRect(x + 4, y + 4, lado - 8, lado - 8);
+        g.save();
+        g.setLineDash([7, 7]);
+        g.strokeStyle = 'rgba(250,240,215,.55)';
+        g.strokeRect(x + 10, y + 10, lado - 20, lado - 20);
+        g.restore();
+        if (t() < 0.3) {
+          forma(g, '#D9C7A6', () => g.ellipse(x + 50, y + 50, 14, 14, 0, 0, VOLTA), 14, x + 50, y + 50);
+          for (const [dx, dy] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) elipse(g, x + 50 + dx, y + 50 + dy, 2, 2, '#4A2E22', false);
+        }
+      }
+  },
+
   floresta(g) {
     base(g, '#4F7352', ['rgba(130,160,80,.35)', 'rgba(30,70,60,.45)'], 3);
     faixa(g, 250, 80, 1, [[40, '#2B3A2E'], [34, '#C9B27E'], [24, '#4F8E9A'], [8, '#7FB4BA']]);

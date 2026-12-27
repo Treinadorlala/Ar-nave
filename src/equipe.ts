@@ -1,4 +1,5 @@
 /** Aviões, pilotos e equipamentos: o que cada um faz e como se libera. */
+import { rotulo } from './fases';
 import { ATALHO_DO_CHEFE } from './config';
 import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
@@ -87,7 +88,7 @@ export const grupo = { naSala: false };
 const PRESENTE = { roupa: 1, poderes: ['tanque', 'ferradura'] as string[], reforcos: ['foguete'] as string[] };
 
 export const aviaoLiberado = (i: number) => !!AVIOES[i] && (ATALHO_DO_CHEFE || !AVIOES[i].fase || concluida(AVIOES[i].fase));
-export const comoLiberarAviao = (i: number) => `Vença a ${AVIOES[i].fase}`;
+export const comoLiberarAviao = (i: number) => `Vença a ${rotulo(AVIOES[i].fase!)}`;
 
 export const pilotoLiberado = (id: Piloto) => ATALHO_DO_CHEFE || totalDeEstrelas() >= PILOTOS.find((p) => p.id === id)!.estrelas;
 export const itemLiberado = (id: Item) => {
@@ -96,7 +97,7 @@ export const itemLiberado = (id: Item) => {
 };
 
 export const comoLiberarPiloto = (id: Piloto) => `Junte ${PILOTOS.find((p) => p.id === id)!.estrelas} estrelas`;
-export const comoLiberarItem = (id: Item) => `Vença a ${ITENS.find((i) => i.id === id)!.fase}`;
+export const comoLiberarItem = (id: Item) => `Vença a ${rotulo(ITENS.find((i) => i.id === id)!.fase!)}`;
 
 /** Aceita qualquer coisa (inclusive o que vem do outro celular) e devolve uma equipe válida. */
 export function validarEquipe(v: unknown): Equipe {

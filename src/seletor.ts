@@ -1,4 +1,5 @@
 /** Os botões de especial, piloto e equipamento, usados no hangar e na sala. */
+import { rotulo } from './fases';
 import type * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import { botao, escrever } from './ui';
@@ -70,7 +71,7 @@ function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void
       const livre = especialLiberado(x.id);
       return {
         nome: x.nome,
-        texto: livre ? x.texto : `Vença a ${x.fase} para liberar.`,
+        texto: livre ? x.texto : `Vença a ${rotulo(x.fase)} para liberar.`,
         icone: `especial-${x.id}`,
         marcado: x.id === atual,
         travado: !livre,
@@ -94,7 +95,7 @@ export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => 
       const livre = roupaLiberada(aviao, n);
       return {
         nome: roupa.nome,
-        texto: !livre ? `Vença a ${roupa.fase} para liberar.` : n === atual ? 'Vestindo agora.' : 'Toque para vestir.',
+        texto: !livre ? `Vença a ${rotulo(roupa.fase)} para liberar.` : n === atual ? 'Vestindo agora.' : 'Toque para vestir.',
         icone: texturaDaRoupa(aviao, n),
         escala: 0.42,
         marcado: n === atual,
@@ -149,7 +150,7 @@ export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () =
     const ligado = ligados.includes(p.id);
     return {
       nome: p.nome,
-      texto: livre ? p.texto : `Vença a ${p.fase} para liberar.`,
+      texto: livre ? p.texto : `Vença a ${rotulo(p.fase)} para liberar.`,
       marcado: ligado,
       travado: !livre,
       sinal: ligado ? '✔' : livre ? '+' : '×',
