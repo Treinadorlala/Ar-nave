@@ -6,8 +6,8 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
 import { AVIOES } from '../jogador';
-import { meuAviao, guardarEquipe, nivelDoAviao, minhaEquipe } from '../equipe';
-import { seletorDeEquipe, mostrarHabilidades, mostrarRoupas } from '../seletor';
+import { meuAviao, guardarEquipe, minhaEquipe, aviaoLiberado, comoLiberarAviao } from '../equipe';
+import { seletorDeEquipe, mostrarPoderes, mostrarRoupas } from '../seletor';
 import { texturaDaRoupa } from '../roupas';
 
 export class Oficina extends Phaser.Scene {
@@ -32,21 +32,24 @@ export class Oficina extends Phaser.Scene {
     const meu = meuAviao();
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
-      const x = meio + (i - 1) * 104;
-      const fundo = this.add.rectangle(x, alto + 68, 96, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
-      this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.72 / RESOLUCAO);
-      escrever(this, x, alto + 108, aviao.nome, 14, 'Rye');
+      const x = meio + (i - 2) * 64;
+      const livre = aviaoLiberado(i);
+      const fundo = this.add.rectangle(x, alto + 68, 60, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
+      const img = this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.45 / RESOLUCAO);
+      if (!livre) img.setTint(0x555a72);
+      escrever(this, x, alto + 108, livre ? aviao.nome : comoLiberarAviao(i), livre ? 10 : 9, 'Rye');
+      if (!livre) return;
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         som.clique();
         guardarEquipe({ aviao: i });
         this.scene.restart();
       });
     });
-    escrever(this, meio, alto + 150, `Especial, piloto e equipamento de ${AVIOES[meu].nome}`, 13, 'Rye', '#B8432F');
+    escrever(this, meio, alto + 150, AVIOES[meu].arma, 13, 'Rye', '#B8432F');
     seletorDeEquipe(this, meu, alto + 196, 68, () => this.scene.restart());
-    botao(this, meio - 80, alto + 410, `Poderes ${nivelDoAviao(meu)}/5`, () => mostrarHabilidades(this, meu), false, 146);
+    botao(this, meio - 80, alto + 410, `Poderes ${minhaEquipe().poderes[meu].length}/5`, () => mostrarPoderes(this, meu, () => this.scene.restart()), false, 146);
     botao(this, meio + 80, alto + 410, 'Roupas', () => mostrarRoupas(this, meu, () => this.scene.restart()), false, 146);
-    escrever(this, meio, alto + 466, 'Cada avião ganha as próprias roupas e poderes.\nEspeciais e equipamentos vêm vencendo fases.', 12);
+    escrever(this, meio, alto + 466, 'Tudo o que você libera vale para todos os aviões.\nO dano por segundo é igual em todos.', 12);
     escrever(this, meio, alto + 500, 'Troque quando quiser: a aventura continua.', 12, 'Quicksand', '#2F7F79');
 
     botao(this, meio, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);

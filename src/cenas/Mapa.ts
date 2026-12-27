@@ -10,10 +10,9 @@ import { FASES, ILHAS, fimDaIlha } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
 import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { sessao } from '../rede/sessao';
-import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado, venceuCom } from '../progresso';
-import { AVIOES } from '../jogador';
-import { meuAviao, minhaEquipe } from '../equipe';
-import { ROUPAS, texturaDaRoupa } from '../roupas';
+import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
+import { texturaDaRoupa } from '../roupas';
 import { mostrarAvioes } from '../seletor';
 
 /** A ilha aparece quando o maço da anterior foi recuperado. */
@@ -272,13 +271,11 @@ export class Mapa extends Phaser.Scene {
       ),
     );
     atualizar();
-    // a roupa que esta fase dá a quem está voando
-    const voando = meuAviao();
-    const premio = ROUPAS[voando].findIndex((r, n) => n && r.fase === fase.id);
-    if (premio > 0 && !sessao.papel) {
-      const nome = `roupa ${ROUPAS[voando][premio].nome}`;
-      const texto = venceuCom(voando, fase.id) ? `✔ ${AVIOES[voando].nome} já ganhou a ${nome}` : `Vença com ${AVIOES[voando].nome} e ganhe a ${nome}`;
-      por(escrever(this, x, meio + 58, texto, 13, 'Quicksand', '#2F7F79').setWordWrapWidth(310), 23);
+    // o que vencer esta fase abre
+    const premios = premiosDaFase(fase.id);
+    if (premios.length) {
+      const texto = `${concluida(fase.id) ? '✔ Já ganhou' : 'Prêmio'}: ${premios.join(', ')}`;
+      por(escrever(this, x, meio + 60, texto, 12, 'Quicksand', '#2F7F79').setWordWrapWidth(310), 23);
     }
     // o amigo pode entrar ou cair com o cartaz aberto
     sessao.mudou = () => this.cartazAberto && atualizar();

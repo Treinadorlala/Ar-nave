@@ -1,6 +1,6 @@
 /** Aviões, pilotos e equipamentos: o que cada um faz e como se libera. */
 import { ATALHO_DO_CHEFE } from './config';
-import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe, pontosDeVoo, venceuCom } from './progresso';
+import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
 import { ROUPAS } from './roupas';
 import { AVIOES } from './jogador';
@@ -41,34 +41,30 @@ export const especialLiberado = (id: Especial) => {
   return ATALHO_DO_CHEFE || !fase || concluida(fase);
 };
 
-/** Cinco habilidades por avião, sempre ligadas depois de liberadas. Nesta ordem. */
-export const HABILIDADES_DO_AVIAO = [
-  [
-    { nome: 'Tanque cheio', texto: 'Começa com um quarto do especial.' },
-    { nome: 'Pontaria', texto: 'Tiros 8% mais fortes.' },
-    { nome: 'Hélice afinada', texto: 'Atira 8% mais rápido.' },
-    { nome: 'Couro grosso', texto: '+1 coração.' },
-    { nome: 'Ás do correio', texto: 'O especial carrega 20% mais rápido.' },
-  ],
-  [
-    { nome: 'Casco duro', texto: 'Pisca protegido por mais tempo após um golpe.' },
-    { nome: 'Barriga cheia', texto: '+1 coração.' },
-    { nome: 'Capa de chuva', texto: 'Começa com um escudo.' },
-    { nome: 'Ferradura', texto: 'Puxa as cartas de perto.' },
-    { nome: 'Segunda chance', texto: 'Uma vez por fase, não cai: fica com 1 coração.' },
-  ],
-  [
-    { nome: 'Faro de carteiro', texto: 'Puxa as cartas de perto.' },
-    { nome: 'Lancheira', texto: 'A cada 12 cartas que apanha, cura 1 coração.' },
-    { nome: 'Coração mole', texto: '+1 coração.' },
-    { nome: 'Professora', texto: 'O grupo ganha 10% mais experiência.' },
-    { nome: 'Amigo pombo', texto: 'Já começa com o pombo ajudante.' },
-  ],
+/** Poderes passivos: cada fase vencida abre um ou dois, e qualquer avião usa qualquer um. */
+export const PODERES = [
+  { id: 'tanque', nome: 'Tanque cheio', texto: 'Começa com um quarto do especial.', fase: '1-1' },
+  { id: 'pontaria', nome: 'Pontaria', texto: 'Tiros 8% mais fortes.', fase: '1-2' },
+  { id: 'ferradura', nome: 'Ferradura', texto: 'Puxa as cartas de perto.', fase: '1-2' },
+  { id: 'casco', nome: 'Casco duro', texto: 'Mais tempo protegido após um golpe.', fase: '1-3' },
+  { id: 'couro', nome: 'Couro grosso', texto: '+1 coração.', fase: '1-4' },
+  { id: 'helice', nome: 'Hélice afinada', texto: 'Atira 8% mais rápido.', fase: '2-1' },
+  { id: 'capa', nome: 'Capa de chuva', texto: 'Começa com um escudo.', fase: '2-2' },
+  { id: 'gorjeta', nome: 'Gorjeta gorda', texto: 'Cartas valem 50% mais pontos.', fase: '2-2' },
+  { id: 'lancheira', nome: 'Lancheira', texto: 'A cada 12 cartas, cura 1 coração.', fase: '2-3' },
+  { id: 'professora', nome: 'Professora', texto: 'O grupo ganha 10% mais experiência.', fase: '2-4' },
+  { id: 'as', nome: 'Ás do correio', texto: 'O especial carrega 20% mais rápido.', fase: '3-1' },
+  { id: 'segunda', nome: 'Segunda chance', texto: 'Uma vez por fase, não cai.', fase: '3-2' },
+  { id: 'arrancada', nome: 'Arrancada', texto: 'Levar um golpe enche 30% do especial.', fase: '3-2' },
+  { id: 'pombo', nome: 'Amigo pombo', texto: 'Já começa com o pombo ajudante.', fase: '3-3' },
+  { id: 'esguio', nome: 'Jeitinho', texto: 'Os tiros inimigos acertam menos.', fase: '3-4' },
 ] as const;
 
-/** Pontos de voo que cada uma das cinco pede. */
-export const DEGRAUS = [3, 9, 18, 30, 45];
-export const nivelDoAviao = (i: number) => (ATALHO_DO_CHEFE ? DEGRAUS.length : DEGRAUS.filter((d) => pontosDeVoo(i) >= d).length);
+export type Poder = (typeof PODERES)[number]['id'];
+export const MAXIMO_DE_PODERES = 5;
+export const poderLiberado = (id: Poder) => ATALHO_DO_CHEFE || concluida(PODERES.find((p) => p.id === id)!.fase);
+const escolhaDePoderes = (lista: unknown): Poder[] =>
+  PODERES.map((p) => p.id).filter((id) => Array.isArray(lista) && lista.includes(id)).slice(0, MAXIMO_DE_PODERES);
 
 /** Os reforços da partida que só entram no sorteio depois de vencer uma fase. */
 const TRAVADOS = (Object.keys(HABILIDADES) as Id[]).filter((id) => 'fase' in HABILIDADES[id]);
@@ -80,8 +76,11 @@ const reforcoLiberado = (id: Id) => {
 export type Piloto = (typeof PILOTOS)[number]['id'];
 export type Item = (typeof ITENS)[number]['id'];
 /** `especiais` tem um por avião, então trocar de avião já troca o especial. */
-/** `voo`: habilidades abertas em cada avião. `novos`: reforços de partida já liberados. */
-export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; voo: number[]; novos: Id[]; roupas: number[] };
+/** `poderes`: os ligados em cada avião. `novos`: reforços de partida já liberados. */
+export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; poderes: Poder[][]; novos: Id[]; roupas: number[] };
+
+export const aviaoLiberado = (i: number) => !!AVIOES[i] && (ATALHO_DO_CHEFE || !AVIOES[i].fase || concluida(AVIOES[i].fase));
+export const comoLiberarAviao = (i: number) => `Vença a ${AVIOES[i].fase}`;
 
 export const pilotoLiberado = (id: Piloto) => ATALHO_DO_CHEFE || totalDeEstrelas() >= PILOTOS.find((p) => p.id === id)!.estrelas;
 export const itemLiberado = (id: Item) => {
@@ -99,19 +98,22 @@ export function validarEquipe(v: unknown): Equipe {
     piloto: PILOTOS.some((p) => p.id === e.piloto) ? e.piloto! : 'nenhum',
     item: ITENS.some((i) => i.id === e.item) ? e.item! : 'nenhum',
     especiais: AVIOES.map((a, i) => ESPECIAIS.find((x) => x.id === e.especiais?.[i])?.id ?? a.especial),
-    voo: AVIOES.map((_, i) => Math.min(DEGRAUS.length, Math.max(0, Math.floor(Number(e.voo?.[i]) || 0)))),
+    poderes: AVIOES.map((_, i) => escolhaDePoderes(e.poderes?.[i])),
     novos: TRAVADOS.filter((id) => Array.isArray(e.novos) && e.novos.includes(id)),
     roupas: ROUPAS.map((lista, i) => (lista[Number(e.roupas?.[i])] ? Number(e.roupas![i]) : 0)),
   };
 }
 
 export function minhaEquipe(): Equipe {
-  const e = validarEquipe(equipeSalva());
+  const salva = equipeSalva();
+  const e = validarEquipe(salva);
+  const abertos = PODERES.map((p) => p.id).filter(poderLiberado);
   return {
     piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum',
     item: itemLiberado(e.item) ? e.item : 'nenhum',
     especiais: e.especiais.map((id, i) => (especialLiberado(id) ? id : AVIOES[i].especial)),
-    voo: AVIOES.map((_, i) => nivelDoAviao(i)),
+    // quem nunca escolheu leva os primeiros que abriu
+    poderes: e.poderes.map((lista, i) => (salva?.poderes?.[i] ? lista.filter(poderLiberado) : abertos.slice(0, MAXIMO_DE_PODERES))),
     novos: TRAVADOS.filter(reforcoLiberado),
     roupas: e.roupas.map((n, i) => (roupaLiberada(i, n) ? n : 0)),
   };
@@ -119,7 +121,7 @@ export function minhaEquipe(): Equipe {
 
 export function meuAviao() {
   const i = equipeSalva()?.aviao ?? 0;
-  return AVIOES[i] ? i : 0;
+  return aviaoLiberado(i) ? i : 0;
 }
 
 export function guardarEspecial(aviao: number, id: Especial) {
@@ -130,7 +132,7 @@ export function guardarEspecial(aviao: number, id: Especial) {
 
 export const roupaLiberada = (aviao: number, n: number) => {
   const fase = ROUPAS[aviao][n]?.fase;
-  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || venceuCom(aviao, fase));
+  return fase !== undefined && (ATALHO_DO_CHEFE || !fase || concluida(fase));
 };
 
 export function guardarRoupa(aviao: number, n: number) {
@@ -139,8 +141,15 @@ export function guardarRoupa(aviao: number, n: number) {
   guardarEquipe({ roupas });
 }
 
+export function guardarPoderes(aviao: number, lista: Poder[]) {
+  const poderes = AVIOES.map((_, i) => equipeSalva()?.poderes?.[i] ?? null);
+  poderes[aviao] = lista;
+  salvarEquipe({ ...equipeSalva(), poderes });
+}
+
 export function guardarEquipe(mudanca: Partial<Equipe & { aviao: number }>) {
-  salvarEquipe({ aviao: meuAviao(), ...minhaEquipe(), ...mudanca });
+  // só grava o que foi escolhido, para o automático continuar valendo no resto
+  salvarEquipe({ ...equipeSalva(), ...mudanca });
 }
 
 /** O próximo liberado da lista, dando a volta. */
@@ -155,12 +164,13 @@ export function proximo<T extends { id: string }>(lista: readonly T[], atual: st
 
 /** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
 export const liberacoes = (): string[] => [
+  ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
   ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
   ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),
-  ...AVIOES.flatMap((a, i) => ROUPAS[i].filter((x, n) => n && roupaLiberada(i, n)).map((x) => `roupa ${x.nome} (${a.nome})`)),
+  ...AVIOES.flatMap((a, i) => ROUPAS[i].filter((x, n) => n && aviaoLiberado(i) && roupaLiberada(i, n)).map((x) => `roupa ${x.nome} (${a.nome})`)),
   ...PILOTOS.filter((x) => pilotoLiberado(x.id)).map((x) => x.nome),
   ...ITENS.filter((x) => itemLiberado(x.id)).map((x) => x.nome),
-  ...AVIOES.flatMap((a, i) => HABILIDADES_DO_AVIAO[i].slice(0, nivelDoAviao(i)).map((h) => `${h.nome} (${a.nome})`)),
+  ...PODERES.filter((p) => poderLiberado(p.id)).map((p) => `poder ${p.nome}`),
 ];
 
 export function novidadeDesde(antes: string[]) {
@@ -168,3 +178,13 @@ export function novidadeDesde(antes: string[]) {
   if (!novas.length) return '';
   return `Liberado: ${novas[0]}${novas.length > 1 ? ` e mais ${novas.length - 1}` : ''}`;
 }
+
+/** O que vencer esta fase abre, para o cartaz. */
+export const premiosDaFase = (fase: string): string[] => [
+  ...AVIOES.filter((a) => a.fase === fase).map((a) => `avião ${a.nome}`),
+  ...(ROUPAS[0].some((r) => r.fase === fase) ? ['roupas novas'] : []),
+  ...PODERES.filter((p) => p.fase === fase).map((p) => p.nome),
+  ...TRAVADOS.filter((id) => (HABILIDADES[id] as { fase?: string }).fase === fase).map((id) => HABILIDADES[id].nome),
+  ...ESPECIAIS.filter((x) => x.fase === fase).map((x) => x.nome),
+  ...ITENS.filter((x) => x.fase === fase).map((x) => x.nome),
+];

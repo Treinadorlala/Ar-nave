@@ -5,8 +5,8 @@ import { FASES } from './fases';
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
-export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[]; roupas?: number[] };
-type Progresso = { com?: string[][]; voo?: number[]; equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
+export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[]; roupas?: number[]; poderes?: (string[] | null)[] };
+type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */
 export const objetivos = (jogadores: number) =>
@@ -36,27 +36,6 @@ export const equipeSalva = (): Salva | undefined => atual.equipe;
 
 export function salvarEquipe(equipe: Salva) {
   atual.equipe = equipe;
-  salvar();
-}
-
-/** Pontos de voo de cada avião: é o que libera as habilidades dele. */
-export const pontosDeVoo = (aviao: number) => atual.voo?.[aviao] ?? 0;
-
-export function somarVoo(aviao: number, pontos: number) {
-  const voo = [0, 1, 2].map(pontosDeVoo);
-  voo[aviao] += pontos;
-  atual.voo = voo;
-  salvar();
-}
-
-/** Este avião já venceu a fase? Progresso de antes desta lista conta como da Pipoca. */
-export const venceuCom = (aviao: number, fase: string) =>
-  atual.com ? !!atual.com[aviao]?.includes(fase) : aviao === 0 && concluida(fase);
-
-/** Chamar antes de guardar o resultado da fase. */
-export function marcarVitoria(aviao: number, fase: string) {
-  atual.com ??= [FASES.filter((f) => concluida(f.id)).map((f) => f.id), [], []];
-  if (!atual.com[aviao].includes(fase)) atual.com[aviao].push(fase);
   salvar();
 }
 

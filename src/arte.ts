@@ -1272,7 +1272,7 @@ export function criarTexturas(cena: Phaser.Scene) {
     });
   ROUPAS.forEach((roupas, aviao) =>
     roupas.forEach((roupa, i) => {
-      if (!i) return; // o uniforme já foi desenhado acima
+      if (!i && aviao < 3) return; // os três primeiros uniformes já foram desenhados acima
       for (const ferido of [false, true])
         textura(cena, texturaDaRoupa(aviao, i) + (ferido ? '-ai' : ''), 130, 100, (g) => {
           g.translate(10, 0);
@@ -1282,6 +1282,8 @@ export function criarTexturas(cena: Phaser.Scene) {
   );
   textura(cena, 'coracao-2', 32, 32, (g) => coracao(g, '#2F9E92'));
   textura(cena, 'coracao-3', 32, 32, (g) => coracao(g, '#9A62C4'));
+  textura(cena, 'coracao-4', 32, 32, (g) => coracao(g, '#D99A62'));
+  textura(cena, 'coracao-5', 32, 32, (g) => coracao(g, '#8A5A3A'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));

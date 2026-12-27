@@ -177,33 +177,40 @@ Qualquer avião usa qualquer especial, escolhido no Hangar ou na sala, em lista 
 | Mala postal | apanha as cartas da tela e traz mais 3 (contam para nível e resgate) | normal |
 
 ## Progressão (pedido do dono, 2026-12-27; aguardando teste)
-Requisitos e números escolhidos pelo Claude; o dono pode mudar. Em `src/equipe.ts`.
+Regra do dono: joga com qualquer avião, e o que se libera vale para todos. Nada é preso a um avião. Requisitos e números escolhidos pelo Claude. Em `src/equipe.ts`, `src/roupas.ts` e `src/jogador.ts`.
 
-- Pontos de voo por avião: vitória 3, derrota depois da primeira onda 1. Em grupo, cada um guarda os do avião que usou, no próprio aparelho.
-- Cinco habilidades por avião, abertas com 3, 9, 18, 30 e 45 pontos, sempre ligadas:
+**Frota.** A aventura e as estrelas são uma só. O avião se escolhe na primeira partida, no mapa, no Hangar ou na sala. O dano por segundo é igual em todos; muda o jeito do tiro.
 
-| Avião | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Pipoca | começa com 1/4 do especial | tiro +8% | cadência +8% | +1 coração | especial 20% mais rápido |
-| Paçoca | mais tempo protegido após golpe | +1 coração | começa com escudo | ímã | segunda chance (1 vez por fase) |
-| Jujuba | ímã | cura 1 a cada 12 cartas | +1 coração | grupo +10% experiência | começa com o pombo |
+| Avião | Libera | Tiro | Especial de fábrica |
+|---|---|---|---|
+| Pipoca | começo | direto | Carimbaço |
+| Paçoca | começo | duplo | Guarda-chuva |
+| Jujuba | começo | rajadas de três | Curativo |
+| Cocada | vencer a 2-2 | foguetão (um tiro vale três) | Trovão de bolso |
+| Brigadeiro | vencer a 3-2 | chuva de tirinhos | Rajada expressa |
 
-- Reforços da partida novos, que entram no sorteio depois de vencer a fase: Foguete teleguiado (1-2), Laser do farol (2-1), Chuva de tempestade (3-1).
-- Mais quatro reforços: Selo bumerangue (1-4), Hélices em órbita (2-2), Bomba de tinta (2-4), Geada postal (3-3).
-- Roupinhas (só visual), 5 por avião além do uniforme (`src/roupas.ts`). Cada avião ganha as suas vencendo com ele as fases 1-1, 1-4, 2-2, 3-1 e 3-4; o cartaz da fase mostra o prêmio.
+Em grupo, cada um usa os aviões que já liberou no próprio aparelho (os três primeiros são sempre livres).
+
+**Poderes** (passivos, até 5 ligados por avião; qualquer avião usa qualquer um): Tanque cheio (1-1), Pontaria e Ferradura (1-2), Casco duro (1-3), Couro grosso (1-4), Hélice afinada (2-1), Capa de chuva e Gorjeta gorda (2-2), Lancheira (2-3), Professora (2-4), Ás do correio (3-1), Segunda chance e Arrancada (3-2), Amigo pombo (3-3), Jeitinho (3-4).
+
+**Especiais à escolha:** ver acima. **Reforços da partida** que entram no sorteio ao vencer a fase: Foguete teleguiado (1-2), Selo bumerangue (1-4), Laser do farol (2-1), Hélices em órbita (2-2), Bomba de tinta (2-4), Chuva de tempestade (3-1), Geada postal (3-3).
+
+**Roupinhas** (só visual), 5 por avião além do uniforme. Vencer 1-1, 1-4, 2-2, 3-1 e 3-4 abre uma de cada avião.
 
 | Avião | Roupas, na ordem das fases |
 |---|---|
 | Pipoca | Aviador, Pirata, Pipoqueiro, Caubói, Dourado |
 | Paçoca | Marinheira, Jardineira, Bombeira, Mágica, Meia-noite |
 | Jujuba | Florzinha, Cartola, Inverno, Astronauta, Rainha |
+| Cocada | Praiana, Confeiteira, Exploradora, Esquiadora, Princesa |
+| Brigadeiro | Capitão, Mágico, Gala, Bombeiro, Cosmonauta |
 
-- Os três aviões voam desde o começo (pedido do dono, 2026-12-27; substitui a trava da Paçoca e da Jujuba). Escolha na primeira partida, no mapa ou no Hangar. O mapa e as estrelas são um só; a história mostra o avião escolhido. Depois de zerar, dá para jogar de novo com outro e ganhar as roupas e poderes dele.
-- O quadro de fim avisa o que foi liberado.
+O cartaz de cada fase mostra o prêmio e o quadro de fim avisa o que foi liberado.
 
 ### Liberações das áreas 4 e 5 (fazer junto com as áreas)
+- Pelo menos mais 1 avião (Quindim), com tiro próprio, roupas, especial e poderes.
+- 5 poderes novos, para qualquer avião.
 - Reforços: Dragão de papel e Canhão do correio (área 4); Cometa de selos e Espelho mágico (área 5).
-- Habilidades: a 6ª de cada avião na área 4 e a 7ª na área 5.
 - Roupinhas: mais duas por avião, uma em cada área, e uma especial por vencer o chefão final.
 - Especiais: um novo em cada área.
 
@@ -333,3 +340,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: progressão (5 especiais de início, habilidades por avião, 3 reforços novos); áreas 4 e 5 e caminhos maiores anotados para depois.
 - 2026-12-27: 4 reforços e 15 roupinhas; liberações das áreas 4 e 5 anotadas.
 - 2026-12-27: três aviões desde o começo, história com o escolhido, roupas ganhas com cada avião.
+- 2026-12-27: frota de 5 com tiros diferentes; liberações valem para todos os aviões; poderes à escolha.

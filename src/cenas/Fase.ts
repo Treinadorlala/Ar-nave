@@ -9,7 +9,7 @@ import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas, garantirQuadro, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar } from '../ui';
-import { guardarResultado, marcarVitoria, somarVoo, resultado, contarEstrelas, objetivos } from '../progresso';
+import { guardarResultado, resultado, contarEstrelas, objetivos } from '../progresso';
 import { FASES, fimDaIlha } from '../fases';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
@@ -289,22 +289,15 @@ export class Fase extends Phaser.Scene {
     if (equipe.piloto === 'pardal') j.poderes.ima = 1;
     if (equipe.item === 'colete') j.escudoPronto = true;
     if (equipe.item === 'lata') j.carga = 0.5;
-    // as habilidades que o avião abriu voando
-    if (j.modelo === 0) {
-      if (j.tem(1)) j.carga = Math.min(1, j.carga + 0.25);
-      if (j.tem(4)) j.vidas = j.maxVidas += 1;
-    } else if (j.modelo === 1) {
-      if (j.tem(2)) j.vidas = j.maxVidas += 1;
-      if (j.tem(3)) j.escudoPronto = true;
-      if (j.tem(4)) j.poderes.ima = 1;
-      j.reserva = j.tem(5);
-    } else {
-      if (j.tem(1)) j.poderes.ima = 1;
-      if (j.tem(3)) j.vidas = j.maxVidas += 1;
-      if (j.tem(5)) {
-        j.poderes.pombo = 1;
-        j.pombo.setVisible(true);
-      }
+    // os poderes ligados neste avião
+    if (j.tem('tanque')) j.carga = Math.min(1, j.carga + 0.25);
+    if (j.tem('couro')) j.vidas = j.maxVidas += 1;
+    if (j.tem('capa')) j.escudoPronto = true;
+    if (j.tem('ferradura')) j.poderes.ima = 1;
+    j.reserva = j.tem('segunda');
+    if (j.tem('pombo')) {
+      j.poderes.pombo = 1;
+      j.pombo.setVisible(true);
     }
   }
 
@@ -516,7 +509,7 @@ export class Fase extends Phaser.Scene {
 
   private ganharXp(quanto: number) {
     const coruja = this.jogadores.some((j) => j.equipe.piloto === 'coruja');
-    const professora = this.jogadores.some((j) => j.modelo === 2 && j.tem(4));
+    const professora = this.jogadores.some((j) => j.tem('professora'));
     this.xp += quanto * (coruja ? 1.15 : 1) * (professora ? 1.1 : 1);
     while (this.xp >= NIVEL.precisa(this.nivel)) {
       this.xp -= NIVEL.precisa(this.nivel);
@@ -960,7 +953,8 @@ export class Fase extends Phaser.Scene {
       if (pegou) {
         this.cartasPegas++;
         this.receberCarta(c.x, c.y);
-        if (quem?.modelo === 2 && quem.tem(2) && ++quem.lanche >= 12) {
+        if (quem?.tem('gorjeta')) this.pontos += REGRAS.pontosCarta / 2;
+        if (quem?.tem('lancheira') && ++quem.lanche >= 12) {
           quem.lanche = 0;
           quem.vidas = Math.min(quem.maxVidas, quem.vidas + 1);
         }
@@ -1010,7 +1004,7 @@ export class Fase extends Phaser.Scene {
     if (j.guarda || j.invencivel > 0 || j.graca > 0 || this.estado !== 'jogando') return;
 
     const a = j.aviao;
-    const bala = this.balas.find((b) => b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) < 21 * j.escala);
+    const bala = this.balas.find((b) => b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) < 21 * j.escala * (j.tem('esguio') ? 0.8 : 1));
     const trombada =
       this.inimigos.some((e) => Phaser.Math.Distance.Between(e.img.x, e.img.y, a.x, a.y) < e.raio + 10) ||
       !!(this.chefe && (this.chefe.atinge(a.x, a.y, 8) || this.chefe.perigo(a.x, a.y)));
@@ -1032,7 +1026,8 @@ export class Fase extends Phaser.Scene {
     }
     this.golpes++;
     som.dano();
-    j.invencivel = REGRAS.invencivel + (j.modelo === 1 && j.tem(1) ? 0.8 : 0);
+    j.invencivel = REGRAS.invencivel + (j.tem('casco') ? 0.8 : 0);
+    if (j.tem('arrancada')) j.carga = Math.min(1, j.carga + 0.3);
     this.explodir(a.x, a.y, 20, AVIOES[j.modelo].cor);
     if (opcoes.efeitos) this.cameras.main.shake(250, 0.008);
     this.tremeu = true;
@@ -1230,7 +1225,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.modelo === 0 && j.tem(5) ? 1.2 : 1);
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1);
     if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }
@@ -1376,7 +1371,6 @@ export class Fase extends Phaser.Scene {
 
   private guardar(estrelas = 0) {
     // em dupla valem as estrelas, mas o recorde de pontos continua sendo o de quem joga sozinho
-    if (!this.noChefe && estrelas & 1) marcarVitoria(this.jogadores[0].modelo, this.fase.id);
     if (!this.noChefe) guardarResultado(this.modo, this.fase.id, estrelas, this.dupla ? 0 : this.pontos);
   }
 
@@ -1407,9 +1401,6 @@ export class Fase extends Phaser.Scene {
     const anterior = resultado(this.modo, fase.id).pontos;
     const antes = liberacoes();
     this.guardar(ganhas);
-    // o teste do chefão não conta; perder na primeira onda também não
-    const voo = this.noChefe ? 0 : venceu ? 3 : this.onda > 0 || this.chefe ? 1 : 0;
-    somarVoo(this.jogadores[0].modelo, voo);
     const recorde = this.noChefe ? 'Teste do chefão: não grava' : this.dupla ? 'Em grupo valem só as estrelas' : this.pontos > anterior ? 'Novo recorde!' : `Recorde: ${anterior}`;
     const proxima = venceu && FASES[this.indice + 1]?.ilha === fase.ilha ? this.indice + 1 : null;
 
@@ -1422,7 +1413,7 @@ export class Fase extends Phaser.Scene {
     };
     quadroDeFim(this, this.altura, quadro, novidadeDesde(antes));
     if (this.dupla) {
-      this.ultimaFim = { t: 'fim', ganhas, modo: this.modo, id: fase.id, teste: this.noChefe, voo, quadro };
+      this.ultimaFim = { t: 'fim', ganhas, modo: this.modo, id: fase.id, teste: this.noChefe, quadro };
       sessao.enviar(this.ultimaFim);
     }
     // espera um instante para ninguém tocar num botão sem ver
@@ -1490,9 +1481,9 @@ export class Fase extends Phaser.Scene {
     j.helice.scaleX = ((0.15 + 0.85 * Math.abs(Math.sin(tempo / 33))) * j.escala) / RESOLUCAO;
   }
 
-  private disparar(j: Jogador, x: number, y: number, angulo: number, dano: number, escala = 1) {
-    const tiro = this.tiros.get(x, y, 'tiro') as Phaser.GameObjects.Image | null;
-    tiro?.setActive(true).setVisible(true).setScale(escala / RESOLUCAO).setRotation(angulo).setData('dano', dano).setData('dono', j);
+  private disparar(j: Jogador, x: number, y: number, angulo: number, dano: number, escala = 1, textura = 'tiro') {
+    const tiro = this.tiros.get(x, y, textura) as Phaser.GameObjects.Image | null;
+    tiro?.setTexture(textura).setActive(true).setVisible(true).setScale(escala / RESOLUCAO).setRotation(angulo).setData('dano', dano).setData('dono', j);
   }
 
   private atirar(dt: number) {
@@ -1506,11 +1497,31 @@ export class Fase extends Phaser.Scene {
       j.esperaTiro -= dt;
       j.rajada = Math.max(0, j.rajada - dt);
       if (j.esperaTiro > 0 || j.solto) continue;
-      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1) * (j.modelo === 0 && j.tem(2) ? 1.08 : 1);
-      for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')])
-        this.disparar(j, j.x + desloca, j.y - 40, angulo, fracao * forca);
+      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1) * (j.tem('pontaria') ? 1.08 : 1);
+      const ritmo = PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.tem('helice') ? 1.08 : 1);
+      // cada avião atira do seu jeito; o que sai por segundo é igual em todos
+      const { tiro } = AVIOES[j.modelo];
+      let pausa = 1 / ritmo;
+      let peso = 1;
+      if (tiro === 'foguete') {
+        pausa *= 3;
+        peso = 3;
+      } else if (tiro === 'metralha') {
+        pausa /= 2;
+        peso = 0.5;
+      } else if (tiro === 'rajada') pausa = ++j.salva % 3 ? 0.06 : 3 / ritmo - 0.12;
+      for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')]) {
+        const x = j.x + desloca;
+        const y = j.y - 40;
+        const dano = fracao * forca * peso;
+        if (tiro === 'duplo') for (const lado of [-8, 8]) this.disparar(j, x + lado, y, angulo, dano / 2);
+        else if (tiro === 'foguete') this.disparar(j, x, y, angulo, dano, 1.1, 'foguete');
+        else if (tiro === 'metralha') this.disparar(j, x + (Math.random() - 0.5) * 14, y, angulo, dano, 0.7);
+        else this.disparar(j, x, y, angulo, dano);
+      }
       som.tiro();
-      j.esperaTiro = 1 / (PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.modelo === 0 && j.tem(3) ? 1.08 : 1));
+      // a sobra do quadro anterior entra na conta, senão quem atira rápido perderia dano
+      j.esperaTiro = Math.max(j.esperaTiro, -0.05) + pausa;
     }
   }
 }

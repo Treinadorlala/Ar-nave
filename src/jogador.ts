@@ -2,13 +2,19 @@
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import type { Id, Poderes } from './habilidades';
-import type { Equipe } from './equipe';
+import type { Equipe, Poder } from './equipe';
 import { texturaDaRoupa } from './roupas';
 
+/**
+ * A frota. `tiro` muda o jeito de atirar, mas o dano por segundo é o mesmo em todos.
+ * `fase`: o que precisa vencer para o avião aparecer. `ela`: o nome pede artigo feminino.
+ */
 export const AVIOES = [
-  { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'carimbaco' },
-  { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79, especial: 'guarda' },
-  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'curativo' },
+  { nome: 'Pipoca', ela: false, fase: '', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'carimbaco', tiro: 'simples', arma: 'Tiro direto, um atrás do outro.' },
+  { nome: 'Paçoca', ela: true, fase: '', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79, especial: 'guarda', tiro: 'duplo', arma: 'Tiro duplo, lado a lado.' },
+  { nome: 'Jujuba', ela: true, fase: '', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'curativo', tiro: 'rajada', arma: 'Rajadas de três tiros.' },
+  { nome: 'Cocada', ela: true, fase: '2-2', textura: 'pipoca4', coracao: 'coracao-4', cor: 0xc98a5a, especial: 'trovao', tiro: 'foguete', arma: 'Foguetão: menos tiros, cada um vale três.' },
+  { nome: 'Brigadeiro', ela: false, fase: '3-2', textura: 'pipoca5', coracao: 'coracao-5', cor: 0x7a4a30, especial: 'rajada', tiro: 'metralha', arma: 'Chuva de tirinhos, muito rápida.' },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -56,7 +62,9 @@ export class Jogador {
   bolha = 0;
   /** tempo que ainda resta do especial Rajada */
   rajada = 0;
-  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), voo: [0, 0, 0], novos: [], roupas: [0, 0, 0] };
+  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), poderes: AVIOES.map(() => []), novos: [], roupas: AVIOES.map(() => 0) };
+  /** tiros já dados, para o ritmo das rajadas */
+  salva = 0;
   /** lâminas que giram em volta (reforço Hélices em órbita) */
   orbitas: Phaser.GameObjects.Image[] = [];
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
@@ -94,9 +102,9 @@ export class Jogador {
     return this.equipe.especiais[this.modelo];
   }
 
-  /** a habilidade número n (1 a 5) deste avião está aberta? */
-  tem(n: number) {
-    return this.equipe.voo[this.modelo] >= n;
+  /** este poder foi ligado neste avião? */
+  tem(poder: Poder) {
+    return this.equipe.poderes[this.modelo].includes(poder);
   }
 
   get textura() {

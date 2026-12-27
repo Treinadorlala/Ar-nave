@@ -63,7 +63,7 @@ export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pag
   // a história segue com o avião escolhido (os textos são escritos com a Pipoca)
   const aviao = meuAviao();
   const roupa = minhaEquipe().roupas[aviao];
-  const meu = (t: string) => (aviao ? t.replace('O carteiro', 'A carteira').replace(/Pipoca(?!-)/g, AVIOES[aviao].nome) : t);
+  const meu = (t: string) => (aviao ? t.replace('O carteiro', AVIOES[aviao].ela ? 'A carteira' : 'O carteiro').replace(/Pipoca(?!-)/g, AVIOES[aviao].nome) : t);
   const figura = (t: string) => (t === 'pipoca' ? texturaDaRoupa(aviao, roupa) : t === 'pipoca-grande' ? aviaoGrande(cena, aviao, roupa) : t);
   let pecas: { destroy(): void }[] = [];
 

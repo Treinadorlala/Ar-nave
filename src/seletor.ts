@@ -4,14 +4,16 @@ import { LARGURA, RESOLUCAO } from './config';
 import { botao, escrever } from './ui';
 import { AVIOES } from './jogador';
 import { som } from './som';
-import { PILOTOS, ITENS, ESPECIAIS, especialDe, minhaEquipe, guardarEquipe, guardarEspecial, pilotoLiberado, itemLiberado, proximo, especialLiberado, nivelDoAviao, HABILIDADES_DO_AVIAO, DEGRAUS, meuAviao, roupaLiberada, guardarRoupa } from './equipe';
+import {
+  PILOTOS, ITENS, ESPECIAIS, PODERES, MAXIMO_DE_PODERES, especialDe, minhaEquipe, meuAviao, guardarEquipe, guardarEspecial, guardarRoupa, guardarPoderes,
+  pilotoLiberado, itemLiberado, especialLiberado, roupaLiberada, poderLiberado, aviaoLiberado, comoLiberarAviao, proximo,
+} from './equipe';
 import { ROUPAS, texturaDaRoupa } from './roupas';
-import { pontosDeVoo } from './progresso';
 
-type Linha = { nome: string; texto: string; icone?: string; escala?: number; marcado?: boolean; travado?: boolean; aoTocar?: () => void };
+type Linha = { nome: string; texto: string; icone?: string; escala?: number; marcado?: boolean; travado?: boolean; sinal?: string; aoTocar?: () => void };
 
 /** Uma lista por cima da tela. Tocar numa linha liberada ou fora do quadro fecha. */
-function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = '') {
+function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = '', aoFechar?: () => void) {
   const altura = cena.scale.height / RESOLUCAO;
   const meio = LARGURA / 2;
   const cabeca = nota ? 84 : 60;
@@ -21,7 +23,10 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
   const fechar = () => pecas.forEach((p) => p.destroy());
   // o véu segura os toques para não acionarem o que está atrás
   const veu = cena.add.rectangle(meio, altura / 2, LARGURA, altura, 0x2b1d17, 0.65).setDepth(20).setInteractive();
-  veu.on('pointerup', fechar);
+  veu.on('pointerup', () => {
+    fechar();
+    aoFechar?.();
+  });
   pecas.push(
     veu,
     cena.add.rectangle(meio, altura / 2, 356, passo * linhas.length + cabeca + 6, 0xfff6e0).setStrokeStyle(6, 0x2b1d17).setDepth(20).setInteractive(),
@@ -40,7 +45,7 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
     } else
       pecas.push(
         cena.add.circle(meio - 140, y, 16, linha.travado ? 0x8a8478 : 0x2f7f79).setStrokeStyle(2, 0x2b1d17).setDepth(22),
-        escrever(cena, meio - 140, y, linha.travado ? String(i + 1) : '✔', 15, 'Rye', '#FFF6E0').setDepth(23),
+        escrever(cena, meio - 140, y, linha.sinal ?? '✔', 15, 'Rye', '#FFF6E0').setDepth(23),
       );
     pecas.push(
       escrever(cena, meio + 24, y - 12, linha.nome, 14, 'Rye').setDepth(22),
@@ -105,40 +110,65 @@ export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => 
   );
 }
 
-/** Quem vai voar. A aventura é a mesma; cada avião ganha as próprias roupas e poderes. */
+/** Quem vai voar. A aventura é a mesma para todos. */
 export function mostrarAvioes(cena: Phaser.Scene, aoEscolher: () => void) {
   const { roupas } = minhaEquipe();
   const atual = meuAviao();
   abrirLista(
     cena,
     'Quem vai voar?',
-    AVIOES.map((a, i) => ({
-      nome: a.nome,
-      texto: `Poderes ${nivelDoAviao(i)} de 5 · roupas ${ROUPAS[i].filter((_, n) => n && roupaLiberada(i, n)).length} de 5`,
-      icone: texturaDaRoupa(i, roupas[i]),
-      escala: 0.42,
-      marcado: i === atual,
-      aoTocar: () => {
-        guardarEquipe({ aviao: i });
-        aoEscolher();
-      },
-    })),
+    AVIOES.map((a, i) => {
+      const livre = aviaoLiberado(i);
+      return {
+        nome: a.nome,
+        texto: livre ? a.arma : `${comoLiberarAviao(i)} para liberar.`,
+        icone: texturaDaRoupa(i, roupas[i]),
+        escala: 0.42,
+        marcado: i === atual,
+        travado: !livre,
+        aoTocar: livre
+          ? () => {
+              guardarEquipe({ aviao: i });
+              aoEscolher();
+            }
+          : undefined,
+      };
+    }),
     'A aventura continua de onde parou.',
   );
 }
 
-export function mostrarHabilidades(cena: Phaser.Scene, aviao: number) {
-  const nivel = nivelDoAviao(aviao);
-  abrirLista(
-    cena,
-    `Habilidades de ${AVIOES[aviao].nome}`,
-    HABILIDADES_DO_AVIAO[aviao].map((h, i) => ({
-      nome: h.nome,
-      texto: i < nivel ? h.texto : `${h.texto} Faltam ${DEGRAUS[i] - pontosDeVoo(aviao)} pontos.`,
-      travado: i >= nivel,
-    })),
-    'Voe com este avião: vitória vale 3 pontos, derrota 1.',
-  );
+const POR_PAGINA = 5;
+
+/** Liga e desliga até cinco poderes no avião. */
+export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () => void, pagina = 0, aviso = '') {
+  const ligados = minhaEquipe().poderes[aviao];
+  const paginas = Math.ceil(PODERES.length / POR_PAGINA);
+  const linhas: Linha[] = PODERES.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((p) => {
+    const livre = poderLiberado(p.id);
+    const ligado = ligados.includes(p.id);
+    return {
+      nome: p.nome,
+      texto: livre ? p.texto : `Vença a ${p.fase} para liberar.`,
+      marcado: ligado,
+      travado: !livre,
+      sinal: ligado ? '✔' : livre ? '+' : '×',
+      aoTocar: livre
+        ? () => {
+            const cheio = !ligado && ligados.length >= MAXIMO_DE_PODERES;
+            if (!cheio) guardarPoderes(aviao, ligado ? ligados.filter((id) => id !== p.id) : [...ligados, p.id]);
+            mostrarPoderes(cena, aviao, aoFechar, pagina, cheio ? 'Já são cinco. Desligue um antes.' : '');
+          }
+        : undefined,
+    };
+  });
+  linhas.push({
+    nome: 'Ver mais ›',
+    texto: `Página ${pagina + 1} de ${paginas}`,
+    sinal: '›',
+    aoTocar: () => mostrarPoderes(cena, aviao, aoFechar, (pagina + 1) % paginas),
+  });
+  abrirLista(cena, `Poderes de ${AVIOES[aviao].nome}`, linhas, aviso || `${ligados.length} de ${MAXIMO_DE_PODERES} ligados. Toque fora para fechar.`, aoFechar);
 }
 
 export function seletorDeEquipe(cena: Phaser.Scene, aviao: number, y: number, passo: number, aoMudar: () => void) {

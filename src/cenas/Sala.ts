@@ -1,7 +1,7 @@
 /** Sala para jogar com um amigo, cada um no seu celular. */
 import * as Phaser from 'phaser';
 import { seletorDeEquipe } from '../seletor';
-import { guardarEquipe, minhaEquipe } from '../equipe';
+import { guardarEquipe, minhaEquipe, aviaoLiberado, comoLiberarAviao } from '../equipe';
 import { texturaDaRoupa } from '../roupas';
 import { LARGURA, RESOLUCAO, CORES } from '../config';
 import { criarTexturas } from '../arte';
@@ -158,14 +158,16 @@ export class Sala extends Phaser.Scene {
     const meu = dono ? 0 : sessao.lugar;
     const outros = (dono || sessao.conectado ? [0, ...sessao.presentes] : []).filter((l) => l !== meu).map((l) => sessao.avioes[l]);
     AVIOES.forEach((aviao, i) => {
-      const x = LARGURA / 2 + (i - 1) * 104;
+      const x = LARGURA / 2 + (i - 2) * 64;
       const escolhido = (dono || meu > 0) && sessao.avioes[meu] === i;
       const usado = outros.includes(i);
-      const fundo = por(this.add.rectangle(x, y, 96, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
-      por(this.add.image(x, y - 10, texturaDaRoupa(i, usado ? 0 : minhaEquipe().roupas[i]))).setScale(0.72 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
-      por(escrever(this, x, y + 40, usado ? 'do amigo' : aviao.nome, 14, 'Rye'));
+      const livre = aviaoLiberado(i);
+      const fundo = por(this.add.rectangle(x, y, 60, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
+      const img = por(this.add.image(x, y - 10, texturaDaRoupa(i, usado || !livre ? 0 : minhaEquipe().roupas[i]))).setScale(0.45 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
+      if (!livre && !usado) img.setTint(0x555a72);
+      por(escrever(this, x, y + 40, usado ? 'amigo' : livre ? aviao.nome : comoLiberarAviao(i), usado || livre ? 10 : 9, 'Rye'));
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
-        if (usado && !dono) return;
+        if ((usado && !dono) || !livre) return;
         som.clique();
         guardarEquipe({ aviao: i });
         sessao.escolherAviao(i);

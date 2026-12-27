@@ -1,16 +1,16 @@
 /** A partida em grupo (até 3): quem senta onde, os canais abertos e os aviões. Dura entre as telas. */
 import { abrirSala, entrarNaSala, type Canal, type Mensagem } from './canal';
 import { alturaNatural } from '../tela';
+import { AVIOES } from '../jogador';
 import { minhaEquipe, meuAviao, validarEquipe, type Equipe } from '../equipe';
 
-export const TOTAL_DE_AVIOES = 3;
 export const LUGARES = 3;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** identifica este aparelho, para quem cair voltar ao mesmo lugar */
 const EU = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
 
 type Papel = 'anfitriao' | 'convidado';
-const valido = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < TOTAL_DE_AVIOES;
+const valido = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < AVIOES.length;
 
 export const sessao = {
   papel: null as Papel | null,
@@ -52,7 +52,7 @@ export const sessao = {
     this.sair();
     this.papel = 'anfitriao';
     this.avioes[0] = meuAviao();
-    this.avioes = [this.avioes[0], ...[0, 1, 2].filter((a) => a !== this.avioes[0])];
+    this.avioes = [this.avioes[0], ...[0, 1, 2].filter((a) => a !== this.avioes[0])].slice(0, LUGARES);
     this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => LETRAS[b % LETRAS.length]).join('');
     this.desligar = abrirSala(this.codigo, (canal) => this.chegou(canal), () => {});
   },
