@@ -9,7 +9,7 @@ Antes de qualquer mudança, leia o `PLANEJAMENTO.md`. Antes de desenhar telas, l
 - Rodar: `npm run dev`
 - Testar: ainda não há testes automáticos
 - Build: `npm run build` (confere os tipos e gera `dist/`, com o `sw.js`)
-- Ícones: `npm run icones`
+- Ícones: `npm run icones` (com o `npm run dev` aberto; precisa do Playwright)
 - Pacote para publicar: compactar o conteúdo de `dist/` em `pipoca-site.zip`
 
 ## Regras que não podem quebrar

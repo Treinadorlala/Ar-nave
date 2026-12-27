@@ -1,7 +1,7 @@
 # Planta do jogo de nave (nome ainda não definido)
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, coop online para até 3, chefes de elite, chefes redesenhados e parte 3 completa programados, aguardando teste do dono. Próxima: parte 4 (aviões, pilotos e equipamentos).
+- Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Não há próxima parte definida: aguardando as ideias do dono.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
@@ -83,7 +83,6 @@ Ilha do Correio, fases em sequência (concluir uma libera a próxima; `src/fases
 
 ## Redesenho visual (pedido do dono, 2026-12-26; aguardando teste)
 - Visual refeito no clima das fases de avião mostradas pelo dono, com arte própria. Detalhes no `DESIGN.md`; substitui a paleta Cartão-postal no céu.
-- O ícone do app ainda usa o desenho antigo (refazer junto com a etapa 6).
 
 ## Expansão (pedido do dono, 2026-12-26), por partes
 Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos, arquivo e escolha de 3 reforços. Aproveitado: a estrutura. Descartado: personagens e desenhos deles; loja e compras não foram pedidas.
@@ -93,8 +92,8 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 | 1 | Reforços na partida (3 cartas, raridade, adaptados ao momento) e dificuldade maior | programada; o dono seguiu para a parte 2 sem comentar a dificuldade |
 | 2 | História, mapa de progressão com estrelas e menu inicial novo | aguardando teste do dono |
 | 3 | Ilhas 2 e 3, com inimigos, chefões e cenários novos | Ilha do Moinho e Ilha da Caixa Postal programadas (aguardam teste) |
-| 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | a fazer |
-| 5 | Arquivo de coleção (inimigos, histórias, aviões) | a fazer |
+| 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | programada (aguarda teste) |
+| 5 | Arquivo de coleção (inimigos, histórias, aviões) | programada (aguarda teste) |
 
 Parte 1: a barra de nível enche com inimigos e cartas (e a cada virada do chefão); 12 reforços em `src/habilidades.ts` (comum, raro, épico); com 1 coração sempre aparece uma opção de defesa; sempre há uma de ataque.
 
@@ -147,10 +146,26 @@ Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro n
 - Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
 - Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
 
+## Hangar, arquivo e instalação (partes 4 e 5 e etapa 6, 2026-12-27; aguardando teste)
+Números escolhidos pelo Claude quando o dono pediu "implemente os próximos passos"; o dono pode mudar. Em `src/equipe.ts`.
+
+| Avião | Especial | Libera (voando sozinho) |
+|---|---|---|
+| Pipoca | Carimbaço: limpa os tiros e causa 30 de dano | desde o começo |
+| Paçoca | Guarda-chuva: grupo protegido por 3,5 s e 10 de dano | vencer a 1-4 |
+| Jujuba | Curativo: +1 coração em quem estiver pior (senão, 30 de dano); carrega 30% mais devagar | vencer a 2-4 |
+
+- Pilotos, por estrelas: Tico o pardal (5, ímã de cartas), Dona Gansa (12, +1 coração), Rato Faísca (20, especial 25% mais rápido), Professora Coruja (28, +15% de experiência para o grupo).
+- Equipamentos, por chefe de elite vencido: Hélice de cobre (1-2, cadência +10%), Tinta forte (2-1, dano +10%), Colete de lona (2-3, segura o primeiro golpe), Lata de reserva (3-2, começa com meio especial).
+- Um piloto e um equipamento por vez, trocados no Hangar ou na sala. Em grupo, os três aviões ficam liberados e cada um leva o próprio piloto e equipamento (os que liberou no aparelho dele).
+- Arquivo (menu): inimigos, chefes e equipe, com silhueta do que falta. A história continua em "Cartas".
+- Instalação: botão em Ajustes; ícones novos, desenhados pelo próprio jogo (`npm run icones`, com o `npm run dev` aberto e o Playwright).
+- Desempenho: os quadros de animação dos chefes são desenhados ao abrir a fase, não no meio da luta. Falta medir no celular do dono (`#fps` no endereço).
+
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
 - Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
-- Cada um escolhe o avião (Pipoca, Paçoca ou Jujuba; só muda a cor, habilidades por avião são a parte 4). O dono da sala escolhe fase e modo.
+- Cada um escolhe o avião (Pipoca, Paçoca ou Jujuba, cada um com o seu especial). O dono da sala escolhe fase e modo.
 - Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
 - A fase começa (e volta da pausa) quando todos seguram a tela.
 - Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).
@@ -253,3 +268,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.
 - 2026-12-27: coop para 3, escudo no lugar da pausa em grupo, chefes de elite e chefes redesenhados (pedido do dono, depois de testar).
 - 2026-12-27: seis chefes de elite novos (2-1 a 3-3); antes repetiam o Barão e a Gaveta, e o dono pediu chefes diferentes.
+- 2026-12-27: partes 4 e 5 e etapa 6 (hangar, pilotos, equipamentos, especiais por avião, arquivo, instalar e ícones).

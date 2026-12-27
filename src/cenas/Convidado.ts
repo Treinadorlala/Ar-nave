@@ -1,7 +1,7 @@
 /** A partida no celular do amigo: redesenha a foto que chega e comanda o próprio avião. */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, PIPOCA, CORES } from '../config';
-import { criarTexturas } from '../arte';
+import { criarTexturas, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar, escrever } from '../ui';
 import { som } from '../som';
@@ -56,6 +56,7 @@ export class Convidado extends Phaser.Scene {
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
     this.events.on('anoiteceu', () => astro.setTexture('lua'));
     this.events.once('shutdown', () => this.events.off('anoiteceu'));
+    prepararChefe(this, fase.chefe);
     this.reflexo = criarReflexo(this);
     this.placar = criarPlacar(this);
     this.botao = this.add.graphics().setDepth(8);

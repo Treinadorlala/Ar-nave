@@ -10,6 +10,7 @@ import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO }
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
 import { FASES, ILHAS } from '../fases';
 import { sessao } from '../rede/sessao';
+import { instalar } from '../instalar';
 import { fixarAltura } from '../tela';
 
 export class Menu extends Phaser.Scene {
@@ -85,7 +86,7 @@ export class Menu extends Phaser.Scene {
     this.add.rectangle(LARGURA / 2, y + base / 2, LARGURA, 88 + base, 0x4a2c25).setStrokeStyle(3, 0x2b1d17);
     const aba = (x: number, nome: string, icone: string, ativa: boolean, abrir: () => void) => {
       const fundo = this.add
-        .rectangle(x, ativa ? y - 8 : y, 118, ativa ? 92 : 76, ativa ? 0xb8432f : 0x6b4438)
+        .rectangle(x, ativa ? y - 8 : y, 76, ativa ? 92 : 76, ativa ? 0xb8432f : 0x6b4438)
         .setStrokeStyle(3, ativa ? 0xf2e3c2 : 0x2b1d17);
       this.add.image(x, y - (ativa ? 20 : 12), icone).setScale(0.95 / RESOLUCAO);
       escrever(this, x, y + 20, nome, 13, 'Rye', CORES.creme);
@@ -94,9 +95,12 @@ export class Menu extends Phaser.Scene {
         abrir();
       });
     };
-    aba(70, 'Cartas', 'carta', false, () => this.painelCartas());
+    const abrir = (cena: string) => () => transicao(() => this.scene.start(cena, {}));
+    aba(42, 'Cartas', 'carta', false, () => this.painelCartas());
+    aba(121, 'Hangar', 'aba-hangar', false, abrir('oficina'));
     aba(200, 'Aventura', 'hab-dobraduras', true, () => {});
-    aba(330, 'Ajustes', 'engrenagem', false, () => this.painelAjustes());
+    aba(279, 'Arquivo', 'aba-arquivo', false, abrir('arquivo'));
+    aba(358, 'Ajustes', 'engrenagem', false, () => this.painelAjustes());
   }
 
   /** Quadro por cima do menu; devolve como fechá-lo. */
@@ -116,20 +120,22 @@ export class Menu extends Phaser.Scene {
   }
 
   private painelAjustes() {
-    const { meio, pecas } = this.painel('Ajustes', 300);
+    const { meio, pecas } = this.painel('Ajustes', 420);
     const rotuloSom = () => (opcoes.som ? 'Som: sim' : 'Som: não');
     const rotuloFilme = () => (opcoes.efeitos ? 'Filme: sim' : 'Filme: não');
-    const botaoSom = botao(this, LARGURA / 2, meio - 40, rotuloSom(), () => {
+    const botaoSom = botao(this, LARGURA / 2, meio - 100, rotuloSom(), () => {
       som.alternar();
       botaoSom.texto.setText(rotuloSom());
     }, false, 220, 22);
-    const botaoFilme = botao(this, LARGURA / 2, meio + 30, rotuloFilme(), () => {
+    const botaoFilme = botao(this, LARGURA / 2, meio - 30, rotuloFilme(), () => {
       opcoes.efeitos = !opcoes.efeitos;
       salvarOpcoes();
       atualizarGrao();
       botaoFilme.texto.setText(rotuloFilme());
     }, false, 220, 22);
-    pecas.push({ destroy: botaoSom.destruir }, { destroy: botaoFilme.destruir });
+    const recado = escrever(this, LARGURA / 2, meio + 100, '', 13).setDepth(23);
+    const botaoInstalar = botao(this, LARGURA / 2, meio + 40, 'Instalar o jogo', () => recado.setText(instalar()), false, 220, 22);
+    pecas.push({ destroy: botaoSom.destruir }, { destroy: botaoFilme.destruir }, { destroy: botaoInstalar.destruir }, recado);
   }
 
   private painelCartas() {

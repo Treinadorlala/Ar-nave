@@ -1,7 +1,7 @@
 {
   "name": "Pipoca, o avião carteiro",
   "short_name": "Pipoca",
-  "description": "Entregue as cartas e enfrente o Maestro Trovoada.",
+  "description": "Entregue as cartas e recupere os três maços roubados.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

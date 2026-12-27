@@ -5,7 +5,8 @@ import { FASES } from './fases';
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
-type Progresso = { modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
+export type Salva = { aviao?: number; piloto?: string; item?: string };
+type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
 
 /** Cada bit é uma estrela. */
 export const objetivos = (jogadores: number) =>
@@ -30,6 +31,13 @@ function salvar() {
 }
 
 export const modoEscolhido = (): Modo => (atual.modo && atual.modo in MODOS ? atual.modo : 'normal');
+
+export const equipeSalva = (): Salva | undefined => atual.equipe;
+
+export function salvarEquipe(equipe: Salva) {
+  atual.equipe = equipe;
+  salvar();
+}
 
 export function escolherModo(modo: Modo) {
   atual.modo = modo;

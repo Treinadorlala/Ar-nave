@@ -8,6 +8,7 @@ import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
 import { criarChefesDoCorreio } from './arte-chefes';
 import { criarElites } from './arte-elites';
+import { criarEquipe } from './arte-equipe';
 import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
@@ -27,6 +28,14 @@ export function garantirQuadro(cena: Phaser.Scene, chave: string) {
   pose.gesto = q === '1' ? -1 : q === '2' ? 1 : 0;
   textura(cena, chave, r.w, r.h, r.desenhar);
   pose.olhos = pose.gesto = 0;
+}
+
+/** Desenha de uma vez todos os quadros do chefe da fase, para não engasgar no meio da luta. */
+export function prepararChefe(cena: Phaser.Scene, chefe: string | null) {
+  if (!chefe) return;
+  const exatas = chefe === 'maestro' ? ['maestro-0', 'maestro-1', 'maestro-bravo'] : [chefe, `${chefe}-brava`, `${chefe}-bravo`, `${chefe}-2`, `elite-${chefe}`, `elite-${chefe}2`];
+  if (chefe === 'zumbidela') exatas.push('elite-zumbidela');
+  for (const base of exatas) if (receitas.has(base)) for (const q of ['p', 'a', '1', '2']) garantirQuadro(cena, `${base}~${q}`);
 }
 
 /** Contorno grosso de adesivo, sombra solta e luz de cima: os chefes saltam do fundo. */
@@ -1026,6 +1035,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   inimigosDoMoinho(cena);
   criarInimigosDaCaixa(cena);
   criarElites(cena);
+  criarEquipe(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);

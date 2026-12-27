@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "icones": "python ferramentas/icones.py"
+    "icones": "node ferramentas/icones.mjs"
   },
   "dependencies": {
     "@fontsource/quicksand": "^6.0.0",

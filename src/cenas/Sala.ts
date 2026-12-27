@@ -1,5 +1,7 @@
 /** Sala para jogar com um amigo, cada um no seu celular. */
 import * as Phaser from 'phaser';
+import { seletorDeEquipe } from '../seletor';
+import { guardarEquipe } from '../equipe';
 import { LARGURA, RESOLUCAO, CORES } from '../config';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
@@ -72,17 +74,17 @@ export class Sala extends Phaser.Scene {
     };
     const texto = (y: number, t: string, tamanho: number, fonte = 'Quicksand', cor: string = CORES.tinta) =>
       por(escrever(this, meio, y, t, tamanho, fonte, cor)).setWordWrapWidth(310);
-    const novo = (y: number, rotulo: string, acao: () => void, principal = false) => {
-      const b = botao(this, meio, y, rotulo, () => {
+    const novo = (y: number, rotulo: string, acao: () => void, principal = false, x = meio, largura = 260) => {
+      const b = botao(this, x, y, rotulo, () => {
         som.ligar();
         acao();
-      }, principal, 260);
+      }, principal, largura);
       this.pecas.push({ destroy: b.destruir });
     };
 
     por(this.add.rectangle(meio, 40 + topo, 290, 50, 0xb8432f)).setStrokeStyle(4, 0x2b1d17);
     texto(40 + topo, 'Voar em grupo', 24, 'Rye', CORES.nuvem);
-    por(this.add.rectangle(meio, this.altura / 2 - 10, 344, 520, 0xfff6e0)).setStrokeStyle(6, 0x2b1d17);
+    por(this.add.rectangle(meio, this.altura / 2 + 4, 344, 548, 0xfff6e0)).setStrokeStyle(6, 0x2b1d17);
     const alto = this.altura / 2 - 250;
 
     if (!sessao.papel) {
@@ -125,12 +127,18 @@ export class Sala extends Phaser.Scene {
       );
       texto(alto + 156, 'Escolha o seu avião', 17, 'Rye');
       this.avioes(alto + 230, por);
+      for (const p of seletorDeEquipe(this, alto + 318, 58, () => {
+        sessao.avisarEquipe();
+        this.desenhar();
+      }))
+        por(p);
       if (dono && sessao.conectado) {
-        novo(alto + 335, 'Escolher a fase', () => transicao(() => this.scene.start('mapa')), true);
-        if (sessao.presentes.length < 2) novo(alto + 405, this.copiado ? 'Link copiado!' : 'Chamar mais um', () => this.copiar());
-      } else if (dono) novo(alto + 345, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
-      else if (sessao.conectado) texto(alto + 345, 'Esperando o amigo escolher a fase.', 16);
-      else if (this.falha) novo(alto + 345, 'Tentar de novo', () => {
+        const cheia = sessao.presentes.length === 2;
+        novo(alto + 440, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
+        if (!cheia) novo(alto + 440, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
+      } else if (dono) novo(alto + 445, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      else if (sessao.conectado) texto(alto + 445, 'Esperando o amigo escolher a fase.', 16);
+      else if (this.falha) novo(alto + 445, 'Tentar de novo', () => {
         this.falha = '';
         sessao.ligar();
         this.desenhar();
@@ -158,6 +166,7 @@ export class Sala extends Phaser.Scene {
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (usado && !dono) return;
         som.clique();
+        guardarEquipe({ aviao: i });
         sessao.escolherAviao(i);
       });
     });

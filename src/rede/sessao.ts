@@ -1,6 +1,7 @@
 /** A partida em grupo (até 3): quem senta onde, os canais abertos e os aviões. Dura entre as telas. */
 import { abrirSala, entrarNaSala, type Canal, type Mensagem } from './canal';
 import { alturaNatural } from '../tela';
+import { minhaEquipe, meuAviao, validarEquipe, type Equipe } from '../equipe';
 
 export const TOTAL_DE_AVIOES = 3;
 export const LUGARES = 3;
@@ -20,6 +21,7 @@ export const sessao = {
   amigos: [null, null, null] as (Canal | null)[],
   donos: ['', '', ''],
   alturas: [800, 800, 800],
+  equipes: [validarEquipe(null), validarEquipe(null), validarEquipe(null)] as Equipe[],
   /** o meu lugar */
   lugar: 0,
   /** lugares dos amigos ligados agora */
@@ -49,6 +51,8 @@ export const sessao = {
   criar() {
     this.sair();
     this.papel = 'anfitriao';
+    this.avioes[0] = meuAviao();
+    this.avioes = [this.avioes[0], ...[0, 1, 2].filter((a) => a !== this.avioes[0])];
     this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => LETRAS[b % LETRAS.length]).join('');
     this.desligar = abrirSala(this.codigo, (canal) => this.chegou(canal), () => {});
   },
@@ -98,7 +102,7 @@ export const sessao = {
   ligar() {
     this.desligar = entrarNaSala(
       this.codigo,
-      () => ({ t: 'ola', id: EU, aviao: this.lugar ? this.avioes[this.lugar] : -1, altura: alturaNatural() }),
+      () => ({ t: 'ola', id: EU, aviao: this.lugar ? this.avioes[this.lugar] : meuAviao(), altura: alturaNatural(), equipe: minhaEquipe() }),
       (canal) => {
         this.canal = canal;
         canal.ouvir = (m) => this.receber(m, 0);
@@ -123,6 +127,7 @@ export const sessao = {
   receber(m: Mensagem, de: number) {
     if (this.papel === 'anfitriao' && (m.t === 'ola' || m.t === 'aviao')) {
       if (m.t === 'ola') this.alturas[de] = Math.min(1000, Math.max(600, Number(m.altura) || 800));
+      this.equipes[de] = validarEquipe(m.equipe);
       this.avioes[de] = this.livre(valido(m.aviao) ? m.aviao : this.avioes[de], de);
       this.contar();
       this.mudou();
@@ -143,7 +148,7 @@ export const sessao = {
 
   escolherAviao(aviao: number) {
     if (this.papel === 'convidado') {
-      this.enviar({ t: 'aviao', aviao });
+      this.enviar({ t: 'aviao', aviao, equipe: minhaEquipe() });
     } else {
       this.avioes[0] = aviao;
       // quem estava com ele passa para outro
@@ -151,6 +156,11 @@ export const sessao = {
       this.contar();
     }
     this.mudou();
+  },
+
+  /** Convidado: trocou de piloto ou equipamento na sala. */
+  avisarEquipe() {
+    if (this.papel === 'convidado') this.enviar({ t: 'aviao', aviao: this.avioes[this.lugar], equipe: minhaEquipe() });
   },
 
   sair() {

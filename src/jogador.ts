@@ -2,11 +2,12 @@
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import type { Id, Poderes } from './habilidades';
+import type { Equipe } from './equipe';
 
 export const AVIOES = [
-  { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f },
-  { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79 },
-  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0 },
+  { nome: 'Pipoca', textura: 'pipoca', coracao: 'coracao', cor: 0xb8432f, especial: 'Carimbaço', efeito: 'Limpa os tiros da tela e fere todos os inimigos.' },
+  { nome: 'Paçoca', textura: 'pipoca2', coracao: 'coracao-2', cor: 0x2f7f79, especial: 'Guarda-chuva', efeito: 'Todos do grupo ficam protegidos por 3,5 segundos, e os inimigos levam um tranco.' },
+  { nome: 'Jujuba', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'Curativo', efeito: 'Cura 1 coração de quem estiver pior. Se ninguém precisar, fere os inimigos. Carrega mais devagar.' },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -44,6 +45,9 @@ export class Jogador {
   solto = false;
   guarda = false;
   saidas = 0;
+  /** proteção do especial Guarda-chuva */
+  bolha = 0;
+  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum' };
   /** lugar na sala (0 é quem criou) */
   lugar = 0;
 

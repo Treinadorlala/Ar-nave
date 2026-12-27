@@ -8,6 +8,9 @@ import { Mapa } from './cenas/Mapa';
 import { prepararTela, vigiarDesempenho, alturaNatural, alturaDoJogo } from './tela';
 import { Sala } from './cenas/Sala';
 import { Convidado } from './cenas/Convidado';
+import { Oficina } from './cenas/Oficina';
+import { Arquivo } from './cenas/Arquivo';
+import './instalar';
 
 const caixa = document.getElementById('jogo')!;
 
@@ -27,7 +30,7 @@ const jogo = new Phaser.Game({
     width: LARGURA * RESOLUCAO,
     height: alturaNatural() * RESOLUCAO,
   },
-  scene: [Menu, Mapa, Fase, Sala, Convidado],
+  scene: [Menu, Mapa, Fase, Sala, Convidado, Oficina, Arquivo],
 });
 
 if (import.meta.env.DEV) Object.assign(window, { jogo });
