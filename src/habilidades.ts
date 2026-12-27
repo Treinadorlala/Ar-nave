@@ -68,13 +68,21 @@ export const HABILIDADES = {
   ima: { nome: 'Ímã de cartas', raridade: 'comum', tipo: 'apoio', max: 2, texto: () => 'Puxa as cartas de mais longe' },
   tinta: { nome: 'Tinta carregada', raridade: 'comum', tipo: 'apoio', max: 3, texto: () => 'O especial carrega 30% mais rápido' },
   gorjeta: { nome: 'Gorjeta', raridade: 'comum', tipo: 'apoio', max: 99, texto: () => '+500 pontos' },
+  reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com 1 coração' },
 } satisfies Record<string, Habilidade>;
 
 export type Id = keyof typeof HABILIDADES;
 export type Poderes = Partial<Record<Id, number>>;
 export type Oferta = { id: Id; nivel: number; motivo?: string };
 
-export type Momento = { poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number; novos?: string[] };
+export type Momento = {
+  poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number; novos?: string[];
+  /** no grupo: quantos estão sem vida e o nome de quem volta primeiro */
+  caidos?: number; caido?: string;
+};
+
+/** Chance de uma das três cartas ser "Reviver", conforme quantos estão sem vida. */
+export const chanceDeReviver = (caidos: number) => (caidos <= 0 ? 0 : caidos === 1 ? 0.3 : 0.4);
 
 /** Sorteia 3 reforços diferentes, pesando o que ajuda agora, sem entregar tudo de bandeja. */
 export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[] {
@@ -82,7 +90,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
   const cheio = !m.noChefe && m.inimigos >= 4;
   const peso = (id: Id) => {
     const h = HABILIDADES[id];
-    if (id === 'gorjeta' || (m.poderes[id] ?? 0) >= h.max) return 0;
+    if (id === 'gorjeta' || id === 'reviver' || (m.poderes[id] ?? 0) >= h.max) return 0;
     if ('fase' in h && !m.novos?.includes(id)) return 0;
     if (id === 'curativo' && m.faltando === 0) return 0;
     let p = RARIDADES[h.raridade].peso;
@@ -110,7 +118,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
   while (escolhidas.length < 3) escolhidas.push('gorjeta');
 
   let marcado = false;
-  return escolhidas
+  const ofertas: Oferta[] = escolhidas
     .sort(() => acaso() - 0.5)
     .map((id) => {
       const tipo = HABILIDADES[id].tipo;
@@ -126,6 +134,10 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
       marcado ||= !!motivo;
       return { id, nivel: (m.poderes[id] ?? 0) + 1, motivo };
     });
+  // quem caiu só volta por esta carta
+  if (acaso() < chanceDeReviver(m.caidos ?? 0))
+    ofertas[Math.floor(acaso() * ofertas.length)] = { id: 'reviver', nivel: 1, motivo: `${m.caido} caiu` };
+  return ofertas;
 }
 
 /**
@@ -133,6 +145,6 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
  * A gorjeta fica de fora por não ser habilidade.
  */
 export function sortearBrinde(novos: string[], acaso: () => number = Math.random): Id {
-  const lista = (Object.keys(HABILIDADES) as Id[]).filter((id) => id !== 'gorjeta' && (!('fase' in HABILIDADES[id]) || novos.includes(id)));
+  const lista = (Object.keys(HABILIDADES) as Id[]).filter((id) => id !== 'gorjeta' && id !== 'reviver' && (!('fase' in HABILIDADES[id]) || novos.includes(id)));
   return lista[Math.floor(acaso() * lista.length)];
 }

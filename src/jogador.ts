@@ -54,8 +54,8 @@ export class Jogador {
   xAnterior: number;
   /** o amigo perdeu a ligação: o avião sai do céu até ele voltar */
   ausente = false;
-  /** em dupla: cartas que ainda faltam para quem caiu voltar */
-  faltaParaVoltar = 0;
+  /** quando ficou sem vida: quem caiu primeiro revive primeiro */
+  caiuEm = 0;
   /** em grupo: tirou o dedo (não atira), está no escudo e quantas vezes já usou */
   solto = false;
   guarda = false;

@@ -1119,6 +1119,22 @@ function reforcos(cena: Phaser.Scene) {
     forma(g, '#F6E7C4', () => g.rect(-8, -9, 16, 18), 10, 0, 0);
     for (const x of [-3, 3]) for (const y of [-3, 3]) elipse(g, x, y, 1.3, 1.3, CORES.tinta, false);
   });
+  icone('reviver', (g) => {
+    for (const lado of [-1, 1]) {
+      forma(g, '#FFFDF4', () => {
+        g.moveTo(lado * 8, -4);
+        g.quadraticCurveTo(lado * 20, -22, lado * 26, -14);
+        g.quadraticCurveTo(lado * 20, -10, lado * 24, -4);
+        g.quadraticCurveTo(lado * 18, -2, lado * 20, 4);
+        g.quadraticCurveTo(lado * 12, 6, lado * 8, 2);
+      }, 14, lado * 17, -6);
+    }
+    forma(g, '#C9452F', () => {
+      g.moveTo(0, 18);
+      g.bezierCurveTo(-24, 0, -13, -18, 0, -6);
+      g.bezierCurveTo(13, -18, 24, 0, 0, 18);
+    }, 18, 0, 2);
+  });
   icone('ima', (g) => {
     traco(g, 19, () => g.arc(0, -2, 13, 0, Math.PI));
     g.save();

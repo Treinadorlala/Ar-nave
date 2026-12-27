@@ -563,6 +563,8 @@ export class Fase extends Phaser.Scene {
       noChefe: !!this.chefe,
       inimigos: this.inimigos.length,
       novos: quem.equipe.novos,
+      caidos: this.caidos.length,
+      caido: this.caidos.length ? AVIOES[this.caidos[0].modelo].nome : undefined,
     });
     this.ofertas = ofertas.map((o) => o.id);
     this.escolhendo = quem.indice;
@@ -598,6 +600,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private conceder(j: Jogador, id: Id) {
+    if (id === 'reviver') return this.reviver();
     if (id === 'gorjeta') this.pontos += 500;
     else if (id === 'curativo') j.vidas = Math.min(j.maxVidas, j.vidas + 1);
     else j.poderes[id] = j.nivelDe(id) + 1;
@@ -1029,21 +1032,24 @@ export class Fase extends Phaser.Scene {
     this.pontos += REGRAS.pontosCarta;
     this.explodir(x, y, 8, 0xffd85c);
     this.ganharXp(NIVEL.xpCarta);
-    this.chamarDeVolta();
   }
 
-  /** Em dupla, quem caiu volta depois de 3 cartas apanhadas pelo outro. */
-  private chamarDeVolta() {
-    for (const j of this.jogadores) {
-      if (j.vidas > 0 || j.ausente || --j.faltaParaVoltar > 0) continue;
-      const parceiro = this.vivos[0];
-      j.vidas = 1;
-      j.invencivel = 2.5;
-      j.aviao.setPosition(parceiro.x, this.altura - 80);
-      j.destino.set(j.aviao.x, j.aviao.y);
-      j.mostrar(true);
-      this.anunciar(`${AVIOES[j.modelo].nome} voltou!`);
-    }
+  /** Quem está sem vida, na ordem em que caiu. */
+  private get caidos() {
+    return this.jogadores.filter((j) => j.vidas <= 0 && !j.ausente).sort((a, b) => a.caiuEm - b.caiuEm);
+  }
+
+  /** Volta um de cada vez, com 1 coração, ao lado de quem ainda voa. */
+  private reviver() {
+    const j = this.caidos[0];
+    const parceiro = this.vivos[0];
+    if (!j || !parceiro) return;
+    j.vidas = 1;
+    j.invencivel = 2.5;
+    j.aviao.setPosition(parceiro.x, this.altura - 80);
+    j.destino.set(j.aviao.x, j.aviao.y);
+    j.mostrar(true);
+    this.anunciar(`${AVIOES[j.modelo].nome} voltou!`);
   }
 
   private conferirDano(dt: number) {
@@ -1095,8 +1101,8 @@ export class Fase extends Phaser.Scene {
     j.dedo = null;
     j.guarda = j.solto = false;
     if (!this.vivos.length) return this.terminar(false);
-    j.faltaParaVoltar = 3;
-    this.anunciar(`${AVIOES[j.modelo].nome} caiu!\nApanhe 3 cartas`);
+    j.caiuEm = this.time.now;
+    this.anunciar(`${AVIOES[j.modelo].nome} caiu!`);
     if (this.dupla && this.vivos.every((o) => o.solto)) this.pausar();
   }
 
