@@ -86,9 +86,9 @@ export class Inimigo {
       return;
     }
 
-    const descida = this.tipo === 'corvo' || this.tipo === 'abelha' ? 120 : 90;
+    const descida = this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'traca' ? 120 : 90;
     img.y += Math.min(descida * dt, Math.max(0, this.paradaY - img.y));
-    const [vai, largura] = { nuvenzinha: [1.4, 40], corvo: [3, 80], guardachuva: [1.4, 40], abelha: [4.2, 62], catavento: [0.9, 55], selo: [2.1, 110], carimbao: [0, 0] }[this.tipo];
+    const [vai, largura] = { nuvenzinha: [1.4, 40], corvo: [3, 80], guardachuva: [1.4, 40], abelha: [4.2, 62], catavento: [0.9, 55], selo: [2.1, 110], carimbao: [0, 0], lanterna: [0.8, 46], traca: [5.2, 92] }[this.tipo];
     // persegue o avião mais perto, devagar
     const alvo = mundo.alvo(img.x, img.y);
     // o carimbo corre para cima do avião e, quando vai bater, para: é a hora de sair de baixo
@@ -105,8 +105,8 @@ export class Inimigo {
     if (chegou) this.recarga -= dt;
     // ataque forte sempre avisa antes
     const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
-    if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo') {
-      const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : 22)) % 2;
+    if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo' || this.tipo === 'traca') {
+      const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
       img.setTexture(bate ? `${this.tipo}2` : this.tipo);
     }
     if (this.tipo === 'catavento') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
@@ -127,6 +127,13 @@ export class Inimigo {
       // gotas de cola caindo em fila, lentas
       const quantos = this.perfil.tirosGuarda - 1;
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x + (i - (quantos - 1) / 2) * 34, img.y + 20, Math.PI / 2, 'cola', 150);
+    } else if (this.tipo === 'lanterna') {
+      // estoura em roda, girando um pouco a cada vez
+      const quantos = this.perfil.tirosGuarda + 3;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, this.idade + (i * Math.PI * 2) / quantos, 'faisca-brasa', 105);
+    } else if (this.tipo === 'traca') {
+      // duas pitadas de pó, abertas em volta do avião
+      for (const lado of [-1, 1]) mundo.atirar(img.x, img.y + 10, mira + lado * 0.14, 'po', 185);
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;

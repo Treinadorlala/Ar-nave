@@ -1,11 +1,14 @@
 /** As roupinhas dos aviões: só mudam o visual. A número 0 é o uniforme de carteiro. Vencer a fase (com qualquer avião) abre a de todos. */
 export type Enfeite =
   | 'quepe' | 'aviador' | 'pirata' | 'chef' | 'cauboi' | 'coroa' | 'marinheiro' | 'palha'
-  | 'bombeiro' | 'mago' | 'flores' | 'cartola' | 'gorro' | 'astronauta';
+  | 'bombeiro' | 'mago' | 'flores' | 'cartola' | 'gorro' | 'astronauta' | 'lenda';
 
 export type Roupa = { nome: string; fase: string; corpo: string; cauda: string; enfeite: Enfeite };
 
 const r = (nome: string, fase: string, corpo: string, cauda: string, enfeite: Enfeite): Roupa => ({ nome, fase, corpo, cauda, enfeite });
+
+/** As três das áreas novas: uma no Festival, uma no Extravio e a de quem vence o último chefe. */
+const novas = (festa: Roupa, extravio: Roupa, lenda: [string, string, string]) => [festa, extravio, r(lenda[0], '5-7', lenda[1], lenda[2], 'lenda')];
 
 /** Uma lista por avião, na ordem da frota. */
 export const ROUPAS: Roupa[][] = [
@@ -16,6 +19,7 @@ export const ROUPAS: Roupa[][] = [
     r('Pipoqueiro', '2-2', '#E9B23A', '#C9452F', 'chef'),
     r('Caubói', '3-1', '#B87333', '#2F4668', 'cauboi'),
     r('Dourado', '3-4', '#F2C230', '#FFF0B0', 'coroa'),
+    ...novas(r('Junino', '4-5', '#3F6B9A', '#E9A63A', 'palha'), r('Detetive', '5-4', '#8A6A48', '#3A3544', 'cartola'), ['Lendário', '#6E4AA8', '#F2C230']),
   ],
   [
     r('Carteira', '', '#2F7F79', '#E9A63A', 'quepe'),
@@ -24,6 +28,7 @@ export const ROUPAS: Roupa[][] = [
     r('Bombeira', '2-2', '#C9452F', '#FFD85C', 'bombeiro'),
     r('Mágica', '3-1', '#4B3F8F', '#FFD85C', 'mago'),
     r('Meia-noite', '3-4', '#222B4A', '#7FD0E0', 'aviador'),
+    ...novas(r('Festeira', '4-5', '#E2569B', '#5FC4B0', 'flores'), r('Alpinista', '5-4', '#D8622F', '#F6F1E4', 'gorro'), ['Lendária', '#1F7A70', '#FFF0B0']),
   ],
   [
     r('Carteirinha', '', '#7A4FA0', '#F2B93B', 'quepe'),
@@ -32,6 +37,7 @@ export const ROUPAS: Roupa[][] = [
     r('Inverno', '2-2', '#5FA8C4', '#F6F1E4', 'gorro'),
     r('Astronauta', '3-1', '#C9CFD8', '#E8733A', 'astronauta'),
     r('Rainha', '3-4', '#9A2F5C', '#F2C230', 'coroa'),
+    ...novas(r('Lanterna', '4-5', '#D8432F', '#FFD85C', 'mago'), r('Mergulhadora', '5-4', '#2F6E8A', '#F2B93B', 'astronauta'), ['Lendária', '#4B2F8A', '#E2709B']),
   ],
   [
     r('Carteira', '', '#C98A5A', '#FFF0D0', 'quepe'),
@@ -40,6 +46,7 @@ export const ROUPAS: Roupa[][] = [
     r('Exploradora', '2-2', '#7A8A4A', '#E9DCC0', 'cauboi'),
     r('Esquiadora', '3-1', '#C3DCE8', '#C9452F', 'gorro'),
     r('Princesa', '3-4', '#E2709B', '#FFD85C', 'coroa'),
+    ...novas(r('Quituteira', '4-5', '#B8432F', '#FFF0D0', 'chef'), r('Pescadora', '5-4', '#4F8A8A', '#E9DCC0', 'palha'), ['Lendária', '#A8602A', '#FFF3B0']),
   ],
   [
     r('Carteiro', '', '#6A3E2A', '#E8447A', 'quepe'),
@@ -48,10 +55,20 @@ export const ROUPAS: Roupa[][] = [
     r('Gala', '2-2', '#4A4658', '#F6F1E4', 'cartola'),
     r('Bombeiro', '3-1', '#D8622F', '#2F4668', 'bombeiro'),
     r('Cosmonauta', '3-4', '#E8933A', '#C9CFD8', 'astronauta'),
+    ...novas(r('Sanfoneiro', '4-5', '#5E7A3A', '#E9A63A', 'cauboi'), r('Explorador', '5-4', '#A88A52', '#2F4668', 'aviador'), ['Lendário', '#7A2F2F', '#F2C230']),
+  ],
+  [
+    r('Carteiro', '', '#E8A21F', '#7A4A2A', 'quepe'),
+    r('Coco', '1-1', '#F3E6CC', '#8A5A38', 'palha'),
+    r('Cozinheiro', '1-4', '#C9452F', '#FFC83A', 'chef'),
+    r('Caramelo', '2-2', '#B8692F', '#FFF0D0', 'gorro'),
+    r('Gelado', '3-1', '#9AD0E0', '#E2709B', 'flores'),
+    r('Ouro', '3-4', '#FFC83A', '#FFF6DC', 'coroa'),
+    ...novas(r('Forrozeiro', '4-5', '#2F7F79', '#FFC83A', 'cauboi'), r('Noturno', '5-4', '#3A3060', '#FFC83A', 'mago'), ['Lendário', '#C9452F', '#FFF3B0']),
   ],
 ];
 
 export const texturaDaRoupa = (aviao: number, roupa: number) => {
-  const base = ['pipoca', 'pipoca2', 'pipoca3', 'pipoca4', 'pipoca5'][aviao];
+  const base = ['pipoca', 'pipoca2', 'pipoca3', 'pipoca4', 'pipoca5', 'pipoca6'][aviao];
   return roupa ? `${base}-r${roupa}` : base;
 };

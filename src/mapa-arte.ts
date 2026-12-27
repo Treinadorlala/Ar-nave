@@ -13,6 +13,8 @@ export const PONTOS: P[][] = [
   [[112, 480], [286, 392], [112, 288], [262, 196]],
   [[284, 492], [112, 424], [276, 354], [110, 280], [152, 178]],
   [[116, 502], [290, 438], [122, 372], [290, 310], [120, 244], [262, 192]],
+  [[116, 502], [292, 426], [114, 350], [292, 272], [164, 182]],
+  [[110, 510], [292, 458], [126, 390], [292, 330], [110, 270], [288, 212], [168, 150]],
 ];
 
 /** Contorno irregular em volta de um centro, sempre igual para a mesma semente. */
@@ -523,7 +525,105 @@ function caixaPostal(g: G) {
   pedra(g, 92, 520, 0.8);
 }
 
+/** Cordão de lanternas entre dois postes. */
+function cordao(g: G, x0: number, y0: number, x1: number, y1: number) {
+  poste(g, x0, y0 + 50);
+  poste(g, x1, y1 + 50);
+  traco(g, 2, () => {
+    g.moveTo(x0, y0 - 14);
+    g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 22, x1, y1 - 14);
+  });
+  for (let i = 1; i < 6; i++) {
+    const k = i / 6;
+    elipse(g, x0 + (x1 - x0) * k, y0 - 14 + (y1 - y0) * k + 72 * k * (1 - k) + 7, 6, 8, ['#E9A63A', '#E06A4A', '#F2D06E'][i % 3]);
+  }
+}
+
+function festival(g: G) {
+  g.strokeStyle = CORES.tinta;
+  patamar(g, contorno(200, 352, 184, 192, 149), 46, '#7E6A8E', ['rgba(220,140,120,.4)', 'rgba(60,35,90,.4)'], 83);
+  patamar(g, contorno(196, 160, 152, 106, 157), 30, '#6E5A86', ['rgba(240,170,110,.35)', 'rgba(50,30,80,.4)'], 89);
+  rio(g, [330, 230, 260, 320, 372, 390], [368, 390]);
+  caminho(g, PONTOS[3]);
+  // o palco dos rojões
+  forma(g, '#8A4A38', () => g.rect(214, 150, 110, 26), 60, 269, 163);
+  for (let i = 0; i < 4; i++) forma(g, ['#C9452F', '#3F8A84', '#E9A63A', '#6E4AA8'][i], () => g.roundRect(228 + i * 24, 112 + (i % 2) * 10, 12, 40 - (i % 2) * 10, 4), 20, 234 + i * 24, 132);
+  for (const [x, y, c] of [[250, 84, '#FFD85C'], [306, 100, '#F08AB0'], [96, 100, '#9FD8D0']] as const) estrela(g, x, y, 9, 17, 6, c, 17);
+  cordao(g, 78, 150, 190, 118);
+  cordao(g, 44, 296, 156, 290);
+  cordao(g, 232, 372, 350, 356);
+  casa(g, 76, 232, 0.75, '#D9C7A6', '#A9503F');
+  casa(g, 212, 320, 0.85, '#E6D3AE', '#3F6B72');
+  casa(g, 60, 436, 0.9, '#C9967A', '#6E4A7A');
+  casa(g, 208, 470, 1, '#E6D3AE', '#A9503F');
+  casa(g, 352, 492, 0.75, '#D9C7A6', '#4E4A78');
+  for (const [x, y] of [[356, 210], [48, 386], [356, 440], [192, 404]]) pinheiro(g, x, y, 0.8, '#3F5A52');
+  flores(g, 232, 530, 41);
+  flores(g, 68, 498, 43);
+  cerca(g, 228, 512, 5);
+}
+
+/** Torre torta feita de coisas perdidas. */
+function torreta(g: G, x: number, y: number, e: number) {
+  g.save();
+  g.translate(x, y);
+  g.scale(e, e);
+  g.lineWidth = 3 / e;
+  sombra(g, 8, 2, 30);
+  forma(g, '#56486E', () => {
+    g.moveTo(-20, 0);
+    g.lineTo(-12, -72);
+    g.lineTo(14, -70);
+    g.lineTo(22, 0);
+    g.closePath();
+  }, 40, 0, -36);
+  forma(g, '#3A2E52', () => {
+    g.moveTo(-22, -70);
+    g.lineTo(4, -108);
+    g.lineTo(24, -68);
+    g.closePath();
+  }, 26, 0, -82);
+  for (const [dx, dy] of [[-4, -52], [6, -30], [-6, -14]]) forma(g, '#E9C36A', () => g.rect(dx - 4, dy - 5, 8, 10), 7, dx, dy);
+  g.restore();
+}
+
+function extravio(g: G) {
+  g.strokeStyle = CORES.tinta;
+  patamar(g, contorno(200, 356, 184, 192, 163), 46, '#5E5A72', ['rgba(150,120,170,.4)', 'rgba(25,20,50,.45)'], 97);
+  patamar(g, contorno(196, 150, 156, 104, 167), 34, '#4A4462', ['rgba(140,100,150,.4)', 'rgba(20,15,40,.5)'], 101);
+  rio(g, [60, 232, 130, 300, 34, 344], [36, 344]);
+  caminho(g, PONTOS[4]);
+  // o redemoinho de cartas do Conde e as torres em volta
+  g.save();
+  g.strokeStyle = 'rgba(210,150,200,.7)';
+  traco(g, 6, () => {
+    for (let i = 0; i <= 60; i++) {
+      const a = i * 0.2;
+      const r = 5 + i * 1.1;
+      if (!i) g.moveTo(170 + Math.cos(a) * r, 108 + Math.sin(a) * r * 0.55);
+      else g.lineTo(170 + Math.cos(a) * r, 108 + Math.sin(a) * r * 0.55);
+    }
+  });
+  g.restore();
+  torreta(g, 70, 190, 0.85);
+  torreta(g, 308, 150, 0.9);
+  torreta(g, 346, 214, 0.65);
+  monteDeCartas(g, 236, 128);
+  monteDeCartas(g, 100, 140);
+  torreta(g, 204, 300, 0.7);
+  torreta(g, 58, 476, 0.7);
+  torreta(g, 354, 410, 0.8);
+  casa(g, 210, 480, 0.8, '#8E8A9E', '#3A2E52');
+  for (const [x, y] of [[188, 420], [64, 420], [352, 500], [200, 236], [240, 530]]) monteDeCartas(g, x, y);
+  for (const [x, y] of [[52, 300], [354, 290], [180, 534]]) pinheiro(g, x, y, 0.75, '#3A4452');
+  poste(g, 232, 390);
+  poste(g, 66, 340);
+  pedra(g, 300, 530, 0.9);
+}
+
 export function criarMapas(cena: Phaser.Scene) {
+  textura(cena, 'mapa-3', MAPA.largura, MAPA.altura, festival);
+  textura(cena, 'mapa-4', MAPA.largura, MAPA.altura, extravio);
   textura(cena, 'mapa-2', MAPA.largura, MAPA.altura, caixaPostal);
   textura(cena, 'mapa-0', MAPA.largura, MAPA.altura, correio);
   textura(cena, 'mapa-1', MAPA.largura, MAPA.altura, moinho);

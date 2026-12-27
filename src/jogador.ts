@@ -15,6 +15,7 @@ export const AVIOES = [
   { nome: 'Jujuba', ela: true, fase: '', textura: 'pipoca3', coracao: 'coracao-3', cor: 0x7a4fa0, especial: 'curativo', tiro: 'rajada', arma: 'Rajadas de três tiros.' },
   { nome: 'Cocada', ela: true, fase: '2-2', textura: 'pipoca4', coracao: 'coracao-4', cor: 0xc98a5a, especial: 'trovao', tiro: 'foguete', arma: 'Foguetão: menos tiros, cada um vale três.' },
   { nome: 'Brigadeiro', ela: false, fase: '3-2', textura: 'pipoca5', coracao: 'coracao-5', cor: 0x7a4a30, especial: 'rajada', tiro: 'metralha', arma: 'Chuva de tirinhos, muito rápida.' },
+  { nome: 'Quindim', ela: false, fase: '4-3', textura: 'pipoca6', coracao: 'coracao-6', cor: 0xe8a21f, especial: 'quindao', tiro: 'leque', arma: 'Leque: três gotas de calda, um pouco abertas.' },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -67,6 +68,12 @@ export class Jogador {
   equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), poderes: AVIOES.map(() => []), novos: [], roupas: AVIOES.map(() => 0) };
   /** tiros já dados, para o ritmo das rajadas */
   salva = 0;
+  /** o avião de mentira do Espelho mágico e o tempo até o próximo tiro dele */
+  reflexo: Phaser.GameObjects.Image | null = null;
+  esperaReflexo = 0;
+  esperaDragao = 2;
+  esperaCanhao = 1.5;
+  esperaCometa = 2.5;
   /** lâminas que giram em volta (reforço Hélices em órbita) */
   orbitas: Phaser.GameObjects.Image[] = [];
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
@@ -130,6 +137,7 @@ export class Jogador {
     this.helice.setVisible(visivel);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);
+    if (!visivel) this.reflexo?.setVisible(false);
     this.pombo.setVisible(visivel && this.nivelDe('pombo') > 0);
   }
 

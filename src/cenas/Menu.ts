@@ -6,13 +6,13 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { opcoes, salvarOpcoes } from '../opcoes';
 import { transicao, atualizarGrao } from '../tela';
-import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
+import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA } from '../historia';
 import { aviaoGrande } from '../arte';
 import { AVIOES } from '../jogador';
 import { meuAviao, minhaEquipe } from '../equipe';
 import { mostrarAvioes } from '../seletor';
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
-import { FASES, ILHAS } from '../fases';
+import { FASES, ILHAS, fimDe } from '../fases';
 import { sessao } from '../rede/sessao';
 import { baixarSave, carregarSave } from '../save';
 import { instalar } from '../instalar';
@@ -58,10 +58,10 @@ export class Menu extends Phaser.Scene {
     escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
 
     claro(meio, altura * 0.155, 'ArCrafit', 62, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
-    const recuperados = ['1-4', '2-4', '3-4'].filter(concluida).length;
+    const recuperados = ILHAS.filter((_, i) => concluida(fimDe(i))).length;
     this.add.rectangle(meio, altura * 0.155 + 76, 270, 52, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
     escrever(this, meio, altura * 0.155 + 64, 'Cartas roubadas', 17, 'Rye', '#B8432F');
-    escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de 3`, 13);
+    escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de ${ILHAS.length}`, 13);
 
     this.add.ellipse(meio, altura * 0.5 + 100, 210, 40, 0x140d18, 0.45);
     const aviao = this.add.image(meio, altura * 0.5, aviaoGrande(this, voando, minhaEquipe().roupas[voando])).setScale(1 / RESOLUCAO);
@@ -169,20 +169,21 @@ export class Menu extends Phaser.Scene {
   }
 
   private painelCartas() {
-    const { meio, pecas, fechar } = this.painel('Cartas roubadas', 420);
+    const { meio, pecas, fechar } = this.painel('Cartas roubadas', 564);
     ILHAS.forEach(({ nome }, i) => {
-      const y = meio - 108 + i * 68;
-      const achado = concluida(`${i + 1}-4`);
+      const y = meio - 182 + i * 66;
+      const achado = concluida(fimDe(i));
       pecas.push(
         this.add.rectangle(LARGURA / 2, y, 296, 58, achado ? 0xdcefee : 0xe9dcc0).setStrokeStyle(3, 0x2b1d17).setDepth(22),
         this.add.image(80, y, achado ? 'carta' : 'cadeado').setScale(1 / RESOLUCAO).setDepth(23),
         escrever(this, LARGURA / 2 + 20, y - 10, nome, 16, 'Rye').setDepth(23),
-        escrever(this, LARGURA / 2 + 20, y + 13, achado ? 'maço recuperado' : ['com o Maestro', 'com o Barão', 'com a Dona Gaveta'][i], 13).setDepth(23),
+        escrever(this, LARGURA / 2 + 20, y + 13, achado ? 'maço recuperado' : ['com o Maestro', 'com o Barão', 'com a Dona Gaveta', 'com o Mestre Rojão', 'com o Conde'][i], 13).setDepth(23),
       );
     });
-    const rever = botao(this, LARGURA / 2, meio + 104, 'Rever a história', () => {
+    const rever = botao(this, LARGURA / 2, meio + 162, 'Rever a história', () => {
       fechar();
-      const vistas = [...ABERTURA, ...(concluida('1-4') ? PRIMEIRO_MACO : []), ...(concluida('2-4') ? SEGUNDO_MACO : []), ...(concluida('3-4') ? TERCEIRO_MACO : [])];
+      const partes = [PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA];
+      const vistas = [...ABERTURA, ...partes.flatMap((p, i) => (concluida(fimDe(i)) ? p : []))];
       mostrarHistoria(this, this.altura, vistas, () => {});
     }, false, 250, 22);
     pecas.push({ destroy: rever.destruir });

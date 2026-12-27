@@ -1,7 +1,7 @@
 # Planta do jogo ArCrafit
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Não há próxima parte definida: aguardando as ideias do dono.
+- Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
@@ -220,20 +220,44 @@ O cartaz de cada fase mostra o prêmio e o quadro de fim avisa o que foi liberad
 - Roupinhas: mais duas por avião, uma em cada área, e uma especial por vencer o chefão final.
 - Especiais: um novo em cada área.
 
-## Áreas 4 e 5 e caminhos maiores (pedido do dono)
-As áreas 1 a 3 já têm os caminhos da tabela. Faltam as áreas 4 e 5 (fazer depois). O pedido é chegar a 5 áreas, com o número de caminhos variando:
+## Áreas 4 e 5 (pedido do dono; programadas, aguardam teste)
+Nomes, chefes, números e requisitos escolhidos pelo Claude; o dono pode mudar. Código em `src/chefes-novos.ts` e `src/arte-novas.ts`.
 
 | Área | Caminhos | Situação |
 |---|---|---|
 | 1 Ilha do Correio | 4 | pronta |
 | 2 Ilha do Moinho | 5 | pronta (aguarda teste) |
 | 3 Ilha da Caixa Postal | 6 | pronta (aguarda teste) |
-| 4 (nome a definir) | 5 | nova |
-| 5 (nome a definir) | 7 | nova, com o chefão final do jogo |
+| 4 Ilha do Festival | 5 | pronta (aguarda teste) |
+| 5 Ilha do Extravio | 7 | pronta (aguarda teste), com o chefão final |
 
 - Cada caminho termina em chefe de elite próprio; o último de cada área é o chefão dela.
-- Chefão final: mais difícil e complexo que os demais (mais etapas e golpes combinados).
-- Também a decidir: a história hoje fecha na área 3 e precisa continuar; especiais, reforços e habilidades novos para as áreas novas; o mapa precisa caber 7 caminhos.
+- A área 4 abre depois do balcão da Dona Gaveta; a 5, depois do Mestre Rojão.
+
+| Fase | Nome | Chefe | Ondas |
+|---|---|---|---|
+| 4-1 | Rua das lanternas | Dona Lamparina (elite) | 3 |
+| 4-2 | Bambuzal ligeiro | Mestre Bambu (elite) | 4 |
+| 4-3 | Lago das carpas | Dona Carpa (elite) | 3 |
+| 4-4 | Tambores do arraial | Zé Zabumba (elite) | 4 |
+| 4-5 | A noite dos rojões | Mestre Rojão (chefão, 4 etapas, vida 1,45x) | 5 |
+| 5-1 | Achados e perdidos | Guarda Chaveiro (elite) | 3 |
+| 5-2 | Pântano das cartas | Sapo Selador (elite) | 4 |
+| 5-3 | Cemitério de selos | Madame Traça (elite) | 3 |
+| 5-4 | Geleira dos esquecidos | Dom Cadeado (elite) | 4 |
+| 5-5 | Engrenagens do desvio | Capitão Engrenagem (elite) | 4 |
+| 5-6 | Torre do remetente | Sombra Carteira (elite) | 4 |
+| 5-7 | O Conde Extravio | Conde Extravio (chefão final, 5 etapas com golpes combinados, vida 1,8x) | 5 |
+
+- Inimigos novos: lanterninha (estoura em roda) na área 4 e traça (voa nervosa e joga pó) na área 5.
+- História: Pipoca escreve ao Maestro, os convites da festa somem, o Mestre Rojão os usava e o resto está com o Conde Extravio, que guarda as cartas que nunca chegaram.
+
+### Liberações das áreas 4 e 5
+- Avião Quindim (vencer a 4-3): tiro em leque de três gotas de calda; especial de fábrica Quindão gigante.
+- Especiais: Quindão gigante (4-3), Fogos de artifício (4-5), Redemoinho postal (5-4).
+- Poderes: Selo premiado (4-2), Caça-chefe (4-4), Troco do correio (5-1), Pressa de entrega (5-3), Isca de carta (5-5).
+- Reforços: Dragão de papel (4-1), Canhão do correio (4-4), Cometa de selos (5-2), Espelho mágico (5-6).
+- Roupinhas: três novas por avião (4-5, 5-4 e a lendária da 5-7).
 
 ### Caminhos novos (2026-12-27; aguardando teste)
 A numeração na tela é a posição no caminho (`rotulo` em `src/fases.ts`). O `id` é a chave do progresso salvo e não muda: a moagem do Barão continua `2-4` por dentro (aparece 2-5) e o balcão da Dona Gaveta continua `3-4` (aparece 3-6). Nas outras tabelas desta planta, `2-4` e `3-4` são esses ids. Fase já concluída continua aberta.
@@ -257,7 +281,7 @@ A força dos inimigos sobe a cada onda, inclusive na 4ª e na 5ª.
 ## Coop online, até 3 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
 - Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
-- Cada um escolhe o avião (Pipoca, Paçoca ou Jujuba, cada um com o seu especial). O dono da sala escolhe fase e modo.
+- Cada um escolhe o avião (os liberados no aparelho dele; os três primeiros são sempre livres). O dono da sala escolhe fase e modo.
 - Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
 - A fase começa (e volta da pausa) quando todos seguram a tela.
 - Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).

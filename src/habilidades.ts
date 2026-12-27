@@ -59,6 +59,22 @@ export const HABILIDADES = {
     nome: 'Geada postal', raridade: 'epico', tipo: 'apoio', max: 2, fase: '3-3',
     texto: (n) => `A cada 12 s, tudo fica lento por ${n === 1 ? 2 : 3} s`,
   },
+  dragao: {
+    nome: 'Dragão de papel', raridade: 'epico', tipo: 'area', max: 2, fase: '4-1',
+    texto: (n) => `Um dragão cruza o céu a cada ${n === 1 ? 8 : 6} s, mordendo e comendo tiros`,
+  },
+  canhao: {
+    nome: 'Canhão do correio', raridade: 'epico', tipo: 'area', max: 2, fase: '4-4',
+    texto: (n) => `Uma bala que explode a cada ${n === 1 ? 4 : 3} s`,
+  },
+  cometa: {
+    nome: 'Cometa de selos', raridade: 'raro', tipo: 'area', max: 2, fase: '5-2',
+    texto: (n) => (n === 1 ? 'Um cometa risca o céu a cada 6 s' : 'Dois cometas riscam o céu a cada 6 s'),
+  },
+  espelho: {
+    nome: 'Espelho mágico', raridade: 'epico', tipo: 'ataque', max: 2, fase: '5-6',
+    texto: (n) => (n === 1 ? 'Um reflexo voa do outro lado e atira junto' : 'O reflexo atira em dobro'),
+  },
   escudo: {
     nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
     texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,

@@ -32,6 +32,9 @@ export const ESPECIAIS = [
   { id: 'revoada', nome: 'Revoada de papel', texto: 'Solta 14 aviõezinhos que perseguem.', fase: '1-3', ritmo: 1 },
   { id: 'relogio', nome: 'Relógio parado', texto: 'Inimigos e tiros lentos por 4 segundos.', fase: '2-3', ritmo: 0.85 },
   { id: 'mala', nome: 'Mala postal', texto: 'Apanha as cartas da tela e traz mais 3.', fase: '3-2', ritmo: 1 },
+  { id: 'quindao', nome: 'Quindão gigante', texto: 'Rola pela tela esmagando tiros e inimigos.', fase: '4-3', ritmo: 1 },
+  { id: 'fogos', nome: 'Fogos de artifício', texto: 'Limpa os tiros e estoura dez rojões.', fase: '4-5', ritmo: 0.9 },
+  { id: 'redemoinho', nome: 'Redemoinho postal', texto: 'Engole os tiros por 4 s e fere todos.', fase: '5-4', ritmo: 0.85 },
 ] as const;
 
 export type Especial = (typeof ESPECIAIS)[number]['id'];
@@ -59,6 +62,11 @@ export const PODERES = [
   { id: 'arrancada', nome: 'Arrancada', texto: 'Levar um golpe enche 30% do especial.', fase: '3-2' },
   { id: 'pombo', nome: 'Amigo pombo', texto: 'Já começa com o pombo ajudante.', fase: '3-3' },
   { id: 'esguio', nome: 'Jeitinho', texto: 'Os tiros inimigos acertam menos.', fase: '3-4' },
+  { id: 'premiado', nome: 'Selo premiado', texto: 'Os reforços do céu caem mais vezes.', fase: '4-2' },
+  { id: 'cacador', nome: 'Caça-chefe', texto: 'Tiros 12% mais fortes nos chefes.', fase: '4-4' },
+  { id: 'troco', nome: 'Troco do correio', texto: 'Usar o especial protege por 2 s.', fase: '5-1' },
+  { id: 'pressa', nome: 'Pressa de entrega', texto: 'Com 1 coração, atira 20% mais rápido.', fase: '5-3' },
+  { id: 'isca', nome: 'Isca de carta', texto: 'As cartas caem mais vezes.', fase: '5-5' },
 ] as const;
 
 export type Poder = (typeof PODERES)[number]['id'];

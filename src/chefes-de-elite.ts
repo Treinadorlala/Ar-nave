@@ -20,13 +20,13 @@ type Marca = {
   img?: Phaser.GameObjects.Image;
 };
 
-abstract class DeElite extends Chefe {
+export abstract class DeElite extends Chefe {
   private marcas: Marca[] = [];
   private agenda: { t: number; fazer: () => void }[] = [];
   private avisando = 0;
 
-  constructor(private readonly tela: Phaser.Scene, perfil: Perfil, textura: string) {
-    super(tela, perfil, textura, perfil.vidaChefe);
+  constructor(private readonly tela: Phaser.Scene, perfil: Perfil, textura: string, vida = perfil.vidaChefe) {
+    super(tela, perfil, textura, vida);
   }
 
   /** Os golpes, um por etapa. Devolvem quantos segundos descansar depois. */
@@ -70,6 +70,36 @@ abstract class DeElite extends Chefe {
       },
       textura,
     );
+  }
+
+  /** Linha de corte: aparece pontilhada e depois corta de uma vez. */
+  protected corte(x0: number, y0: number, x1: number, y1: number, aviso: number) {
+    const dura = 0.45;
+    const passo = 1 / Math.hypot(x1 - x0, y1 - y0);
+    this.marcar({
+      t: -aviso,
+      dura,
+      passo: (t, g) => {
+        if (t < 0) {
+          g.lineStyle(22, ROSA, 0.16).lineBetween(x0, y0, x1, y1);
+          g.lineStyle(3, ROSA, 0.9);
+          for (let k = 0; k < 1; k += 22 * passo) {
+            const f = Math.min(1, k + 12 * passo);
+            g.lineBetween(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+          }
+          return;
+        }
+        g.lineStyle(20, 0x2b1d17).lineBetween(x0, y0, x1, y1);
+        g.lineStyle(13, ROSA).lineBetween(x0, y0, x1, y1);
+        g.lineStyle(4, 0xfff6e0).lineBetween(x0, y0, x1, y1);
+      },
+      fere: (px, py) => {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const k = Phaser.Math.Clamp(((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy), 0, 1);
+        return Math.hypot(px - x0 - dx * k, py - y0 - dy * k) < 13;
+      },
+    });
   }
 
   protected roda(mundo: MundoDoChefe, quantos: number, giro: number, textura: string, velocidade: number, buraco = -1) {
@@ -140,7 +170,7 @@ abstract class DeElite extends Chefe {
   }
 }
 
-const limitar = (x: number, folga = 40) => Phaser.Math.Clamp(x, folga, LARGURA - folga);
+export const limitar = (x: number, folga = 40) => Phaser.Math.Clamp(x, folga, LARGURA - folga);
 
 export class Zumbidela extends DeElite {
   readonly nome = 'Dona Zumbidela';
@@ -625,36 +655,6 @@ export class Tesoura extends DeElite {
     this.img.x = LARGURA / 2 + Math.sin(this.idade * 0.9) * 90;
     this.img.setRotation(Math.sin(this.idade * 1.3) * 0.12);
     this.img.setTexture(Math.floor(this.idade * 4) % 2 ? 'elite-tesoura2' : 'elite-tesoura');
-  }
-
-  /** Linha de corte: aparece pontilhada e depois corta de uma vez. */
-  private corte(x0: number, y0: number, x1: number, y1: number, aviso: number) {
-    const dura = 0.45;
-    const passo = 1 / Math.hypot(x1 - x0, y1 - y0);
-    this.marcar({
-      t: -aviso,
-      dura,
-      passo: (t, g) => {
-        if (t < 0) {
-          g.lineStyle(22, ROSA, 0.16).lineBetween(x0, y0, x1, y1);
-          g.lineStyle(3, ROSA, 0.9);
-          for (let k = 0; k < 1; k += 22 * passo) {
-            const f = Math.min(1, k + 12 * passo);
-            g.lineBetween(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
-          }
-          return;
-        }
-        g.lineStyle(20, 0x2b1d17).lineBetween(x0, y0, x1, y1);
-        g.lineStyle(13, ROSA).lineBetween(x0, y0, x1, y1);
-        g.lineStyle(4, 0xfff6e0).lineBetween(x0, y0, x1, y1);
-      },
-      fere: (px, py) => {
-        const dx = x1 - x0;
-        const dy = y1 - y0;
-        const k = Phaser.Math.Clamp(((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy), 0, 1);
-        return Math.hypot(px - x0 - dx * k, py - y0 - dy * k) < 13;
-      },
-    });
   }
 
   protected golpes = [

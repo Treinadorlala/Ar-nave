@@ -32,12 +32,12 @@ export class Oficina extends Phaser.Scene {
     const meu = meuAviao();
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
-      const x = meio + (i - 2) * 64;
+      const x = meio + (i - (AVIOES.length - 1) / 2) * 55;
       const livre = aviaoLiberado(i);
-      const fundo = this.add.rectangle(x, alto + 68, 60, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
-      const img = this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.45 / RESOLUCAO);
+      const fundo = this.add.rectangle(x, alto + 68, 52, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
+      const img = this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.39 / RESOLUCAO);
       if (!livre) img.setTint(0x555a72);
-      escrever(this, x, alto + 108, livre ? aviao.nome : comoLiberarAviao(i), livre ? 10 : 9, 'Rye');
+      escrever(this, x, alto + 108, livre ? aviao.nome : comoLiberarAviao(i), livre ? 9 : 8, 'Rye');
       if (!livre) return;
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         som.clique();

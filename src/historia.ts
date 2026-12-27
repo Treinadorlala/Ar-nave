@@ -46,14 +46,40 @@ export const SEGUNDO_MACO: Pagina[] = [
 
 export const TERCEIRO_MACO: Pagina[] = [
   {
-    titulo: 'O último maço!',
+    titulo: 'Terceiro maço!',
     texto: 'Junto das cartas havia um envelope em branco: o Maestro nunca teve para quem escrever.',
     figuras: [['gaveta', -50, 6, 0.7], ['carta', 90, -40, 1.5, 0.2], ['carta', 105, 10, 1.5, -0.2]],
   },
   {
-    titulo: 'Correio entregue',
-    texto: 'Pipoca levou ao Maestro a primeira carta que ele recebeu na vida. Nesse dia não choveu.',
+    titulo: 'A primeira carta',
+    texto: 'Pipoca escreveu para ele. O Maestro respondeu convidando todo mundo para a festa... e os convites sumiram!',
     figuras: [['maestro-0', 60, -14, 0.6], ['pipoca-grande', -80, 30, 0.5], ['carta', -10, 30, 1.4, -0.3]],
+  },
+];
+
+export const QUARTO_MACO: Pagina[] = [
+  {
+    titulo: 'A festa salva!',
+    texto: 'Mestre Rojão devolveu os convites que sobraram. Os outros ele não queimou: alguém os levou embora.',
+    figuras: [['rojao', -40, 0, 0.6], ['carta', 80, -40, 1.5, 0.3], ['carta', 100, 30, 1.3, -0.4]],
+  },
+  {
+    titulo: 'O Extravio',
+    texto: 'Toda carta que nunca chegou vai parar na mesma ilha. Quem manda lá é o Conde Extravio.',
+    figuras: [['extravio', 0, 4, 0.66]],
+  },
+];
+
+export const ULTIMA_ENTREGA: Pagina[] = [
+  {
+    titulo: 'Tudo encontrado',
+    texto: 'O Conde guardava as cartas porque nenhuma delas era para ele. Agora ele trabalha no correio.',
+    figuras: [['extravio', -30, 4, 0.6], ['carta', 90, -40, 1.5, 0.2], ['carta', 100, 30, 1.4, -0.2]],
+  },
+  {
+    titulo: 'Correio entregue',
+    texto: 'Pipoca entregou a última carta perdida. Na festa das ilhas, o Maestro regeu fogos em vez de raios.',
+    figuras: [['maestro-0', 66, -14, 0.55], ['pipoca-grande', -80, 30, 0.5], ['carta', -10, 30, 1.4, -0.3]],
   },
 ];
 

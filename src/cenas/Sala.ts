@@ -165,14 +165,14 @@ export class Sala extends Phaser.Scene {
     const meu = dono ? 0 : sessao.lugar;
     const outros = (dono || sessao.conectado ? [0, ...sessao.presentes] : []).filter((l) => l !== meu).map((l) => sessao.avioes[l]);
     AVIOES.forEach((aviao, i) => {
-      const x = LARGURA / 2 + (i - 2) * 64;
+      const x = LARGURA / 2 + (i - (AVIOES.length - 1) / 2) * 55;
       const escolhido = (dono || meu > 0) && sessao.avioes[meu] === i;
       const usado = outros.includes(i);
       const livre = aviaoLiberado(i);
-      const fundo = por(this.add.rectangle(x, y, 60, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
-      const img = por(this.add.image(x, y - 10, texturaDaRoupa(i, usado || !livre ? 0 : minhaEquipe().roupas[i]))).setScale(0.45 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
+      const fundo = por(this.add.rectangle(x, y, 52, 112, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
+      const img = por(this.add.image(x, y - 10, texturaDaRoupa(i, usado || !livre ? 0 : minhaEquipe().roupas[i]))).setScale(0.39 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
       if (!livre && !usado) img.setTint(0x555a72);
-      por(escrever(this, x, y + 40, usado ? 'amigo' : livre ? aviao.nome : comoLiberarAviao(i), usado || livre ? 10 : 9, 'Rye'));
+      por(escrever(this, x, y + 40, usado ? 'amigo' : livre ? aviao.nome : comoLiberarAviao(i), usado || livre ? 9 : 8, 'Rye'));
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if ((usado && !dono) || !livre) return;
         som.clique();

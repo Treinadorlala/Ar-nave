@@ -20,6 +20,8 @@ const INIMIGOS: Record<TipoInimigo, [string, string]> = {
   catavento: ['Cata-vento', 'Gira forte antes de soltar grãos.'],
   selo: ['Selo', 'Voa largo e pinga cola.'],
   carimbao: ['Carimbo', 'Treme e desce reto em cima.'],
+  lanterna: ['Lanterninha', 'Flutua e estoura luzes em roda.'],
+  traca: ['Traça', 'Voa nervosa e joga pó.'],
 };
 
 const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
@@ -27,6 +29,9 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   zumbidela: 'Dona Zumbidela', rabiola: 'Capitão Rabiola', espinho: 'Xerife Espinho', barao: 'Barão Ventoinha',
   ponteiro: 'Seu Ponteiro', nevasca: 'Coronel Nevasca', brasa: 'Tio Brasa', gaveta: 'Dona Gaveta',
   espantalho: 'Major Espantalho', tinteiro: 'Seu Tinteiro', tesoura: 'Dona Tesoura',
+  lamparina: 'Dona Lamparina', bambu: 'Mestre Bambu', carpa: 'Dona Carpa', zabumba: 'Zé Zabumba', rojao: 'Mestre Rojão',
+  chaveiro: 'Guarda Chaveiro', sapo: 'Sapo Selador', mariposa: 'Madame Traça', cadeado: 'Dom Cadeado',
+  engrenagem: 'Capitão Engrenagem', sombra: 'Sombra Carteira', extravio: 'Conde Extravio',
 };
 
 const ABAS = ['Inimigos', 'Chefes', 'Equipe'] as const;

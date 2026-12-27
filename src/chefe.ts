@@ -4,10 +4,10 @@ import type { MundoDoChefe } from './inimigos';
 import { garantirQuadro } from './arte';
 import { som } from './som';
 
-/** O que os chefões têm em comum: vida em três etapas e a exclamação de aviso. */
+/** O que os chefões têm em comum: vida dividida em etapas e a exclamação de aviso. */
 export abstract class Chefe {
   abstract readonly nome: string;
-  abstract readonly etapas: readonly [string, string, string];
+  abstract readonly etapas: readonly string[];
   readonly img: Phaser.GameObjects.Image;
   vida: number;
   readonly vidaTotal: number;
@@ -61,7 +61,9 @@ export abstract class Chefe {
     this.vida = Math.max(0, this.vida - dano);
     this.piscar = 0.08;
     if (dano >= 10) this.dor = Math.max(this.dor, 0.3); // golpe forte: faz careta
-    const nova = this.vida > (this.vidaTotal * 2) / 3 ? 0 : this.vida > this.vidaTotal / 3 ? 1 : 2;
+    // partes iguais da vida: três etapas, ou mais nos chefões das áreas novas
+    const total = this.etapas.length;
+    const nova = Math.min(total - 1, Math.floor((1 - this.vida / this.vidaTotal) * total));
     if (nova <= this.etapa || this.vida === 0) return false;
     this.etapa = nova;
     this.dor = 1.1;
@@ -104,7 +106,7 @@ export abstract class Chefe {
     if (this.dor > 0) img.x += Math.sin(this.idade * 70) * 5 * Math.min(1, this.dor);
 
     const base = img.texture.key.split('~')[0];
-    const gesto = ['', '~1', '', '~2'][Math.floor(this.idade * (this.etapa === 2 ? 9 : 5)) % 4];
+    const gesto = ['', '~1', '', '~2'][Math.floor(this.idade * (this.etapa >= 2 ? 9 : 5)) % 4];
     const quadro = base + (this.dor > 0 ? '~a' : this.idade % 3.1 < 0.13 ? '~p' : gesto);
     garantirQuadro(this.palco, quadro);
     img.setTexture(quadro);
@@ -113,11 +115,11 @@ export abstract class Chefe {
     const { x, y } = img;
     const [w, h] = this.corpo;
     g.fillStyle(0x140d18, 0.18).fillEllipse(x + 14, y + h + 62, w * 1.7, 24);
-    const cor = this.elite ? 0xffd85c : this.etapa === 2 ? 0xc9452f : this.etapa === 1 ? 0xf08a2e : 0xfff6e0;
+    const cor = this.elite ? 0xffd85c : this.etapa >= 2 ? 0xc9452f : this.etapa === 1 ? 0xf08a2e : 0xfff6e0;
     const pulso = 1 + Math.sin(this.idade * (3 + this.etapa * 2)) * 0.05;
     for (const [tamanho, forca] of [[1.55, 0.08], [1.34, 0.11], [1.14, 0.15]]) g.fillStyle(cor, forca).fillEllipse(x, y, w * 2 * tamanho * pulso, h * 2 * tamanho * pulso);
     // raios girando atrás, quando fica brabo (e sempre nos de elite)
-    if (this.elite || this.etapa === 2) {
+    if (this.elite || this.etapa >= 2) {
       g.fillStyle(cor, 0.22);
       for (let i = 0; i < 10; i++) {
         const a = this.idade * 0.5 + (i * Math.PI) / 5;
@@ -125,7 +127,7 @@ export abstract class Chefe {
       }
     }
     // estrelinhas em órbita: a marca do elite e, na última etapa, a tontura da raiva
-    if (this.elite || this.etapa === 2) {
+    if (this.elite || this.etapa >= 2) {
       for (let i = 0; i < 5; i++) {
         const a = this.idade * 1.8 + (i * Math.PI * 2) / 5;
         const ex = x + Math.cos(a) * w * 1.45;

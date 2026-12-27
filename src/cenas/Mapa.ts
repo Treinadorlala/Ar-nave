@@ -6,9 +6,9 @@ import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
-import { FASES, ILHAS, fimDaIlha, rotulo } from '../fases';
+import { FASES, ILHAS, fimDaIlha, fimDe, rotulo } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA } from '../historia';
 import { sessao } from '../rede/sessao';
 import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
@@ -16,7 +16,7 @@ import { texturaDaRoupa } from '../roupas';
 import { mostrarAvioes } from '../seletor';
 
 /** A ilha aparece quando o maço da anterior foi recuperado. */
-const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(`${ilha}-4`)));
+const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(fimDe(ilha - 1))));
 
 export class Mapa extends Phaser.Scene {
   private altura = 0;
@@ -73,7 +73,7 @@ export class Mapa extends Phaser.Scene {
       // no desenho do mapa só aparece o chefão do maço; os outros ficam no cartaz
       const chefao = fimDaIlha(i);
       if (chefao) {
-        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
+        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32, 0.3, 0.26][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       this.add.ellipse(x + 3, y + 8, 56, 26, 0x2b1d17, 0.45);
@@ -119,20 +119,20 @@ export class Mapa extends Phaser.Scene {
     this.input.keyboard!.on('keydown-ENTER', teclaEnter);
     this.events.once('shutdown', () => this.input.keyboard!.off('keydown-ENTER', teclaEnter));
 
-    if (concluida('3-4') && !jaViu('maco3')) mostrarHistoria(this, altura, TERCEIRO_MACO, () => marcarVista('maco3'));
-    else if (concluida('2-4') && !jaViu('maco2'))
-      mostrarHistoria(this, altura, SEGUNDO_MACO, () => {
-        marcarVista('maco2');
-        transicao(() => this.scene.restart({ ilha: 2 }));
+    // o quadro da ilha recém-vencida (o mais adiante primeiro) e, depois dele, o mapa da seguinte
+    const macos = [PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA];
+    for (let i = macos.length - 1; i >= 0; i--) {
+      const vista = `maco${i + 1}`;
+      if (!concluida(fimDe(i)) || jaViu(vista)) continue;
+      mostrarHistoria(this, altura, macos[i], () => {
+        marcarVista(vista);
+        if (i + 1 < ILHAS.length) transicao(() => this.scene.restart({ ilha: i + 1 }));
       });
-    else if (concluida('1-4') && !jaViu('maco1'))
-      mostrarHistoria(this, altura, PRIMEIRO_MACO, () => {
-        marcarVista('maco1');
-        transicao(() => this.scene.restart({ ilha: 1 }));
-      });
+      break;
+    }
   }
 
-  /** Faixa com o nome e, abaixo, os três medalhões para trocar de ilha. */
+  /** Faixa com o nome e, abaixo, os medalhões para trocar de ilha. */
   private titulo(topo: number, claro: (x: number, y: number, texto: string, tamanho: number, fonte?: string) => Phaser.GameObjects.Text) {
     const meio = LARGURA / 2;
     const g = this.add.graphics();
@@ -146,7 +146,8 @@ export class Mapa extends Phaser.Scene {
     escrever(this, meio, 36 + topo, ILHAS[this.ilha].nome, 22, 'Rye', CORES.nuvem);
     claro(meio, 74 + topo, ILHAS[this.ilha].capitulo, 13);
     ILHAS.forEach((_, i) => {
-      const x = meio + (i - 1) * 64;
+      // um pouco para a direita, para não encostar no retrato do avião
+      const x = meio + 12 + (i - (ILHAS.length - 1) / 2) * 53;
       const y = 110 + topo;
       const aberta = ilhaAberta(i);
       const aqui = i === this.ilha;
@@ -187,6 +188,30 @@ export class Mapa extends Phaser.Scene {
       const selo = imagem([80, 330], 'selo', 0.5);
       this.tweens.add({ targets: selo, x: selo.x + 70 * escala, duration: 2600, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       this.time.addEvent({ delay: 190, loop: true, callback: () => selo.setTexture(selo.texture.key === 'selo' ? 'selo2' : 'selo') });
+      return;
+    }
+    if (this.ilha === 3) {
+      // lanternas subindo e fogos piscando
+      for (let i = 0; i < 5; i++) {
+        const l = imagem([70 + i * 66, 300 + (i % 3) * 60], 'lanterna', 0.42);
+        this.tweens.add({ targets: l, y: l.y - 120 * escala, alpha: { from: 1, to: 0 }, duration: 3600, delay: i * 700, repeat: -1 });
+      }
+      for (let i = 0; i < 3; i++) {
+        const fogo = imagem([[80, 190], [320, 150], [200, 110]][i] as [number, number], 'estouro', 0.2);
+        this.tweens.add({ targets: fogo, scale: (0.9 * escala) / RESOLUCAO, alpha: { from: 1, to: 0 }, duration: 900, delay: i * 500, repeatDelay: 900, repeat: -1 });
+      }
+      return;
+    }
+    if (this.ilha === 4) {
+      // traças rondando e cartas sendo puxadas para o alto
+      for (const [p, atraso] of [[[70, 300], 0], [[330, 390], 800]] as const) {
+        const t = imagem([...p], 'traca', 0.5);
+        this.tweens.add({ targets: t, x: t.x + 50 * escala, y: t.y - 30 * escala, duration: 1500, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      }
+      for (let i = 0; i < 5; i++) {
+        const carta = imagem([60 + i * 70, 450], 'carta', 0.45);
+        this.tweens.add({ targets: carta, x: onde([170, 120])[0], y: onde([170, 120])[1], angle: 360, alpha: { from: 1, to: 0 }, duration: 3800, delay: i * 760, repeat: -1 });
+      }
       return;
     }
     // fumaça da chaminé

@@ -7,13 +7,13 @@ type G = CanvasRenderingContext2D;
 
 const TAU = Math.PI * 2;
 
-function caminho(g: G, pontos: number[]) {
+export function caminho(g: G, pontos: number[]) {
   g.moveTo(pontos[0], pontos[1]);
   for (let i = 2; i < pontos.length; i += 2) g.lineTo(pontos[i], pontos[i + 1]);
   g.closePath();
 }
 
-function sobrancelhas(g: G, y: number, x: number, largura = 7) {
+export function sobrancelhas(g: G, y: number, x: number, largura = 7) {
   traco(g, largura, () => {
     g.moveTo(-x, y - 7);
     g.lineTo(-6, y + 3);
@@ -22,7 +22,7 @@ function sobrancelhas(g: G, y: number, x: number, largura = 7) {
   });
 }
 
-function boca(g: G, y: number, r: number) {
+export function boca(g: G, y: number, r: number) {
   forma(g, '#4A1420', () => g.ellipse(0, y, r, r * 0.62, 0, 0, TAU), r, 0, y);
   forma(g, '#FFFDF4', () => g.rect(-r * 0.5, y - r * 0.55, r, r * 0.3), r / 2, 0, y - r * 0.4);
 }
@@ -314,7 +314,7 @@ function tesoura(g: G, fechada: boolean) {
 }
 
 /** Projétil redondinho: miolo colorido e contorno de perigo. */
-function tiro(cena: Phaser.Scene, nome: string, lado: number, desenhar: (g: G) => void) {
+export function tiro(cena: Phaser.Scene, nome: string, lado: number, desenhar: (g: G) => void) {
   textura(cena, nome, lado, lado, (g) => {
     g.lineWidth = 2.5;
     g.translate(lado / 2, lado / 2);
@@ -322,7 +322,7 @@ function tiro(cena: Phaser.Scene, nome: string, lado: number, desenhar: (g: G) =
   });
 }
 
-function pontas(g: G, n: number, fora: number, dentro: number, cor: string) {
+export function pontas(g: G, n: number, fora: number, dentro: number, cor: string) {
   forma(g, cor, () => {
     for (let i = 0; i < n * 2; i++) {
       const a = (i * Math.PI) / n;

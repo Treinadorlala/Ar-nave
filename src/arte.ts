@@ -9,6 +9,7 @@ import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
 import { criarChefesDoCorreio } from './arte-chefes';
 import { criarElites } from './arte-elites';
+import { criarNovas } from './arte-novas';
 import { criarEquipe } from './arte-equipe';
 import { criarMapas } from './mapa-arte';
 
@@ -16,7 +17,7 @@ type G = CanvasRenderingContext2D;
 
 /** Pose usada ao desenhar os quadros dos chefes: olhos (0 abertos, 1 piscando, 2 doendo) e mãos. */
 const pose = { olhos: 0, gesto: 0 };
-const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|elite-)/;
+const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|rojao|extravio|elite-)/;
 const receitas = new Map<string, { w: number; h: number; desenhar: (g: G) => void }>();
 
 /** Cria, só quando precisa, um quadro de animação: "balao~p" pisca, "~a" dói, "~1" e "~2" mexem as mãos. */
@@ -37,6 +38,7 @@ export function prepararChefe(cena: Phaser.Scene, chefe: string | null) {
   const exatas = chefe === 'maestro' ? ['maestro-0', 'maestro-1', 'maestro-bravo'] : [chefe, `${chefe}-brava`, `${chefe}-bravo`, `${chefe}-2`, `elite-${chefe}`, `elite-${chefe}2`];
   if (chefe === 'tesoura') exatas.push('elite-tesoura2');
   if (chefe === 'zumbidela') exatas.push('elite-zumbidela');
+  if (chefe === 'mariposa') exatas.push('elite-mariposa2');
   for (const base of exatas) if (receitas.has(base)) for (const q of ['p', 'a', '1', '2']) garantirQuadro(cena, `${base}~${q}`);
 }
 
@@ -338,6 +340,12 @@ function fundos(cena: Phaser.Scene) {
   textura(cena, 'ceu-anil', 400, 900, (g) =>
     ceu(g, ['#343A6A', '#6A70A4', '#D9B68A'], ['rgba(255,225,190,.14)', 'rgba(50,40,100,.16)', 'rgba(130,160,210,.16)'], 67),
   );
+  textura(cena, 'ceu-festa', 400, 900, (g) =>
+    ceu(g, ['#2E2358', '#8A4A7E', '#E9966A'], ['rgba(255,200,140,.16)', 'rgba(70,20,90,.18)', 'rgba(230,120,160,.14)'], 89),
+  );
+  textura(cena, 'ceu-extravio', 400, 900, (g) =>
+    ceu(g, ['#141A30', '#2F4A55', '#8A8A72'], ['rgba(170,220,190,.12)', 'rgba(30,10,50,.22)', 'rgba(150,90,150,.14)'], 97),
+  );
   textura(cena, 'ceu-noite', 400, 900, (g) => {
     ceu(g, ['#141B30', '#263450', '#4D4766'], ['rgba(90,110,160,.14)', 'rgba(10,8,25,.2)', 'rgba(130,90,140,.14)'], 29);
     const acaso = sorteio(73);
@@ -443,6 +451,13 @@ function chapeu(g: G, qual: Enfeite) {
     }, raio, 0, y);
   const aba = (cor: string, rx: number, ry = 4.5) => elipse(g, 0, -17, rx, ry, cor);
   switch (qual) {
+    case 'lenda':
+      // a roupa de quem venceu o último chefe: auréola e coroa de estrelas
+      elipse(g, 0, -42, 17, 5, '#FFF3B0');
+      elipse(g, 0, -42, 9, 2, '#6A5A86', false);
+      poligono('#F2C230', [-17, -16, -20, -34, -8, -25, 0, -38, 8, -25, 20, -34, 17, -16], 22, -26);
+      estrela(g, 0, -24, 5, 7, 3, '#FFFDF4', 9);
+      break;
     case 'quepe':
       bola(g, 0, -24, 17, 11, '#2F4668');
       aba(CORES.tinta, 19);
@@ -1280,6 +1295,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   inimigosDoMoinho(cena);
   criarInimigosDaCaixa(cena);
   criarElites(cena);
+  criarNovas(cena);
   criarEquipe(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
@@ -1318,6 +1334,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   textura(cena, 'coracao-3', 32, 32, (g) => coracao(g, '#9A62C4'));
   textura(cena, 'coracao-4', 32, 32, (g) => coracao(g, '#D99A62'));
   textura(cena, 'coracao-5', 32, 32, (g) => coracao(g, '#8A5A3A'));
+  textura(cena, 'coracao-6', 32, 32, (g) => coracao(g, '#E8A21F'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));

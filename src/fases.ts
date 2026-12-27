@@ -5,11 +5,14 @@ import type { Mundo } from './chao';
 const n: TipoInimigo = 'nuvenzinha', c: TipoInimigo = 'corvo', g: TipoInimigo = 'guardachuva';
 const a: TipoInimigo = 'abelha', v: TipoInimigo = 'catavento';
 const s: TipoInimigo = 'selo', k: TipoInimigo = 'carimbao';
+const l: TipoInimigo = 'lanterna', t: TipoInimigo = 'traca';
 
 export const ILHAS = [
   { nome: 'Ilha do Correio', capitulo: 'Capítulo 1 · Cartas roubadas' },
   { nome: 'Ilha do Moinho', capitulo: 'Capítulo 2 · O moinho do Barão' },
   { nome: 'Ilha da Caixa Postal', capitulo: 'Capítulo 3 · O balcão da Dona Gaveta' },
+  { nome: 'Ilha do Festival', capitulo: 'Capítulo 4 · A festa das respostas' },
+  { nome: 'Ilha do Extravio', capitulo: 'Capítulo 5 · Devolvido ao remetente' },
 ];
 
 export type Fase = {
@@ -20,7 +23,8 @@ export type Fase = {
   /** textura que aparece no cartaz da fase */
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
-  chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura' | null;
+  chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
+    | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio' | null;
   /** chefe de elite: fecha um caminho, com cerca de metade da vida do chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -171,7 +175,128 @@ export const FASES: Fase[] = [
       { intervalo: 1.4, fila: [v, k, s, s, a, a, k, g, c, s, k, s] },
     ],
   },
+  {
+    id: '4-1', mundo: 'festival', ilha: 3, nome: 'Rua das lanternas', chamada: 'Dona Lamparina acendeu a rua e não deixa ninguém passar.', retrato: 'elite-lamparina',
+    chefe: 'lamparina', elite: true, forca: 4,
+    ondas: [
+      { intervalo: 1.7, fila: [l, n, s, l, c, n, l, s, n] },
+      { intervalo: 1.6, fila: [l, s, c, l, a, a, l, s, c, l] },
+      { intervalo: 1.5, fila: [s, l, k, l, a, a, c, l, s, l, k] },
+    ],
+  },
+  {
+    id: '4-2', mundo: 'bambuzal', ilha: 3, nome: 'Bambuzal ligeiro', chamada: 'Mestre Bambu só deixa passar quem for mais rápido.', retrato: 'elite-bambu',
+    chefe: 'bambu', elite: true, forca: 4,
+    ondas: [
+      { intervalo: 1.6, fila: [c, a, a, l, c, a, a, l, c] },
+      { intervalo: 1.5, fila: [a, a, v, l, c, a, a, v, l, c] },
+      { intervalo: 1.5, fila: [l, c, c, a, a, g, l, c, a, a, l] },
+      { intervalo: 1.4, fila: [a, a, l, v, c, c, a, a, l, v, c] },
+    ],
+  },
+  {
+    id: '4-3', mundo: 'carpas', ilha: 3, nome: 'Lago das carpas', chamada: 'Dona Carpa engoliu um convite e quer guardar de recordação.', retrato: 'elite-carpa',
+    chefe: 'carpa', elite: true, forca: 4,
+    ondas: [
+      { intervalo: 1.6, fila: [g, l, s, g, l, s, n, g, l] },
+      { intervalo: 1.5, fila: [l, g, a, a, s, l, g, s, c, l] },
+      { intervalo: 1.4, fila: [g, l, k, s, a, a, g, l, v, s, k] },
+    ],
+  },
+  {
+    id: '4-4', mundo: 'arraial', ilha: 3, nome: 'Tambores do arraial', chamada: 'Zé Zabumba bate tão forte que sacode o céu.', retrato: 'elite-zabumba',
+    chefe: 'zabumba', elite: true, forca: 5,
+    ondas: [
+      { intervalo: 1.6, fila: [l, k, l, c, s, l, k, c, l] },
+      { intervalo: 1.5, fila: [v, l, a, a, k, l, s, c, v, l] },
+      { intervalo: 1.4, fila: [l, k, g, a, a, l, k, s, c, l, k] },
+      { intervalo: 1.4, fila: [l, l, k, a, a, v, l, k, s, c, l, l] },
+    ],
+  },
+  {
+    id: '4-5', mundo: 'fogueiras', ilha: 3, nome: 'A noite dos rojões', chamada: 'Mestre Rojão está usando as respostas como pavio!', retrato: 'rojao-bravo',
+    chefe: 'rojao', forca: 5,
+    ondas: [
+      { intervalo: 1.6, fila: [l, s, c, l, n, s, l, c, s, l] },
+      { intervalo: 1.5, fila: [k, l, a, a, s, l, k, c, l, s] },
+      { intervalo: 1.4, fila: [v, l, s, a, a, l, g, c, l, k, s] },
+      { intervalo: 1.4, fila: [l, k, s, a, a, l, v, c, l, k, s, l] },
+      { intervalo: 1.3, fila: [l, v, k, s, a, a, l, g, c, l, k, s, l] },
+    ],
+  },
+  {
+    id: '5-1', mundo: 'sotao', ilha: 4, nome: 'Achados e perdidos', chamada: 'O Guarda Chaveiro trancou tudo o que se perdeu no caminho.', retrato: 'elite-chaveiro',
+    chefe: 'chaveiro', elite: true, forca: 5,
+    ondas: [
+      { intervalo: 1.6, fila: [t, t, s, t, t, k, t, s, t] },
+      { intervalo: 1.5, fila: [t, k, s, t, a, a, t, k, s, t] },
+      { intervalo: 1.4, fila: [s, t, v, k, t, a, a, t, s, k, t] },
+    ],
+  },
+  {
+    id: '5-2', mundo: 'pantano', ilha: 4, nome: 'Pântano das cartas', chamada: 'O Sapo Selador lambe e cola tudo o que passa voando.', retrato: 'elite-sapo',
+    chefe: 'sapo', elite: true, forca: 5,
+    ondas: [
+      { intervalo: 1.5, fila: [g, t, s, g, t, a, a, g, t] },
+      { intervalo: 1.5, fila: [t, g, l, s, t, a, a, g, t, l, s] },
+      { intervalo: 1.4, fila: [g, t, k, s, a, a, t, g, l, t, k] },
+      { intervalo: 1.4, fila: [t, l, g, a, a, t, v, g, s, t, l, k] },
+    ],
+  },
+  {
+    id: '5-3', mundo: 'biblioteca', ilha: 4, nome: 'Cemitério de selos', chamada: 'Madame Traça está roendo as cartas que ninguém buscou.', retrato: 'elite-mariposa',
+    chefe: 'mariposa', elite: true, forca: 5,
+    ondas: [
+      { intervalo: 1.5, fila: [t, t, t, s, t, t, t, s, t, t] },
+      { intervalo: 1.4, fila: [t, s, a, a, t, t, s, c, t, t, a, a] },
+      { intervalo: 1.3, fila: [t, t, k, s, t, t, v, a, a, t, t, s] },
+    ],
+  },
+  {
+    id: '5-4', mundo: 'cristais', ilha: 4, nome: 'Geleira dos esquecidos', chamada: 'Dom Cadeado congelou o caminho e engoliu a chave.', retrato: 'elite-cadeado',
+    chefe: 'cadeado', elite: true, forca: 5,
+    ondas: [
+      { intervalo: 1.5, fila: [k, t, s, k, t, l, k, t, s] },
+      { intervalo: 1.4, fila: [k, k, t, a, a, s, k, t, l, k, t] },
+      { intervalo: 1.4, fila: [v, k, t, s, a, a, k, t, g, k, s, t] },
+      { intervalo: 1.3, fila: [k, t, l, a, a, k, t, v, s, k, t, k] },
+    ],
+  },
+  {
+    id: '5-5', mundo: 'engrenagens', ilha: 4, nome: 'Engrenagens do desvio', chamada: 'Capitão Engrenagem desvia cada carta para o lugar errado.', retrato: 'elite-engrenagem',
+    chefe: 'engrenagem', elite: true, forca: 6,
+    ondas: [
+      { intervalo: 1.5, fila: [v, t, v, s, k, t, v, a, a] },
+      { intervalo: 1.4, fila: [v, k, t, a, a, v, l, t, s, k, v] },
+      { intervalo: 1.3, fila: [t, v, g, k, a, a, t, v, s, l, k, t] },
+      { intervalo: 1.3, fila: [v, v, t, k, a, a, s, l, t, v, k, t] },
+    ],
+  },
+  {
+    id: '5-6', mundo: 'abismo', ilha: 4, nome: 'Torre do remetente', chamada: 'Uma sombra veste o seu uniforme e guarda a torre.', retrato: 'elite-sombra',
+    chefe: 'sombra', elite: true, forca: 6,
+    ondas: [
+      { intervalo: 1.4, fila: [c, t, s, c, t, a, a, c, t, s] },
+      { intervalo: 1.3, fila: [t, k, c, s, a, a, t, v, l, c, t, k] },
+      { intervalo: 1.3, fila: [s, t, c, k, a, a, t, l, g, c, s, t] },
+      { intervalo: 1.2, fila: [t, c, k, v, a, a, t, l, s, k, c, t] },
+    ],
+  },
+  {
+    id: '5-7', mundo: 'vortice', ilha: 4, nome: 'O Conde Extravio', chamada: 'Ele guardou todas as cartas que nunca chegaram. Traga-as de volta!', retrato: 'extravio-bravo',
+    chefe: 'extravio', forca: 6,
+    ondas: [
+      { intervalo: 1.4, fila: [t, s, l, t, k, s, t, c, l, t] },
+      { intervalo: 1.4, fila: [k, t, a, a, v, s, t, k, l, t, s] },
+      { intervalo: 1.3, fila: [l, t, c, k, a, a, s, t, g, v, t, k] },
+      { intervalo: 1.3, fila: [t, k, l, s, a, a, t, v, k, c, t, l, s] },
+      { intervalo: 1.2, fila: [v, t, k, l, a, a, t, s, g, k, t, c, l, s] },
+    ],
+  },
 ];
+
+/** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */
+export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop()!.id;
 
 /**
  * Número mostrado na tela: a posição no caminho da ilha.
