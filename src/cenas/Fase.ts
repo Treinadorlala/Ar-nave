@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, perfilDe, type Modo, type Perfil } from '../config';
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
+import { Gaveta } from '../gaveta';
 import { Jogador, AVIOES, type Teclas } from '../jogador';
 import { criarTexturas } from '../arte';
 import { criarCenario } from '../cenario';
@@ -858,7 +859,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private chamarChefe() {
-    this.chefe = this.fase.chefe === 'barao' ? new Barao(this, this.perfil) : new Maestro(this, this.perfil);
+    this.chefe = this.fase.chefe === 'barao' ? new Barao(this, this.perfil) : this.fase.chefe === 'gaveta' ? new Gaveta(this, this.perfil) : new Maestro(this, this.perfil);
     this.anunciar(this.chefe.nome);
     this.atualizarPlacar();
     this.musica('chefe1');

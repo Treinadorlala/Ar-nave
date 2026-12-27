@@ -1,7 +1,7 @@
 # Planta do jogo de nave (nome ainda não definido)
 
 ## Estado atual e próxima etapa
-- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, especial à esquerda, parte 3 (Ilha do Moinho) e coop local programados, aguardando teste do dono.
+- Projeto do zero. Construção em andamento, por etapas. Agora: mapa redesenhado, coop online e parte 3 completa (Ilhas do Moinho e da Caixa Postal) programados, aguardando teste do dono. Próxima: parte 4 (aviões, pilotos e equipamentos).
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
@@ -92,7 +92,7 @@ Referência: telas e vídeo de um jogo de avião com mapa, pilotos, equipamentos
 |---|---|---|
 | 1 | Reforços na partida (3 cartas, raridade, adaptados ao momento) e dificuldade maior | programada; o dono seguiu para a parte 2 sem comentar a dificuldade |
 | 2 | História, mapa de progressão com estrelas e menu inicial novo | aguardando teste do dono |
-| 3 | Ilhas 2 e 3, com inimigos, chefões e cenários novos | Ilha do Moinho programada (aguarda teste); Caixa Postal a fazer |
+| 3 | Ilhas 2 e 3, com inimigos, chefões e cenários novos | Ilha do Moinho e Ilha da Caixa Postal programadas (aguardam teste) |
 | 4 | Aviões e pilotos para liberar, com habilidade própria; equipamentos | a fazer |
 | 5 | Arquivo de coleção (inimigos, histórias, aviões) | a fazer |
 
@@ -111,6 +111,19 @@ Abre depois da 1-4. Céu de fim de tarde, trigo e moinhos.
 - Abelha: voa em oito e dá uma ferroada rápida, avisada. Cata-vento: gira mais rápido antes de soltar a roda de grãos.
 - Chefão Barão Ventoinha (vida 1,15x a do modo), sem barra de vida: Moagem (sacos com o alvo marcado, que estouram em grãos); Ventania (setas avisam e o vento empurra o avião, com abelhas); Moinho doido (pás cuspindo grãos em espiral, sacos e vento, à noite).
 - Ao recuperar o segundo maço há mais um quadro de história. A música do chefão é a mesma do Maestro (pode ganhar tema próprio).
+
+## Ilha da Caixa Postal (parte 3, aguardando teste)
+Abre depois da 2-4. Céu anil, vila dos correios. Fecha a história: o Maestro nunca tinha recebido uma carta.
+
+| Fase | Nome | O que tem | Reforços ao começar |
+|---|---|---|---|
+| 3-1 | Rua dos selos | selos voadores, corvos, abelhas | 3 |
+| 3-2 | Carimbos em fila | carimbos que batem de cima, selos | 3 |
+| 3-3 | Expediente lotado | 3 ondas com inimigos das três ilhas | 3 |
+| 3-4 | O balcão da Dona Gaveta | 1 onda e o chefão final | 5 |
+
+- Selo: voa largo e solta gotas de cola em fila. Carimbo: corre para cima do avião, treme com aviso e desce reto.
+- Chefão Dona Gaveta (vida 1,3x a do modo), sem barra de vida: Expediente (leques de envelopes); Carimbada (marcas no chão antes de cada batida, com selos); Greve geral (à noite; chuva de cartas com um corredor livre marcado antes, carimbos e leques). Usa a música de chefão que já existe.
 
 ## Coop online, 2 jogadores, cada um no seu celular (pedido do dono, aguardando teste)
 Substitui o coop no mesmo aparelho, que o dono descartou.
@@ -205,6 +218,7 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 
 ## Histórico
 - 2026-12-26: planta criada a partir do primeiro pedido.
+- 2026-12-27: Ilha da Caixa Postal (3-1 a 3-4, selo, carimbo, Dona Gaveta e final da história); parte 3 completa.
 - 2026-12-27: coop passou a ser online, um celular para cada um (o do mesmo aparelho saiu); publicação pelo GitHub Pages.
 - 2026-12-27: mapa redesenhado como diorama (o dono deu nota 2/10 ao anterior), especial para a esquerda, Ilha do Moinho e coop local.
 - 2026-12-26: parte 1 (reforços e dificuldade) e parte 2 (história, mapa e menu). A fase única virou a Ilha do Correio com 4 fases.

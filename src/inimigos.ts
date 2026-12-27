@@ -88,12 +88,16 @@ export class Inimigo {
 
     const descida = this.tipo === 'corvo' || this.tipo === 'abelha' ? 120 : 90;
     img.y += Math.min(descida * dt, Math.max(0, this.paradaY - img.y));
-    const [vai, largura] = { nuvenzinha: [1.4, 40], corvo: [3, 80], guardachuva: [1.4, 40], abelha: [4.2, 62], catavento: [0.9, 55] }[this.tipo];
+    const [vai, largura] = { nuvenzinha: [1.4, 40], corvo: [3, 80], guardachuva: [1.4, 40], abelha: [4.2, 62], catavento: [0.9, 55], selo: [2.1, 110], carimbao: [0, 0] }[this.tipo];
     // persegue o avião mais perto, devagar
     const alvo = mundo.alvo(img.x, img.y);
-    const passo = this.perfil.persegue * dt * (this.tipo === 'abelha' ? 1.6 : 1);
+    // o carimbo corre para cima do avião e, quando vai bater, para: é a hora de sair de baixo
+    const carimbo = this.tipo === 'carimbao';
+    const preparando = carimbo && this.recarga <= this.perfil.aviso;
+    const passo = (carimbo ? (preparando ? 0 : 90 + this.perfil.persegue * 2) : this.perfil.persegue * (this.tipo === 'abelha' ? 1.6 : 1)) * dt;
     this.baseX += Phaser.Math.Clamp(alvo.x - this.baseX, -passo, passo);
     img.x = Phaser.Math.Clamp(this.baseX + Math.sin(this.idade * vai) * largura, 30, LARGURA - 30);
+    if (preparando) img.x += Math.sin(this.idade * 60) * 3;
     // a abelha voa em oitos
     if (this.tipo === 'abelha' && img.y >= this.paradaY - 30) img.y = this.paradaY + Math.sin(this.idade * 8.4) * 16;
 
@@ -101,8 +105,8 @@ export class Inimigo {
     if (chegou) this.recarga -= dt;
     // ataque forte sempre avisa antes
     const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
-    if (this.tipo === 'corvo' || this.tipo === 'abelha') {
-      const bate = Math.floor(this.idade * (this.tipo === 'abelha' ? 22 : 7)) % 2;
+    if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo') {
+      const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : 22)) % 2;
       img.setTexture(bate ? `${this.tipo}2` : this.tipo);
     }
     if (this.tipo === 'catavento') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
@@ -116,6 +120,13 @@ export class Inimigo {
     if (this.tipo === 'corvo') {
       this.mergulho = new Phaser.Math.Vector2(Math.cos(mira), Math.sin(mira)).scale(this.perfil.mergulho);
       this.exclamacao.setVisible(false);
+    } else if (carimbo) {
+      this.mergulho = new Phaser.Math.Vector2(0, this.perfil.mergulho * 1.25);
+      this.exclamacao.setVisible(false);
+    } else if (this.tipo === 'selo') {
+      // gotas de cola caindo em fila, lentas
+      const quantos = this.perfil.tirosGuarda - 1;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x + (i - (quantos - 1) / 2) * 34, img.y + 20, Math.PI / 2, 'cola', 150);
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;

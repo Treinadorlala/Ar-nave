@@ -3,11 +3,12 @@ import type { TipoInimigo } from './config';
 
 const n: TipoInimigo = 'nuvenzinha', c: TipoInimigo = 'corvo', g: TipoInimigo = 'guardachuva';
 const a: TipoInimigo = 'abelha', v: TipoInimigo = 'catavento';
+const s: TipoInimigo = 'selo', k: TipoInimigo = 'carimbao';
 
 export const ILHAS = [
   { nome: 'Ilha do Correio', capitulo: 'Capítulo 1 · Cartas roubadas' },
   { nome: 'Ilha do Moinho', capitulo: 'Capítulo 2 · O moinho do Barão' },
-  { nome: 'Ilha da Caixa Postal', capitulo: 'Capítulo 3 · em breve' },
+  { nome: 'Ilha da Caixa Postal', capitulo: 'Capítulo 3 · O balcão da Dona Gaveta' },
 ];
 
 export type Fase = {
@@ -18,7 +19,7 @@ export type Fase = {
   /** textura que aparece no cartaz da fase */
   retrato: string;
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
-  chefe: 'maestro' | 'barao' | null;
+  chefe: 'maestro' | 'barao' | 'gaveta' | null;
   /** quanto os inimigos já chegam mais resistentes */
   forca: number;
   reforcosIniciais: number;
@@ -83,5 +84,35 @@ export const FASES: Fase[] = [
     id: '2-4', ilha: 1, nome: 'A moagem do Barão', chamada: 'O Barão Ventoinha está moendo o segundo maço!', retrato: 'barao-bravo',
     chefe: 'barao', forca: 3, reforcosIniciais: 4,
     ondas: [{ intervalo: 1.6, fila: [v, a, a, g, a, a, c, v, a, a] }],
+  },
+  {
+    id: '3-1', ilha: 2, nome: 'Rua dos selos', chamada: 'Os selos se soltaram e pingam cola por onde passam.', retrato: 'selo',
+    chefe: null, forca: 3, reforcosIniciais: 3,
+    ondas: [
+      { intervalo: 1.7, fila: [s, s, n, s, s, c, s, s, n] },
+      { intervalo: 1.6, fila: [s, c, s, a, a, s, c, s, a, a, s] },
+    ],
+  },
+  {
+    id: '3-2', ilha: 2, nome: 'Carimbos em fila', chamada: 'Saia de baixo: os carimbos estão batendo em tudo.', retrato: 'carimbao',
+    chefe: null, forca: 3, reforcosIniciais: 3,
+    ondas: [
+      { intervalo: 2, fila: [k, s, k, n, s, k, s, k] },
+      { intervalo: 1.8, fila: [k, a, a, s, k, c, k, s, a, a, k] },
+    ],
+  },
+  {
+    id: '3-3', ilha: 2, nome: 'Expediente lotado', chamada: 'A fila do correio nunca foi tão perigosa.', retrato: 'guardachuva',
+    chefe: null, forca: 4, reforcosIniciais: 3,
+    ondas: [
+      { intervalo: 1.7, fila: [s, a, a, g, s, k, a, a, c] },
+      { intervalo: 1.6, fila: [k, v, s, s, a, a, k, g, c, s] },
+      { intervalo: 1.5, fila: [v, k, s, a, a, k, g, s, c, v, k] },
+    ],
+  },
+  {
+    id: '3-4', ilha: 2, nome: 'O balcão da Dona Gaveta', chamada: 'Dona Gaveta trancou o último maço e não quer devolver!', retrato: 'gaveta-brava',
+    chefe: 'gaveta', forca: 4, reforcosIniciais: 5,
+    ondas: [{ intervalo: 1.5, fila: [k, s, s, g, a, a, k, v, s, s] }],
   },
 ];

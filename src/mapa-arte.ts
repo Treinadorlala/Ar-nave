@@ -12,6 +12,7 @@ export const MAPA = { largura: 400, altura: 600 };
 export const PONTOS: P[][] = [
   [[112, 480], [286, 392], [112, 288], [262, 196]],
   [[284, 482], [112, 402], [288, 296], [140, 184]],
+  [[116, 488], [290, 404], [116, 300], [256, 204]],
 ];
 
 /** Contorno irregular em volta de um centro, sempre igual para a mesma semente. */
@@ -440,7 +441,90 @@ function moinho(g: G) {
   abobora(g, 190, 520);
 }
 
+/** Poste de luz da vila. */
+function poste(g: G, x: number, y: number) {
+  sombra(g, x + 4, y, 10);
+  forma(g, '#2E2638', () => g.rect(x - 2.5, y - 44, 5, 44), 8, x, y - 22);
+  forma(g, '#FFE39A', () => g.roundRect(x - 7, y - 58, 14, 15, 4), 10, x, y - 50);
+  forma(g, '#2E2638', () => {
+    g.moveTo(x - 10, y - 57);
+    g.lineTo(x, y - 67);
+    g.lineTo(x + 10, y - 57);
+    g.closePath();
+  }, 10, x, y - 60);
+}
+
+/** Caixa de coleta; `e` grande faz o balcão da Dona Gaveta. */
+function coletora(g: G, x: number, y: number, e: number, cor = '#B8432F') {
+  g.save();
+  g.translate(x, y);
+  g.scale(e, e);
+  g.lineWidth = 3 / e;
+  sombra(g, 5, 2, 24);
+  forma(g, '#6B4A3A', () => g.rect(-4, -12, 8, 14), 10, 0, -6);
+  forma(g, cor, () => {
+    g.moveTo(-18, -10);
+    g.lineTo(-18, -34);
+    g.bezierCurveTo(-16, -56, 16, -56, 18, -34);
+    g.lineTo(18, -10);
+    g.closePath();
+  }, 30, 0, -30);
+  elipse(g, 0, -30, 11, 3, CORES.tinta, false);
+  forma(g, '#FFD85C', () => g.rect(17, -46, 7, 11), 8, 20, -40);
+  g.restore();
+}
+
+function monteDeCartas(g: G, x: number, y: number) {
+  sombra(g, x + 4, y + 8, 22);
+  for (const [dx, dy, giro] of [[-10, 2, -0.3], [9, 4, 0.25], [0, -6, 0.05]]) {
+    g.save();
+    g.translate(x + dx, y + dy);
+    g.rotate(giro);
+    forma(g, '#FFFDF4', () => g.rect(-12, -8, 24, 16), 12, 0, 0);
+    traco(g, 1.8, () => {
+      g.moveTo(-12, -8);
+      g.lineTo(0, 2);
+      g.lineTo(12, -8);
+    });
+    g.restore();
+  }
+}
+
+function caixaPostal(g: G) {
+  g.strokeStyle = CORES.tinta;
+  patamar(g, contorno(200, 352, 184, 192, 131), 46, '#8E8A86', ['rgba(190,180,170,.5)', 'rgba(80,70,100,.35)'], 71);
+  patamar(g, contorno(208, 158, 150, 104, 109), 30, '#77738A', ['rgba(180,170,200,.4)', 'rgba(60,50,90,.4)'], 79);
+  rio(g, [190, 240, 90, 300, 40, 392], [32, 392]);
+  caminho(g, PONTOS[2]);
+  ponte(g, 160, 270, -0.55);
+
+  // o balcão da Dona Gaveta, com os postes do salão
+  for (const [x, y] of [[92, 150], [132, 116], [300, 112], [342, 156]]) casa(g, x, y + 20, 0.62, '#D9C7A6', '#4E4A78');
+  coletora(g, 206, 188, 2.1);
+  poste(g, 162, 222);
+  poste(g, 312, 222);
+  monteDeCartas(g, 340, 214);
+
+  casa(g, 334, 310, 0.95, '#E6D3AE', '#A9503F');
+  casa(g, 62, 346, 0.8, '#D9C7A6', '#3F6B72');
+  coletora(g, 208, 352, 0.9);
+  coletora(g, 234, 366, 0.75, '#3F8A84');
+  monteDeCartas(g, 186, 386);
+  poste(g, 362, 392);
+  arvore(g, 356, 356, 0.8, '#5F7A5A');
+
+  casa(g, 210, 468, 1, '#E6D3AE', '#4E4A78');
+  cerca(g, 250, 512, 6);
+  coletora(g, 60, 470, 0.9, '#3F8A84');
+  arvore(g, 66, 440, 0.85, '#5F7A5A');
+  monteDeCartas(g, 158, 530);
+  poste(g, 340, 500);
+  flores(g, 300, 530, 23);
+  pedra(g, 92, 520, 0.8);
+}
+
 export function criarMapas(cena: Phaser.Scene) {
+  textura(cena, 'mapa-2', MAPA.largura, MAPA.altura, caixaPostal);
   textura(cena, 'mapa-0', MAPA.largura, MAPA.altura, correio);
   textura(cena, 'mapa-1', MAPA.largura, MAPA.altura, moinho);
   textura(cena, 'pas', 130, 130, (g) => {

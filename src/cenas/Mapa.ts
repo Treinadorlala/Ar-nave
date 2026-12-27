@@ -8,11 +8,11 @@ import { som } from '../som';
 import { transicao } from '../tela';
 import { FASES, ILHAS } from '../fases';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { sessao } from '../rede/sessao';
 import { objetivos, concluida, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 
-/** A ilha aparece quando o maço da anterior foi recuperado; a terceira ainda não existe. */
+/** A ilha aparece quando o maço da anterior foi recuperado. */
 const ilhaAberta = (ilha: number) => ilha === 0 || (ilha < PONTOS.length && (ATALHO_DO_CHEFE || concluida(`${ilha}-4`)));
 
 export class Mapa extends Phaser.Scene {
@@ -68,7 +68,7 @@ export class Mapa extends Phaser.Scene {
       const [x, y] = onde(PONTOS[this.ilha][i - primeira]);
       const aberta = liberada(i);
       if (fase.chefe) {
-        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale((this.ilha ? 0.3 : 0.27) / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
+        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       this.add.ellipse(x + 3, y + 8, 56, 26, 0x2b1d17, 0.45);
@@ -101,7 +101,12 @@ export class Mapa extends Phaser.Scene {
     this.input.keyboard!.on('keydown-ENTER', teclaEnter);
     this.events.once('shutdown', () => this.input.keyboard!.off('keydown-ENTER', teclaEnter));
 
-    if (concluida('2-4') && !jaViu('maco2')) mostrarHistoria(this, altura, SEGUNDO_MACO, () => marcarVista('maco2'));
+    if (concluida('3-4') && !jaViu('maco3')) mostrarHistoria(this, altura, TERCEIRO_MACO, () => marcarVista('maco3'));
+    else if (concluida('2-4') && !jaViu('maco2'))
+      mostrarHistoria(this, altura, SEGUNDO_MACO, () => {
+        marcarVista('maco2');
+        transicao(() => this.scene.restart({ ilha: 2 }));
+      });
     else if (concluida('1-4') && !jaViu('maco1'))
       mostrarHistoria(this, altura, PRIMEIRO_MACO, () => {
         marcarVista('maco1');
@@ -153,6 +158,17 @@ export class Mapa extends Phaser.Scene {
         this.tweens.add({ targets: abelha, x: abelha.x + 46 * escala, duration: 1700, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
         this.tweens.add({ targets: abelha, y: abelha.y - 16, duration: 530, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
+      return;
+    }
+    if (this.ilha === 2) {
+      // cartas subindo da caixa postal gigante e um selo passeando
+      for (let i = 0; i < 4; i++) {
+        const carta = imagem([206, 150], 'carta', 0.5);
+        this.tweens.add({ targets: carta, x: carta.x + (i % 2 ? 60 : -60) * escala, y: carta.y - 60 * escala, angle: i % 2 ? 40 : -40, alpha: { from: 1, to: 0 }, duration: 2400, delay: i * 600, repeat: -1 });
+      }
+      const selo = imagem([80, 330], 'selo', 0.5);
+      this.tweens.add({ targets: selo, x: selo.x + 70 * escala, duration: 2600, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.time.addEvent({ delay: 190, loop: true, callback: () => selo.setTexture(selo.texture.key === 'selo' ? 'selo2' : 'selo') });
       return;
     }
     // fumaça da chaminé

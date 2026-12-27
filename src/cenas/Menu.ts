@@ -6,7 +6,7 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { opcoes, salvarOpcoes } from '../opcoes';
 import { transicao, atualizarGrao } from '../tela';
-import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO } from '../historia';
+import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO } from '../historia';
 import { concluida, jaViu, marcarVista, totalDeEstrelas } from '../progresso';
 import { FASES, ILHAS } from '../fases';
 import { sessao } from '../rede/sessao';
@@ -49,7 +49,7 @@ export class Menu extends Phaser.Scene {
     escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.length * 3}`, 18, 'Quicksand', '#FFD85C');
 
     claro(meio, altura * 0.155, 'Pipoca', 64, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
-    const recuperados = ['1-4', '2-4'].filter(concluida).length;
+    const recuperados = ['1-4', '2-4', '3-4'].filter(concluida).length;
     this.add.rectangle(meio, altura * 0.155 + 76, 270, 52, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
     escrever(this, meio, altura * 0.155 + 64, 'Cartas roubadas', 17, 'Rye', '#B8432F');
     escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de 3`, 13);
@@ -136,17 +136,17 @@ export class Menu extends Phaser.Scene {
     const { meio, pecas, fechar } = this.painel('Cartas roubadas', 420);
     ILHAS.forEach(({ nome }, i) => {
       const y = meio - 108 + i * 68;
-      const achado = i < 2 && concluida(`${i + 1}-4`);
+      const achado = concluida(`${i + 1}-4`);
       pecas.push(
         this.add.rectangle(LARGURA / 2, y, 296, 58, achado ? 0xdcefee : 0xe9dcc0).setStrokeStyle(3, 0x2b1d17).setDepth(22),
         this.add.image(80, y, achado ? 'carta' : 'cadeado').setScale(1 / RESOLUCAO).setDepth(23),
         escrever(this, LARGURA / 2 + 20, y - 10, nome, 16, 'Rye').setDepth(23),
-        escrever(this, LARGURA / 2 + 20, y + 13, achado ? 'maço recuperado' : ['com o Maestro', 'com o Barão', 'em breve'][i], 13).setDepth(23),
+        escrever(this, LARGURA / 2 + 20, y + 13, achado ? 'maço recuperado' : ['com o Maestro', 'com o Barão', 'com a Dona Gaveta'][i], 13).setDepth(23),
       );
     });
     const rever = botao(this, LARGURA / 2, meio + 104, 'Rever a história', () => {
       fechar();
-      const vistas = [...ABERTURA, ...(concluida('1-4') ? PRIMEIRO_MACO : []), ...(concluida('2-4') ? SEGUNDO_MACO : [])];
+      const vistas = [...ABERTURA, ...(concluida('1-4') ? PRIMEIRO_MACO : []), ...(concluida('2-4') ? SEGUNDO_MACO : []), ...(concluida('3-4') ? TERCEIRO_MACO : [])];
       mostrarHistoria(this, this.altura, vistas, () => {});
     }, false, 250, 22);
     pecas.push({ destroy: rever.destruir });

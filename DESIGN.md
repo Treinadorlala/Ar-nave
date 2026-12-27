@@ -49,3 +49,7 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 ## Evitar
 - Copiar personagem, arte, letreiro ou música de Cuphead ou de outro jogo.
 - Usar rosa em algo que não seja perigo.
+
+## Ilha da Caixa Postal
+- Céu anil (textura `ceu-anil`), vila de pedra cinza e lilás com a caixa postal gigante no alto do mapa (`mapa-2`).
+- Desenhos em `src/arte-caixa.ts`. Tiros desta ilha (envelope e gota de cola) são rosa com contorno escuro, como todo perigo.

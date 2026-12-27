@@ -97,7 +97,7 @@ export function perfilDe(modo: Modo, dupla: boolean): Perfil {
   };
 }
 
-export type TipoInimigo = 'nuvenzinha' | 'corvo' | 'guardachuva' | 'abelha' | 'catavento';
+export type TipoInimigo = 'nuvenzinha' | 'corvo' | 'guardachuva' | 'abelha' | 'catavento' | 'selo' | 'carimbao';
 
 export const INIMIGOS: Record<TipoInimigo, { vida: number; raio: number; recarga: number }> = {
   nuvenzinha: { vida: 6, raio: 30, recarga: 2.8 },
@@ -105,6 +105,8 @@ export const INIMIGOS: Record<TipoInimigo, { vida: number; raio: number; recarga
   guardachuva: { vida: 10, raio: 34, recarga: 3.2 },
   abelha: { vida: 3, raio: 20, recarga: 2.4 },
   catavento: { vida: 12, raio: 30, recarga: 3 },
+  selo: { vida: 5, raio: 24, recarga: 2.4 },
+  carimbao: { vida: 9, raio: 28, recarga: 2.6 },
 };
 
 export const PIPOCA = {
@@ -117,7 +119,7 @@ export const PIPOCA = {
 
 /** Experiência: derrotar inimigos e pegar cartas enche a barra de nível. */
 export const NIVEL = {
-  xp: { nuvenzinha: 2, corvo: 2, guardachuva: 4, abelha: 1, catavento: 4 },
+  xp: { nuvenzinha: 2, corvo: 2, guardachuva: 4, abelha: 1, catavento: 4, selo: 2, carimbao: 4 },
   xpCarta: 3,
   /** quanto falta para sair do nível informado */
   precisa: (nivel: number) => 8 + (nivel - 1) * 7,

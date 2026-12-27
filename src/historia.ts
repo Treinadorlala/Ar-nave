@@ -40,6 +40,19 @@ export const SEGUNDO_MACO: Pagina[] = [
   },
 ];
 
+export const TERCEIRO_MACO: Pagina[] = [
+  {
+    titulo: 'O último maço!',
+    texto: 'Junto das cartas havia um envelope em branco: o Maestro nunca teve para quem escrever.',
+    figuras: [['gaveta', -50, 6, 0.7], ['carta', 90, -40, 1.5, 0.2], ['carta', 105, 10, 1.5, -0.2]],
+  },
+  {
+    titulo: 'Correio entregue',
+    texto: 'Pipoca levou ao Maestro a primeira carta que ele recebeu na vida. Nesse dia não choveu.',
+    figuras: [['maestro-0', 60, -14, 0.6], ['pipoca-grande', -80, 30, 0.5], ['carta', -10, 30, 1.4, -0.3]],
+  },
+];
+
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;

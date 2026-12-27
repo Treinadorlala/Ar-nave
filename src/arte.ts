@@ -5,6 +5,7 @@
  */
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
+import { criarInimigosDaCaixa } from './arte-caixa';
 import { criarMapas } from './mapa-arte';
 
 type G = CanvasRenderingContext2D;
@@ -257,6 +258,9 @@ function fundos(cena: Phaser.Scene) {
   );
   textura(cena, 'ceu-tarde', 400, 900, (g) =>
     ceu(g, ['#6A5A86', '#D98E6A', '#F2CE7E'], ['rgba(255,230,170,.18)', 'rgba(110,60,110,.14)', 'rgba(240,150,100,.16)'], 53),
+  );
+  textura(cena, 'ceu-anil', 400, 900, (g) =>
+    ceu(g, ['#343A6A', '#6A70A4', '#D9B68A'], ['rgba(255,225,190,.14)', 'rgba(50,40,100,.16)', 'rgba(130,160,210,.16)'], 67),
   );
   textura(cena, 'ceu-noite', 400, 900, (g) => {
     ceu(g, ['#141B30', '#263450', '#4D4766'], ['rgba(90,110,160,.14)', 'rgba(10,8,25,.2)', 'rgba(130,90,140,.14)'], 29);
@@ -955,6 +959,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   fundos(cena);
   inimigos(cena);
   inimigosDoMoinho(cena);
+  criarInimigosDaCaixa(cena);
   criarMapas(cena);
   efeitos(cena);
   reforcos(cena);
