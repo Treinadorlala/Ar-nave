@@ -6,6 +6,8 @@ Todos os números que mudam a dificuldade, numerados. Para ajustar, peça pelo n
 - Quando aparecem três valores, são **Fácil / Normal / Difícil**.
 - **Dano**: todo golpe inimigo tira **1 coração**. Não existe golpe mais forte que outro; a intensidade é quantidade de tiros, velocidade e frequência.
 - **Tempo para matar** é o tempo até derrubar o alvo.
+- Estes números valem para os dois capítulos. O capítulo 2 já nasce com eles (ver `CAPITULO-2.md`).
+- A fúria (G23 e G24) vale só para os inimigos comuns, não para os chefes, e nunca encurta o aviso do golpe. Por isso os tiros sobem um pouco menos que o teto.
 - Depois de mudar um número no código, atualize o item aqui.
 
 ## Resumo dos chefes

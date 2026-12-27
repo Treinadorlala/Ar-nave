@@ -34,7 +34,24 @@ Cada fase do capítulo 2 copia a fase na mesma posição do capítulo 1: ondas, 
 | K02 | Força dos inimigos | a da fase gêmea + 2 | cerca de 36% mais vida no começo e 17% no fim |
 | K03 | Tiros por segundo e velocidade | iguais aos do gêmeo | a dificuldade de desviar é a que o dono aprovar no capítulo 1 |
 
-A testar no capítulo 2: se os corações e escudos dos poderes deixam o jogo fácil.
+A testar no capítulo 2: se os 4 corações mais os bônus e escudos dos poderes deixam o jogo fácil.
+
+## Equilíbrio que o capítulo 2 já herda
+São as regras aprovadas nos testes do capítulo 1. O `BALANCEAMENTO.md` é quem manda: se um número mudar lá, muda no capítulo 2 também.
+
+| Regra | Hoje | Nº |
+|---|---|---|
+| Corações, nos três modos | 4 | G01 |
+| Vida base dos chefes (fácil / normal / difícil), antes do K01 | 899 / 1111 / 1597 | G02 |
+| Ondas maiores | 1,5 vez os inimigos | G22 |
+| Barra de reforço durante as ondas | pede 1,5 vez mais | R26 |
+| Paraquedas (sozinho / dupla / trio) | 15 / 9 / 5 s | R27 |
+| Fúria: inimigos comuns sobem a cada reforço ganho na fase | fácil não tem; normal 2% até 30%; difícil 2% até 40% | G23 e G24 |
+
+- A força do avião sobe durante a fase e os inimigos comuns sobem junto. Cada fase começa no nível base.
+- Os reforços novos (R101 a R108) contam para a fúria como os outros. Bônus que dura poucos segundos não conta.
+- Poder ou piloto que já começa com um reforço não conta: só o que se ganha na fase.
+- A fúria nunca encurta o aviso do golpe, nem nas mecânicas novas.
 
 ## Prêmios
 Um prêmio principal em cada um dos 27 caminhos, mais pilotos por estrelas e skins. Nomes e efeitos estão no arquivo de segredos.
@@ -84,3 +101,4 @@ No `#teste`, cada onda abre direto, sem precisar terminar o capítulo 1.
 | 4. Cada chefe fica a até 15% dos tiros por segundo do gêmeo | `node ferramentas/medir-chefes.mjs` |
 | 5. Nada copiado de outro jogo | revisar nomes, arte e música |
 | 6. Não engasgar no celular; a arte do capítulo 2 só carrega quando ele é aberto | jogar no celular do dono |
+| 7. A fúria não encurta o aviso, e o fácil não tem fúria | jogar com o avião forte no difícil e no fácil |
