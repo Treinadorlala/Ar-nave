@@ -25,6 +25,19 @@ export function escrever(cena: Phaser.Scene, x: number, y: number, texto: string
     .setDepth(10);
 }
 
+/** Fita vermelha com pontas, para o título das telas. */
+export function fita(cena: Phaser.Scene, y: number, titulo: string) {
+  const meio = LARGURA / 2;
+  const g = cena.add.graphics();
+  for (const lado of [-1, 1]) {
+    const p = [[118, -10], [176, -10], [158, 8], [176, 26], [118, 26]].map(([x, dy]) => ({ x: meio + lado * x, y: y + dy }));
+    g.fillStyle(0x7e2c22).fillPoints(p as Phaser.Math.Vector2[], true).lineStyle(3, 0x2b1d17).strokePoints(p as Phaser.Math.Vector2[], true, true);
+  }
+  cena.add.rectangle(meio, y, 290, 50, 0xb8432f).setStrokeStyle(4, 0x2b1d17);
+  cena.add.rectangle(meio, y, 278, 38).setStrokeStyle(1.5, 0xf2e3c2);
+  escrever(cena, meio, y, titulo, 22, 'Rye', CORES.nuvem);
+}
+
 /** Botão grande. Só dispara se o toque começar E terminar em cima dele. */
 export function botao(cena: Phaser.Scene, x: number, y: number, rotulo: string, aoTocar: () => void, principal = false, largura = 240, camada = 9) {
   const altura = principal ? 64 : 54;

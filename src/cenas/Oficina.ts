@@ -1,18 +1,26 @@
-/** Hangar: escolher o avião o especial de cada um, o piloto e o equipamento. */
+/** Hangar: um palco com o avião escolhido, a frota e o que cada um leva. */
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, CORES } from '../config';
-import { criarTexturas } from '../arte';
-import { enquadrar, escrever, botao, margens } from '../ui';
+import { LARGURA, RESOLUCAO, CORES, PIPOCA } from '../config';
+import { criarTexturas, aviaoGrande } from '../arte';
+import { enquadrar, escrever, botao, margens, fita } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
 import { AVIOES } from '../jogador';
 import { meuAviao, guardarEquipe, minhaEquipe, aviaoLiberado, comoLiberarAviao } from '../equipe';
 import { seletorDeEquipe, mostrarPoderes, mostrarRoupas } from '../seletor';
 import { texturaDaRoupa } from '../roupas';
+import { animarAviao } from '../animacoes';
 
 export class Oficina extends Phaser.Scene {
+  /** o avião no palco; pode ser um ainda fechado, só para olhar */
+  private vendo = 0;
+
   constructor() {
     super('oficina');
+  }
+
+  init(dados: { vendo?: number }) {
+    this.vendo = dados.vendo ?? meuAviao();
   }
 
   create() {
@@ -20,38 +28,155 @@ export class Oficina extends Phaser.Scene {
     const altura = enquadrar(this);
     const { topo, base } = margens(this);
     const meio = LARGURA / 2;
-    const refazer = () => this.scene.restart();
+    const refazer = () => this.scene.restart({ vendo: this.vendo });
     this.scale.once('resize', refazer);
     this.events.once('shutdown', () => this.scale.off('resize', refazer));
     this.add.image(0, 0, 'hangar').setOrigin(0).setDisplaySize(LARGURA, altura);
-    this.add.rectangle(meio, 40 + topo, 290, 50, 0xb8432f).setStrokeStyle(4, 0x2b1d17);
-    escrever(this, meio, 40 + topo, 'Hangar', 24, 'Rye', CORES.nuvem);
-    this.add.rectangle(meio, altura / 2 - 10, 344, 540, 0xfff6e0).setStrokeStyle(6, 0x2b1d17);
-    const alto = altura / 2 - 262;
+    fita(this, 36 + topo, 'Hangar');
 
+    // de baixo para cima; o que sobra é o palco
+    const voltarY = altura - 40 - base;
+    const botoesY = voltarY - 70;
+    const fichaY = botoesY - 182;
+    const frotaY = fichaY - 72;
+    this.palco(72 + topo, frotaY - 40);
+    this.frota(frotaY);
+
+    const i = this.vendo;
     const meu = meuAviao();
+    if (aviaoLiberado(i)) {
+      seletorDeEquipe(this, meu, fichaY, 60, () => this.scene.restart());
+      botao(this, meio - 80, botoesY, `Poderes ${minhaEquipe().poderes[meu].length}/5`, () => mostrarPoderes(this, meu, () => this.scene.restart()), false, 146);
+      botao(this, meio + 80, botoesY, 'Roupas', () => mostrarRoupas(this, meu, () => this.scene.restart()), false, 146);
+    } else {
+      const centro = (fichaY + botoesY) / 2;
+      this.add.rectangle(meio, centro, 330, 200, 0xfff6e0).setStrokeStyle(6, 0x2b1d17);
+      this.add.rectangle(meio, centro, 314, 184).setStrokeStyle(2, 0xb8432f);
+      this.add.image(meio, centro - 52, 'cadeado').setScale(1.4 / RESOLUCAO);
+      escrever(this, meio, centro + 4, `${comoLiberarAviao(i)} para liberar`, 17, 'Rye', '#B8432F');
+      escrever(this, meio, centro + 44, `${AVIOES[i].arma}\nTudo o que você libera vale para todos.`, 12);
+    }
+    botao(this, meio, voltarY, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);
+  }
+
+  private ver(i: number) {
+    const n = (i + AVIOES.length) % AVIOES.length;
+    som.clique();
+    if (aviaoLiberado(n)) guardarEquipe({ aviao: n });
+    this.scene.restart({ vendo: n });
+  }
+
+  /** A vitrine: o avião se mexe do jeito dele e atira como atira na fase. */
+  private palco(de: number, ate: number) {
+    const meio = LARGURA / 2;
+    const i = this.vendo;
+    const livre = aviaoLiberado(i);
+    const alto = ate - de;
+    const cor = AVIOES[i].cor;
+    const g = this.add.graphics();
+    g.fillStyle(0x1d2740).fillRoundedRect(14, de, 372, alto, 18);
+    // holofote na cor do avião
+    g.fillStyle(cor, 0.35).fillTriangle(meio - 40, de + 4, meio - 150, ate - 36, meio + 150, ate - 36);
+    g.fillStyle(0xfff0c0, 0.09).fillTriangle(meio, de + 4, meio - 105, ate - 40, meio + 105, ate - 40);
+    // tablado de madeira
+    g.fillStyle(0x140d18, 0.5).fillEllipse(meio, ate - 40, 280, 46);
+    g.fillStyle(0x6b4438).fillEllipse(meio, ate - 50, 250, 40).lineStyle(4, 0x2b1d17).strokeEllipse(meio, ate - 50, 250, 40);
+    g.fillStyle(0x8a5a44).fillEllipse(meio, ate - 56, 232, 32).lineStyle(2, 0x2b1d17).strokeEllipse(meio, ate - 56, 232, 32);
+    g.lineStyle(6, 0x2b1d17).strokeRoundedRect(14, de, 372, alto, 18);
+    g.lineStyle(2, 0xc9a46a).strokeRoundedRect(21, de + 7, 358, alto - 14, 13);
+    // lâmpadas piscando em volta do letreiro
+    for (let n = 0; n < 9; n++) {
+      const lampada = this.add.circle(48 + n * 38, de + 13, 3.5, 0xffd85c).setStrokeStyle(1, 0x2b1d17).setDepth(10);
+      this.tweens.add({ targets: lampada, alpha: 0.25, duration: 500, delay: (n % 3) * 180, yoyo: true, repeat: -1 });
+    }
+
+    escrever(this, meio, de + 38, AVIOES[i].nome, 28, 'Rye', CORES.nuvem).setStroke(CORES.tinta, 6);
+    escrever(this, meio, ate - 17, AVIOES[i].arma, 12, 'Quicksand', CORES.creme).setStroke(CORES.tinta, 4);
+
+    const tamanho = Math.min(0.72, Math.max(0.42, (alto - 110) / 300));
+    const y = de + 58 + (alto - 134) / 2 + 10;
+    const roupa = minhaEquipe().roupas[i];
+    const img = this.add.image(meio, y, aviaoGrande(this, i, roupa)).setScale(tamanho / RESOLUCAO).setDepth(1);
+    if (livre) {
+      animarAviao(this, img, i, { efeitos: true, piscar: aviaoGrande(this, i, roupa, true) });
+      this.disparos(img, de + 58, tamanho);
+    } else {
+      img.setTint(0x10131f).setAlpha(0.85);
+      escrever(this, meio, y, '?', 56, 'Rye', CORES.creme).setStroke(CORES.tinta, 8);
+    }
+
+    // passar o dedo sobre o palco, ou tocar nas setas, troca de avião
+    let partida = 0;
+    this.add.zone(meio, de + alto / 2, 290, alto).setInteractive()
+      .on('pointerdown', (p: Phaser.Input.Pointer) => (partida = p.x))
+      .on('pointerup', (p: Phaser.Input.Pointer) => {
+        const andou = (p.x - partida) / RESOLUCAO;
+        if (Math.abs(andou) > 40) this.ver(i + (andou < 0 ? 1 : -1));
+      });
+    for (const lado of [-1, 1]) {
+      const x = meio + lado * 158;
+      const seta = this.add.circle(x, y, 20, 0xfff6e0).setStrokeStyle(4, 0x2b1d17).setDepth(10);
+      escrever(this, x + lado, y - 2, lado < 0 ? '‹' : '›', 30, 'Rye', '#B8432F').setDepth(10.1);
+      seta.setInteractive({ useHandCursor: true }).on('pointerup', () => this.ver(i + lado));
+    }
+  }
+
+  /** Os tiros de mostruário, no desenho e no ritmo de cada avião. */
+  private disparos(aviao: Phaser.GameObjects.Image, teto: number, tamanho: number) {
+    const { tiro } = AVIOES[this.vendo];
+    const tiros: { img: Phaser.GameObjects.Image; vx: number; vy: number }[] = [];
+    const escala = (0.55 + tamanho * 0.7) / RESOLUCAO;
+    let espera = 0.3;
+    let salva = 0;
+    const solta = (dx: number, angulo: number, nome: string, e: number) => {
+      const img = this.add.image(aviao.x + dx, aviao.y - 100 * tamanho, nome).setScale(escala * e).setRotation(angulo).setDepth(0.8);
+      const v = PIPOCA.velocidadeTiro * 0.55;
+      tiros.push({ img, vx: Math.sin(angulo) * v, vy: -Math.cos(angulo) * v });
+    };
+    const passo = (_: number, delta: number) => {
+      const dt = Math.min(delta / 1000, 0.05);
+      espera -= dt;
+      if (espera <= 0) {
+        const ritmo = PIPOCA.tirosPorSegundo;
+        if (tiro === 'duplo') for (const lado of [-10, 10]) solta(lado, 0, 'tiro', 1);
+        else if (tiro === 'foguete') solta(0, 0, 'foguete', 1.1);
+        else if (tiro === 'metralha') solta((Math.random() - 0.5) * 18, 0, 'tiro', 0.7);
+        else if (tiro === 'leque') for (const lado of [-1, 0, 1]) solta(lado * 9, lado * 0.12, 'gota-quindim', 1);
+        else solta(0, 0, 'tiro', 1);
+        espera += tiro === 'foguete' ? 3 / ritmo : tiro === 'metralha' ? 0.5 / ritmo : tiro === 'rajada' ? (++salva % 3 ? 0.07 : 3 / ritmo) : 1 / ritmo;
+      }
+      for (let n = tiros.length - 1; n >= 0; n--) {
+        const t = tiros[n];
+        t.img.x += t.vx * dt;
+        t.img.y += t.vy * dt;
+        t.img.setAlpha(Math.min(1, (t.img.y - teto) / 30));
+        if (t.img.y <= teto) {
+          t.img.destroy();
+          tiros.splice(n, 1);
+        }
+      }
+    };
+    this.events.on('update', passo);
+    this.events.once('shutdown', () => this.events.off('update', passo));
+  }
+
+  /** Os seis aviões lado a lado, cada um se mexendo do seu jeito. */
+  private frota(y: number) {
+    const meio = LARGURA / 2;
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
-      const x = meio + (i - (AVIOES.length - 1) / 2) * 55;
+      const x = meio + (i - (AVIOES.length - 1) / 2) * 62;
       const livre = aviaoLiberado(i);
-      const fundo = this.add.rectangle(x, alto + 68, 52, 112, meu === i ? 0xffd85c : 0xe9dcc0).setStrokeStyle(meu === i ? 5 : 3, 0x2b1d17);
-      const img = this.add.image(x, alto + 58, texturaDaRoupa(i, roupas[i])).setScale(0.39 / RESOLUCAO);
-      if (!livre) img.setTint(0x555a72);
-      escrever(this, x, alto + 108, livre ? aviao.nome : comoLiberarAviao(i), livre ? 9 : 8, 'Rye');
-      if (!livre) return;
-      fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
-        som.clique();
-        guardarEquipe({ aviao: i });
-        this.scene.restart();
-      });
+      const aqui = i === this.vendo;
+      const selo = this.add.circle(x, y, aqui ? 29 : 26, aqui ? 0xffd85c : livre ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 5 : 3, 0x2b1d17);
+      const img = this.add.image(x, y, texturaDaRoupa(i, roupas[i])).setScale(0.42 / RESOLUCAO).setDepth(1);
+      if (livre) animarAviao(this, img, i, { atraso: i * 0.37, amplitude: 1.8 });
+      else {
+        img.setTint(0x555a72);
+        this.add.image(x + 17, y + 16, 'cadeado').setScale(0.6 / RESOLUCAO).setDepth(2);
+      }
+      escrever(this, x, y + 38, aviao.nome, 10, 'Rye', CORES.creme).setStroke(CORES.tinta, 4);
+      selo.setInteractive({ useHandCursor: true }).on('pointerup', () => this.ver(i));
     });
-    escrever(this, meio, alto + 150, AVIOES[meu].arma, 13, 'Rye', '#B8432F');
-    seletorDeEquipe(this, meu, alto + 196, 68, () => this.scene.restart());
-    botao(this, meio - 80, alto + 410, `Poderes ${minhaEquipe().poderes[meu].length}/5`, () => mostrarPoderes(this, meu, () => this.scene.restart()), false, 146);
-    botao(this, meio + 80, alto + 410, 'Roupas', () => mostrarRoupas(this, meu, () => this.scene.restart()), false, 146);
-    escrever(this, meio, alto + 466, 'Tudo o que você libera vale para todos os aviões.\nO dano por segundo é igual em todos.', 12);
-    escrever(this, meio, alto + 500, 'Troque quando quiser: a aventura continua.', 12, 'Quicksand', '#2F7F79');
-
-    botao(this, meio, altura - 52 - base, 'Voltar', () => transicao(() => this.scene.start('menu')), false, 220);
   }
 }

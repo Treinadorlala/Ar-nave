@@ -1274,17 +1274,20 @@ function menus(cena: Phaser.Scene) {
 }
 
 /** O avião em tamanho de cartaz (menu e história), desenhado na primeira vez que aparece. */
-export function aviaoGrande(cena: Phaser.Scene, aviao: number, roupa: number) {
-  if (!aviao && !roupa) return 'pipoca-grande';
-  const nome = `grande-${aviao}-${roupa}`;
+export function aviaoGrande(cena: Phaser.Scene, aviao: number, roupa: number, piscando = false) {
+  if (!aviao && !roupa && !piscando) return 'pipoca-grande';
+  const nome = `grande-${aviao}-${roupa}${piscando ? '-pisca' : ''}`;
   const { corpo, cauda, enfeite } = ROUPAS[aviao][roupa];
-  if (!cena.textures.exists(nome))
+  if (!cena.textures.exists(nome)) {
+    pose.olhos = piscando ? 1 : 0;
     textura(cena, nome, 300, 232, (g) => {
       g.translate(150, 115);
       g.scale(2.35, 2.35);
       g.translate(-55, -50);
       pipoca(g, false, corpo, cauda, enfeite);
     });
+    pose.olhos = 0;
+  }
   return nome;
 }
 

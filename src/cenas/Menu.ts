@@ -8,6 +8,7 @@ import { opcoes, salvarOpcoes } from '../opcoes';
 import { transicao, atualizarGrao } from '../tela';
 import { mostrarHistoria, ABERTURA, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA } from '../historia';
 import { aviaoGrande } from '../arte';
+import { animarAviao } from '../animacoes';
 import { AVIOES } from '../jogador';
 import { meuAviao, minhaEquipe } from '../equipe';
 import { mostrarAvioes } from '../seletor';
@@ -64,8 +65,9 @@ export class Menu extends Phaser.Scene {
     escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de ${ILHAS.length}`, 13);
 
     this.add.ellipse(meio, altura * 0.5 + 100, 210, 40, 0x140d18, 0.45);
-    const aviao = this.add.image(meio, altura * 0.5, aviaoGrande(this, voando, minhaEquipe().roupas[voando])).setScale(1 / RESOLUCAO);
-    this.tweens.add({ targets: aviao, y: aviao.y - 14, angle: -3, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    const roupa = minhaEquipe().roupas[voando];
+    const aviao = this.add.image(meio, altura * 0.5, aviaoGrande(this, voando, roupa)).setScale(1 / RESOLUCAO);
+    animarAviao(this, aviao, voando, { efeitos: true, piscar: aviaoGrande(this, voando, roupa, true) });
 
     const paraOMapa = () => transicao(() => this.scene.start('mapa'));
     const iniciar = () => {

@@ -19,7 +19,8 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 
 ## Menu, mapa e história
 - Menu: galpão dos correios com janela redonda, avião grande flutuando, botão principal embaixo e barra de três abas em madeira (a ativa em vermelho e mais alta).
-- Mapa: ilha em diorama com penhasco, patamares, rio com cachoeira e ponte; cada fase tem um cenário próprio (correio, ninho, chuva, coreto; lavoura e moinhos). Fita vermelha no título e três medalhões de ilha. Fase aberta em vermelho, concluída em água, fechada cinza com cadeado; a atual tem um anel amarelo e o avião. Há movimento: fumaça, chuva, pás, abelhas e corvo.
+- Mapa: ilha em diorama com penhasco, patamares, rio com cachoeira e ponte; cada fase tem um cenário próprio (correio, ninho, chuva, coreto; lavoura e moinhos). A ilha flutua com tudo em cima e aviõezinhos de papel cruzam o céu. Fita vermelha no título; cinco selos de área, cada um com a sua cor, ligados por uma rota pontilhada, com as estrelas ganhas embaixo (a área atual maior e com aro amarelo). Marcos das fases redondos: vermelho aberta, água concluída, cinza com cadeado, aro dourado no chefão da área; três estrelas em arco embaixo; a atual tem um anel amarelo que pulsa e o avião escolhido. Barra de madeira embaixo com Voltar, o avião (trocar) e a próxima fase com o nome. Há movimento: fumaça, chuva, pás, abelhas e corvo.
+- Hangar: fita no título; palco azul-noite com holofote na cor do avião, tablado de madeira e lâmpadas piscando; o avião grande se mexe e atira como atira na fase; setas ou deslizar o dedo trocam de avião; embaixo, os seis em selos redondos (o escolhido em amarelo). Avião fechado aparece em silhueta, com o que falta para liberar.
 - Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
 
 ## Letras
@@ -29,6 +30,7 @@ Três lado a lado, sobre a tela escurecida, com faixa vermelha no título. Rarid
 
 ## Movimento (desenho completo)
 - Pipoca balança e inclina ao se mover.
+- Cada avião tem o seu jeito de se mexer no Hangar, no menu e no mapa (`src/animacoes.ts`): Pipoca pula e estoura pipocas; Paçoca ginga e dá um parafuso; Jujuba treme como gelatina e brilha; Cocada arranca com fogo de foguete; Brigadeiro vibra e solta granulado; Quindim flutua e faz pirueta com brilhos. Todos piscam os olhos no cartaz. Na fase, o avião continua como era, para não atrapalhar o desvio.
 - Chefão estica e amassa, e avisa antes de todo ataque forte.
 - Transição entre telas em círculo que fecha e abre.
 - Grão de filme leve e tremida de tela em impactos grandes.

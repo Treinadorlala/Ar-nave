@@ -3,7 +3,7 @@ import type * as Phaser from 'phaser';
 import { opcoes } from './opcoes';
 import { LARGURA, RESOLUCAO } from './config';
 
-const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const circulo = document.createElement('div');
 const grao = document.createElement('div');
 let ocupado = false;

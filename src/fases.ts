@@ -8,11 +8,11 @@ const s: TipoInimigo = 'selo', k: TipoInimigo = 'carimbao';
 const l: TipoInimigo = 'lanterna', t: TipoInimigo = 'traca';
 
 export const ILHAS = [
-  { nome: 'Ilha do Correio', capitulo: 'Capítulo 1 · Cartas roubadas' },
-  { nome: 'Ilha do Moinho', capitulo: 'Capítulo 2 · O moinho do Barão' },
-  { nome: 'Ilha da Caixa Postal', capitulo: 'Capítulo 3 · O balcão da Dona Gaveta' },
-  { nome: 'Ilha do Festival', capitulo: 'Capítulo 4 · A festa das respostas' },
-  { nome: 'Ilha do Extravio', capitulo: 'Capítulo 5 · Devolvido ao remetente' },
+  { nome: 'Ilha do Correio', capitulo: 'Área 1 · Cartas roubadas' },
+  { nome: 'Ilha do Moinho', capitulo: 'Área 2 · O moinho do Barão' },
+  { nome: 'Ilha da Caixa Postal', capitulo: 'Área 3 · O balcão da Dona Gaveta' },
+  { nome: 'Ilha do Festival', capitulo: 'Área 4 · A festa das respostas' },
+  { nome: 'Ilha do Extravio', capitulo: 'Área 5 · Devolvido ao remetente' },
 ];
 
 export type Fase = {
