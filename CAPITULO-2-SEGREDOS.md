@@ -63,3 +63,72 @@ Gotinha de neblina (I01), andorinha de papel (I02), guarda-sol (I03), vaga-lume 
 
 ## História do fim
 Madame Borracha apagava endereços porque esqueceram o dela. Pipoca entrega a carta sem endereço na mão dela: era um convite de volta, escrito por todos os chefes do capítulo 1.
+
+## Aviões novos
+| Nº | Avião | Tiro | Especial de fábrica | Libera |
+|---|---|---|---|---|
+| A101 | Pamonha | dois tiros de 0,5 em onda, 6 pares por segundo; pega mais largo | Bolha gigante | B109 |
+| A102 | Rapadura | 6 tiros de 1 por segundo que atravessam inimigos comuns | Avião fantasma | B120 |
+
+## Especiais novos
+| Nº | Especial | Efeito | Libera |
+|---|---|---|---|
+| E101 | Bolha gigante | 4 s protegido, os tiros que encostam somem; 40 de dano ao estourar | B103 |
+| E102 | Corneta do correio | apaga os tiros, 40 de dano em todos, inimigos parados 2 s | B107 |
+| E103 | Avião fantasma | 4 s intocável, 20 de dano por segundo no que encostar | B112 |
+| E104 | Correio expresso | os reforços que você tem sobem 1 nível por 8 s | B118 |
+| E105 | Constelação | 6 estrelas atiram, 12 de dano cada | B123 |
+
+## Reforços novos da partida
+| Nº | Reforço | Nível máx. | Efeito e números | Libera |
+|---|---|---|---|---|
+| R101 | Ioiô de corda | 2 | desce e sobe à frente, 12 de dano a cada 5 / 3,5 s | B101 |
+| R102 | Bolha de sabão | 2 | apaga tiros num raio de 70 a cada 8 / 6 s | B105 |
+| R103 | Bolas de gude | 3 | 1/2/3 bolas a cada 3 s, quicam nas bordas, 6 de dano cada | B110 |
+| R104 | Rede de borboletas | 2 | apanha os tiros próximos a cada 10 / 7 s; cada um dá 0,5% / 1% de especial | B113 |
+| R105 | Soldadinho de chumbo | 2 | fica 4 s atirando 3 / 5 de dano por segundo, a cada 8 s | B116 |
+| R106 | Corrente de clipes | 2 | 9 de dano que salta para 2 / 3 inimigos, a cada 4 / 3 s | B119 |
+| R107 | Chiclete | 2 | gruda no chefe: 3 / 5 de dano por segundo durante 4 s, a cada 9 s | B121 |
+| R108 | Sino do carteiro | 2 | onda que empurra os tiros para longe a cada 9 / 7 s | B124 |
+
+## Poderes novos
+| Nº | Poder | Efeito | Libera |
+|---|---|---|---|
+| P101 | Segunda olhada | troca as 3 cartas de reforço 1 vez por fase | B104 |
+| P102 | Respiro | ao levar um golpe, apaga tiros num raio de 90 | B106 |
+| P103 | Paraquedas guiado | o reforço do céu cai perto do avião | B111 |
+| P104 | Embalo | 10 s sem levar golpe: especial carrega 15% mais rápido | B114 |
+| P105 | Escudo teimoso | o Guarda-correio volta 25% mais rápido | B117 |
+| P106 | Ombro amigo | no grupo, a carta Reviver aparece 15% mais | B122 |
+| P107 | Maré boa | com 1 coração, o Curativo aparece bem mais | B125 |
+| P108 | Última carta | 1 vez por fase, ao ficar com 1 coração, ganha um escudo | B127 |
+
+## Equipamentos novos
+| Nº | Equipamento | Efeito | Libera |
+|---|---|---|---|
+| P125 | Lanterna de bordo | neblina pela metade | B102 |
+| P126 | Lastro | vento e gravidade empurram metade | B108 |
+| P127 | Apito de alerta | as marcas de aviso piscam e apitam | B115 |
+| P128 | Paraquedas reserva | ao ficar com 1 coração, cai um reforço do céu (1 vez por fase) | B126 |
+
+## Pilotos novos
+| Nº | Piloto | Habilidade | Estrelas |
+|---|---|---|---|
+| P121 | Dona Calma, a capivara | +0,5 s de proteção depois de um golpe | 90 |
+| P122 | Lupita, a arara | cartas caem 15% mais cedo | 105 |
+| P123 | Tatu Tampinha | área que leva dano 10% menor | 120 |
+| P124 | Neco, o morcego | começa a fase com 15% do especial | 140 |
+
+## Skins novas
+| Avião | Vence o B104 | Vence o B115 | Vence a Madame Borracha |
+|---|---|---|---|
+| Pipoca | Nevoeiro | Saxofonista | Estelar |
+| Paçoca | Patinadora | Trapezista | Estelar |
+| Jujuba | Algodão-doce | Fada | Estelar |
+| Cocada | Maestrina | Lunar | Estelar |
+| Brigadeiro | Aeronauta | Equilibrista | Estelar |
+| Quindim | Padeiro | Palhaço | Estelar |
+| Pamonha | Roceira | Seresteira | Estelar |
+| Rapadura | Tropeira | Vaqueira | Estelar |
+
+Avião novo chega com o uniforme de carteiro. Quem venceu o chefe antes de liberar o avião já recebe as skins dele.

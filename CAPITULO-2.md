@@ -39,7 +39,26 @@ Cada fase do capítulo 2 copia a fase na mesma posição do capítulo 1: ondas, 
 A testar no capítulo 2: se os corações e escudos dos poderes deixam o jogo fácil.
 
 ## Prêmios
-Um prêmio por caminho, como no capítulo 1: 2 aviões novos, 1 especial e 1 reforço por área, e o resto em poderes e roupinhas. Avião novo continua com 6 de dano por segundo. Os detalhes entram antes da onda C2.6.
+Um prêmio principal em cada um dos 27 caminhos, mais pilotos por estrelas e skins. Nomes e efeitos estão no arquivo de segredos.
+
+| O que | Quantidade | Como libera |
+|---|---|---|
+| Aviões | 2 (A101 e A102) | chefes das áreas 2 e 4 |
+| Especiais | 5 (E101 a E105) | um por área |
+| Reforços da partida | 8 (R101 a R108) | ao longo das áreas |
+| Poderes | 8 (P101 a P108) | ao longo das áreas |
+| Equipamentos | 4 (P125 a P128) | ao longo das áreas |
+| Pilotos | 4 (P121 a P124) | 90, 105, 120 e 140 estrelas (o capítulo 1 dá até 81, os dois juntos até 162) |
+| Skins | 24 | chefes das áreas 1 e 3 e o último chefe |
+
+### Regras de equilíbrio dos prêmios
+- Nenhum poder, piloto ou equipamento novo aumenta o dano ou a quantidade de tiros. Assim o K01 continua valendo.
+- Avião novo dá 6 de dano por segundo, como os outros.
+- Reforço novo de ataque dá no nível 1 de 1,5 a 3 de dano por segundo; os demais são de defesa.
+- Especial novo dá de 40 a 80 de dano, ou um efeito de defesa.
+- Skin só muda o visual.
+- O que se libera vale nos dois capítulos (regra que o dono já definiu). Rejogar o capítulo 1 fica mais fácil.
+- Com 8 reforços a mais, fica mais difícil sair a carta que se quer. Conferir no teste.
 
 ## Ondas de construção
 Começa só depois que o dono aprovar o equilíbrio do capítulo 1. Uma onda por vez, com teste dele.
@@ -47,12 +66,12 @@ Começa só depois que o dono aprovar o equilíbrio do capítulo 1. Uma onda por
 | Onda | Entrega | Teste do dono |
 |---|---|---|
 | C2.0 | Escolha de capítulo no mapa, fechado até vencer o Conde | o progresso do capítulo 1 continua lá |
-| C2.1 | Área 1, que serve de piloto do visual novo | jogar os 4 caminhos e aprovar o clima |
-| C2.2 | Área 2 | jogar a área |
-| C2.3 | Área 3 | jogar a área |
-| C2.4 | Área 4 | jogar a área |
-| C2.5 | Área 5 e o super chefão | jogar a área |
-| C2.6 | Prêmios e história do fim | conferir o que libera |
+| C2.1 | Área 1 e os prêmios dela, como piloto do visual novo | jogar os 4 caminhos e aprovar o clima |
+| C2.2 | Área 2 e os prêmios dela | jogar a área |
+| C2.3 | Área 3 e os prêmios dela | jogar a área |
+| C2.4 | Área 4 e os prêmios dela | jogar a área |
+| C2.5 | Área 5, o super chefão e os prêmios | jogar a área |
+| C2.6 | Pilotos, skins finais e história do fim | conferir o que libera |
 
 No `#teste`, cada onda abre direto, sem precisar terminar o capítulo 1.
 
