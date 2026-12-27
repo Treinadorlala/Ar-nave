@@ -159,7 +159,7 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 | Nº | Ritmo dos reforços | Valor |
 |---|---|---|
 | R25 | Primeira escolha | 3 s de partida |
-| R26 | Próximas escolhas | barra de nível: 8, depois +7 a cada nível |
+| R26 | Próximas escolhas | barra de nível: 8, depois +7 a cada nível; nas ondas pede 1,5 vez mais (G22) |
 | R27 | Reforço do céu | a cada 10 / 5 / 3 s (1, 2 ou 3 jogadores) |
 | R28 | Reforço repetido no máximo | especial +10% |
 | R29 | Carta caindo | a cada 6 s |

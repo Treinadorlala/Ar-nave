@@ -544,7 +544,9 @@ export class Fase extends Phaser.Scene {
   private ganharXp(quanto: number) {
     const coruja = this.jogadores.some((j) => j.equipe.piloto === 'coruja');
     const professora = this.jogadores.some((j) => j.tem('professora'));
-    this.xp += quanto * (coruja ? 1.15 : 1) * (professora ? 1.1 : 1);
+    // nas ondas, que são maiores, a barra pede na mesma medida: chega-se ao chefe com a mesma força
+    const medida = this.chefe ? 1 : 1 / REGRAS.tamanhoDaOnda;
+    this.xp += quanto * medida * (coruja ? 1.15 : 1) * (professora ? 1.1 : 1);
     while (this.xp >= NIVEL.precisa(this.nivel)) {
       this.xp -= NIVEL.precisa(this.nivel);
       this.subirDeNivel();

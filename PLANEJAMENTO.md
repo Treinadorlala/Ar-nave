@@ -408,3 +408,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: balanceamento numerado (`BALANCEAMENTO.md`) e planejamento do capítulo 2 (pedido do dono; tema e nomes propostos pelo Claude).
 - 2026-12-27: o dono aprovou o capítulo 2 (tema "Correio além das nuvens", armas novas e prêmios).
 - 2026-12-27: terceiro teste do dono. Ondas 50% maiores nos três modos; vida dos chefes (elite e de área) +20% no fácil, +15% no normal e +10% no difícil; no normal, inimigos e chefes cerca de 10% mais agressivos (números dele; o tamanho da onda foi escolhido pelo Claude).
+- 2026-12-27: para as ondas maiores não entregarem reforços a mais, nas ondas a barra pede 50% mais (pedido do dono); na luta do chefe continua como era.
