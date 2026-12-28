@@ -88,6 +88,17 @@ export function criarEquipe(cena: Phaser.Scene) {
     forma(g, '#C9CFD8', () => g.rect(-5, -18, 10, 7), 6, 0, -14);
     forma(g, '#FFD85C', () => caminho(g, [3, -5, -7, 6, 0, 6, -3, 14, 8, 2, 1, 2]), 10, 0, 4);
   });
+  icone(cena, 'item-parachoque', (g) => {
+    forma(g, '#C9A46A', () => g.roundRect(-20, -4, 40, 18, 9), 22, 0, 4);
+    for (const [x, y] of [[-12, 2], [-3, 8], [6, 1], [13, 7]]) elipse(g, x, y, 2, 1.6, '#8A5A38', false);
+    for (const x of [-11, 11]) forma(g, '#B8432F', () => g.rect(x - 3, -12, 6, 9), 6, x, -8);
+  });
+  icone(cena, 'item-galochas', (g) => {
+    for (const [x, cor] of [[-9, '#2F7F79'], [7, '#3F9A92']] as const) {
+      forma(g, cor, () => caminho(g, [x - 7, -16, x + 5, -16, x + 5, 4, x + 13, 9, x + 13, 16, x - 7, 16]), 18, x, 0);
+      forma(g, '#FFD85C', () => g.rect(x - 8, -18, 14, 6), 8, x - 1, -15);
+    }
+  });
   // especiais
   const disco = (g: G, cor: string) => bola(g, 0, 0, 20, 20, cor);
   icone(cena, 'item-lanterna', (g) => {

@@ -5,7 +5,8 @@ import { FASES, fimDe, capituloDe, primeiraIlha } from './fases';
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
-export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[]; roupas?: number[]; poderes?: (string[] | null)[] };
+/** `piloto`, `item` e a lista de `poderes` por avião são do formato antigo, ainda lidos (ver `equipe.ts`). */
+export type Salva = { aviao?: number; piloto?: string; item?: string; pilotos?: string[]; itens?: string[]; especiais?: string[]; roupas?: number[]; poderes?: string[] | (string[] | null)[] };
 /** `amigo`: fases vencidas como convidado, antes de o dono do aparelho chegar nelas sozinho. */
 type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>>; amigo?: string[] };
 

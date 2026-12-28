@@ -6,34 +6,63 @@ import { botao, escrever } from './ui';
 import { AVIOES } from './jogador';
 import { som } from './som';
 import {
-  PILOTOS, ITENS, ESPECIAIS, PODERES, MAXIMO_DE_PODERES, especialDe, minhaEquipe, meuAviao, guardarEquipe, guardarEspecial, guardarRoupa, guardarPoderes,
+  PILOTOS, ITENS, ESPECIAIS, PODERES, MAXIMO_DE_PODERES, especialDe, minhaEquipe, meuAviao, guardarEquipe, guardarPiloto, guardarItem, guardarEspecial, guardarRoupa, guardarPoderes,
   pilotoLiberado, itemLiberado, especialLiberado, roupaLiberada, poderLiberado, aviaoLiberado, comoLiberarAviao, proximo,
 } from './equipe';
 import { ROUPAS, texturaDaRoupa } from './roupas';
 
 type Linha = { nome: string; texto: string; icone?: string; escala?: number; marcado?: boolean; travado?: boolean; sinal?: string; aoTocar?: () => void };
 
-/** Uma lista por cima da tela. Tocar numa linha liberada ou fora do quadro fecha. */
-function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = '', aoFechar?: () => void) {
+/** Lista com mais de uma página: as setas no pé vão e voltam. */
+type Paginas = { atual: number; total: number; ir: (pagina: number) => void };
+
+/** Um botão redondo com um sinal dentro. */
+function redondo(cena: Phaser.Scene, x: number, y: number, raio: number, sinal: string, aoTocar: () => void) {
+  const circulo = cena.add.circle(x, y, raio, 0x2f7f79).setStrokeStyle(3, 0x2b1d17).setDepth(23).setInteractive({ useHandCursor: true });
+  circulo.on('pointerup', () => {
+    som.clique();
+    aoTocar();
+  });
+  return [circulo, escrever(cena, x, y - 1, sinal, raio + 6, 'Rye', '#FFF6E0').setDepth(24)];
+}
+
+/** Uma lista por cima da tela. O X, tocar fora ou tocar numa linha liberada fecha. */
+function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = '', aoFechar?: () => void, paginas?: Paginas) {
   const altura = cena.scale.height / RESOLUCAO;
   const meio = LARGURA / 2;
   const cabeca = nota ? 84 : 60;
-  const passo = Math.min(62, (altura - cabeca - 40) / linhas.length);
-  const alto = (altura - passo * linhas.length - cabeca) / 2;
+  // as setas ocupam uma linha a mais
+  const fileiras = linhas.length + (paginas ? 1 : 0);
+  const passo = Math.min(62, (altura - cabeca - 40) / fileiras);
+  const alto = (altura - passo * fileiras - cabeca) / 2;
   const pecas: Phaser.GameObjects.GameObject[] = [];
   const fechar = () => pecas.forEach((p) => p.destroy());
-  // o véu segura os toques para não acionarem o que está atrás
-  const veu = cena.add.rectangle(meio, altura / 2, LARGURA, altura, 0x2b1d17, 0.65).setDepth(20).setInteractive();
-  veu.on('pointerup', () => {
+  const sair = () => {
     fechar();
     aoFechar?.();
-  });
+  };
+  // o véu segura os toques para não acionarem o que está atrás
+  const veu = cena.add.rectangle(meio, altura / 2, LARGURA, altura, 0x2b1d17, 0.65).setDepth(20).setInteractive();
+  veu.on('pointerup', sair);
   pecas.push(
     veu,
-    cena.add.rectangle(meio, altura / 2, 356, passo * linhas.length + cabeca + 6, 0xfff6e0).setStrokeStyle(6, 0x2b1d17).setDepth(20).setInteractive(),
+    cena.add.rectangle(meio, altura / 2, 356, passo * fileiras + cabeca + 6, 0xfff6e0).setStrokeStyle(6, 0x2b1d17).setDepth(20).setInteractive(),
     escrever(cena, meio, alto + 22, titulo, 19, 'Rye').setDepth(21),
+    ...redondo(cena, meio + 168, alto + 4, 17, '×', sair),
   );
   if (nota) pecas.push(escrever(cena, meio, alto + 52, nota, 11).setDepth(21));
+  if (paginas) {
+    const y = alto + cabeca - 10 + passo * (linhas.length + 0.5);
+    const ir = (passos: number) => () => {
+      fechar();
+      paginas.ir((paginas.atual + passos + paginas.total) % paginas.total);
+    };
+    pecas.push(
+      ...redondo(cena, meio - 116, y, 20, '‹', ir(-1)),
+      escrever(cena, meio, y, `Página ${paginas.atual + 1} de ${paginas.total}`, 13, 'Rye').setDepth(22),
+      ...redondo(cena, meio + 116, y, 20, '›', ir(1)),
+    );
+  }
   linhas.forEach((linha, i) => {
     const y = alto + cabeca - 10 + passo * (i + 0.5);
     const cor = linha.marcado ? 0xffd85c : linha.travado ? 0xcfc6b4 : 0xe9dcc0;
@@ -49,8 +78,9 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
         escrever(cena, meio - 140, y, linha.sinal ?? '✔', 15, 'Rye', '#FFF6E0').setDepth(23),
       );
     pecas.push(
-      escrever(cena, meio + 24, y - 12, linha.nome, 14, 'Rye').setDepth(22),
-      escrever(cena, meio + 24, y + 9, linha.texto, 11).setWordWrapWidth(270).setDepth(22),
+      // em lista comprida as linhas ficam baixas: o nome e o texto se aproximam
+      escrever(cena, meio + 24, y - Math.min(12, passo * 0.2), linha.nome, 14, 'Rye').setDepth(22),
+      escrever(cena, meio + 24, y + Math.min(9, passo * 0.17), linha.texto, 11).setWordWrapWidth(270).setDepth(22),
     );
     const acao = linha.aoTocar;
     if (acao)
@@ -63,14 +93,6 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
 }
 
 const POR_PAGINA = 5;
-
-/** A linha que passa para a próxima página de uma lista comprida. */
-const verMais = (pagina: number, paginas: number, ir: (p: number) => void): Linha => ({
-  nome: 'Ver mais ›',
-  texto: `Página ${pagina + 1} de ${paginas}`,
-  sinal: '›',
-  aoTocar: () => ir((pagina + 1) % paginas),
-});
 
 const ESPECIAIS_POR_PAGINA = 7;
 
@@ -95,8 +117,7 @@ function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void
           : undefined,
       };
   });
-  linhas.push(verMais(p, paginas, (n) => escolherEspecial(cena, aviao, aoMudar, n)));
-  abrirLista(cena, `Especial de ${AVIOES[aviao].nome}`, linhas);
+  abrirLista(cena, `Especial de ${AVIOES[aviao].nome}`, linhas, '', undefined, { atual: p, total: paginas, ir: (n) => escolherEspecial(cena, aviao, aoMudar, n) });
 }
 
 export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => void) {
@@ -152,9 +173,9 @@ export function mostrarAvioes(cena: Phaser.Scene, aoEscolher: () => void) {
   );
 }
 
-/** Liga e desliga até cinco poderes no avião. */
-export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () => void, pagina = 0, aviso = '') {
-  const ligados = minhaEquipe().poderes[aviao];
+/** Liga e desliga até cinco poderes. A lista é uma só e vale para todos os aviões. */
+export function mostrarPoderes(cena: Phaser.Scene, aoFechar: () => void, pagina = 0, aviso = '') {
+  const ligados = minhaEquipe().poderes;
   const paginas = Math.ceil(PODERES.length / POR_PAGINA);
   const linhas: Linha[] = PODERES.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((p) => {
     const livre = poderLiberado(p.id);
@@ -168,26 +189,26 @@ export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () =
       aoTocar: livre
         ? () => {
             const cheio = !ligado && ligados.length >= MAXIMO_DE_PODERES;
-            if (!cheio) guardarPoderes(aviao, ligado ? ligados.filter((id) => id !== p.id) : [...ligados, p.id]);
-            mostrarPoderes(cena, aviao, aoFechar, pagina, cheio ? 'Já são cinco. Desligue um antes.' : '');
+            if (!cheio) guardarPoderes(ligado ? ligados.filter((id) => id !== p.id) : [...ligados, p.id]);
+            mostrarPoderes(cena, aoFechar, pagina, cheio ? 'Já são cinco. Desligue um antes.' : '');
           }
         : undefined,
     };
   });
-  linhas.push(verMais(pagina, paginas, (n) => mostrarPoderes(cena, aviao, aoFechar, n)));
-  abrirLista(cena, `Poderes de ${AVIOES[aviao].nome}`, linhas, aviso || `${ligados.length} de ${MAXIMO_DE_PODERES} ligados. Toque fora para fechar.`, aoFechar);
+  const nota = aviso || `${ligados.length} de ${MAXIMO_DE_PODERES} ligados. Valem para todos os aviões.`;
+  abrirLista(cena, 'Poderes', linhas, nota, aoFechar, { atual: pagina, total: paginas, ir: (n) => mostrarPoderes(cena, aoFechar, n) });
 }
 
 export function seletorDeEquipe(cena: Phaser.Scene, aviao: number, y: number, passo: number, aoMudar: () => void) {
   const e = minhaEquipe();
-  const piloto = PILOTOS.find((p) => p.id === e.piloto)!;
-  const item = ITENS.find((i) => i.id === e.item)!;
+  const piloto = PILOTOS.find((p) => p.id === e.pilotos[aviao])!;
+  const item = ITENS.find((i) => i.id === e.itens[aviao])!;
   const especial = especialDe(e.especiais[aviao]);
   const pecas: { destroy(): void }[] = [];
   [
     { nome: especial.nome, texto: especial.texto, icone: `especial-${especial.id}`, trocar: null },
-    { nome: piloto.nome, texto: piloto.texto, icone: `piloto-${piloto.id}`, trocar: () => guardarEquipe({ piloto: proximo(PILOTOS, piloto.id, pilotoLiberado).id }) },
-    { nome: item.nome, texto: item.texto, icone: `item-${item.id}`, trocar: () => guardarEquipe({ item: proximo(ITENS, item.id, itemLiberado).id }) },
+    { nome: piloto.nome, texto: piloto.texto, icone: `piloto-${piloto.id}`, trocar: () => guardarPiloto(aviao, proximo(PILOTOS, piloto.id, pilotoLiberado).id) },
+    { nome: item.nome, texto: item.texto, icone: `item-${item.id}`, trocar: () => guardarItem(aviao, proximo(ITENS, item.id, itemLiberado).id) },
   ].forEach((linha, i) => {
     const meio = y + i * passo;
     const b = botao(cena, LARGURA / 2, meio, '', () => {

@@ -74,7 +74,7 @@ async function ler(p, foto) {
   const sem = [];
   const tipos = new Set();
   let paginas = 0;
-  while ((await tem(r, 'Liberado!')) && paginas < 40) {
+  while ((await tem(r, 'Liberado!')) && paginas <= total / 5 + 1) {
     paginas++;
     for (const o of await textos(r)) if (/ nov[oa]/.test(o.t)) tipos.add(o.t.replace(/ de .*/, ''));
     sem.push(...(await r.evaluate(() => window.jogo.scene.getScenes(true)[0].children.list.filter((o) => o.visible && o.texture?.key === '__MISSING').map((o) => o.y))));

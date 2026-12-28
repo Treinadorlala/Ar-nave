@@ -46,7 +46,7 @@ export class Oficina extends Phaser.Scene {
     const meu = meuAviao();
     if (aviaoLiberado(i)) {
       seletorDeEquipe(this, meu, fichaY, 60, () => this.scene.restart());
-      botao(this, meio - 80, botoesY, `Poderes ${minhaEquipe().poderes[meu].length}/5`, () => mostrarPoderes(this, meu, () => this.scene.restart()), false, 146);
+      botao(this, meio - 80, botoesY, `Poderes ${minhaEquipe().poderes.length}/5`, () => mostrarPoderes(this, () => this.scene.restart()), false, 146);
       botao(this, meio + 80, botoesY, 'Roupas', () => mostrarRoupas(this, meu, () => this.scene.restart()), false, 146);
     } else {
       const centro = (fichaY + botoesY) / 2;

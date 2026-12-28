@@ -52,7 +52,7 @@ async function jogar(dono, amigos, segundos) {
     for (let i = 1; i < quantos; i++) amigos.push(await abrir());
     const todos = [dono, ...amigos];
     for (const a of amigos)
-      await a.evaluate(async () => { const eq = await import('/src/equipe.ts'); for (const n of [0, 1, 2]) eq.guardarPoderes(n, ['olhada']); });
+      await a.evaluate(async () => { const eq = await import('/src/equipe.ts'); eq.guardarPoderes(['olhada']); });
 
     await ir(dono, 'sala');
     await dono.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); sessao.criar(); window.jogo.scene.getScene('sala').scene.restart({}); });

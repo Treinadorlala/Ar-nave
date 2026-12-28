@@ -11,10 +11,23 @@ const ler = (p) => p.evaluate(async () => {
   };
 });
 
+/**
+ * A referência guarda a equipe no formato antigo (um piloto e um equipamento para a frota, poderes por avião).
+ * Hoje piloto e equipamento são por avião e os poderes são uma lista só, a do avião em uso (pedido do dono, 2026-12-28).
+ */
+const equipeDeHoje = (antiga, save) => {
+  const em = (x) => antiga.especiais.map(() => x);
+  return {
+    pilotos: em(antiga.piloto), itens: em(antiga.item), especiais: antiga.especiais,
+    poderes: antiga.poderes[JSON.parse(save).equipe?.aviao ?? 0], novos: antiga.novos, roupas: antiga.roupas,
+  };
+};
+
 (async () => {
   const b = await chromium.launch();
   const esperado = JSON.parse(lerReferencia('saves.json'));
   for (const [nome, { save, lido }] of Object.entries(esperado)) {
+    lido.equipe = equipeDeHoje(lido.equipe, save);
     const p = await pagina(b, { save });
     const agora = await ler(p);
     // liberações novas podem aparecer; as antigas não podem sumir

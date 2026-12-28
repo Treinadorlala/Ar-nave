@@ -6072,6 +6072,18 @@
    "nome": "Paraquedas reserva",
    "texto": "Com 1 coração, cai um reforço (1 vez por fase).",
    "fase": "c2-5-6"
+  },
+  {
+   "id": "parachoque",
+   "nome": "Para-choque de cortiça",
+   "texto": "Trombada em inimigo não fere (volta em 12 s).",
+   "fase": "c3-2-2"
+  },
+  {
+   "id": "galochas",
+   "nome": "Galochas de borracha",
+   "texto": "Raio e lava do cenário não ferem (volta em 20 s).",
+   "fase": "c3-5-2"
   }
  ],
  "ESPECIAIS": [

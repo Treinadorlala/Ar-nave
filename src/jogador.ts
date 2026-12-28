@@ -73,7 +73,9 @@ export class Jogador {
   bolha = 0;
   /** tempo que ainda resta do especial Rajada */
   rajada = 0;
-  equipe: Equipe = { piloto: 'nenhum', item: 'nenhum', especiais: AVIOES.map((a) => a.especial), poderes: AVIOES.map(() => []), novos: [], roupas: AVIOES.map(() => 0) };
+  equipe: Equipe = { pilotos: AVIOES.map(() => 'nenhum'), itens: AVIOES.map(() => 'nenhum'), especiais: AVIOES.map((a) => a.especial), poderes: [], novos: [], roupas: AVIOES.map(() => 0) };
+  /** quanto falta para o equipamento que protege (para-choque, galochas) voltar */
+  esperaItem = 0;
   /** tiros já dados, para o ritmo das rajadas */
   salva = 0;
   /** o avião de mentira do Espelho mágico e o tempo até o próximo tiro dele */
@@ -172,14 +174,23 @@ export class Jogador {
     return this.vidas > 0 && !this.ausente;
   }
 
+  /** o piloto e o equipamento deste avião */
+  get piloto() {
+    return this.equipe.pilotos[this.modelo];
+  }
+
+  get item() {
+    return this.equipe.itens[this.modelo];
+  }
+
   /** o especial que este piloto escolheu para este avião */
   get especial() {
     return this.equipe.especiais[this.modelo];
   }
 
-  /** este poder foi ligado neste avião? */
+  /** este poder está ligado? (a lista é a mesma em todos os aviões) */
   tem(poder: Poder) {
-    return this.equipe.poderes[this.modelo].includes(poder);
+    return this.equipe.poderes.includes(poder);
   }
 
   get textura() {

@@ -1103,6 +1103,124 @@ async function vulcao(b) {
   await t.context().close();
 }
 
+/** O hangar: poderes iguais para a frota, piloto e equipamento por avião, o X e as setas das listas. */
+async function hangar(b) {
+  const p = await pagina(b, { teste: true });
+  await ir(p, 'oficina');
+  const guardado = await p.evaluate(async () => {
+    const eq = await import('/src/equipe.ts');
+    const { salvarEquipe } = await import('/src/progresso.ts');
+    // um save antigo: um piloto e um equipamento para todos, e poderes por avião
+    salvarEquipe({ aviao: 1, piloto: 'gansa', item: 'helice', poderes: [['pontaria'], ['casco', 'couro'], null] });
+    const antigo = eq.minhaEquipe();
+    eq.guardarEquipe({ aviao: 0 });
+    const trocado = eq.minhaEquipe().poderes;
+    eq.guardarPiloto(0, 'pardal');
+    eq.guardarItem(0, 'tinta');
+    eq.guardarPoderes(['tanque']);
+    const novo = eq.minhaEquipe();
+    return { trocado, antigo: [antigo.pilotos.slice(0, 3), antigo.itens.slice(0, 3), antigo.poderes], novo: [novo.pilotos.slice(0, 3), novo.itens.slice(0, 3), novo.poderes] };
+  });
+  conferir('hangar: o save antigo continua valendo (piloto e equipamento em todos; os poderes do avião em uso)',
+    JSON.stringify(guardado.antigo) === JSON.stringify([['gansa', 'gansa', 'gansa'], ['helice', 'helice', 'helice'], ['casco', 'couro']]), JSON.stringify(guardado.antigo));
+  conferir('hangar: trocar de avião depois de um save antigo não troca os poderes', JSON.stringify(guardado.trocado) === JSON.stringify(['casco', 'couro']), JSON.stringify(guardado.trocado));
+  conferir('hangar: piloto e equipamento são de cada avião, e os poderes são os mesmos em todos',
+    JSON.stringify(guardado.novo) === JSON.stringify([['pardal', 'gansa', 'gansa'], ['tinta', 'helice', 'helice'], ['tanque']]), JSON.stringify(guardado.novo));
+
+  // as listas: o X fecha, as setas passam as páginas e não há mais a linha "Ver mais"
+  const tocar = async (x, y) => { await p.mouse.click(x, y); await p.waitForTimeout(250); };
+  const abrir = async (qual) => {
+    await ir(p, 'oficina');
+    await p.evaluate(async (qual) => {
+      const s = window.jogo.scene.getScene('oficina');
+      const sel = await import('/src/seletor.ts');
+      if (qual === 'poderes') sel.mostrarPoderes(s, () => {});
+      else sel.mostrarRoupas(s, 0, () => {});
+    }, qual);
+    await p.waitForTimeout(250);
+  };
+  /** onde está o texto pedido, em pixels da tela */
+  const onde = (texto) => p.evaluate((texto) => {
+    const s = window.jogo.scene.getScene('oficina');
+    const t = s.children.list.find((o) => o.type === 'Text' && o.active && o.text === texto && o.depth >= 20);
+    if (!t) return null;
+    const tela = window.jogo.canvas.getBoundingClientRect();
+    const k = tela.width / 400;
+    return [tela.left + t.x * k, tela.top + t.y * k];
+  }, texto);
+  const listas = {};
+  for (const qual of ['poderes', 'roupas']) {
+    await abrir(qual);
+    const titulo = qual === 'poderes' ? 'Poderes' : 'Roupinhas de Pipoca';
+    const r = { verMais: !!(await onde('Ver mais ›')) };
+    if (qual === 'poderes') {
+      await tocar(...(await onde('›')));
+      r.avancou = !!(await onde('Página 2 de 6'));
+      await tocar(...(await onde('‹')));
+      await tocar(...(await onde('‹')));
+      r.voltou = !!(await onde('Página 6 de 6'));
+    }
+    r.aberta = !!(await onde(titulo));
+    // o X é o último sinal de vezes desenhado no alto
+    const xis = await p.evaluate(() => {
+      const s = window.jogo.scene.getScene('oficina');
+      const t = s.children.list.filter((o) => o.type === 'Text' && o.active && o.text === '×' && o.depth === 24).sort((a, b) => a.y - b.y)[0];
+      const tela = window.jogo.canvas.getBoundingClientRect();
+      const k = tela.width / 400;
+      return t ? [tela.left + t.x * k, tela.top + t.y * k] : null;
+    });
+    if (xis) await tocar(...xis);
+    r.fechou = !(await onde(titulo));
+    listas[qual] = r;
+  }
+  conferir('hangar, poderes: as setas vão e voltam as páginas, sem a linha "Ver mais", e o X fecha',
+    !listas.poderes.verMais && listas.poderes.avancou && listas.poderes.voltou && listas.poderes.aberta && listas.poderes.fechou, JSON.stringify(listas.poderes));
+  conferir('hangar, roupas: o X fecha sem escolher', listas.roupas.aberta && listas.roupas.fechou, JSON.stringify(listas.roupas));
+
+  // os dois equipamentos do capítulo 3
+  const trombar = (item, fase) => ir(p, 'fase', { modo: 'normal', fase }).then(() => p.evaluate((item) => {
+    const s = window.jogo.scene.getScene('fase');
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    const j = s.jogadores[0];
+    j.equipe = { ...j.equipe, itens: j.equipe.itens.map(() => item), poderes: [] };
+    j.aviao.setPosition(200, 500);
+    j.escudoPronto = false;
+    if (item === 'parachoque') {
+      s.soltarBala(200, 900, 0, 'bala', 0);
+      s.balas.forEach((x) => x.img.setVisible(false));
+      s.inimigos = [{ img: { x: 200, y: 500 }, raio: 20 }];
+    } else s.mecanica = { ...s.mecanica, fere: () => true };
+    const levar = () => {
+      j.graca = j.invencivel = 0;
+      const vidas = j.vidas;
+      s.conferirAviao(j, 0.01);
+      return vidas - j.vidas;
+    };
+    const primeira = levar();
+    const segunda = levar();
+    j.esperaItem = 0;
+    const voltou = levar();
+    s.inimigos = [];
+    return [primeira, segunda, voltou];
+  }, item));
+  const parachoque = await trombar('parachoque', 0);
+  const galochas = await trombar('galochas', await indiceDaFase(p, 'c3-6-1'));
+  conferir('para-choque e galochas: seguram um golpe, precisam de tempo para voltar e voltam',
+    JSON.stringify(parachoque) === '[0,1,0]' && JSON.stringify(galochas) === '[0,1,0]', JSON.stringify({ parachoque, galochas }));
+  await p.context().close();
+
+  const n = await pagina(b);
+  const travas = await n.evaluate(async () => {
+    const eq = await import('/src/equipe.ts');
+    return { parachoque: eq.itemLiberado('parachoque'), galochas: eq.itemLiberado('galochas'), premios: [...eq.premiosDaFase('c3-2-2'), ...eq.premiosDaFase('c3-5-2')] };
+  });
+  conferir('equipamentos do capítulo 3: começam trancados e saem como prêmio das fases dele',
+    !travas.parachoque && !travas.galochas && travas.premios.includes('Para-choque de cortiça') && travas.premios.includes('Galochas de borracha'), JSON.stringify(travas));
+  await n.context().close();
+}
+
 /** K221: nas áreas 3 a 6 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
 async function alivio(b) {
   const p = await pagina(b, { teste: true });
@@ -1318,6 +1436,7 @@ async function alivio(b) {
   await deserto(b);
   await tempestade(b);
   await vulcao(b);
+  await hangar(b);
   await alivio(b);
 
   await b.close();

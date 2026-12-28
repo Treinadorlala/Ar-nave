@@ -1,6 +1,6 @@
 # Capítulo 3 (planejamento)
 
-**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 publicada no site em 2026-12-28. Áreas 2 e 3 publicadas no site em 2026-12-28, a pedido dele. Área 4 publicada no site em 2026-12-28, a pedido dele. Área 5 programada em 2026-12-28, ainda só no link de teste; a área 6 aparece no mapa como "em breve". Visual do mapa: folha desdobrada, diferente da pedra do capítulo 1 e das nuvens do 2; toda área nova pinta o terreno dela em `mapa-papel.ts`. Agressividade: toda área nova é calibrada contra a equivalente do capítulo 2 (K209). Os números que valem estão no `BALANCEAMENTO.md`.**
+**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 publicada no site em 2026-12-28. Áreas 2 e 3 publicadas no site em 2026-12-28, a pedido dele. Área 4 publicada no site em 2026-12-28, a pedido dele. Área 5 publicada no site em 2026-12-28. Área 6 programada em 2026-12-28, ainda só no link de teste. Falta o piloto de 180 estrelas e o final da história. Visual do mapa: folha desdobrada, diferente da pedra do capítulo 1 e das nuvens do 2; toda área nova pinta o terreno dela em `mapa-papel.ts`. Agressividade: toda área nova é calibrada contra a equivalente do capítulo 2 (K209). Os números que valem estão no `BALANCEAMENTO.md`.**
 
 Este arquivo não tem surpresas: estrutura, números, regras e como implementar. Nomes, chefes, golpes, fases, inimigos e prêmios estão em `CAPITULO-3-SEGREDOS.md`.
 
@@ -76,7 +76,8 @@ Pedido de vida ou força depois de testar um chefe continua valendo para todos.
 | Especiais | 2 | chefão da área 1 e da área 3 |
 | Avião com habilidade própria | 1 | chefão da área 2 |
 | Piloto | 1 | 180 estrelas |
-| Poderes e equipamentos novos | nenhum | - |
+| Poderes novos | nenhum | - |
+| Equipamentos novos (pedido do dono, 2026-12-28) | 2 | fases 2-2 e 5-2 |
 | Roupas | 2 jogos para os 11 aviões | chefão da área 2 e super chefão (área 6) |
 
 Nenhuma área passa de 4 habilidades novas.

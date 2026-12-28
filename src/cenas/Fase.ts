@@ -260,7 +260,7 @@ export class Fase extends Phaser.Scene {
 
     // a neblina da Área 1 do capítulo 2; a Lanterna de bordo de qualquer um abre metade dela para todos
     if (this.capitulo === 2 && areaDe(this.fase.ilha) === 0) {
-      const lanterna = this.jogadores.some((j) => j.equipe.item === 'lanterna');
+      const lanterna = this.jogadores.some((j) => j.item === 'lanterna');
       this.nevoa = criarNevoa(this, () => this.altura, (this.modo === 'facil' ? 0.4 : 0.5) * (lanterna ? 0.5 : 1));
     }
 
@@ -385,12 +385,12 @@ export class Fase extends Phaser.Scene {
   private equipar(j: Jogador, equipe: Equipe) {
     j.equipe = equipe;
     j.aviao.setTexture(j.textura);
-    if (equipe.piloto === 'gansa') j.vidas = j.maxVidas += 1;
-    if (equipe.piloto === 'pardal') j.poderes.ima = 1;
-    if (equipe.item === 'colete') j.escudoPronto = true;
-    if (equipe.item === 'lata') j.carga = 0.5;
-    if (equipe.piloto === 'neco') j.carga = Math.min(1, j.carga + 0.15);
-    // os poderes ligados neste avião
+    if (j.piloto === 'gansa') j.vidas = j.maxVidas += 1;
+    if (j.piloto === 'pardal') j.poderes.ima = 1;
+    if (j.item === 'colete') j.escudoPronto = true;
+    if (j.item === 'lata') j.carga = 0.5;
+    if (j.piloto === 'neco') j.carga = Math.min(1, j.carga + 0.15);
+    // os poderes ligados
     if (j.tem('tanque')) j.carga = Math.min(1, j.carga + 0.25);
     if (j.tem('couro')) j.vidas = j.maxVidas += 1;
     if (j.tem('capa')) j.escudoPronto = true;
@@ -666,7 +666,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private ganharXp(quanto: number) {
-    const coruja = this.jogadores.some((j) => j.equipe.piloto === 'coruja');
+    const coruja = this.jogadores.some((j) => j.piloto === 'coruja');
     const professora = this.jogadores.some((j) => j.tem('professora'));
     // nas ondas, que são maiores, a barra pede na mesma medida: chega-se ao chefe com a mesma força
     const medida = this.chefe ? 1 : 1 / REGRAS.tamanhoDaOnda;
@@ -1911,7 +1911,7 @@ export class Fase extends Phaser.Scene {
     if (this.esperaCarta <= 0) {
       this.cartas.push(this.add.image(50 + Math.random() * (LARGURA - 100), -30, 'carta').setScale(1 / RESOLUCAO));
       this.cartasSoltas++;
-      this.esperaCarta = REGRAS.intervaloCartas * (this.jogadores.some((j) => j.tem('isca')) ? 0.75 : 1) * (this.jogadores.some((j) => j.equipe.piloto === 'lupita') ? 0.85 : 1);
+      this.esperaCarta = REGRAS.intervaloCartas * (this.jogadores.some((j) => j.tem('isca')) ? 0.75 : 1) * (this.jogadores.some((j) => j.piloto === 'lupita') ? 0.85 : 1);
     }
     this.cartas = this.cartas.filter((c) => {
       c.y += 75 * dt;
@@ -1986,15 +1986,25 @@ export class Fase extends Phaser.Scene {
     j.aviao.setVisible(visivel);
     j.helice.setVisible(visivel);
     j.aviao.setTexture(j.invencivel > 0 ? `${j.textura}-ai` : j.textura);
+    if (this.estado === 'jogando') j.esperaItem -= dt;
     if (j.guarda || j.invencivel > 0 || j.graca > 0 || this.estado !== 'jogando') return;
 
     const a = j.aviao;
-    const bala = this.balas.find((b) => b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) < 21 * j.escala * (j.tem('esguio') ? 0.8 : 1) * (j.equipe.piloto === 'tatu' ? 0.9 : 1));
-    const trombada =
-      this.inimigos.some((e) => Phaser.Math.Distance.Between(e.img.x, e.img.y, a.x, a.y) < e.raio + 10) ||
-      !!(this.chefe && (this.chefe.atinge(a.x, a.y, 8) || this.chefe.perigo(a.x, a.y))) ||
-      !!this.mecanica?.fere?.(a.x, a.y);
-    if (!bala && !trombada) return;
+    const bala = this.balas.find((b) => b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) < 21 * j.escala * (j.tem('esguio') ? 0.8 : 1) * (j.piloto === 'tatu' ? 0.9 : 1));
+    const emInimigo = this.inimigos.some((e) => Phaser.Math.Distance.Between(e.img.x, e.img.y, a.x, a.y) < e.raio + 10);
+    const noChefe = !!(this.chefe && (this.chefe.atinge(a.x, a.y, 8) || this.chefe.perigo(a.x, a.y)));
+    const noCenario = !!this.mecanica?.fere?.(a.x, a.y);
+    if (!bala && !emInimigo && !noChefe && !noCenario) return;
+    // para-choque segura a trombada em inimigo; galochas, o raio e a lava
+    const segura = !bala && !noChefe && j.esperaItem <= 0 &&
+      ((j.item === 'parachoque' && emInimigo && !noCenario) || (j.item === 'galochas' && noCenario && !emInimigo));
+    if (segura) {
+      j.esperaItem = j.item === 'galochas' ? 20 : 12;
+      j.graca = 1.2;
+      som.acerto();
+      this.explodir(a.x, a.y, 10, 0xffd85c);
+      return;
+    }
     bala?.img.setVisible(false);
     if (j.escudoPronto) {
       j.escudoPronto = false;
@@ -2012,14 +2022,14 @@ export class Fase extends Phaser.Scene {
     }
     this.golpes++;
     som.dano();
-    j.invencivel = REGRAS.invencivel + (j.tem('casco') ? 0.8 : 0) + (j.equipe.piloto === 'calma' ? 0.5 : 0);
+    j.invencivel = REGRAS.invencivel + (j.tem('casco') ? 0.8 : 0) + (j.piloto === 'calma' ? 0.5 : 0);
     if (j.tem('respiro')) this.apagarTiros(a.x, a.y, 90);
     // com um coração só: a Última carta protege e o Paraquedas reserva chama ajuda, uma vez cada
     if (j.vidas === 1 && j.tem('ultima') && !j.usouUltima) {
       j.usouUltima = j.escudoPronto = true;
       this.anunciar('Última carta!');
     }
-    if (j.vidas === 1 && j.equipe.item === 'reserva' && !j.usouReserva) {
+    if (j.vidas === 1 && j.item === 'reserva' && !j.usouReserva) {
       j.usouReserva = true;
       this.soltarBrinde(a.x);
     }
@@ -2125,7 +2135,7 @@ export class Fase extends Phaser.Scene {
   /** Vento e gravidade empurram o avião; o Lastro reduz o empurrão pela metade. */
   private arrastar(j: Jogador, x: number, y: number) {
     if (j.nivelDe('pipa')) return; // a Pipa segura o vento
-    const peso = j.equipe.item === 'lastro' ? 0.5 : 1;
+    const peso = j.item === 'lastro' ? 0.5 : 1;
     // quem está no teclado ou com o dedo parado também é arrastado
     for (const p of [j.aviao, j.destino]) {
       p.x = Phaser.Math.Clamp(p.x + x * peso, 34, LARGURA - 34);
@@ -2242,7 +2252,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private carregar(j: Jogador, dano: number) {
-    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.equipe.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1) * (1 + ESPECIAL.porSobra * j.sobras);
+    const ritmo = (1 + 0.3 * j.nivelDe('tinta')) * (j.piloto === 'rato' ? 1.25 : 1) * especialDe(j.especial).ritmo * (j.tem('as') ? 1.2 : 1) * (1 + ESPECIAL.porSobra * j.sobras);
     if (j.rajada > 0) return; // a rajada não se recarrega sozinha
     j.carga = Math.min(1, j.carga + dano * ESPECIAL.cargaPorAcerto * ritmo);
   }
@@ -2684,8 +2694,8 @@ export class Fase extends Phaser.Scene {
       j.rajada = Math.max(0, j.rajada - dt);
       const { tiro } = AVIOES[j.modelo];
       if (j.solto || (tiro !== 'laser' && j.esperaTiro > 0)) continue;
-      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.equipe.item === 'tinta' ? 1.1 : 1) * (j.tem('pontaria') ? 1.08 : 1);
-      const ritmo = PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.equipe.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.tem('helice') ? 1.08 : 1) * (j.tem('pressa') && j.vidas === 1 ? 1.2 : 1);
+      const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.item === 'tinta' ? 1.1 : 1) * (j.tem('pontaria') ? 1.08 : 1);
+      const ritmo = PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.tem('helice') ? 1.08 : 1) * (j.tem('pressa') && j.vidas === 1 ? 1.2 : 1);
       // cada avião atira do seu jeito; o que sai por segundo é igual em todos
       if (tiro === 'laser') {
         this.feixe(j, forca * ritmo, dt);

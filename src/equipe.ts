@@ -28,6 +28,8 @@ export const ITENS = [
   { id: 'lastro', nome: 'Lastro', texto: 'Vento e gravidade empurram pela metade.', fase: 'c2-2-4' },
   { id: 'apito', nome: 'Apito de alerta', texto: 'Os avisos dos chefes piscam e apitam.', fase: 'c2-3-6' },
   { id: 'reserva', nome: 'Paraquedas reserva', texto: 'Com 1 coração, cai um reforço (1 vez por fase).', fase: 'c2-5-6' },
+  { id: 'parachoque', nome: 'Para-choque de cortiça', texto: 'Trombada em inimigo não fere (volta em 12 s).', fase: 'c3-2-2' },
+  { id: 'galochas', nome: 'Galochas de borracha', texto: 'Raio e lava do cenário não ferem (volta em 20 s).', fase: 'c3-5-2' },
 ] as const;
 
 /** Qualquer avião usa qualquer um dos liberados (`fase` vencida libera). `ritmo` é a velocidade com que carrega. */
@@ -105,9 +107,11 @@ const reforcoLiberado = (id: Id) => {
 
 export type Piloto = (typeof PILOTOS)[number]['id'];
 export type Item = (typeof ITENS)[number]['id'];
-/** `especiais` tem um por avião, então trocar de avião já troca o especial. */
-/** `poderes`: os ligados em cada avião. `novos`: reforços de partida já liberados. */
-export type Equipe = { piloto: Piloto; item: Item; especiais: Especial[]; poderes: Poder[][]; novos: Id[]; roupas: number[] };
+/**
+ * `pilotos`, `itens` e `especiais` têm um por avião: trocar de avião troca os três.
+ * `poderes` é uma lista só, igual em todos os aviões. `novos`: reforços de partida já liberados.
+ */
+export type Equipe = { pilotos: Piloto[]; itens: Item[]; especiais: Especial[]; poderes: Poder[]; novos: Id[]; roupas: number[] };
 
 /**
  * Presente de boas-vindas: quem está numa sala tem pelo menos isto, mesmo sem ter jogado.
@@ -128,14 +132,23 @@ export const itemLiberado = (id: Item) => {
 export const comoLiberarPiloto = (id: Piloto) => `Junte ${PILOTOS.find((p) => p.id === id)!.estrelas} estrelas`;
 export const comoLiberarItem = (id: Item) => `Vença a ${ondeVencer(ITENS.find((i) => i.id === id)!.fase!)}`;
 
+/** Save antigo guardava um piloto e um equipamento para a frota toda, e uma lista de poderes por avião. */
+type Antiga = { piloto?: unknown; item?: unknown; aviao?: number };
+
+/** A lista única de poderes; de um save antigo vale a do avião em uso (sem escolha nele, segue o automático). */
+function poderesGuardados(v: unknown, aviao = 0): unknown {
+  if (!Array.isArray(v) || v.every((x) => typeof x === 'string')) return v;
+  return Array.isArray(v[aviao]) ? v[aviao] : undefined;
+}
+
 /** Aceita qualquer coisa (inclusive o que vem do outro celular) e devolve uma equipe válida. */
 export function validarEquipe(v: unknown): Equipe {
-  const e = (v ?? {}) as Partial<Equipe>;
+  const e = (v ?? {}) as Partial<Equipe> & Antiga;
   return {
-    piloto: PILOTOS.some((p) => p.id === e.piloto) ? e.piloto! : 'nenhum',
-    item: ITENS.some((i) => i.id === e.item) ? e.item! : 'nenhum',
+    pilotos: AVIOES.map((_, i) => PILOTOS.find((p) => p.id === (e.pilotos?.[i] ?? e.piloto))?.id ?? 'nenhum'),
+    itens: AVIOES.map((_, i) => ITENS.find((x) => x.id === (e.itens?.[i] ?? e.item))?.id ?? 'nenhum'),
     especiais: AVIOES.map((a, i) => ESPECIAIS.find((x) => x.id === e.especiais?.[i])?.id ?? a.especial),
-    poderes: AVIOES.map((_, i) => escolhaDePoderes(e.poderes?.[i])),
+    poderes: escolhaDePoderes(poderesGuardados(e.poderes, e.aviao)),
     novos: TRAVADOS.filter((id) => Array.isArray(e.novos) && e.novos.includes(id)),
     roupas: ROUPAS.map((lista, i) => (lista[Number(e.roupas?.[i])] ? Number(e.roupas![i]) : 0)),
   };
@@ -144,13 +157,13 @@ export function validarEquipe(v: unknown): Equipe {
 export function minhaEquipe(): Equipe {
   const salva = equipeSalva();
   const e = validarEquipe(salva);
-  const abertos = PODERES.map((p) => p.id).filter(poderLiberado);
+  // quem nunca escolheu leva os primeiros que abriu
+  const escolheu = !!poderesGuardados(salva?.poderes, salva?.aviao);
   return {
-    piloto: pilotoLiberado(e.piloto) ? e.piloto : 'nenhum',
-    item: itemLiberado(e.item) ? e.item : 'nenhum',
+    pilotos: e.pilotos.map((id) => (pilotoLiberado(id) ? id : 'nenhum')),
+    itens: e.itens.map((id) => (itemLiberado(id) ? id : 'nenhum')),
     especiais: e.especiais.map((id, i) => (especialLiberado(id) ? id : AVIOES[i].especial)),
-    // quem nunca escolheu leva os primeiros que abriu
-    poderes: e.poderes.map((lista, i) => (salva?.poderes?.[i] ? lista.filter(poderLiberado) : abertos.slice(0, MAXIMO_DE_PODERES))),
+    poderes: escolheu ? e.poderes.filter(poderLiberado) : PODERES.map((p) => p.id).filter(poderLiberado).slice(0, MAXIMO_DE_PODERES),
     novos: TRAVADOS.filter(reforcoLiberado),
     roupas: e.roupas.map((n, i) => (roupaLiberada(i, n) ? n : 0)),
   };
@@ -159,6 +172,18 @@ export function minhaEquipe(): Equipe {
 export function meuAviao() {
   const i = equipeSalva()?.aviao ?? 0;
   return aviaoLiberado(i) ? i : 0;
+}
+
+export function guardarPiloto(aviao: number, id: Piloto) {
+  const pilotos = minhaEquipe().pilotos;
+  pilotos[aviao] = id;
+  guardarEquipe({ pilotos });
+}
+
+export function guardarItem(aviao: number, id: Item) {
+  const itens = minhaEquipe().itens;
+  itens[aviao] = id;
+  guardarEquipe({ itens });
 }
 
 export function guardarEspecial(aviao: number, id: Especial) {
@@ -178,15 +203,20 @@ export function guardarRoupa(aviao: number, n: number) {
   guardarEquipe({ roupas });
 }
 
-export function guardarPoderes(aviao: number, lista: Poder[]) {
-  const poderes = AVIOES.map((_, i) => equipeSalva()?.poderes?.[i] ?? null);
-  poderes[aviao] = lista;
-  salvarEquipe({ ...equipeSalva(), poderes });
+export function guardarPoderes(lista: Poder[]) {
+  guardarEquipe({ poderes: lista });
 }
 
 export function guardarEquipe(mudanca: Partial<Equipe & { aviao: number }>) {
   // só grava o que foi escolhido, para o automático continuar valendo no resto
-  salvarEquipe({ ...equipeSalva(), ...mudanca });
+  const salva = { ...equipeSalva() };
+  // a lista antiga, por avião, vira uma só antes de qualquer mudança: senão trocar de avião trocaria os poderes
+  if (salva.poderes) {
+    const unica = poderesGuardados(salva.poderes, salva.aviao) as string[] | undefined;
+    if (unica) salva.poderes = unica;
+    else delete salva.poderes;
+  }
+  salvarEquipe({ ...salva, ...mudanca });
 }
 
 /** O próximo liberado da lista, dando a volta. */

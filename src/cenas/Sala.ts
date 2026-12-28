@@ -139,7 +139,7 @@ export class Sala extends Phaser.Scene {
         sessao.avisarEquipe();
         this.desenhar();
       };
-      novo(alto + 430, `Poderes ${minhaEquipe().poderes[meuModelo].length}/5`, () => mostrarPoderes(this, meuModelo, trocou), false, meio - 80, 146);
+      novo(alto + 430, `Poderes ${minhaEquipe().poderes.length}/5`, () => mostrarPoderes(this, trocou), false, meio - 80, 146);
       novo(alto + 430, 'Roupas', () => mostrarRoupas(this, meuModelo, trocou), false, meio + 80, 146);
       if (dono && sessao.conectado) {
         const cheia = sessao.presentes.length === 2;

@@ -245,7 +245,7 @@ O E101 (Torpedo) está na seção do capítulo 2, mais abaixo.
 
 ## P. Poderes, pilotos e equipamentos
 
-Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes ligados.
+Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes ligados, numa lista só que vale para todos os aviões. Especial, piloto e equipamento são escolhidos para cada avião.
 
 | Nº | Nome | Efeito |
 |---|---|---|
@@ -287,8 +287,10 @@ Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes 
 | P126 | Lastro | vento e gravidade empurram pela metade |
 | P127 | Apito de alerta | os avisos dos chefes piscam e apitam |
 | P128 | Paraquedas reserva | com 1 coração, cai um reforço (1 vez por fase) |
+| P129 | Para-choque de cortiça (fase 2-2 do capítulo 3) | trombada em inimigo comum não fere; volta em 12 s |
+| P130 | Galochas de borracha (fase 5-2 do capítulo 3) | raio e lava do cenário não ferem; volta em 20 s |
 
-Nenhum dos itens P102 a P128 aumenta o dano ou a quantidade de tiros.
+Nenhum dos itens P102 a P130 aumenta o dano ou a quantidade de tiros.
 | P27 | Colete de lona | segura o primeiro golpe |
 | P28 | Lata de reserva | começa com 50% do especial |
 
@@ -1080,6 +1082,14 @@ Só as áreas 1 a 5 estão programadas. Os nomes e os golpes estão no `CAPITULO
 | K219 | Raio no fácil | 1 por vez (2 nos outros modos) |
 | K220 | Aviso do raio | aviso do modo + 0,3 s |
 | K221 | Alívio das áreas 3 a 5 (`ALIVIO_DO_CAPITULO_3`): vale por cima dos números do modo; a área 2 e o normal e o difícil da área 1 não mudam. Intervalo entre tiros dos comuns · vida dos comuns · velocidade de todo tiro · aviso a mais · inimigos a menos na tela · quanto o chefe atira · perseguição | fácil, área 1: só o intervalo ×0,95 (5% mais tiros). Fácil, área 3: ×1,4 · ×0,8 · ×0,88 · +0,15 s · 1 · ×0,75 · ×1. Fácil, área 4: ×1,2 · ×0,88 · ×0,93 · +0,1 s · 1 · ×0,9 · ×1. Fácil, área 5: ×1,32 · ×0,84 · ×0,9 · +0,15 s · 1 · ×0,82 · ×1, com 30% mais calmaria entre os raios. Normal, áreas 3 a 5: ×1,45 · ×0,8 · ×0,87 · +0,15 s · 1 · ×0,75 · ×0,6. Difícil, área 3: ×1,65 · ×0,75 · ×0,83 · +0,2 s · 2 · ×0,65 · ×0,5. Difícil, áreas 4 e 5: ×1,3 · ×0,82 · ×0,91 · +0,1 s · 1 · ×0,85 · ×0,7 |
+| K222 | Ondas do vulcão: roda dos inimigos da área 6 (tiros, intervalo, velocidade) | fácil 6 · ×1,1 · 100 / normal 8 · ×1,05 · 105 / difícil 10 · ×1 · 115 |
+| K223 | Alívio da área 6 (mesma ordem de K221, mais a folga entre os jatos de lava) | fácil ×1,5 · ×0,8 · ×0,85 · +0,2 s · 1 · ×0,65 · ×0,7 · folga ×1,5. Normal ×1,55 · ×0,78 · ×0,83 · +0,2 s · 1 · ×0,57 · ×0,5 · ×1,25. Difícil ×1,6 · ×0,76 · ×0,84 · +0,2 s · 2 · ×0,66 · ×0,4 · ×1,2 |
+| K224 | Jato de lava (`LAVA`) | 2 por vez (1 no fácil), 54 de largura, fica 0,9 s, aviso do modo + 0,3 s, 5 s de calma (9 s com chefe), nunca chega ao pé da tela |
+| K225 | Sopro gelado, nível 1 e 2 | a cada 6 s e 5 s; deixa inimigos e tiros do cone lentos por 2 s |
+| K226 | Cristal congelante, nível 1 e 2 | a cada 5 s e 4 s; prende 1 ou 2 inimigos por 2 s com 6 de dano (chefe só leva o dano) |
+| K227 | Bloco de gelo, nível 1 e 2 | a cada 7 s e 5 s; apaga a coluna de lava ou dá 12 de dano em volta |
+
+A área 6 é medida com `node ferramentas/medir-dificuldade.mjs "c3-6-1,c3-6-2"` (com o `npm run dev` aberto): um piloto automático desvia e conta os corações perdidos. Na medida de 2026-12-28, a área 6 ficou cerca de 1 golpe por fase acima da área 5 em cada modo, com o normal bem abaixo do difícil.
 | V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
 | V02 | Cipó da mata | 7 s sem cipó (10 s com chefe), atravessado 2,4 s, prende 1,5 s (o avião anda a 120 px/s); aviso do modo + 0,3 s; cobre até 64% da largura (`src/capitulo3/mecanicas.ts`) |
 | V03 | Gelo da serra | 6 s sem placa (10 s com chefe), 3 placas por 4 s, raio 38, escorrega 1 s, sem tirar coração; nunca no pé da tela (até 70% da altura); o fogo derrete (`src/capitulo3/mecanicas.ts`) |
