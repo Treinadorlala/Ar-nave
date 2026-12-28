@@ -381,7 +381,8 @@ export function raiosDaTempestade(cena: Phaser.Scene, perfil: Perfil, altura: ()
   const g = cena.add.graphics().setDepth(2.8);
   const quantos = perfil.tirosLeque < 7 ? RAIOS.quantos / 2 : RAIOS.quantos;
   const aviso = perfil.aviso + RAIOS.avisoAMais;
-  let t = -(RAIOS.calma + aviso);
+  const folga = perfil.folgaDoRaio ?? 1;
+  let t = -(RAIOS.calma * folga + aviso);
   let alvos: (Onde & { aterrado: boolean })[] = [];
   const mirar = () => {
     const vivos = avioes();
@@ -408,7 +409,7 @@ export function raiosDaTempestade(cena: Phaser.Scene, perfil: Perfil, altura: ()
 
   return {
     parar() {
-      t = -(RAIOS.calma + aviso);
+      t = -(RAIOS.calma * folga + aviso);
       g.clear();
     },
     mover(dt) {
@@ -419,7 +420,7 @@ export function raiosDaTempestade(cena: Phaser.Scene, perfil: Perfil, altura: ()
         som.aviso();
       }
       if (antes < 0 && t >= 0) som.explosao();
-      if (t >= RAIOS.dura) t = -((noChefe() ? RAIOS.calmaNoChefe : RAIOS.calma) + aviso);
+      if (t >= RAIOS.dura) t = -((noChefe() ? RAIOS.calmaNoChefe : RAIOS.calma) * folga + aviso);
       g.clear();
       if (caindo()) {
         for (const p of alvos) {

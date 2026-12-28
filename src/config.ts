@@ -75,6 +75,8 @@ export type Perfil = Alargar<(typeof MODOS)['normal']> & {
   velocidadeDosTiros?: number;
   /** multiplica o quanto o chefe atira (ver `ALIVIO_DO_CAPITULO_3`) */
   folgaDoChefe?: number;
+  /** multiplica a calmaria entre os raios (ver `ALIVIO_DO_CAPITULO_3`) */
+  folgaDoRaio?: number;
 };
 
 /**
@@ -89,8 +91,9 @@ export const RODA_DO_CAPITULO_3: Partial<Record<Modo, NonNullable<Perfil['roda']
 };
 
 /**
- * Capítulo 3, áreas 3 a 5 (K221): o dono achou cada modo parecido com o de cima ("o fácil parece o normal,
- * o normal o difícil"). As áreas 1 e 2 ficam como estavam. A vida dos chefes não muda.
+ * Capítulo 3, acertos por área e modo (K221). Áreas 3 a 5: o dono achou cada modo parecido com o de cima
+ * ("o fácil parece o normal, o normal o difícil"). Depois do teste dele: o fácil da área 1 ganhou 5% de
+ * agressividade e o da área 5 ficou um pouco mais leve. A vida dos chefes não muda.
  */
 export type Alivio = {
   /** multiplica o intervalo entre um tiro e outro dos inimigos comuns */
@@ -107,6 +110,8 @@ export type Alivio = {
   chefe: number;
   /** multiplica o quanto os inimigos perseguem o avião */
   persegue: number;
+  /** multiplica a calmaria entre os raios (só a tempestade) */
+  raio?: number;
 };
 
 const FACIL: Alivio = { recarga: 1.4, vida: 0.8, velocidade: 0.88, aviso: 0.15, vivos: 1, chefe: 0.75, persegue: 1 };
@@ -114,12 +119,16 @@ const NORMAL: Alivio = { recarga: 1.45, vida: 0.8, velocidade: 0.87, aviso: 0.15
 const DIFICIL: Alivio = { recarga: 1.65, vida: 0.75, velocidade: 0.83, aviso: 0.2, vivos: 2, chefe: 0.65, persegue: 0.5 };
 /** No fácil das áreas 4 e 5 o alívio da serra deixava quase sem perigo. */
 const FACIL_ALTO: Alivio = { recarga: 1.2, vida: 0.88, velocidade: 0.93, aviso: 0.1, vivos: 1, chefe: 0.9, persegue: 1 };
+/** O fácil da tempestade: o dono ainda achou parecido com o normal. */
+const FACIL_TEMPESTADE: Alivio = { recarga: 1.32, vida: 0.84, velocidade: 0.9, aviso: 0.15, vivos: 1, chefe: 0.82, persegue: 1, raio: 1.3 };
+/** O fácil da praia estava fácil demais: os inimigos comuns atiram 5% mais (nada mais muda). */
+const FACIL_PRAIA: Alivio = { recarga: 1 / 1.05, vida: 1, velocidade: 1, aviso: 0, vivos: 0, chefe: 1, persegue: 1 };
 /** O difícil das áreas 4 e 5 precisa de menos: com o alívio da serra ele ficava igual ao normal. */
 const DIFICIL_ALTO: Alivio = { recarga: 1.3, vida: 0.82, velocidade: 0.91, aviso: 0.1, vivos: 1, chefe: 0.85, persegue: 0.7 };
 
 /** Por modo e por área (índice 0 = área 1). */
 export const ALIVIO_DO_CAPITULO_3: Record<Modo, (Alivio | undefined)[]> = {
-  facil: [undefined, undefined, FACIL, FACIL_ALTO, FACIL_ALTO],
+  facil: [FACIL_PRAIA, undefined, FACIL, FACIL_ALTO, FACIL_TEMPESTADE],
   normal: [undefined, undefined, NORMAL, NORMAL, NORMAL],
   dificil: [undefined, undefined, DIFICIL, DIFICIL_ALTO, DIFICIL_ALTO],
 };
@@ -135,6 +144,7 @@ export function aliviar(p: Perfil, a?: Alivio): Perfil {
     persegue: p.persegue * a.persegue,
     velocidadeDosTiros: a.velocidade,
     folgaDoChefe: a.chefe,
+    folgaDoRaio: a.raio,
   };
 }
 

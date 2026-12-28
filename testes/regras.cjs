@@ -941,7 +941,10 @@ async function alivio(b) {
   const igual = (x) => x.tiro === 1 && x.recarga === 1 && x.vida === 1 && !x.vivos && !x.aviso && x.chefe === 1;
   const leve = (x) => x.tiro < 1 && x.recarga > 1 && x.vida < 1 && x.vivos >= 1 && x.aviso > 0 && x.chefe < 1;
   const modos = ['facil', 'normal', 'dificil'];
-  conferir('capítulo 3: as áreas 1 e 2 seguem com a dificuldade de antes', modos.every((m) => igual(lido[`${m}-1`]) && igual(lido[`${m}-2`])), JSON.stringify(lido));
+  // o dono pediu 5% a mais de agressividade no fácil da área 1; o resto das áreas 1 e 2 não muda
+  const praia = lido['facil-1'];
+  conferir('capítulo 3: no fácil da área 1 os inimigos atiram 5% mais e nada mais muda', praia.recarga === 0.95 && igual({ ...praia, recarga: 1 }), JSON.stringify(praia));
+  conferir('capítulo 3: o resto das áreas 1 e 2 segue com a dificuldade de antes', ['facil-2', 'normal-1', 'normal-2', 'dificil-1', 'dificil-2'].every((k) => igual(lido[k])), JSON.stringify(lido));
   conferir('capítulo 3: nas áreas 3 a 5 o inimigo atira menos e mais devagar, aguenta menos e o chefe avisa mais, nos três modos',
     modos.every((m) => [3, 4, 5].every((a) => leve(lido[`${m}-${a}`]))), JSON.stringify(lido));
 }
