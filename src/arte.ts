@@ -7,6 +7,7 @@ import { ROUPAS, texturaDaRoupa, type Enfeite } from './roupas';
 import { criarPremiosDoCeu } from './capitulo2/arte-premios';
 import { criarPremiosDaCosta } from './capitulo3/arte-premios';
 import { criarPremiosDaMata } from './capitulo3/arte-premios-2';
+import { criarPremiosDaSerra } from './capitulo3/arte-premios-3';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -1437,6 +1438,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   criarPremiosDoCeu(cena);
   criarPremiosDaCosta(cena);
   criarPremiosDaMata(cena);
+  criarPremiosDaSerra(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);

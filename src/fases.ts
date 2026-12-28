@@ -28,7 +28,7 @@ export const ILHAS_2 = [
 export const ILHAS_3 = [
   { nome: 'Costa dos Ventos', capitulo: 'Área 1 · Cartas ao mar' },
   { nome: 'Mata dos Recados', capitulo: 'Área 2 · Recados na mata' },
-  { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Em breve' },
+  { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Frio de rachar' },
   { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Em breve' },
   { nome: 'Mar de Trovões', capitulo: 'Área 5 · Em breve' },
   { nome: 'Boca do Vulcão', capitulo: 'Área 6 · Em breve' },
@@ -47,6 +47,7 @@ export const infoDaIlha = (ilha: number) => DOS_CAPITULOS[capituloDe(ilha) - 1][
 /** Os chefes do capítulo 3, área por área. */
 export type ChefeDaCosta = 'concha' | 'siri' | 'baiacu' | 'mare';
 export type ChefeDaMata = 'samambaia' | 'tucano' | 'cogumelos' | 'jequitiba';
+export type ChefeDaSerra = 'chaleira' | 'patinho' | 'boneco' | 'treno' | 'peludao';
 
 /** Os chefes das áreas 2 a 5 do capítulo 2. */
 export type ChefeDoCeu =
@@ -65,7 +66,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -431,6 +432,28 @@ FASES.push(
   daMata('2-2', { id: 'c3-2-2', mundo: 'mata2', nome: 'Rio das vitórias-régias', chamada: 'O Capitão Tucano cobra pedágio em cartas.', retrato: 'elite-tucano', chefe: 'tucano' }),
   daMata('2-3', { id: 'c3-2-3', mundo: 'mata3', nome: 'Roda de cogumelos', chamada: 'Os Irmãos Cogumelo não sabem entregar, só brincar.', retrato: 'elite-cogumelos', chefe: 'cogumelos' }),
   daMata('2-4', { id: 'c3-2-4', mundo: 'mata4', nome: 'A árvore mais velha', chamada: 'Vovô Jequitibá guardou os recados nas raízes.', retrato: 'elite-jequitiba', chefe: 'jequitiba' }),
+);
+
+/**
+ * Fase da serra (área 3 do capítulo 3): as ondas da gêmea do capítulo 1 com os inimigos da neve.
+ * Nuvenzinha vira floco; abelha vira pinguim e floco, um de cada vez; carimbo corredor e cata-vento
+ * viram bola de neve (um carimbo sim, outro não, vira pinguim).
+ */
+function daSerra(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  let abelhas = 0, carimbos = 0;
+  const floco: TipoInimigo = 'selo';
+  const trocar = (tipo: TipoInimigo) =>
+    tipo === n ? floco : tipo === a ? (++abelhas % 2 ? floco : c) : tipo === k ? (++carimbos % 2 ? g : c) : tipo === 'catavento' ? g : tipo;
+  return { ...f, ilha: primeiraIlha(3) + 2, forca: f.forca + 4, ondas: f.ondas.map((o) => ({ intervalo: o.intervalo, fila: o.fila.map(trocar) })), ...nova };
+}
+
+FASES.push(
+  daSerra('3-1', { id: 'c3-3-1', mundo: 'serra1', nome: 'Vila do chocolate', chamada: 'Dona Chaleira ferveu e cobriu os telhados de vapor.', retrato: 'elite-chaleira', chefe: 'chaleira' }),
+  daSerra('3-2', { id: 'c3-3-2', mundo: 'serra2', nome: 'Lago de patinar', chamada: 'Seu Patinho Patinador não quer ninguém riscando o gelo dele.', retrato: 'elite-patinho', chefe: 'patinho' }),
+  daSerra('3-3', { id: 'c3-3-3', mundo: 'serra3', nome: 'Bosque branco', chamada: 'O Cabo Boneco de Neve declarou o bosque fechado.', retrato: 'elite-boneco', chefe: 'boneco' }),
+  daSerra('3-m', { id: 'c3-3-4', mundo: 'serra4', nome: 'Descida de trenó', chamada: 'Os Gêmeos Trenó apostaram quem leva a sua carta primeiro.', retrato: 'elite-treno', chefe: 'treno' }),
+  daSerra('3-4', { id: 'c3-3-5', mundo: 'serra5', nome: 'O topo', chamada: 'Tio Peludão guarda os convites no alto da serra.', retrato: 'elite-peludao', chefe: 'peludao' }),
 );
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */

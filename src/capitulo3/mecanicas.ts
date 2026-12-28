@@ -1,8 +1,9 @@
 /**
  * As novidades das áreas do capítulo 3. Nenhuma tira coração, e todas avisam antes.
  * Praia: rajadas de vento empurram o avião e os tiros inimigos. Mata: cipós prendem o avião.
+ * Serra: placas de gelo fazem o avião escorregar.
  */
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { LARGURA, type Perfil } from '../config';
 import type { Mecanica } from '../capitulo2/mecanicas';
 import { som } from '../som';
@@ -169,6 +170,90 @@ export function ciposDaMata(cena: Phaser.Scene, perfil: Perfil, altura: () => nu
       if (!esticado() || distancia(x, y) > raio) return false;
       t = CIPO.dura;
       return true;
+    },
+  };
+}
+
+export const GELO = {
+  /** segundos sem gelo, sem e com chefe */
+  calma: 6,
+  calmaNoChefe: 10,
+  /** quanto tempo as placas ficam no ar */
+  dura: 4,
+  /** quanto o avião escorrega depois de passar por uma (metade no fácil) */
+  desliza: 1,
+  /** o aviso é o do modo mais isto */
+  avisoAMais: 0.3,
+  quantas: 3,
+  raio: 38,
+  /** nunca abaixo desta parte da altura: o pé da tela fica livre */
+  fundo: 0.7,
+};
+
+export function geloDaSerra(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean): Mecanica {
+  const g = cena.add.graphics().setDepth(-0.5);
+  const duracao = GELO.desliza * (perfil.tirosLeque < 7 ? 0.5 : 1);
+  const aviso = perfil.aviso + GELO.avisoAMais;
+  let t = -(GELO.calma + aviso);
+  let placas: { x: number; y: number; r: number; giro: number }[] = [];
+  /** Uma em cada faixa de largura, em alturas sorteadas. */
+  const sortearPlacas = () => {
+    const h = altura();
+    placas = Array.from({ length: GELO.quantas }, (_, i) => ({
+      x: (LARGURA / GELO.quantas) * (i + 0.5) + (Math.random() - 0.5) * 30,
+      y: h * (0.34 + Math.random() * (GELO.fundo - 0.34)),
+      r: GELO.raio,
+      giro: Math.random() * 6,
+    }));
+  };
+  sortearPlacas();
+  const solidas = () => t >= 0 && t < GELO.dura;
+  /** Os seis cantos de uma placa. */
+  const cantos = (p: (typeof placas)[number], e: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = p.giro + (i * Math.PI) / 3;
+      return new Phaser.Math.Vector2(p.x + Math.cos(a) * p.r * e, p.y + Math.sin(a) * p.r * e * 0.72);
+    });
+
+  return {
+    mover(dt) {
+      const antes = t;
+      t += dt;
+      if (antes < -aviso && t >= -aviso) som.aviso();
+      if (t >= GELO.dura) {
+        t = -((noChefe() ? GELO.calmaNoChefe : GELO.calma) + aviso);
+        sortearPlacas();
+      }
+      g.clear();
+      if (solidas()) {
+        const e = Math.min(1, 0.4 + t * 4);
+        // nos últimos instantes a placa trinca e apaga
+        const alfa = Math.min(1, (GELO.dura - t) * 2);
+        for (const p of placas) {
+          const c = cantos(p, e);
+          g.fillStyle(0xcdeefb, 0.5 * alfa).fillPoints(c, true);
+          g.lineStyle(4, 0x2b1d17, alfa).strokePoints(c, true);
+          g.lineStyle(2.5, 0xffffff, 0.9 * alfa);
+          g.lineBetween(p.x - p.r * 0.5, p.y - p.r * 0.12, p.x - p.r * 0.1, p.y - p.r * 0.36);
+          g.lineBetween(p.x - p.r * 0.3, p.y + p.r * 0.14, p.x - p.r * 0.14, p.y + p.r * 0.04);
+        }
+      } else if (t >= -aviso) {
+        const pisca = 0.5 + 0.45 * Math.abs(Math.sin(t * 9));
+        for (const p of placas) {
+          g.fillStyle(0xe8447a, 0.13).fillPoints(cantos(p, 1), true);
+          g.lineStyle(3, 0xe8447a, pisca).strokePoints(cantos(p, 1), true);
+          g.strokePoints(cantos(p, 1 + -t / aviso / 2), true);
+        }
+      }
+    },
+    tiro: () => {},
+    puxao: () => [0, 0],
+    desliza: (x, y) => (solidas() && placas.some((p) => Math.hypot(x - p.x, (y - p.y) / 0.72) < p.r * 0.85) ? duracao : 0),
+    cortar(x, y, raio) {
+      if (!solidas()) return false;
+      const antes = placas.length;
+      placas = placas.filter((p) => Math.hypot(x - p.x, y - p.y) > raio + p.r * 0.7);
+      return placas.length < antes;
     },
   };
 }

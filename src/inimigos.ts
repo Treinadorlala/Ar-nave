@@ -41,10 +41,16 @@ export class Inimigo {
   private lado = 0;
   /** praia: a bolha da água-viva, que sobe antes de abrir a roda de tiros */
   private bolha: { img: Phaser.GameObjects.Image; t: number } | null = null;
+  /** serra: para que lado o pinguim escorrega, e o leque que ainda vai abrir */
+  private escorrega = 0;
+  private segundo: { t: number; mira: number; quantos: number } | null = null;
   /** mata: a pinha quica uma vez no fim do mergulho */
   private quicou = false;
   /** segundos preso num cipó da Semente trepadeira: não anda nem atira */
   preso = 0;
+  /** dano que ainda vai queimar (recheio de fogo da Tapioca) */
+  private brasa = 0;
+  private porSegundo = 0;
 
   /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
@@ -73,7 +79,9 @@ export class Inimigo {
 
   private recargaCheia() {
     const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
-    const roda = this.tipo === 'catavento' ? (this.perfil.roda?.espera ?? 1) : 1;
+    // o que se calibra por área: a roda (água-viva e cogumelo) e, na serra, o floco e a bola de neve
+    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo');
+    const roda = calibrado ? (this.perfil.roda?.espera ?? 1) : 1;
     const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * roda * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
   }
@@ -97,6 +105,12 @@ export class Inimigo {
     this.piscar = 0.08;
   }
 
+  /** Queima aos poucos, em um segundo. */
+  queimar(dano: number) {
+    this.brasa += dano;
+    this.porSegundo = this.brasa;
+  }
+
   /** Empurrado para cima (o recheio de brisa da Tapioca); depois ele volta a descer. */
   empurrar(quanto: number) {
     this.img.y = Math.max(20, this.img.y - quanto);
@@ -112,6 +126,11 @@ export class Inimigo {
 
   atualizar(dt: number, mundo: Mundo) {
     const img = this.img;
+    if (this.brasa > 0) {
+      const queima = Math.min(this.brasa, this.porSegundo * dt);
+      this.brasa -= queima;
+      this.vida -= queima;
+    }
     if (this.preso > 0) {
       this.preso -= dt;
       this.piscar -= dt;
@@ -125,6 +144,12 @@ export class Inimigo {
     img.setAlpha(this.piscar > 0 ? 0.55 : 1);
 
     if (this.bolha) this.subirBolha(dt, mundo);
+    if (this.segundo && (this.segundo.t -= dt) <= 0) {
+      // serra: a segunda metade do leque, aberta nos vãos da primeira
+      const { mira, quantos } = this.segundo;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (quantos - 1) / 2) * 0.33, 'neve-c3', 150);
+      this.segundo = null;
+    }
     if (this.mergulho) {
       if (this.curva) {
         const gira = Math.sign(this.curva) * Math.min(Math.abs(this.curva), 1.5 * dt);
@@ -133,6 +158,10 @@ export class Inimigo {
       }
       img.x += this.mergulho.x * dt;
       img.y += this.mergulho.y * dt;
+      // serra: depois de descer, o pinguim escorrega para o lado
+      if (this.escorrega && img.y > mundo.altura - 170) {
+        this.mergulho.set(this.escorrega * this.perfil.mergulho * 0.8, Math.max(0, this.mergulho.y - 700 * dt));
+      }
       if (this.tipo === 'carimbao' && this.pele === '-c3b') {
         img.rotation += 9 * dt;
         if (!this.quicou && this.mergulho.y > 0 && img.y > mundo.altura - 110) {
@@ -146,6 +175,7 @@ export class Inimigo {
         this.quicou = false;
         img.setRotation(0);
         this.mergulho = null;
+        this.escorrega = 0;
         img.y = -50;
         this.recarga = this.recargaCheia();
       }
@@ -191,10 +221,21 @@ export class Inimigo {
         this.curva = (Math.random() < 0.5 ? 1 : -1) * 0.55;
         this.mergulho.rotate(-this.curva);
       }
+      if (this.pele === '-c3c') this.escorrega = alvo.x < img.x ? -1 : 1;
       this.exclamacao.setVisible(false);
     } else if (carimbo) {
       this.mergulho = new Phaser.Math.Vector2(0, this.perfil.mergulho * 1.25);
       this.exclamacao.setVisible(false);
+    } else if (this.tipo === 'selo' && this.pele === '-c3c') {
+      // pingos gelados caindo em zigue-zague
+      const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda - 1;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x + (i - (quantos - 1) / 2) * 30, img.y + 20, Math.PI / 2 + (i % 2 ? 0.2 : -0.2), 'pingo-c3', this.perfil.roda?.vel ?? 150);
+    } else if (this.tipo === 'guardachuva' && this.pele === '-c3c') {
+      // o leque em dois tempos: primeiro a metade de um lado a lado, depois os vãos
+      const quantos = this.perfil.tirosGuarda;
+      const primeiro = Math.ceil(quantos / 2);
+      for (let i = 0; i < primeiro; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (primeiro - 1) / 2) * 0.66, 'neve-c3', 150);
+      this.segundo = { t: 0.35, mira, quantos: quantos - primeiro };
     } else if (this.tipo === 'selo') {
       // gotas de cola caindo em fila, lentas
       const quantos = this.perfil.tirosGuarda - 1;

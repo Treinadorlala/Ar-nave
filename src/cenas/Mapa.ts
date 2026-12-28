@@ -440,6 +440,20 @@ export class Mapa extends Phaser.Scene {
   private vidaNaCosta(onde: (p: [number, number]) => [number, number], escala: number) {
     const imagem = (p: [number, number], textura: string, tamanho: number) =>
       this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    if (areaDe(this.ilha) === 2) {
+      // na serra: pinguim passeando, floco girando e neve caindo
+      const bicho = imagem([312, 526], 'corvo-c3c', 0.42);
+      this.tweens.add({ targets: bicho, x: bicho.x - 64 * escala, duration: 3400, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.time.addEvent({ delay: 130, loop: true, callback: () => bicho.setTexture(bicho.texture.key === 'corvo-c3c' ? 'corvo2-c3c' : 'corvo-c3c') });
+      const floco = imagem([52, 196], 'selo-c3c', 0.42);
+      this.tweens.add({ targets: floco, angle: 360, duration: 7000, repeat: -1 });
+      this.tweens.add({ targets: floco, y: floco.y + 22, duration: 1600, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      for (let i = 0; i < 7; i++) {
+        const neve = this.add.circle(...onde([66 + i * 44, 86]), 2.6 * escala, 0xffffff).setStrokeStyle(1, 0x6a86a8).setAlpha(0);
+        this.tweens.add({ targets: neve, y: neve.y + 230 * escala, x: neve.x + (i % 2 ? 24 : -24), alpha: { from: 1, to: 0 }, duration: 3600, delay: i * 520, repeat: -1 });
+      }
+      return;
+    }
     if (areaDe(this.ilha) === 1) {
       // na mata: marimbondo passeando, cogumelo boiando e pinhas caindo
       const bicho = imagem([60, 180], 'abelha-c3b', 0.45);

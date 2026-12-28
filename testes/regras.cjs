@@ -128,7 +128,7 @@ async function mata(b) {
   const cortados = await t.evaluate(async () => {
     const cena = window.jogo.scene.getScene('fase');
     const { garantirQuadro } = await import('/src/arte.ts');
-    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 2]]) {
+    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 3]]) {
       const m = await import(`/src/${pasta}.ts`);
       for (let a = 0; a < areas; a++) m[fn](cena, a);
     }
@@ -186,6 +186,200 @@ async function mata(b) {
   });
   await t.mouse.up();
   conferir('Irmãos Cogumelo: dois corpos separados, e os dois levam tiro', irmaos.um && irmaos.outro && irmaos.longe > 100, JSON.stringify(irmaos));
+  await t.context().close();
+}
+
+/** A área 3 do capítulo 3 (serra): reforços de fogo, gelo, inimigos, os gêmeos e o especial. */
+async function serra(b) {
+  const p = await pagina(b);
+  const regras = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const equipe = await import('/src/equipe.ts');
+    const pr = await import('/src/progresso.ts');
+    const daSerra = ['fogo', 'brasas', 'fogareiro'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 5, 9, 10, 11]) {
+        if (sortear({ ...momento, ilha }).some((o) => daSerra.includes(o.id))) fora++;
+        if (daSerra.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 12 }).some((o) => daSerra.includes(o.id))) semNada++;
+    }
+    const antes = equipe.especialLiberado('muralha');
+    pr.guardarResultado('normal', 'c3-3-5', 1, 0);
+    return { fora, semNada, antes, depois: equipe.especialLiberado('muralha') };
+  });
+  conferir('reforços da serra: só na área 3 do capítulo 3, e lá vem um nas três cartas', !regras.fora && !regras.semNada, JSON.stringify(regras));
+  conferir('a Muralha de gelo só abre vencendo o chefão da serra', !regras.antes && regras.depois, JSON.stringify(regras));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  // o gelo: avisa antes, escorrega sem tirar coração, dura metade no fácil e o fogo derrete
+  const gelo = {};
+  for (const modo of ['facil', 'normal']) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, 'c3-3-1') });
+    gelo[modo] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      const j = s.jogadores[0];
+      s.scene.pause();
+      s.estado = 'jogando';
+      s.pausado = false;
+      const placas = s.mecanica;
+      const sobre = () => {
+        for (let x = 0; x <= 400; x += 5) for (let y = 0; y <= s.altura; y += 5) if (placas.desliza(x, y)) return { x, y, dura: placas.desliza(x, y) };
+        return null;
+      };
+      let aviso = 0, passos = 0, onde = null;
+      while (!(onde = sobre()) && passos++ < 1500) {
+        placas.mover(0.02);
+        const desenho = s.children.list.find((o) => o.type === 'Graphics' && o.depth === -0.5);
+        if (desenho?.commandBuffer.length && !sobre()) aviso += 0.02;
+      }
+      // o pé da tela fica sempre livre
+      let baixo = 0;
+      for (let x = 0; x <= 400; x += 5) for (let y = s.altura * 0.78; y <= s.altura; y += 5) if (placas.desliza(x, y)) baixo++;
+      // quanto o avião anda no primeiro instante depois que o dedo manda ir
+      const andar = () => {
+        j.solto = false;
+        j.aviao.x = 100;
+        j.aviao.y = j.destino.y = s.altura - 60;
+        j.destino.x = 300;
+        j.impulsoX = j.impulsoY = 0;
+        s.moverAviao(j, 0.05, 0);
+        return j.aviao.x - 100;
+      };
+      j.deslize = 0;
+      s.mecanica = null;
+      const solto = andar();
+      s.mecanica = { mover() {}, tiro() {}, puxao: () => [0, 0], desliza: () => onde.dura };
+      const vidas = j.vidas;
+      const noGelo = andar();
+      // o dedo para onde o avião está: no gelo ele ainda passa do ponto
+      j.destino.x = j.aviao.x;
+      const de = j.aviao.x;
+      s.moverAviao(j, 0.05, 0);
+      const passou = j.aviao.x - de;
+      j.deslize = 0;
+      s.mecanica = placas;
+      const derreteu = placas.cortar(onde.x, onde.y, 8) && !placas.desliza(onde.x, onde.y);
+      return { aviso, dura: onde.dura, baixo, solto, noGelo, passou, semDano: j.vidas === vidas, derreteu };
+    });
+  }
+  const g = gelo.normal;
+  conferir('gelo: avisa antes, faz escorregar 1 s sem tirar coração (meio no fácil) e não cobre o pé da tela',
+    g.aviso > 1 && g.dura === 1 && gelo.facil.dura === 0.5 && g.noGelo < g.solto / 3 && g.passou > 0 && g.semDano && !g.baixo && g.derreteu, JSON.stringify(gelo));
+
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-3-1') });
+  const fogo = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    s.mecanica = null;
+    j.aviao.setPosition(200, s.altura - 100);
+    const bicho = (x, y) => {
+      s.mundo().chamar('abelha', 1);
+      const e = s.inimigos[s.inimigos.length - 1];
+      e.img.setPosition(x, y);
+      return e;
+    };
+    const limpar = () => {
+      s.inimigos.forEach((e) => e.destruir());
+      s.inimigos = [];
+    };
+    limpar();
+    // o fogareiro derrete um tiro por vez
+    j.poderes = { fogareiro: 1 };
+    j.esperaFogareiro = 0;
+    for (const dx of [-30, 30]) s.soltarBala(j.aviao.x + dx, j.aviao.y - 40, Math.PI / 2, 'bala', 0);
+    const vivas = () => s.balas.filter((x) => x.img.visible).length;
+    const antes = vivas();
+    s.usarReforcos(j, 0.01);
+    s.usarReforcos(j, 0.01);
+    const derreteu = antes - vivas();
+    // as brasas queimam quem encosta
+    j.poderes = { brasas: 1 };
+    j.esperaBrasas = 0;
+    const alvo = bicho(j.aviao.x + 30, j.aviao.y + 8);
+    const vida = alvo.vida;
+    s.usarReforcos(j, 0.01);
+    s.brasas.forEach((x) => (x.vx = 0));
+    s.moverBrasas(0.3);
+    const queimou = vida - alvo.vida;
+    // a Tapioca com recheio de fogo: 70% na hora e o resto queimando
+    limpar();
+    const comum = bicho(200, 300);
+    comum.vida = 100;
+    const tiro = s.add.image(200, 300, 'recheio-3').setData('dano', 10).setData('recheio', 3).setData('dono', j);
+    s.tiros.add(tiro);
+    s.acertou(tiro, (d) => comum.ferir(d), comum);
+    const naHora = 100 - comum.vida;
+    for (let i = 0; i < 60; i++) comum.atualizar(0.02, s.mundo());
+    const depois = 100 - comum.vida;
+    // a muralha segura os tiros e, ao quebrar, fere todos
+    limpar();
+    s.brasas.forEach((x) => x.img.destroy());
+    s.brasas = [];
+    j.poderes = {};
+    j.x = j.aviao.x;
+    j.y = j.aviao.y;
+    const longe = bicho(60, 120);
+    longe.vida = 100;
+    s.muralhas.push({ img: s.add.image(j.aviao.x, j.aviao.y - 86, 'muralha'), j, t: 5 });
+    s.soltarBala(j.aviao.x + 40, j.aviao.y - 86, Math.PI / 2, 'bala', 0);
+    const total = vivas();
+    s.moverMuralhas(0.02);
+    const segurou = total - vivas();
+    s.moverMuralhas(5);
+    return { derreteu, queimou, naHora, depois, segurou, quebrou: 100 - longe.vida, sobrou: s.muralhas.length };
+  });
+  conferir('serra: o fogareiro derrete um tiro por vez e as brasas queimam', fogo.derreteu === 1 && fogo.queimou > 0, JSON.stringify(fogo));
+  conferir('serra: o recheio de fogo dá 70% na hora e queima o resto', Math.abs(fogo.naHora - 7) < 0.01 && Math.abs(fogo.depois - 10) < 0.01, JSON.stringify(fogo));
+  conferir('Muralha de gelo: segura o tiro e, ao quebrar, fere todos', fogo.segurou >= 1 && fogo.quebrou === 20 && !fogo.sobrou, JSON.stringify(fogo));
+
+  // o floco da serra solta os pingos do modo, e a bola de neve abre o leque em dois tempos
+  const ondas = {};
+  for (const modo of ['facil', 'normal', 'dificil']) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, 'c3-3-1') });
+    ondas[modo] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      s.scene.pause();
+      const atirar = (tipo) => {
+        s.inimigos.forEach((e) => e.destruir());
+        s.inimigos = [];
+        s.mundo().chamar(tipo, 1);
+        const bicho = s.inimigos[0];
+        bicho.img.y = bicho.paradaY = 200;
+        bicho.recarga = 0;
+        const vezes = [];
+        let agora = 0;
+        const mundo = { ...s.mundo(), atirar: (x, y, a, textura) => vezes.push([+agora.toFixed(2), textura]) };
+        for (let i = 0; i < 40; i++, agora += 0.02) bicho.atualizar(0.02, mundo);
+        return vezes;
+      };
+      const floco = atirar('selo');
+      const bola = atirar('guardachuva');
+      return { pingos: floco.filter(([, x]) => x === 'pingo-c3').length, bola: bola.filter(([, x]) => x === 'neve-c3').length, tempos: new Set(bola.map(([q]) => q)).size };
+    });
+  }
+  conferir('serra: o floco solta os pingos calibrados e a bola de neve abre em dois tempos',
+    ondas.facil.pingos === 2 && ondas.normal.pingos === 2 && ondas.dificil.pingos === 4 && ondas.facil.bola === 3 && ondas.normal.bola === 3 && ondas.dificil.bola === 5 && ondas.normal.tempos === 2, JSON.stringify(ondas));
+
+  // os dois trenós levam tiro
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-3-4'), noChefe: true });
+  await t.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.abrirEscolha = () => {}; for (const j of s.jogadores) j.graca = 1e9; });
+  await t.mouse.move(200, 700);
+  await t.mouse.down();
+  await t.waitForFunction(() => window.jogo.scene.getScene('fase').chefe?.img.y >= 178, null, { timeout: 60000, polling: 100 });
+  const irmaos = await t.evaluate(() => {
+    const c = window.jogo.scene.getScene('fase').chefe;
+    return { um: c.atinge(c.img.x, c.img.y), outro: c.atinge(c.outro.x, c.outro.y), longe: Math.abs(c.outro.x - c.img.x) };
+  });
+  await t.mouse.up();
+  conferir('Os Gêmeos Trenó: dois corpos separados, e os dois levam tiro', irmaos.um && irmaos.outro && irmaos.longe > 100, JSON.stringify(irmaos));
   await t.context().close();
 }
 
@@ -448,7 +642,7 @@ async function capitulo3(b) {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9, 10, 11].map((ilha) => {
+    return [6, 7, 8, 9, 10, 11, 12].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -472,6 +666,7 @@ async function capitulo3(b) {
 
   await capitulo3(b);
   await mata(b);
+  await serra(b);
 
   await b.close();
   fim();

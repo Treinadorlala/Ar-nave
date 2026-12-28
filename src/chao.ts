@@ -8,6 +8,7 @@ import { base, casinha, copa, dado, espalhar, faixa, lago, pico, pinheiro, sombr
 import { chaosDoCeu } from './capitulo2/chao';
 import { chaosDaCosta } from './capitulo3/chao';
 import { chaosDaMata } from './capitulo3/chao-2';
+import { chaosDaSerra } from './capitulo3/chao-3';
 
 export { ALTURA_DO_CHAO };
 
@@ -22,7 +23,8 @@ export type Mundo =
   | `aurora${1 | 2 | 3 | 4 | 5}` | `feira${1 | 2 | 3 | 4 | 5 | 6}` | `lua${1 | 2 | 3 | 4 | 5}` | `fim${1 | 2 | 3 | 4 | 5 | 6 | 7}`
   // capítulo 3
   | `praia${1 | 2 | 3 | 4}`
-  | `mata${1 | 2 | 3 | 4}`;
+  | `mata${1 | 2 | 3 | 4}`
+  | `serra${1 | 2 | 3 | 4 | 5}`;
 
 
 
@@ -736,6 +738,7 @@ const pintores = {
   ...chaosDoCeu,
   ...chaosDaCosta,
   ...chaosDaMata,
+  ...chaosDaSerra,
 } as Record<Mundo, (g: G) => void>;
 
 /** Mundos escuros levam um véu mais fraco, para não ficarem cinzentos. */

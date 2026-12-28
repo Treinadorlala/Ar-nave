@@ -24,6 +24,7 @@ export const PONTOS: P[][] = [
   // capítulo 3
   [[112, 480], [288, 390], [112, 290], [244, 184]],
   [[112, 478], [288, 384], [112, 278], [246, 182]],
+  [[112, 484], [288, 418], [120, 340], [286, 262], [160, 180]],
 ];
 
 /** Contorno irregular em volta de um centro, sempre igual para a mesma semente. */

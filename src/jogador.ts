@@ -110,6 +110,15 @@ export class Jogador {
   folhas: { img: Phaser.GameObjects.Image; volta: number }[] = [];
   /** preso num cipó: quanto falta para voar solto de novo */
   lento = 0;
+  /** escorregando no gelo: quanto falta, e a velocidade que ele carrega */
+  deslize = 0;
+  impulsoX = 0;
+  impulsoY = 0;
+  /** reforços da serra */
+  esperaFogo = 2;
+  esperaBrasas = 0;
+  esperaFogareiro = 0;
+  calor: Phaser.GameObjects.Image | null = null;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -170,6 +179,7 @@ export class Jogador {
     this.aviao.setVisible(visivel);
     this.helice.setVisible(visivel);
     this.pipa?.setVisible(visivel);
+    if (!visivel) this.calor?.setVisible(false);
     if (!visivel) for (const f of this.folhas) f.img.setVisible(false);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);

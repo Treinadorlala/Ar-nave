@@ -6,7 +6,7 @@ import { texturaDoChao, ALTURA_DO_CHAO, type Mundo } from './chao';
 type Camada = { img: Phaser.GameObjects.Image; velocidade: number };
 
 export function criarCenario(cena: Phaser.Scene, altura: () => number, comIlhas = true, ilha = 0, mundo?: Mundo) {
-  const ceu = cena.add.image(0, 0, ['ceu', 'ceu-tarde', 'ceu-anil', 'ceu-festa', 'ceu-extravio', 'ceu-nuvens', 'ceu-aurora', 'ceu-feira', 'ceu-lua', 'ceu-fim', 'ceu-costa', 'ceu-mata'][ilha] ?? 'ceu-costa').setOrigin(0).setDepth(-5);
+  const ceu = cena.add.image(0, 0, ['ceu', 'ceu-tarde', 'ceu-anil', 'ceu-festa', 'ceu-extravio', 'ceu-nuvens', 'ceu-aurora', 'ceu-feira', 'ceu-lua', 'ceu-fim', 'ceu-costa', 'ceu-mata', 'ceu-serra'][ilha] ?? 'ceu-costa').setOrigin(0).setDepth(-5);
   const noite = cena.add.image(0, 0, 'ceu-noite').setOrigin(0).setDepth(-4.9).setAlpha(0);
   const ajustar = () => {
     ceu.setDisplaySize(LARGURA, altura());

@@ -146,6 +146,19 @@ export const HABILIDADES = {
     nome: 'Guarda de folhas', raridade: 'raro', tipo: 'defesa', max: 3, fase: 'c3-2-3', ambiente: 11,
     texto: (n) => `${n === 1 ? 'Uma folha segura um tiro' : `${n} folhas seguram um tiro cada`} e corta cipó; volta em 8 s`,
   },
+  // capítulo 3, área 3: só nas fases da neve
+  fogo: {
+    nome: 'Bola de fogo', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-3-1', ambiente: 12,
+    texto: (n) => `A cada ${n === 1 ? 4 : 3} s, uma bola de fogo explode e derrete o gelo`,
+  },
+  brasas: {
+    nome: 'Brasas', raridade: 'raro', tipo: 'area', max: 3, fase: 'c3-3-2', ambiente: 12,
+    texto: (n) => `Brasas saem dos lados, queimam ${2 + n * 2} por segundo e derretem o gelo`,
+  },
+  fogareiro: {
+    nome: 'Fogareiro', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-3-4', ambiente: 12,
+    texto: (n) => `O calor em volta derrete 1 tiro a cada ${n === 1 ? '2' : '1,5'} s`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 

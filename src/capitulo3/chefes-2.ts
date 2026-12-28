@@ -98,24 +98,23 @@ export class CapitaoTucano extends DoCeu {
 
 const LONGE = 82;
 
-/** Irmãos Cogumelo: dois corpos. Um pula enquanto o outro atira, e os dois trocam de lugar. */
-export class IrmaosCogumelo extends DoCeu {
-  readonly nome = 'Irmãos Cogumelo';
-  readonly etapas = ['Um pula, outro atira', 'Roda de esporos', 'Troca-troca'] as const;
-  protected readonly corpo: [number, number] = [48, 58];
-  private readonly outro: Phaser.GameObjects.Image;
+/** Chefe de dois corpos (os Irmãos Cogumelo e os Gêmeos Trenó): o segundo usa a textura com final 2. */
+export abstract class Dupla extends DoCeu {
+  protected readonly outro: Phaser.GameObjects.Image;
+  private readonly textura2: string;
   /** 0 = como começaram, 1 = trocados de lugar */
   private lugar = 0;
-  private para = 0;
-  private pulo: { quem: number; t: number; x: number; y: number } | null = null;
+  protected para = 0;
+  protected pulo: { quem: number; t: number; x: number; y: number } | null = null;
 
-  constructor(private readonly cena: Phaser.Scene, perfil: Perfil) {
-    super(cena, perfil, 'elite-cogumelos');
-    this.outro = cena.add.image(LARGURA / 2 + LONGE, -130, 'elite-cogumelos2').setScale(1 / RESOLUCAO).setDepth(1);
+  constructor(private readonly cena: Phaser.Scene, perfil: Perfil, textura: string) {
+    super(cena, perfil, textura);
+    this.textura2 = `${textura}2`;
+    this.outro = cena.add.image(LARGURA / 2 + LONGE, -130, this.textura2).setScale(1 / RESOLUCAO).setDepth(1);
     this.img.x = LARGURA / 2 - LONGE;
   }
 
-  private irmao(quem: number) {
+  protected irmao(quem: number) {
     return quem ? this.outro : this.img;
   }
 
@@ -148,7 +147,7 @@ export class IrmaosCogumelo extends DoCeu {
     super.atualizar(dt, mundo);
     // o outro irmão pisca e faz careta junto
     const quadro = this.img.texture.key.split('~')[1];
-    const chave = quadro ? `elite-cogumelos2~${quadro}` : 'elite-cogumelos2';
+    const chave = quadro ? `${this.textura2}~${quadro}` : this.textura2;
     garantirQuadro(this.cena, chave);
     this.outro.setTexture(chave).setScale(this.img.scaleX, this.img.scaleY).setAlpha(this.img.alpha);
   }
@@ -167,11 +166,22 @@ export class IrmaosCogumelo extends DoCeu {
     super.destruir();
   }
 
-  private lequeDe(mundo: MundoDoChefe, quem: number, quantos: number) {
+  protected lequeDe(mundo: MundoDoChefe, quem: number, quantos: number, textura = 'esporo-c3', velocidade = 150) {
     const { x, y } = this.irmao(quem);
     const alvo = mundo.alvo(x, y);
     const mira = Math.atan2(alvo.y - y, alvo.x - x);
-    for (let i = 0; i < quantos; i++) mundo.atirar(x, y + 24, mira + (i - (quantos - 1) / 2) * 0.22, 'esporo-c3', 150);
+    for (let i = 0; i < quantos; i++) mundo.atirar(x, y + 24, mira + (i - (quantos - 1) / 2) * 0.22, textura, velocidade);
+  }
+}
+
+/** Irmãos Cogumelo: dois corpos. Um pula enquanto o outro atira, e os dois trocam de lugar. */
+export class IrmaosCogumelo extends Dupla {
+  readonly nome = 'Irmãos Cogumelo';
+  readonly etapas = ['Um pula, outro atira', 'Roda de esporos', 'Troca-troca'] as const;
+  protected readonly corpo: [number, number] = [48, 58];
+
+  constructor(cena: Phaser.Scene, perfil: Perfil) {
+    super(cena, perfil, 'elite-cogumelos');
   }
 
   protected golpes = [

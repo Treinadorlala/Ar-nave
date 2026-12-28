@@ -49,6 +49,7 @@ export const ESPECIAIS = [
   { id: 'buraconegro', nome: 'Buraco negro', texto: 'Puxa tiros e inimigos e depois implode.', fase: 'c2-4-3', ritmo: 0.85 },
   { id: 'meteoros', nome: 'Chuva de meteoros', texto: 'Cinco meteoros que quicam nas bordas.', fase: 'c2-5-3', ritmo: 1 },
   { id: 'onda', nome: 'Grande onda', texto: 'Uma onda limpa os tiros, fere e empurra todos.', fase: 'c3-1-4', ritmo: 0.9 },
+  { id: 'muralha', nome: 'Muralha de gelo', texto: 'Um muro segura os tiros por 5 s e, ao quebrar, fere todos.', fase: 'c3-3-5', ritmo: 0.85 },
 ] as const;
 
 export type Especial = (typeof ESPECIAIS)[number]['id'];

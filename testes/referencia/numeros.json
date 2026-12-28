@@ -169,6 +169,11 @@
     "tiros": 6,
     "espera": 1,
     "vel": 105
+   },
+   {
+    "tiros": 2,
+    "espera": 1.09,
+    "vel": 150
    }
   ],
   "normal": [
@@ -181,6 +186,11 @@
     "tiros": 6,
     "espera": 1.05,
     "vel": 98
+   },
+   {
+    "tiros": 2,
+    "espera": 1.14,
+    "vel": 150
    }
   ],
   "dificil": [
@@ -193,6 +203,11 @@
     "tiros": 10,
     "espera": 0.96,
     "vel": 108
+   },
+   {
+    "tiros": 4,
+    "espera": 1.16,
+    "vel": 150
    }
   ]
  },
@@ -4364,6 +4379,316 @@
      ]
     }
    ]
+  },
+  "c3-3-1": {
+   "ilha": 12,
+   "chefe": "chaleira",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "selo",
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "selo",
+      "selo",
+      "corvo",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c3-3-2": {
+   "ilha": 12,
+   "chefe": "patinho",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2,
+     "fila": [
+      "guardachuva",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "guardachuva",
+      "selo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "guardachuva",
+      "selo",
+      "corvo",
+      "selo",
+      "corvo",
+      "corvo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "corvo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "guardachuva",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "corvo",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c3-3-3": {
+   "ilha": 12,
+   "chefe": "boneco",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "selo",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "selo",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-3-4": {
+   "ilha": 12,
+   "chefe": "treno",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "guardachuva",
+      "selo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "selo",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "selo",
+      "corvo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "selo",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-3-5": {
+   "ilha": 12,
+   "chefe": "peludao",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "guardachuva",
+      "selo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "corvo",
+      "selo",
+      "selo",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "corvo",
+      "guardachuva",
+      "selo",
+      "selo",
+      "corvo",
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "guardachuva",
+      "selo",
+      "selo",
+      "selo",
+      "corvo",
+      "corvo",
+      "guardachuva",
+      "corvo",
+      "selo",
+      "guardachuva",
+      "selo"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -4720,6 +5045,13 @@
    "texto": "Uma onda limpa os tiros, fere e empurra todos.",
    "fase": "c3-1-4",
    "ritmo": 0.9
+  },
+  {
+   "id": "muralha",
+   "nome": "Muralha de gelo",
+   "texto": "Um muro segura os tiros por 5 s e, ao quebrar, fere todos.",
+   "fase": "c3-3-5",
+   "ritmo": 0.85
   }
  ],
  "PODERES": [
@@ -5134,6 +5466,30 @@
    "fase": "c3-2-3",
    "ambiente": 11
   },
+  "fogo": {
+   "nome": "Bola de fogo",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-3-1",
+   "ambiente": 12
+  },
+  "brasas": {
+   "nome": "Brasas",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 3,
+   "fase": "c3-3-2",
+   "ambiente": 12
+  },
+  "fogareiro": {
+   "nome": "Fogareiro",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-3-4",
+   "ambiente": 12
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -5204,7 +5560,12 @@
    "c3-2-1": 1772,
    "c3-2-2": 1772,
    "c3-2-3": 1772,
-   "c3-2-4": 2304
+   "c3-2-4": 2304,
+   "c3-3-1": 1994,
+   "c3-3-2": 1994,
+   "c3-3-3": 1994,
+   "c3-3-4": 1994,
+   "c3-3-5": 2592
   },
   "normal": {
    "1-1": 1406,
@@ -5268,7 +5629,12 @@
    "c3-2-1": 2520,
    "c3-2-2": 2520,
    "c3-2-3": 2520,
-   "c3-2-4": 3275
+   "c3-2-4": 3275,
+   "c3-3-1": 2834,
+   "c3-3-2": 2834,
+   "c3-3-3": 2834,
+   "c3-3-4": 2834,
+   "c3-3-5": 3685
   },
   "dificil": {
    "1-1": 1933,
@@ -5332,7 +5698,12 @@
    "c3-2-1": 3464,
    "c3-2-2": 3464,
    "c3-2-3": 3464,
-   "c3-2-4": 4503
+   "c3-2-4": 4503,
+   "c3-3-1": 3897,
+   "c3-3-2": 3897,
+   "c3-3-3": 3897,
+   "c3-3-4": 3897,
+   "c3-3-5": 5066
   }
  }
 }
