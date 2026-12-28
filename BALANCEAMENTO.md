@@ -1036,6 +1036,70 @@ Novidades de cada área (`src/capitulo2/mecanicas.ts`):
 | K13 | 4 | gravidade: 4,5 s de calma, 1,2 s de aviso, 3,5 s puxando (avião 40/s, tiros 80) |
 | K04 | 5 | escudo do chefe: 5% da vida por etapa, tirado da própria vida |
 
+## Capítulo 3 · números (sem estragar a surpresa)
+
+Só a área 1 está programada. Os nomes e os golpes estão no `CAPITULO-3-SEGREDOS.md`.
+
+| Nº | Item | Valor |
+|---|---|---|
+| K201 | Vida dos chefes, sobre a base do capítulo 1 | ×1,6 (`VIDA_DO_CAPITULO_3`) |
+| K202 | Força dos inimigos comuns sobre a fase gêmea do capítulo 1 | +4 |
+| K203 | Tiros por segundo dos chefes | até 15% do gêmeo (acerto em `src/capitulo2/ritmo.ts`) |
+| K205 | Aviso do vento da praia | aviso do modo + 0,3 s |
+| K206 | Vento no fácil | metade da força |
+| K207 | Vida dos chefes por área, da 1 à 6 | 1 · 1,12 · 1,26 · 1,42 · 1,6 · 1,8 (`VIDA_DA_AREA_DO_CAPITULO_3`) |
+| V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
+| R201 | Bola de praia (nível 3, libera na 1-1, só na praia) | a cada 4 s, 1 / 2 / 3 bolas; quicam e estouram no 3º toque ou em quem tocar: 8 de dano num raio de 40 |
+| R202 | Sopro de vento (nível 2, libera na 1-2, só na praia) | a cada 8 / 6 s empurra para os lados os tiros num raio de 190 |
+| R203 | Pipa (nível 2, libera na 1-3, só na praia) | 6 / 10 de dano/s no que encosta; quem tem não é levado pelo vento |
+| E201 | Grande onda (libera na 1-4) | apaga os tiros, 50 de dano em tudo e empurra os inimigos 110 px; carrega com ritmo 0,9 |
+
+Em cada escolha de reforço dentro da área, uma das três cartas é da praia (enquanto houver alguma abaixo do nível máximo). O R01 aumenta o dano dos R201 e R203.
+
+### B201 · Capítulo 3 · fase 1-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1582 | 2250 | 3093 |
+| Tempo para matar sem reforço | 4 min 25 s | 6 min 17 s | 8 min 37 s |
+| Tempo para matar com reforços | 1 min 56 s | 2 min 44 s | 3 min 46 s |
+| Tiros por segundo | 1 | 1,6 | 2,3 |
+| Tiros/s do equivalente no capítulo 1 | 1 | 1,7 | 2,4 |
+| Máximo de tiros na tela | 18 | 18 | 20 |
+
+### B202 · Capítulo 3 · fase 1-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1582 | 2250 | 3093 |
+| Tempo para matar sem reforço | 4 min 25 s | 6 min 17 s | 8 min 37 s |
+| Tempo para matar com reforços | 1 min 55 s | 2 min 44 s | 3 min 46 s |
+| Tiros por segundo | 1,6 | 2,8 | 3,7 |
+| Tiros/s do equivalente no capítulo 1 | 1,5 | 2,6 | 3,6 |
+| Máximo de tiros na tela | 18 | 21 | 19 |
+
+### B203 · Capítulo 3 · fase 1-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1582 | 2250 | 3093 |
+| Tempo para matar sem reforço | 4 min 25 s | 6 min 17 s | 8 min 37 s |
+| Tempo para matar com reforços | 1 min 55 s | 2 min 43 s | 3 min 45 s |
+| Tiros por segundo | 1,4 | 2,1 | 3,3 |
+| Tiros/s do equivalente no capítulo 1 | 1,3 | 2 | 3,1 |
+| Máximo de tiros na tela | 18 | 27 | 32 |
+
+### B204 · Capítulo 3 · fase 1-4 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2057 | 2924 | 4021 |
+| Tempo para matar sem reforço | 5 min 44 s | 8 min 09 s | 11 min 14 s |
+| Tempo para matar com reforços | 2 min 32 s | 3 min 37 s | 5 min 02 s |
+| Tiros por segundo | 2,5 | 3,8 | 5,2 |
+| Tiros/s do equivalente no capítulo 1 | 2,3 | 3,5 | 4,9 |
+| Máximo de tiros na tela | 24 | 26 | 29 |
+
 ## Como os números foram medidos
 
 `node ferramentas/medir-ondas.mjs` mede quanto duram as ondas e com que nível se chega ao chefe.

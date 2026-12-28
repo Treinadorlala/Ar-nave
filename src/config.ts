@@ -87,6 +87,9 @@ export const VIDA_DA_AREA = [1, 1.15, 1.3, 1.45, 1.8];
 export const CHEFAO_DA_AREA = 1.3;
 /** Chefe do capítulo 2 tem isto a mais de vida que o "gêmeo" dele no capítulo 1. */
 export const VIDA_DO_CAPITULO_2 = 1.35;
+/** Capítulo 3: chefes sobre a base do capítulo 1 (K201) e a tabela própria das 6 áreas (K207). */
+export const VIDA_DO_CAPITULO_3 = 1.6;
+export const VIDA_DA_AREA_DO_CAPITULO_3 = [1, 1.12, 1.26, 1.42, 1.6, 1.8];
 
 export function perfilDe(modo: Modo, jogadores: number): Perfil {
   const base: Perfil = MODOS[modo];

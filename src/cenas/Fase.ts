@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, perfilDe, type Modo, type Perfil } from '../config';
+import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, perfilDe, type Modo, type Perfil } from '../config';
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
@@ -15,6 +15,9 @@ import { FASES, fimDaIlha, rotulo, areaDe, capituloDe } from '../fases';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { CHEFES_DO_CEU } from '../capitulo2/chefes-do-ceu';
 import { criarMecanica, type Mecanica } from '../capitulo2/mecanicas';
+import { criarCapitulo3 } from '../capitulo3/arte';
+import { CHEFES_DA_COSTA } from '../capitulo3/chefes';
+import { ventoDaPraia } from '../capitulo3/mecanicas';
 import { DonaNeblina, SenhorCachecol, IrmaosGranizo, ComandanteZepelim } from '../capitulo2/chefes';
 import { criarNevoa, ACIMA_DA_NEVOA } from '../capitulo2/nevoa';
 import { som, escutarSons, type Tema } from '../som';
@@ -131,6 +134,7 @@ export class Fase extends Phaser.Scene {
   /** tempo que ainda resta do especial Relógio parado */
   private lento = 0;
   private pedras: { img: Phaser.GameObjects.Image; j: Jogador; vx: number; vy: number; vida: number; dano?: number }[] = [];
+  private bolas: { img: Phaser.GameObjects.Image; j: Jogador; vx: number; vy: number; toques: number; vida: number }[] = [];
   private nevoa: ReturnType<typeof criarNevoa> | null = null;
   /** a novidade das áreas 2 a 4 do capítulo 2 */
   private mecanica: Mecanica | null = null;
@@ -180,12 +184,13 @@ export class Fase extends Phaser.Scene {
 
   /** Os inimigos comuns do capítulo 2 são os mesmos com outra cara. */
   private get pele() {
-    return this.capitulo === 2 ? '-c2' : '';
+    return this.capitulo === 1 ? '' : `-c${this.capitulo}`;
   }
 
   create() {
     criarTexturas(this);
     if (this.capitulo === 2) criarCapitulo2(this, areaDe(this.fase.ilha));
+    if (this.capitulo === 3) criarCapitulo3(this, areaDe(this.fase.ilha));
     // em grupo, os celulares usam a mesma altura de céu (a menor)
     const alturaComum = this.dupla ? Math.min(alturaNatural(), ...this.lugares.slice(1).map((l) => sessao.alturas[l])) : null;
     fixarAltura(this.game, alturaComum);
@@ -206,7 +211,7 @@ export class Fase extends Phaser.Scene {
       estado: 'jogando', jogadores: [], inimigos: [], balas: [], efeitos: [], dobraduras: [], cartas: [], brindes: [], mecanica: null, parado: 0, buraco: null, choques: [], esperaBrinde: INTERVALO_DO_BRINDE[avioes - 1], mochila: [],
       onda: 0, proximoDaFila: 0, esperaInimigo: 1.5, esperaCarta: 4,
       cartasSoltas: 0, cartasPegas: 0, golpes: 0, esperaFim: 1.6, pontos: 0,
-      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, pedras: [], nevoa: null, lasers: [], tempestades: [], bumerangues: [], viajantes: [], fogos: [], redemoinho: 0,
+      pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, pedras: [], bolas: [], nevoa: null, lasers: [], tempestades: [], bumerangues: [], viajantes: [], fogos: [], redemoinho: 0,
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       primeiroReforco: this.noChefe ? 0 : 3,
       sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
@@ -242,6 +247,8 @@ export class Fase extends Phaser.Scene {
     }
 
     if (this.capitulo === 2) this.mecanica = criarMecanica(this, areaDe(this.fase.ilha), () => this.altura);
+    // capítulo 3, área 1: o vento da praia
+    if (this.capitulo === 3 && areaDe(this.fase.ilha) === 0) this.mecanica = ventoDaPraia(this, this.perfil, () => this.altura, () => !!this.chefe);
 
     prepararChefe(this, this.fase.chefe);
     this.hud = criarPlacar(this);
@@ -497,6 +504,8 @@ export class Fase extends Phaser.Scene {
       escolhendo: this.estado === 'escolhendo' ? this.escolhendo : -1,
       noite: this.noite,
       vento: this.pausado ? 0 : this.vento,
+      // quem tem a Pipa não é levado pelo vento
+      semVento: this.jogadores.filter((j) => j.nivelDe('pipa')).map((j) => j.indice),
       faixa: this.faixa.visible ? this.faixa.text : '',
       sons: [...this.sons],
       tremer: this.tremeu,
@@ -532,6 +541,11 @@ export class Fase extends Phaser.Scene {
       this.moverAviao(j, dt, tempo);
       const puxao = this.mecanica?.puxao(j.aviao.x, j.aviao.y);
       if (puxao) this.arrastar(j, puxao[0] * dt, puxao[1] * dt);
+      const sopro = this.mecanica?.vento?.() ?? 0;
+      if (sopro) {
+        this.vento = sopro;
+        this.arrastar(j, sopro * dt, 0);
+      }
     }
     this.atirar(dt);
     for (const j of this.vivos) if (!j.solto) this.usarReforcos(j, dt);
@@ -540,6 +554,7 @@ export class Fase extends Phaser.Scene {
     this.moverLasers(dt);
     this.moverTempestades(dt);
     this.moverBumerangues(dt);
+    this.moverBolas(dt);
     this.moverOrbitas(dt, tempo);
     this.moverReflexos(dt);
     this.moverViajantes(dt);
@@ -671,6 +686,7 @@ export class Fase extends Phaser.Scene {
       caidos: this.caidos.length,
       ombro: this.vivos.some((j) => j.tem('ombro')),
       caido: this.caidos.length ? AVIOES[this.caidos[0].modelo].nome : undefined,
+      ilha: this.fase.ilha,
     });
     this.ofertas = ofertas.map((o) => o.id);
     this.escolhendo = quem.indice;
@@ -752,7 +768,7 @@ export class Fase extends Phaser.Scene {
 
   /** `perto`: posição do avião que pediu (Paraquedas reserva); o Paraquedas guiado faz isso em todos. */
   private soltarBrinde(perto?: number) {
-    const id = sortearBrinde(this.jogadores.flatMap((j) => j.equipe.novos));
+    const id = sortearBrinde(this.jogadores.flatMap((j) => j.equipe.novos), Math.random, this.fase.ilha);
     const guiado = this.vivos.find((j) => j.tem('guiado'));
     const alvo = perto ?? guiado?.x;
     const x = alvo === undefined ? 60 + Math.random() * (LARGURA - 120) : Phaser.Math.Clamp(alvo + (Math.random() - 0.5) * 40, 60, LARGURA - 60);
@@ -916,6 +932,77 @@ export class Fase extends Phaser.Scene {
     }
 
     this.usarReforcosDoCeu(j, dt);
+    this.usarReforcosDaCosta(j, dt);
+  }
+
+  /** Os reforços da praia (capítulo 3, área 1). */
+  private usarReforcosDaCosta(j: Jogador, dt: number) {
+    const a = j.aviao;
+    const forte = 1 + 0.2 * j.nivelDe('carimbo');
+
+    const bolas = j.nivelDe('bola');
+    if (bolas && (j.esperaBola -= dt) <= 0) {
+      j.esperaBola = 4;
+      for (let i = 0; i < bolas; i++) {
+        const angulo = -Math.PI / 2 + (i - (bolas - 1) / 2) * 0.7 + (Math.random() - 0.5) * 0.5;
+        const img = this.add.image(a.x, a.y - 40, 'bola-praia').setScale(1 / RESOLUCAO).setDepth(3);
+        this.bolas.push({ img, j, vx: Math.cos(angulo) * 300, vy: Math.sin(angulo) * 300, toques: 0, vida: 5 });
+      }
+    }
+
+    const sopro = j.nivelDe('sopro');
+    if (sopro && (j.esperaSopro -= dt) <= 0) {
+      j.esperaSopro = sopro === 1 ? 8 : 6;
+      for (const b of this.balas) {
+        if (!b.img.visible || Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) > 190) continue;
+        b.vx += (b.img.x < a.x ? -1 : 1) * 170;
+        b.img.rotation = 0;
+      }
+      this.anel(a.x, a.y, 150, 0xfff6e0);
+    }
+
+    const pipa = j.nivelDe('pipa');
+    if (!pipa) return;
+    j.pipa ??= this.add.image(a.x, a.y - 90, 'pipa').setScale(1 / RESOLUCAO).setDepth(2.5).setVisible(a.visible);
+    const balanco = this.time.now / 420 + j.indice * 2;
+    j.pipa.x += (Phaser.Math.Clamp(a.x + Math.sin(balanco) * 62, 24, LARGURA - 24) - j.pipa.x) * Math.min(1, dt * 6);
+    j.pipa.y += (a.y - 96 + Math.cos(balanco * 2) * 12 - j.pipa.y) * Math.min(1, dt * 6);
+    j.pipa.rotation = Math.sin(balanco * 1.3) * 0.25;
+    if ((j.esperaPipa -= dt) <= 0) {
+      j.esperaPipa = 0.25;
+      // 6 ou 10 de dano por segundo no que ela encosta
+      this.ferirEm(j.pipa.x, j.pipa.y, 18, (pipa === 1 ? 6 : 10) * 0.25 * forte);
+      this.recolherInimigos();
+    }
+  }
+
+  /** Bolas de praia: quicam nas beiradas e estouram em quem tocar, ou no terceiro toque. */
+  private moverBolas(dt: number) {
+    this.bolas = this.bolas.filter((b) => {
+      const { img } = b;
+      b.vida -= dt;
+      b.vy += 140 * dt;
+      img.x += b.vx * dt;
+      img.y += b.vy * dt;
+      img.rotation += dt * 6;
+      if ((img.x < 14 && b.vx < 0) || (img.x > LARGURA - 14 && b.vx > 0)) {
+        b.vx = -b.vx;
+        b.toques++;
+      }
+      if (img.y < 14 && b.vy < 0) {
+        b.vy = -b.vy;
+        b.toques++;
+      }
+      const bateu =
+        this.inimigos.some((e) => e.vida > 0 && e.img.y > 0 && Phaser.Math.Distance.Between(img.x, img.y, e.img.x, e.img.y) < e.raio + 12) ||
+        !!(this.chefe?.presente && this.chefe.atinge(img.x, img.y, 12));
+      if (!bateu && b.toques < 3 && b.vida > 0 && img.y < this.altura + 20) return true;
+      this.ferirEm(img.x, img.y, 40, 8 * (1 + 0.2 * b.j.nivelDe('carimbo')));
+      this.explodir(img.x, img.y, 7, 0xffd85c);
+      img.destroy();
+      return false;
+    });
+    this.recolherInimigos();
   }
 
   /** Os reforços que o capítulo 2 libera. */
@@ -1616,6 +1703,7 @@ export class Fase extends Phaser.Scene {
 
   /** Vento e gravidade empurram o avião; o Lastro reduz o empurrão pela metade. */
   private arrastar(j: Jogador, x: number, y: number) {
+    if (j.nivelDe('pipa')) return; // a Pipa segura o vento
     const peso = j.equipe.item === 'lastro' ? 0.5 : 1;
     // quem está no teclado ou com o dedo parado também é arrastado
     for (const p of [j.aviao, j.destino]) {
@@ -1631,11 +1719,13 @@ export class Fase extends Phaser.Scene {
       espantalho: Espantalho, tinteiro: Tinteiro, tesoura: Tesoura,
       ...CHEFES_NOVOS,
       ...CHEFES_DO_CEU,
+      ...CHEFES_DA_COSTA,
       neblina: DonaNeblina, cachecol: SenhorCachecol, granizo: IrmaosGranizo, zepelim: ComandanteZepelim,
     }[this.fase.chefe!];
     conferirChefe(this, this.fase.chefe);
     const perfil = this.perfil;
-    const forca = VIDA_DA_AREA[areaDe(this.fase.ilha)] * (this.fase.elite ? 1 : CHEFAO_DA_AREA) * (this.capitulo === 2 ? VIDA_DO_CAPITULO_2 : 1);
+    const daArea = (this.capitulo === 3 ? VIDA_DA_AREA_DO_CAPITULO_3 : VIDA_DA_AREA)[areaDe(this.fase.ilha)];
+    const forca = daArea * (this.fase.elite ? 1 : CHEFAO_DA_AREA) * [1, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3][this.capitulo - 1];
     this.chefe = new Tipo(this, { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * forca) });
     this.chefe.elite = !!this.fase.elite;
     // Área 5 do capítulo 2: os chefes têm um escudo a cada etapa
@@ -1768,6 +1858,13 @@ export class Fase extends Phaser.Scene {
         break;
       case 'buraconegro':
         this.buraco = { t: 3, x: Phaser.Math.Clamp(j.x, 90, LARGURA - 90), y: Math.max(170, j.y - 240) };
+        break;
+      case 'onda':
+        this.limparBalas();
+        this.ferirTodos(50);
+        // empurra os inimigos para o alto
+        for (const e of this.inimigos) e.img.y = Math.max(40, e.img.y - 110);
+        this.efeito('onda', LARGURA / 2, this.altura + 30, 0, -(this.altura + 60) / 0.9, 0.9, 1, 1, 3.5)?.setRotation(0);
         break;
       case 'meteoros':
         for (let i = 0; i < 5; i++) {
@@ -1968,6 +2065,7 @@ export class Fase extends Phaser.Scene {
       j.aviao.setTexture(venceu ? j.textura : `${j.textura}-ai`);
       j.mostrar(venceu && j.vivo);
       j.pombo.setVisible(false);
+      j.pipa?.setVisible(false);
       j.clarao.setVisible(false);
     }
     this.faixa.setVisible(false);
@@ -1987,7 +2085,7 @@ export class Fase extends Phaser.Scene {
       titulo: !venceu ? 'Molhou!' : fimDaIlha(this.indice) ? 'Maço recuperado!' : fase.chefe ? 'Chefe vencido!' : 'Entrega feita!',
       estrelas: contarEstrelas(ganhas),
       objetivos: objetivos(this.lugares.length).map((o, i) => `${ganhas & (1 << i) ? '✔' : '✘'} ${o}`).join('\n'),
-      resumo: `${this.capitulo === 2 ? 'Cap. 2 · ' : ''}${rotulo(fase.id)} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
+      resumo: `${this.capitulo > 1 ? `Cap. ${this.capitulo} · ` : ''}${rotulo(fase.id)} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
     };
     quadroDeFim(this, this.altura, quadro);
     const novidades = novidadesDesde(antes);

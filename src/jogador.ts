@@ -98,6 +98,11 @@ export class Jogador {
   esperaBuraco = 3;
   /** tempo até a próxima pedra do estilingue */
   esperaEstilingue = 1;
+  /** reforços da praia */
+  esperaBola = 1.5;
+  esperaSopro = 3;
+  esperaPipa = 0;
+  pipa: Phaser.GameObjects.Image | null = null;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -157,6 +162,7 @@ export class Jogador {
   mostrar(visivel: boolean) {
     this.aviao.setVisible(visivel);
     this.helice.setVisible(visivel);
+    this.pipa?.setVisible(visivel);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);
     if (!visivel) this.reflexo?.setVisible(false);

@@ -8,10 +8,11 @@ import { textura } from '../arte';
 import { animarAviao } from '../animacoes';
 import { som } from '../som';
 import { transicao, calmo } from '../tela';
-import { FASES, AREAS_POR_CAPITULO, areaDe, capituloDe, infoDaIlha, temFases, fimDaIlha, fimDe, rotulo } from '../fases';
+import { FASES, CAPITULOS, areaDe, areasDoCapitulo, capituloDe, infoDaIlha, primeiraIlha, temFases, fimDaIlha, fimDe, rotulo } from '../fases';
+import { criarCapitulo3 } from '../capitulo3/arte';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO, FIM_DO_CEU } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO, CARTAS_AO_VENTO, FIM_DO_CEU } from '../historia';
 import { sessao } from '../rede/sessao';
 import { objetivos, concluida, noCaminho, areaAberta, capituloAberto, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
@@ -21,6 +22,7 @@ import { mostrarAvioes } from '../seletor';
 const CORES_DAS_AREAS = [
   [0x5f8a4a, 0xc08a2e, 0x55689a, 0x8a4a86, 0x3f4a6a],
   [0x4a8fb8, 0x6a6ab0, 0x3f8a84, 0xa05a7a, 0x56507a], // capítulo 2
+  [0x2f8fa4, 0x5e9c4a, 0x6fa8d0, 0xc9a46a, 0x5a4a7a, 0xc9672f], // capítulo 3
 ];
 
 /** Estrelas dos marcos e o aviãozinho de papel. */
@@ -74,6 +76,7 @@ export class Mapa extends Phaser.Scene {
     criarTexturas(this);
     pecasDoMapa(this);
     if (capituloDe(this.ilha) === 2) criarCapitulo2(this, areaDe(this.ilha));
+    if (capituloDe(this.ilha) === 3) criarCapitulo3(this, areaDe(this.ilha));
     som.musica('passeio');
     som.abaixar(false);
     this.cartazAberto = false;
@@ -167,8 +170,10 @@ export class Mapa extends Phaser.Scene {
     }
     if (capituloDe(this.ilha) === 2 && !jaViu('capitulo2') && capituloAberto(2))
       mostrarHistoria(this, altura, CARTA_SEM_ENDERECO, () => marcarVista('capitulo2'));
+    if (capituloDe(this.ilha) === 3 && !jaViu('capitulo3') && capituloAberto(3))
+      mostrarHistoria(this, altura, CARTAS_AO_VENTO, () => marcarVista('capitulo3'));
     // o fim da aventura, depois do último chefe do capítulo 2
-    const ultima = AREAS_POR_CAPITULO * 2 - 1;
+    const ultima = primeiraIlha(3) - 1;
     if (this.ilha === ultima && noCaminho(fimDe(ultima)) && !jaViu('fim-ceu'))
       mostrarHistoria(this, altura, FIM_DO_CEU, () => marcarVista('fim-ceu'));
   }
@@ -216,13 +221,16 @@ export class Mapa extends Phaser.Scene {
     const rota = this.add.graphics().fillStyle(0xf2e3c2, 0.8);
     for (let x = meio - 140; x <= meio + 140; x += 11) rota.fillCircle(x, y, 2);
     const modo = modoEscolhido();
-    const primeira = (capitulo - 1) * AREAS_POR_CAPITULO;
-    for (let n = 0; n < AREAS_POR_CAPITULO; n++) {
+    const primeira = primeiraIlha(capitulo);
+    const areas = areasDoCapitulo(capitulo);
+    // com seis áreas os selos ficam mais juntos e um pouco menores
+    const [passo, menor] = areas > 5 ? [56, 2] : [70, 0];
+    for (let n = 0; n < areas; n++) {
       const i = primeira + n;
-      const x = meio + (n - (AREAS_POR_CAPITULO - 1) / 2) * 70;
+      const x = meio + (n - (areas - 1) / 2) * passo;
       const aberta = ilhaAberta(i);
       const aqui = i === this.ilha;
-      const raio = aqui ? 23 : 19;
+      const raio = (aqui ? 23 : 19) - menor;
       const selo = this.add.circle(0, 0, raio, aberta ? CORES_DAS_AREAS[capitulo - 1][n] : 0x6e6a70).setStrokeStyle(4, 0x2b1d17);
       const pecas: Phaser.GameObjects.GameObject[] = [selo, this.add.circle(0, 0, raio - 5).setStrokeStyle(1.5, 0xf2e3c2, 0.8)];
       if (aqui) pecas.unshift(this.add.circle(0, 0, raio + 5, 0xffd85c).setStrokeStyle(3, 0x2b1d17));
@@ -244,23 +252,23 @@ export class Mapa extends Phaser.Scene {
     }
   }
 
-  /** Capítulo 1 ou 2. O segundo fica trancado até vencer o último chefe do primeiro. */
+  /** A escolha do capítulo. Cada um fica trancado até vencer o último chefe do anterior. */
   private capitulos(y: number, atual: number) {
     const meio = LARGURA / 2;
-    [1, 2].forEach((c) => {
-      const x = meio + (c - 1.5) * 144;
+    Array.from({ length: CAPITULOS }, (_, n) => n + 1).forEach((c) => {
+      const x = meio + (c - (CAPITULOS + 1) / 2) * 123;
       const aberto = capituloAberto(c);
       const aqui = c === atual;
-      const fundo = this.add.rectangle(x, y, 136, 30, aqui ? 0xffd85c : aberto ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 4 : 3, 0x2b1d17);
-      escrever(this, x + (aberto ? 0 : 9), y, `Capítulo ${c}`, 14, 'Rye');
-      if (!aberto) this.add.image(x - 50, y, 'cadeado').setScale(0.5 / RESOLUCAO);
+      const fundo = this.add.rectangle(x, y, 117, 30, aqui ? 0xffd85c : aberto ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 4 : 3, 0x2b1d17);
+      escrever(this, x + (aberto ? 0 : 8), y, `Capítulo ${c}`, 13, 'Rye');
+      if (!aberto) this.add.image(x - 45, y, 'cadeado').setScale(0.5 / RESOLUCAO);
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (aqui || this.cartazAberto) return;
         som.clique();
-        if (!aberto) return this.avisar('Vença o Conde Extravio para abrir o capítulo 2');
+        if (!aberto) return this.avisar(c === 2 ? 'Vença o Conde Extravio para abrir o capítulo 2' : `Vença o último chefão do capítulo ${c - 1} para abrir o capítulo ${c}`);
         // volta para onde a aventura está; se ela estiver no outro capítulo, para o começo (ou o fim) deste
         const daVez = FASES[faseAtual()].ilha;
-        const ilha = capituloDe(daVez) === c ? daVez : c === 2 ? AREAS_POR_CAPITULO : AREAS_POR_CAPITULO - 1;
+        const ilha = capituloDe(daVez) === c ? daVez : c > atual ? primeiraIlha(c) : primeiraIlha(c + 1) - 1;
         transicao(() => this.scene.restart({ ilha }));
       });
     });
@@ -360,6 +368,7 @@ export class Mapa extends Phaser.Scene {
       this.tweens.add({ targets: gota, x: gota.x - 40 * escala, y: gota.y - 14 * escala, duration: 2100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       return;
     }
+    if (capituloDe(this.ilha) === 3) return this.vidaNaCosta(onde, escala);
     if (this.ilha > 5) return this.vidaNoCeu(onde, escala);
     if (this.ilha === 4) {
       // traças rondando e cartas sendo puxadas para o alto
@@ -425,6 +434,21 @@ export class Mapa extends Phaser.Scene {
         this.tweens.add({ targets: tufo, x: onde([430, 0])[0], duration: 11000 + i * 3000, delay: i * 2400, repeat: -1 });
       }
     }
+  }
+
+  /** Na praia: bolas de praia boiando, a luz do farol e uma gaivota passeando. */
+  private vidaNaCosta(onde: (p: [number, number]) => [number, number], escala: number) {
+    const imagem = (p: [number, number], textura: string, tamanho: number) =>
+      this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    const luz = imagem([322, 108], 'faisca', 1.4);
+    this.tweens.add({ targets: luz, alpha: 0.15, duration: 700, yoyo: true, repeat: -1 });
+    for (const [p, atraso] of [[[216, 330], 0], [[206, 560], 900]] as const) {
+      const bola = imagem([...p], 'bola-praia', 0.9);
+      this.tweens.add({ targets: bola, y: bola.y - 9, angle: 25, duration: 1300, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    }
+    const gaivota = imagem([70, 190], 'corvo-c3', 0.42);
+    this.tweens.add({ targets: gaivota, x: gaivota.x + 90 * escala, duration: 3600, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    this.tweens.add({ targets: gaivota, y: gaivota.y - 16, duration: 900, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   }
 
   private jogar(indice: number, noChefe = false) {

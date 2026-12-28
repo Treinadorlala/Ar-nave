@@ -1,6 +1,6 @@
 /** Estrelas, pontos e história vistos, guardados no próprio aparelho. */
 import { MODOS, ATALHO_DO_CHEFE, type Modo } from './config';
-import { FASES, fimDe, capituloDe } from './fases';
+import { FASES, fimDe, capituloDe, primeiraIlha } from './fases';
 
 const CHAVE = 'pipoca.progresso';
 
@@ -78,9 +78,9 @@ export function guardarComoConvidado(modo: Modo, fase: string, estrelas: number)
   guardarResultado(modo, fase, estrelas, 0);
 }
 
-/** O capítulo 2 abre ao vencer o último chefe do primeiro, ou para rejogar uma fase dele vencida com um amigo. */
+/** Um capítulo abre ao vencer o último chefe do anterior, ou para rejogar uma fase dele vencida com um amigo. */
 export const capituloAberto = (capitulo: number) =>
-  capitulo === 1 || ATALHO_DO_CHEFE || noCaminho(fimDe(4)) || FASES.some((f) => capituloDe(f.ilha) === capitulo && concluida(f.id));
+  capitulo === 1 || ATALHO_DO_CHEFE || noCaminho(fimDe(primeiraIlha(capitulo) - 1)) || FASES.some((f) => capituloDe(f.ilha) === capitulo && concluida(f.id));
 
 /** A área aparece no mapa quando a anterior foi vencida, ou quando há nela uma fase ganha com um amigo. */
 export const areaAberta = (ilha: number) =>

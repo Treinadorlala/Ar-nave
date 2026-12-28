@@ -15,6 +15,8 @@ export type Mecanica = {
   tiro(b: TiroNoAr, dt: number): void;
   /** Quanto o avião em (x, y) é puxado, em pixels por segundo. */
   puxao(x: number, y: number): [number, number];
+  /** Vento de lado que empurra todos os aviões, em pixels por segundo (praia do capítulo 3). */
+  vento?(): number;
 };
 
 const PARADO = (): [number, number] => [0, 0];

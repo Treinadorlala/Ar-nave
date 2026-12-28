@@ -35,6 +35,12 @@ export class Inimigo {
   private mergulho: Phaser.Math.Vector2 | null = null;
   private piscar = 0;
   private giro = 0;
+  private readonly cena: Phaser.Scene;
+  /** praia: a gaivota faz curva no mergulho e o caranguejo entra de lado */
+  private curva = 0;
+  private lado = 0;
+  /** praia: a bolha da água-viva, que sobe antes de abrir a roda de tiros */
+  private bolha: { img: Phaser.GameObjects.Image; t: number } | null = null;
 
   /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
@@ -42,6 +48,11 @@ export class Inimigo {
     // cada onda vem um pouco mais resistente, e a couraça acompanha a força do avião
     this.vida = this.vidaCheia = Math.round(INIMIGOS[tipo].vida * perfil.vidaInimigo * (1 + onda * 0.18) * couraca);
     this.recarga = this.recargaCheia() + Math.random();
+    this.cena = cena;
+    if (pele === '-c3' && tipo === 'carimbao') {
+      this.lado = Math.random() < 0.5 ? 1 : -1;
+      this.baseX = this.lado > 0 ? 34 : LARGURA - 34;
+    }
     this.img = cena.add.image(this.baseX, -50, tipo + pele).setScale(1 / RESOLUCAO).setDepth(1);
     this.exclamacao = cena.add
       .text(0, 0, '!', { fontFamily: 'Rye', fontSize: '30px', color: CORES.perigo, stroke: CORES.tinta, strokeThickness: 4 })
@@ -88,7 +99,13 @@ export class Inimigo {
     if (this.raivoso) img.setTint(0xffa090);
     img.setAlpha(this.piscar > 0 ? 0.55 : 1);
 
+    if (this.bolha) this.subirBolha(dt, mundo);
     if (this.mergulho) {
+      if (this.curva) {
+        const gira = Math.sign(this.curva) * Math.min(Math.abs(this.curva), 1.5 * dt);
+        this.mergulho.rotate(gira);
+        this.curva -= gira;
+      }
       img.x += this.mergulho.x * dt;
       img.y += this.mergulho.y * dt;
       // errou o mergulho: volta por cima
@@ -124,7 +141,7 @@ export class Inimigo {
       const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
       img.setTexture((bate ? `${this.tipo}2` : this.tipo) + this.pele);
     }
-    if (this.tipo === 'catavento') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
+    if (this.tipo === 'catavento' && this.pele !== '-c3') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
     if (avisando && !this.exclamacao.visible) som.aviso();
     this.exclamacao.setVisible(avisando).setPosition(img.x, img.y - 52);
     const pulso = avisando ? 1.18 : 1 + Math.sin(this.idade * 6) * 0.05;
@@ -134,6 +151,11 @@ export class Inimigo {
     const mira = Math.atan2(alvo.y - img.y, alvo.x + alvo.vx * this.perfil.antecipa - img.x);
     if (this.tipo === 'corvo') {
       this.mergulho = new Phaser.Math.Vector2(Math.cos(mira), Math.sin(mira)).scale(this.perfil.mergulho);
+      if (this.pele === '-c3') {
+        // abre para um lado e fecha a curva em cima de quem mirou
+        this.curva = (Math.random() < 0.5 ? 1 : -1) * 0.55;
+        this.mergulho.rotate(-this.curva);
+      }
       this.exclamacao.setVisible(false);
     } else if (carimbo) {
       this.mergulho = new Phaser.Math.Vector2(0, this.perfil.mergulho * 1.25);
@@ -149,6 +171,9 @@ export class Inimigo {
     } else if (this.tipo === 'traca') {
       // duas pitadas de pó, abertas em volta do avião
       for (const lado of [-1, 1]) mundo.atirar(img.x, img.y + 10, mira + lado * 0.14, 'po', 185);
+    } else if (this.tipo === 'catavento' && this.pele === '-c3') {
+      this.bolha?.img.destroy();
+      this.bolha = { img: this.cena.add.image(img.x, img.y + 34, 'bolha-c3').setScale(1 / RESOLUCAO).setDepth(3), t: 0.8 };
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;
@@ -162,7 +187,23 @@ export class Inimigo {
     this.recarga = this.recargaCheia();
   }
 
+  private subirBolha(dt: number, mundo: Mundo) {
+    const b = this.bolha!;
+    b.img.y -= 45 * dt;
+    b.t -= dt;
+    b.img.setScale((1 + 0.12 * Math.sin(b.t * 30)) / RESOLUCAO);
+    if (b.t > 0) return;
+    const { x, y } = b.img;
+    const alvo = mundo.alvo(x, y);
+    const mira = Math.atan2(alvo.y - y, alvo.x - x);
+    const quantos = this.perfil.tirosGuarda * 2;
+    for (let i = 0; i < quantos; i++) mundo.atirar(x, y, mira + (i * Math.PI * 2) / quantos, 'grao', 130);
+    b.img.destroy();
+    this.bolha = null;
+  }
+
   destruir() {
+    this.bolha?.img.destroy();
     this.img.destroy();
     this.exclamacao.destroy();
   }

@@ -10,7 +10,11 @@ export const RARIDADES: Record<Raridade, { nome: string; fundo: number; borda: n
 
 type Tipo = 'ataque' | 'area' | 'defesa' | 'apoio';
 
-type Habilidade = { nome: string; raridade: Raridade; tipo: Tipo; max: number; texto: (nivel: number) => string; fase?: string };
+type Habilidade = {
+  nome: string; raridade: Raridade; tipo: Tipo; max: number; texto: (nivel: number) => string; fase?: string;
+  /** reforço de ambiente: só aparece nas fases desta ilha */
+  ambiente?: number;
+};
 
 export const HABILIDADES = {
   carimbo: { nome: 'Carimbo pesado', raridade: 'comum', tipo: 'ataque', max: 3, texto: () => '+20% de dano em todos os tiros' },
@@ -116,6 +120,19 @@ export const HABILIDADES = {
   ima: { nome: 'Ímã de cartas', raridade: 'comum', tipo: 'apoio', max: 2, texto: () => 'Puxa as cartas de mais longe' },
   tinta: { nome: 'Tinta carregada', raridade: 'comum', tipo: 'apoio', max: 3, texto: () => 'O especial carrega 30% mais rápido' },
   gorjeta: { nome: 'Gorjeta', raridade: 'comum', tipo: 'apoio', max: 99, texto: () => '+500 pontos' },
+  // capítulo 3, área 1: só nas fases da praia
+  bola: {
+    nome: 'Bola de praia', raridade: 'raro', tipo: 'area', max: 3, fase: 'c3-1-1', ambiente: 10,
+    texto: (n) => `${n === 1 ? 'Uma bola' : `${n} bolas`} a cada 4 s: quica e estoura em quem tocar`,
+  },
+  sopro: {
+    nome: 'Sopro de vento', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-1-2', ambiente: 10,
+    texto: (n) => `A cada ${n === 1 ? 8 : 6} s, sopra os tiros para os lados`,
+  },
+  pipa: {
+    nome: 'Pipa', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-1-3', ambiente: 10,
+    texto: (n) => `Uma pipa fere o que tocar${n > 1 ? ' mais forte' : ''} e segura o vento`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 
@@ -129,7 +146,16 @@ export type Momento = {
   caidos?: number; caido?: string;
   /** Ombro amigo: a carta Reviver aparece mais */
   ombro?: boolean;
+  /** a ilha da fase, para os reforços de ambiente */
+  ilha?: number;
 };
+
+/** Um reforço de ambiente fora da ilha dele. */
+const deFora = (id: Id, ilha?: number) => {
+  const h: Habilidade = HABILIDADES[id];
+  return h.ambiente !== undefined && h.ambiente !== ilha;
+};
+const deAmbiente = (id: Id) => (HABILIDADES[id] as Habilidade).ambiente !== undefined;
 
 /** Chance de uma das três cartas ser "Reviver", conforme quantos estão sem vida. */
 export const chanceDeReviver = (caidos: number) => (caidos <= 0 ? 0 : caidos === 1 ? 0.3 : 0.4);
@@ -142,6 +168,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
     const h = HABILIDADES[id];
     if (id === 'gorjeta' || id === 'reviver' || (m.poderes[id] ?? 0) >= h.max) return 0;
     if ('fase' in h && !m.novos?.includes(id)) return 0;
+    if (deFora(id, m.ilha)) return 0;
     if (id === 'curativo' && m.faltando === 0) return 0;
     let p = RARIDADES[h.raridade].peso;
     if (h.tipo === 'defesa' && m.faltando > 0) p *= id === 'curativo' ? 2.5 : 1.5;
@@ -164,6 +191,8 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
   // garante uma saída defensiva quando está por um fio, e sempre uma opção de ataque
   if (poucaVida && doTipo('defesa').length) pegar(doTipo('defesa'));
   if (doTipo('ataque', 'area').length) pegar(doTipo('ataque', 'area'));
+  // nas fases de uma área com ambiente próprio, uma das três cartas é dele
+  if (!escolhidas.some(deAmbiente) && restam.some(deAmbiente)) pegar(restam.filter(deAmbiente));
   while (escolhidas.length < 3 && restam.length) pegar(restam);
   while (escolhidas.length < 3) escolhidas.push('gorjeta');
 
@@ -194,7 +223,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
  * Reforço que cai do céu: sorteio puro entre os já liberados, sem olhar vida, inimigos ou chefe.
  * A gorjeta fica de fora por não ser habilidade.
  */
-export function sortearBrinde(novos: string[], acaso: () => number = Math.random): Id {
-  const lista = (Object.keys(HABILIDADES) as Id[]).filter((id) => id !== 'gorjeta' && id !== 'reviver' && (!('fase' in HABILIDADES[id]) || novos.includes(id)));
+export function sortearBrinde(novos: string[], acaso: () => number = Math.random, ilha?: number): Id {
+  const lista = (Object.keys(HABILIDADES) as Id[]).filter((id) => id !== 'gorjeta' && id !== 'reviver' && !deFora(id, ilha) && (!('fase' in HABILIDADES[id]) || novos.includes(id)));
   return lista[Math.floor(acaso() * lista.length)];
 }

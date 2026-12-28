@@ -92,6 +92,15 @@ export const CARTA_SEM_ENDERECO: Pagina[] = [
   },
 ];
 
+/** Abre o capítulo 3. */
+export const CARTAS_AO_VENTO: Pagina[] = [
+  {
+    titulo: 'Cartas ao vento',
+    texto: 'Depois da festa, um vento forte levou as respostas embora. A primeira foi vista na beira do mar. Lá vai o Pipoca!',
+    figuras: [['pipoca-grande', -50, 30, 0.6], ['carta', 60, -40, 1.6, 0.3], ['carta', 115, 20, 1.1, -0.5]],
+  },
+];
+
 /** Fecha o capítulo 2, depois do último chefe. */
 export const FIM_DO_CEU: Pagina[] = [
   {

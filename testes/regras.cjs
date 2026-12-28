@@ -3,6 +3,113 @@ const { chromium, pagina, ir, conferir, indiceDaFase, lerReferencia, fim } = req
 
 const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].children.list.filter((o) => o.type === 'Text').map((o) => o.text));
 
+/** Capítulo 3: quando abre, o que só existe na praia, o vento e o especial novo. */
+async function capitulo3(b) {
+  const p = await pagina(b);
+  await p.mouse.click(1, 1);
+  await ir(p, 'mapa', { ilha: 0 });
+  await p.mouse.click(323, 70);
+  await p.waitForTimeout(900);
+  conferir('save novo: a aba do capítulo 3 não abre e mostra o recado', (await textos(p)).some((t) => t.includes('abrir o capítulo 3')) && (await p.evaluate(() => window.jogo.scene.getScene('mapa').ilha)) === 0);
+
+  const comAmigo = await p.evaluate(async () => {
+    const pr = await import('/src/progresso.ts');
+    pr.guardarComoConvidado('normal', 'c2-5-7', 1);
+    return pr.capituloAberto(3);
+  });
+  const q = await pagina(b);
+  const abre = await q.evaluate(async () => {
+    const pr = await import('/src/progresso.ts');
+    const { FASES } = await import('/src/fases.ts');
+    for (const f of FASES.filter((f) => !f.id.startsWith('c3') && f.id !== 'c2-5-7')) pr.guardarResultado('normal', f.id, 1, 0);
+    const semOUltimo = pr.capituloAberto(3);
+    pr.guardarResultado('normal', 'c2-5-7', 1, 0);
+    return { semOUltimo, depois: pr.capituloAberto(3), primeira: pr.liberada(FASES.findIndex((f) => f.id === 'c3-1-1')) };
+  });
+  await q.context().close();
+  conferir('capítulo 3 só abre vencendo sozinho o último chefão do capítulo 2', !comAmigo && !abre.semOUltimo && abre.depois && abre.primeira, JSON.stringify({ comAmigo, ...abre }));
+
+  // reforços de ambiente: nunca fora da área deles, e sempre um nas três cartas dentro dela
+  const cartas = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const praia = ['bola', 'sopro', 'pipa'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 4, 5, 9]) {
+        if (sortear({ ...momento, ilha }).some((o) => praia.includes(o.id))) fora++;
+        if (praia.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 10 }).some((o) => praia.includes(o.id))) semNada++;
+    }
+    return { fora, semNada };
+  });
+  conferir('reforços da praia: nunca aparecem nos capítulos 1 e 2, e na praia vem um nas três cartas', !cartas.fora && !cartas.semNada, JSON.stringify(cartas));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-1-1') });
+  const praia = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    const vento = s.mecanica;
+    // a rajada: primeiro o aviso, sem empurrar, e só depois o vento
+    let aviso = 0, sopro = 0, passos = 0;
+    while (!vento.vento() && passos++ < 2000) {
+      vento.mover(0.02);
+      const desenho = s.children.list.find((o) => o.type === 'Graphics' && o.depth === -0.5);
+      if (!vento.vento() && desenho?.commandBuffer.length) aviso += 0.02;
+    }
+    const forca = vento.vento();
+    while (vento.vento()) {
+      vento.mover(0.02);
+      sopro += 0.02;
+    }
+    // no vento o avião é levado; com a Pipa, não
+    s.mecanica = { mover() {}, tiro() {}, puxao: () => [0, 0], vento: () => 90 };
+    const levado = (pipa) => {
+      j.poderes = pipa ? { pipa: 1 } : {};
+      j.aviao.x = j.destino.x = 200;
+      s.arrastar(j, 30, 0);
+      return j.destino.x - 200;
+    };
+    const semPipa = levado(false), comPipa = levado(true);
+
+    // os três reforços fazem o que prometem
+    s.mecanica = null;
+    j.poderes = { bola: 3, sopro: 1, pipa: 2 };
+    j.esperaBola = j.esperaSopro = j.esperaPipa = 0;
+    s.soltarBala(j.aviao.x + 30, j.aviao.y - 20, Math.PI / 2, 'bala', 0);
+    const bala = s.balas.find((b) => b.img.visible);
+    s.usarReforcos(j, 0.01);
+    const efeitos = { bolas: s.bolas.length, soprado: bala.vx, pipa: !!j.pipa?.visible };
+    for (let i = 0; i < 400; i++) s.moverBolas(0.03);
+    efeitos.sobraram = s.bolas.length;
+
+    // a Grande onda limpa os tiros e fere todos
+    s.soltarBala(100, 300, Math.PI / 2, 'bala', 0);
+    s.inimigos.length = 0;
+    s.chefe = null;
+    s.mundo().chamar('nuvenzinha', 1);
+    const inimigo = s.inimigos[0];
+    inimigo.vida = 500;
+    inimigo.img.y = 300;
+    j.equipe = { ...j.equipe, especiais: j.equipe.especiais.map(() => 'onda') };
+    j.carga = 1;
+    s.especial(j);
+    return { aviso, sopro, forca, semPipa, comPipa, efeitos, onda: { tiros: s.balas.filter((b) => b.img.visible).length, dano: 500 - inimigo.vida, subiu: 300 - inimigo.img.y } };
+  });
+  conferir('vento da praia: avisa antes e sopra por 2 segundos', praia.aviso >= 0.6 && Math.abs(praia.sopro - 2) < 0.1 && praia.forca !== 0, JSON.stringify(praia));
+  conferir('vento da praia: leva o avião, menos quem tem a Pipa', praia.semPipa === 30 && praia.comPipa === 0, JSON.stringify(praia));
+  conferir('reforços da praia: bolas saem e estouram, o sopro desvia o tiro e a pipa aparece', praia.efeitos.bolas === 3 && !praia.efeitos.sobraram && praia.efeitos.soprado !== 0 && praia.efeitos.pipa, JSON.stringify(praia.efeitos));
+  conferir('Grande onda: limpa os tiros, fere e empurra os inimigos', !praia.onda.tiros && praia.onda.dano >= 50 && praia.onda.subiu > 0, JSON.stringify(praia.onda));
+  await t.context().close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const saves = JSON.parse(lerReferencia('saves.json'));
@@ -11,7 +118,7 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   const p = await pagina(b);
   const arte = () => p.evaluate(() => window.jogo.textures.exists('ceu-nuvens'));
   await ir(p, 'oficina'); await ir(p, 'arquivo'); await ir(p, 'mapa', { ilha: 0 });
-  await p.mouse.click(272, 70);
+  await p.mouse.click(200, 70);
   await p.waitForTimeout(900);
   conferir('save novo: a aba do capítulo 2 não abre e mostra o recado', (await textos(p)).some((t) => t.includes('abrir o capítulo 2')) && (await p.evaluate(() => window.jogo.scene.getScene('mapa').ilha)) === 0);
   await ir(p, 'fase', { modo: 'normal', fase: 0 });
@@ -25,7 +132,7 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   const historia = await q.evaluate(async () => { const pr = await import('/src/progresso.ts'); return { ilha: window.jogo.scene.getScene('mapa').ilha, maco5: pr.jaViu('maco5'), carta: pr.jaViu('capitulo2') }; });
   conferir('a última entrega leva o mapa ao capítulo 2 e mostra a carta', historia.ilha === 5 && historia.maco5 && historia.carta, JSON.stringify(historia));
   await ir(q, 'mapa', { ilha: 4 });
-  await q.mouse.click(272, 70);
+  await q.mouse.click(200, 70);
   await q.waitForTimeout(1500);
   conferir('com o capítulo 1 vencido, a aba leva ao capítulo 2', await q.evaluate(() => window.jogo.scene.getScene('mapa').ilha === 5));
   await q.context().close();
@@ -156,7 +263,7 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9].map((ilha) => {
+    return [6, 7, 8, 9, 10].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -172,8 +279,13 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
       return menor;
     });
   });
-  parecidos.forEach(([diferenca, par], i) => conferir(`capítulo 2, área ${i + 2}: nenhuma fase repete o fundo de outra`, diferenca > 0.25, `${par}: ${diferenca}`));
+  parecidos.forEach(([diferenca, par], i) => {
+    const onde = i < 4 ? `capítulo 2, área ${i + 2}` : 'capítulo 3, área 1';
+    conferir(`${onde}: nenhuma fase repete o fundo de outra`, diferenca > 0.25, `${par}: ${diferenca}`);
+  });
   await cap2.context().close();
+
+  await capitulo3(b);
 
   await b.close();
   fim();

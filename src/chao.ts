@@ -6,6 +6,7 @@ import type * as Phaser from 'phaser';
 import { elipse, forma, textura, traco } from './arte';
 import { base, casinha, copa, dado, espalhar, faixa, lago, pico, pinheiro, sombra, tufo, volta, ALTURA_DO_CHAO, H, VOLTA, W, type G } from './chao-base';
 import { chaosDoCeu } from './capitulo2/chao';
+import { chaosDaCosta } from './capitulo3/chao';
 
 export { ALTURA_DO_CHAO };
 
@@ -17,7 +18,9 @@ export type Mundo =
   | 'sotao' | 'pantano' | 'biblioteca' | 'cristais' | 'engrenagens' | 'abismo' | 'vortice'
   // capítulo 2
   | 'marnuvens' | 'arcoiris' | 'granizal' | 'aerodromo'
-  | `aurora${1 | 2 | 3 | 4 | 5}` | `feira${1 | 2 | 3 | 4 | 5 | 6}` | `lua${1 | 2 | 3 | 4 | 5}` | `fim${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+  | `aurora${1 | 2 | 3 | 4 | 5}` | `feira${1 | 2 | 3 | 4 | 5 | 6}` | `lua${1 | 2 | 3 | 4 | 5}` | `fim${1 | 2 | 3 | 4 | 5 | 6 | 7}`
+  // capítulo 3
+  | `praia${1 | 2 | 3 | 4}`;
 
 
 
@@ -729,6 +732,7 @@ const pintores = {
     }
   },
   ...chaosDoCeu,
+  ...chaosDaCosta,
 } as Record<Mundo, (g: G) => void>;
 
 /** Mundos escuros levam um véu mais fraco, para não ficarem cinzentos. */

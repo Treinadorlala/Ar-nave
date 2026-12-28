@@ -25,4 +25,9 @@ export const RITMO_DO_CEU: Record<string, [number, number, number]> = {
   'elite-poeira': [1.67, 1.29, 1],
   'elite-envelope': [2.81, 2.13, 1.44],
   'elite-amanha': [1.32, 1, 0.74],
+  // capítulo 3, área 1 (praia): medidos e acertados até ficar perto do gêmeo do capítulo 1
+  'elite-concha': [0.18, 0.28, 0.27],
+  'elite-siri': [0.88, 1, 1],
+  'elite-baiacu': [0.18, 0.3, 0.44],
+  'elite-mare': [0.42, 0.41, 0.55],
 };

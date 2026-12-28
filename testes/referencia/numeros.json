@@ -149,6 +149,15 @@
  ],
  "CHEFAO_DA_AREA": 1.3,
  "VIDA_DO_CAPITULO_2": 1.35,
+ "VIDA_DO_CAPITULO_3": 1.6,
+ "VIDA_DA_AREA_DO_CAPITULO_3": [
+  1,
+  1.12,
+  1.26,
+  1.42,
+  1.6,
+  1.8
+ ],
  "INIMIGOS": {
   "nuvenzinha": {
    "vida": 6,
@@ -3877,6 +3886,219 @@
      ]
     }
    ]
+  },
+  "c3-1-1": {
+   "ilha": 10,
+   "chefe": "concha",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2.1,
+     "fila": [
+      "nuvenzinha",
+      "nuvenzinha",
+      "carimbao",
+      "nuvenzinha",
+      "nuvenzinha",
+      "carimbao",
+      "nuvenzinha",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.9,
+     "fila": [
+      "carimbao",
+      "nuvenzinha",
+      "corvo",
+      "nuvenzinha",
+      "carimbao",
+      "corvo",
+      "nuvenzinha",
+      "nuvenzinha",
+      "corvo",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c3-1-2": {
+   "ilha": 10,
+   "chefe": "siri",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.9,
+     "fila": [
+      "corvo",
+      "corvo",
+      "nuvenzinha",
+      "corvo",
+      "corvo",
+      "nuvenzinha",
+      "corvo",
+      "corvo",
+      "carimbao",
+      "corvo",
+      "corvo",
+      "nuvenzinha"
+     ]
+    }
+   ]
+  },
+  "c3-1-3": {
+   "ilha": 10,
+   "chefe": "baiacu",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2.1,
+     "fila": [
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "carimbao",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 2,
+     "fila": [
+      "catavento",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.9,
+     "fila": [
+      "catavento",
+      "catavento",
+      "carimbao",
+      "corvo",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "catavento",
+      "corvo",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-1-4": {
+   "ilha": 10,
+   "chefe": "mare",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 2,
+     "fila": [
+      "nuvenzinha",
+      "corvo",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "carimbao",
+      "corvo",
+      "nuvenzinha",
+      "corvo",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.9,
+     "fila": [
+      "corvo",
+      "catavento",
+      "corvo",
+      "nuvenzinha",
+      "catavento",
+      "corvo",
+      "carimbao",
+      "corvo",
+      "catavento",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.9,
+     "fila": [
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "carimbao",
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "corvo",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "corvo",
+      "carimbao",
+      "catavento",
+      "corvo",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "catavento",
+      "catavento",
+      "corvo",
+      "nuvenzinha",
+      "corvo",
+      "catavento",
+      "catavento",
+      "nuvenzinha",
+      "corvo",
+      "corvo",
+      "catavento",
+      "corvo"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -4215,6 +4437,13 @@
    "texto": "Cinco meteoros que quicam nas bordas.",
    "fase": "c2-5-3",
    "ritmo": 1
+  },
+  {
+   "id": "onda",
+   "nome": "Grande onda",
+   "texto": "Uma onda limpa os tiros, fere e empurra todos.",
+   "fase": "c3-1-4",
+   "ritmo": 0.9
   }
  ],
  "PODERES": [
@@ -4581,6 +4810,30 @@
    "tipo": "apoio",
    "max": 99
   },
+  "bola": {
+   "nome": "Bola de praia",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 3,
+   "fase": "c3-1-1",
+   "ambiente": 10
+  },
+  "sopro": {
+   "nome": "Sopro de vento",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-1-2",
+   "ambiente": 10
+  },
+  "pipa": {
+   "nome": "Pipa",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-1-3",
+   "ambiente": 10
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -4643,7 +4896,11 @@
    "c2-5-4": 2043,
    "c2-5-5": 2043,
    "c2-5-6": 2043,
-   "c2-5-7": 2344
+   "c2-5-7": 2344,
+   "c3-1-1": 1582,
+   "c3-1-2": 1582,
+   "c3-1-3": 1582,
+   "c3-1-4": 2057
   },
   "normal": {
    "1-1": 1406,
@@ -4699,7 +4956,11 @@
    "c2-5-4": 2904,
    "c2-5-5": 2904,
    "c2-5-6": 2904,
-   "c2-5-7": 3332
+   "c2-5-7": 3332,
+   "c3-1-1": 2250,
+   "c3-1-2": 2250,
+   "c3-1-3": 2250,
+   "c3-1-4": 2924
   },
   "dificil": {
    "1-1": 1933,
@@ -4755,7 +5016,11 @@
    "c2-5-4": 3992,
    "c2-5-5": 3992,
    "c2-5-6": 3992,
-   "c2-5-7": 4581
+   "c2-5-7": 4581,
+   "c3-1-1": 3093,
+   "c3-1-2": 3093,
+   "c3-1-3": 3093,
+   "c3-1-4": 4021
   }
  }
 }

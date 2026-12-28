@@ -22,9 +22,9 @@ function diferencas(a, b, onde = '', lista = []) {
     const { AVIOES } = await import('/src/jogador.ts');
     const perfis = {};
     for (const modo of Object.keys(c.MODOS)) for (const n of [1, 2, 3]) perfis[`${modo}-${n}`] = c.perfilDe(modo, n);
-    const { REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, INIMIGOS, PIPOCA, NIVEL } = c;
+    const { REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL } = c;
     return JSON.parse(JSON.stringify({
-      REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, INIMIGOS, PIPOCA, NIVEL, perfis,
+      REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL, perfis,
       fases: Object.fromEntries(FASES.map((f) => [f.id, { ilha: f.ilha, chefe: f.chefe, elite: !!f.elite, ondas: f.ondas }])),
       AVIOES, PILOTOS: eq.PILOTOS, ITENS: eq.ITENS, ESPECIAIS: eq.ESPECIAIS, PODERES: eq.PODERES, HABILIDADES,
     }));
@@ -51,8 +51,11 @@ function diferencas(a, b, onde = '', lista = []) {
       return dono && vida[modo][f.id] >= vida[modo][dono.id];
     });
     conferir(`${modo}: em cada área o chefe de elite tem menos vida que o chefão`, !fora.length, fora.map((f) => f.id).join(', '));
-    const umCapitulo = chefoes.filter((f) => !f.id.startsWith('c2')).map((f) => vida[modo][f.id]);
-    conferir(`${modo}: a vida do chefão cresce de área para área`, umCapitulo.every((v, i) => !i || v > umCapitulo[i - 1]), umCapitulo.join(' < '));
+    // o capítulo 2 fica de fora: o último chefe dele tem escudo e menos vida de propósito (K04)
+    for (const [capitulo, nome] of [['', ''], ['c3-', ' no capítulo 3']]) {
+      const umCapitulo = chefoes.filter((f) => (capitulo ? f.id.startsWith(capitulo) : !/^c\d/.test(f.id))).map((f) => vida[modo][f.id]);
+      conferir(`${modo}: a vida do chefão cresce de área para área${nome}`, umCapitulo.every((v, i) => !i || v > umCapitulo[i - 1]), umCapitulo.join(' < '));
+    }
   }
 
   if (process.env.ATUALIZAR) {

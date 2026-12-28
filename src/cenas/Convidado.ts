@@ -10,6 +10,7 @@ import { transicao, fixarAltura } from '../tela';
 import { mostrarEscolha } from '../escolha';
 import { AVIOES } from '../jogador';
 import { FASES, areaDe, capituloDe } from '../fases';
+import { criarCapitulo3 } from '../capitulo3/arte';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { guardarComoConvidado } from '../progresso';
 import { liberacoes, novidadesDesde } from '../equipe';
@@ -56,6 +57,7 @@ export class Convidado extends Phaser.Scene {
     Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false, postado: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
     if (capituloDe(fase.ilha) === 2) criarCapitulo2(this, areaDe(fase.ilha));
+    if (capituloDe(fase.ilha) === 3) criarCapitulo3(this, areaDe(fase.ilha));
     this.cenario = criarCenario(this, () => this.altura, true, fase.ilha, fase.mundo);
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
     this.events.on('anoiteceu', () => astro.setTexture('lua'));
@@ -216,7 +218,7 @@ export class Convidado extends Phaser.Scene {
     const dx = Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown);
     const dy = Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown);
     if (dx || dy) this.destino.set(this.meu.x + dx * PIPOCA.velocidadeTeclado * dt, this.meu.y + dy * PIPOCA.velocidadeTeclado * dt);
-    this.destino.x = Phaser.Math.Clamp(this.destino.x + (parado ? 0 : f.vento) * dt, 34, LARGURA - 34);
+    this.destino.x = Phaser.Math.Clamp(this.destino.x + (parado || f.semVento?.includes(f.eu) ? 0 : f.vento) * dt, 34, LARGURA - 34);
     this.destino.y = Phaser.Math.Clamp(this.destino.y, 90, this.altura - 44);
     const antes = this.meu.x;
     if (eu.vidas <= 0) this.destino.set(f.jogadores[0].x, this.altura - 80);
