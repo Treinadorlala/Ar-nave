@@ -128,7 +128,7 @@ function tucano(g: G) {
 
 /** Um dos Irmãos Cogumelo; o outro tem as cores trocadas. */
 function cogumelo(g: G, chapeu: string, pinta: string, piscando: boolean) {
-  g.translate(75, 78);
+  g.translate(75, 86);
   forma(g, '#FFF0D4', () => {
     g.moveTo(-28, -4);
     g.bezierCurveTo(-40, 30, -38, 62, 0, 62);
@@ -148,7 +148,7 @@ function cogumelo(g: G, chapeu: string, pinta: string, piscando: boolean) {
 
 /** Vovô Jequitibá: a árvore mais velha da mata, de barba de musgo. */
 function jequitiba(g: G) {
-  g.translate(145, 122);
+  g.translate(145, 152);
   // copa
   fofura(g, '#3F7A3E', [[-96, -48, 34], [-60, -84, 40], [-10, -98, 46], [46, -88, 42], [92, -56, 36], [-30, -60, 40], [30, -62, 42]], CORES.tinta, 4);
   fofura(g, '#5E9C4A', [[-70, -66, 22], [-18, -82, 26], [40, -74, 24], [78, -48, 16]], CORES.tinta, 2.5);
@@ -277,7 +277,7 @@ export function criarChefesDaMata(cena: Phaser.Scene) {
   tirosDaMata(cena);
   textura(cena, 'elite-samambaia', 210, 190, samambaia);
   textura(cena, 'elite-tucano', 220, 190, tucano);
-  textura(cena, 'elite-cogumelos', 150, 160, (g) => cogumelo(g, '#C9452F', '#FFF6E0', false));
-  textura(cena, 'elite-cogumelos2', 150, 160, (g) => cogumelo(g, '#8A5AB0', '#FFD85C', true));
-  textura(cena, 'elite-jequitiba', 290, 244, jequitiba);
+  textura(cena, 'elite-cogumelos', 150, 176, (g) => cogumelo(g, '#C9452F', '#FFF6E0', false));
+  textura(cena, 'elite-cogumelos2', 150, 176, (g) => cogumelo(g, '#8A5AB0', '#FFD85C', true));
+  textura(cena, 'elite-jequitiba', 290, 304, jequitiba);
 }

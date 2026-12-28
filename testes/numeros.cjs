@@ -22,9 +22,9 @@ function diferencas(a, b, onde = '', lista = []) {
     const { AVIOES } = await import('/src/jogador.ts');
     const perfis = {};
     for (const modo of Object.keys(c.MODOS)) for (const n of [1, 2, 3]) perfis[`${modo}-${n}`] = c.perfilDe(modo, n);
-    const { REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL } = c;
+    const { REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, RODA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL } = c;
     return JSON.parse(JSON.stringify({
-      REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL, perfis,
+      REGRAS, CHEFE, ESPECIAL, MODOS, DUPLA, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, RODA_DO_CAPITULO_3, INIMIGOS, PIPOCA, NIVEL, perfis,
       fases: Object.fromEntries(FASES.map((f) => [f.id, { ilha: f.ilha, chefe: f.chefe, elite: !!f.elite, ondas: f.ondas }])),
       AVIOES, PILOTOS: eq.PILOTOS, ITENS: eq.ITENS, ESPECIAIS: eq.ESPECIAIS, PODERES: eq.PODERES, HABILIDADES,
     }));

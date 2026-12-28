@@ -1057,6 +1057,9 @@ Só as áreas 1 e 2 estão programadas. Os nomes e os golpes estão no `CAPITULO
 | K206 | Vento no fácil | metade da força |
 | K207 | Vida dos chefes por área, da 1 à 6 | 1 · 1,12 · 1,26 · 1,42 · 1,6 · 1,8 (`VIDA_DA_AREA_DO_CAPITULO_3`) |
 | K208 | Cipó no fácil | prende metade do tempo |
+| K209 | Agressividade das ondas | tiros disparados e tiros na tela, na média, 2% acima das fases equivalentes do capítulo 2, nos três modos (pedido do dono em 2026-12-28). O que muda é a roda da água-viva e do cogumelo voador (`RODA_DO_CAPITULO_3`) |
+| K210 | Roda na praia (tiros, intervalo, velocidade) | fácil 3 · ×1,3 · 130 / normal 4 · ×1,3 · 130 / difícil 6 · ×1,15 · 130 |
+| K211 | Roda na mata (tiros, intervalo, velocidade) | fácil 6 · ×1 · 105 / normal 6 · ×1,05 · 98 / difícil 10 · ×0,96 · 108 |
 | V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
 | V02 | Cipó da mata | 7 s sem cipó (10 s com chefe), atravessado 2,4 s, prende 1,5 s (o avião anda a 120 px/s); aviso do modo + 0,3 s; cobre até 64% da largura (`src/capitulo3/mecanicas.ts`) |
 
@@ -1080,9 +1083,9 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Vida | 1582 | 2250 | 3093 |
 | Tempo para matar sem reforço | 4 min 25 s | 6 min 17 s | 8 min 37 s |
 | Tempo para matar com reforços | 1 min 55 s | 2 min 44 s | 3 min 46 s |
-| Tiros por segundo | 1,6 | 2,8 | 3,7 |
+| Tiros por segundo | 1,6 | 2,3 | 3,7 |
 | Tiros/s do equivalente no capítulo 1 | 1,5 | 2,6 | 3,6 |
-| Máximo de tiros na tela | 18 | 21 | 19 |
+| Máximo de tiros na tela | 18 | 19 | 19 |
 
 ### B203 · Capítulo 3 · fase 1-3 (elite)
 
@@ -1091,9 +1094,9 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Vida | 1582 | 2250 | 3093 |
 | Tempo para matar sem reforço | 4 min 25 s | 6 min 17 s | 8 min 37 s |
 | Tempo para matar com reforços | 1 min 55 s | 2 min 43 s | 3 min 45 s |
-| Tiros por segundo | 1,4 | 2,1 | 3,3 |
+| Tiros por segundo | 1,4 | 2,1 | 2,7 |
 | Tiros/s do equivalente no capítulo 1 | 1,3 | 2 | 3,1 |
-| Máximo de tiros na tela | 18 | 27 | 32 |
+| Máximo de tiros na tela | 18 | 27 | 25 |
 
 ### B204 · Capítulo 3 · fase 1-4 (chefão)
 
@@ -1102,9 +1105,9 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Vida | 2057 | 2924 | 4021 |
 | Tempo para matar sem reforço | 5 min 44 s | 8 min 09 s | 11 min 14 s |
 | Tempo para matar com reforços | 2 min 32 s | 3 min 37 s | 5 min 02 s |
-| Tiros por segundo | 2,5 | 3,8 | 5,2 |
+| Tiros por segundo | 2,4 | 3,7 | 5,2 |
 | Tiros/s do equivalente no capítulo 1 | 2,3 | 3,5 | 4,9 |
-| Máximo de tiros na tela | 24 | 26 | 29 |
+| Máximo de tiros na tela | 24 | 26 | 30 |
 
 ### B205 · Capítulo 3 · fase 2-1 (elite)
 
@@ -1113,9 +1116,9 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Vida | 1772 | 2520 | 3464 |
 | Tempo para matar sem reforço | 4 min 58 s | 7 min 05 s | 9 min 40 s |
 | Tempo para matar com reforços | 2 min 14 s | 3 min 10 s | 4 min 22 s |
-| Tiros por segundo | 1,6 | 2,8 | 6,4 |
+| Tiros por segundo | 1,6 | 2,8 | 5,1 |
 | Tiros/s do equivalente no capítulo 1 | 1,5 | 3,1 | 5,6 |
-| Máximo de tiros na tela | 22 | 22 | 31 |
+| Máximo de tiros na tela | 22 | 22 | 23 |
 
 ### B206 · Capítulo 3 · fase 2-2 (elite)
 
@@ -1146,9 +1149,9 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Vida | 2304 | 3275 | 4503 |
 | Tempo para matar sem reforço | 6 min 25 s | 9 min 08 s | 12 min 33 s |
 | Tempo para matar com reforços | 2 min 49 s | 3 min 57 s | 5 min 28 s |
-| Tiros por segundo | 4 | 6,3 | 10,5 |
+| Tiros por segundo | 4 | 6,3 | 10 |
 | Tiros/s do equivalente no capítulo 1 | 4,1 | 6,1 | 10,4 |
-| Máximo de tiros na tela | 30 | 35 | 38 |
+| Máximo de tiros na tela | 30 | 34 | 39 |
 
 ## Como os números foram medidos
 

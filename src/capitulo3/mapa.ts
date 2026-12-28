@@ -1,56 +1,13 @@
-/** Mapas do capítulo 3: bancos de areia flutuando, com um cenário para cada fase. Nada pinta o fundo inteiro nem encosta na borda. */
+/** Mapas do capítulo 3 (a folha desdobrada está em `mapa-papel.ts`). Aqui, o litoral da área 1. */
 import type * as Phaser from 'phaser';
-import { MAPA, PONTOS, caminho } from '../mapa-arte';
-import { bola, elipse, forma, fofura, sorteio, textura, traco } from '../arte';
+import { MAPA, PONTOS } from '../mapa-arte';
+import { folhaDeMapa, rosaDosVentos, rota } from './mapa-papel';
+import { CORES } from '../config';
+import { bola, braco, elipse, forma, sorteio, textura, traco } from '../arte';
 
 type G = CanvasRenderingContext2D;
 type P = [number, number];
 const TAU = Math.PI * 2;
-
-/** Um banco de areia: água funda embaixo, espuma em volta e areia por cima. */
-function banco(g: G, x: number, y: number, rx: number, ry: number, semente: number, areia = '#F0D79C') {
-  const acaso = sorteio(semente);
-  const pontos: P[] = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * TAU;
-    const r = 0.9 + acaso() * 0.16;
-    return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r];
-  });
-  const contorno = (dy: number, escala = 1) => {
-    const p = pontos.map(([px, py]): P => [x + (px - x) * escala, y + (py - y) * escala + dy]);
-    const meio = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    g.beginPath();
-    g.moveTo(...meio(p[p.length - 1], p[0]));
-    p.forEach((ponto, i) => g.quadraticCurveTo(...ponto, ...meio(ponto, p[(i + 1) % p.length])));
-    g.closePath();
-  };
-  contorno(26);
-  g.lineWidth = 7;
-  g.stroke();
-  for (let dy = 26; dy > 0; dy -= 2) {
-    contorno(dy);
-    g.fillStyle = dy > 16 ? '#1F6E86' : dy > 7 ? '#2F8FA4' : '#4FB0BC';
-    g.fill();
-  }
-  // gotas pingando do banco
-  g.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    const px = x + (acaso() - 0.5) * rx * 1.3;
-    elipse(g, px, y + ry * 0.92 + 30 + acaso() * 12, 3, 5, '#4FB0BC');
-  }
-  g.lineWidth = 3;
-  contorno(0);
-  g.fillStyle = '#FFF9EA';
-  g.fill();
-  g.stroke();
-  contorno(-1, 0.88);
-  g.fillStyle = areia;
-  g.fill();
-  g.save();
-  g.clip();
-  for (let i = 0; i < (rx * ry) / 70; i++) elipse(g, x + (acaso() - 0.5) * rx * 1.8, y + (acaso() - 0.5) * ry * 1.8, 1.5, 1.2, 'rgba(150,105,60,.45)', false);
-  for (let i = 0; i < 5; i++) elipse(g, x + (acaso() - 0.5) * rx * 1.4, y + (acaso() - 0.5) * ry * 1.4, 14 + acaso() * 16, 5 + acaso() * 6, 'rgba(255,245,205,.6)', false);
-  g.restore();
-}
 
 function sombraNoChao(g: G, x: number, y: number, rx: number) {
   elipse(g, x, y, rx, rx * 0.3, 'rgba(40,25,30,.28)', false);
@@ -200,30 +157,127 @@ function estrela(g: G, x: number, y: number, r: number) {
   }, r, x, y);
 }
 
-/** Área 1, Costa dos Ventos. */
-function praia(g: G) {
-  g.lineWidth = 3;
-  banco(g, 250, 172, 118, 66, 71);
-  banco(g, 108, 292, 92, 52, 73);
-  banco(g, 292, 396, 92, 52, 79);
-  banco(g, 120, 486, 100, 56, 83);
-  caminho(g, PONTOS[10]);
-  guardaSolEBalde(g, 188, 480);
-  cadeira(g, 340, 374);
-  coralEAncora(g, 62, 246);
-  farol(g, 322, 146);
-  barco(g, 340, 276);
-  estrela(g, 74, 512, 11);
-  estrela(g, 262, 424, 9);
-  for (const [x, y] of [[52, 372], [352, 494], [200, 566]] as const) {
-    bola(g, x, y, 7, 9, '#E2564B');
-    elipse(g, x, y - 1, 7, 2.2, '#FFF6E0');
-  }
-  // nuvenzinhas de enfeite
-  for (const [x, y] of [[66, 118], [330, 548]] as const) fofura(g, '#FFF9EA', [[x - 16, y + 4, 11], [x, y - 3, 16], [x + 17, y + 5, 10]], '#7FB0C8', 2);
+/** O litoral: o mar por toda a folha e a areia passando por baixo da rota. */
+const COSTA: P[] = [
+  [20, 590], [214, 580], [224, 522], [296, 482], [348, 432], [346, 354], [282, 342], [218, 350], [186, 320], [236, 266],
+  [330, 236], [380, 190], [360, 100], [282, 104], [214, 128], [188, 188], [148, 222], [70, 232], [20, 262], [20, 334],
+  [88, 350], [174, 388], [194, 432], [140, 438], [70, 420], [20, 436],
+];
+
+function contornoDaCosta(g: G) {
+  const meio = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  g.beginPath();
+  g.moveTo(...meio(COSTA[COSTA.length - 1], COSTA[0]));
+  COSTA.forEach((p, i) => g.quadraticCurveTo(...p, ...meio(p, COSTA[(i + 1) % COSTA.length])));
+  g.closePath();
 }
 
-const MAPAS = [praia];
+function coqueiro(g: G, x: number, y: number, e: number) {
+  sombraNoChao(g, x + 4, y + 2, 16 * e);
+  braco(g, '#A8703E', [x, y, x + 8 * e, y - 20 * e, x + 2 * e, y - 40 * e], 7 * e);
+  for (const [dx, dy] of [[-24, 4], [-18, -12], [2, -20], [22, -10], [26, 8]])
+    forma(g, '#4E9A4A', () => {
+      g.moveTo(x + 2 * e, y - 40 * e);
+      g.quadraticCurveTo(x + (2 + dx * 0.4) * e, y + (-52 + dy * 0.6) * e, x + (2 + dx) * e, y + (-40 + dy) * e);
+      g.quadraticCurveTo(x + (2 + dx * 0.5) * e, y + (-40 + dy * 0.2) * e, x + 2 * e, y - 40 * e);
+    }, 24 * e, x, y - 44 * e);
+}
+
+function baleia(g: G, x: number, y: number) {
+  forma(g, '#4A6FA5', () => {
+    g.moveTo(x - 24, y);
+    g.bezierCurveTo(x - 22, y - 22, x + 16, y - 22, x + 20, y - 2);
+    g.lineTo(x + 32, y - 12);
+    g.quadraticCurveTo(x + 30, y - 1, x + 36, y + 3);
+    g.quadraticCurveTo(x + 24, y + 3, x + 20, y + 3);
+    g.closePath();
+  }, 26, x, y - 8);
+  elipse(g, x - 12, y - 8, 2.4, 3, CORES.tinta, false);
+  traco(g, 1.6, () => g.arc(x - 13, y - 4, 5, 0.4, 2));
+  g.strokeStyle = '#EAF8FB';
+  traco(g, 2.5, () => {
+    g.moveTo(x - 6, y - 19);
+    g.quadraticCurveTo(x - 14, y - 34, x - 20, y - 26);
+    g.moveTo(x - 6, y - 19);
+    g.quadraticCurveTo(x + 2, y - 34, x + 8, y - 26);
+  });
+  g.strokeStyle = CORES.tinta;
+}
+
+/** Área 1, Costa dos Ventos. */
+function praia(g: G) {
+  const acaso = sorteio(71);
+  g.fillStyle = '#6FBFCB';
+  g.fillRect(0, 0, MAPA.largura, MAPA.altura);
+  // ondinhas desenhadas a bico de pena
+  g.strokeStyle = 'rgba(234,248,251,.8)';
+  for (let y = 98; y < 548; y += 26)
+    for (let x = 62 + ((y / 26) % 2) * 17; x < 350; x += 36) {
+      const dx = x + (acaso() - 0.5) * 10;
+      traco(g, 2, () => {
+        g.moveTo(dx - 8, y);
+        g.quadraticCurveTo(dx - 4, y - 5, dx, y);
+        g.quadraticCurveTo(dx + 4, y + 5, dx + 8, y);
+      });
+    }
+  g.strokeStyle = CORES.tinta;
+  // a espuma, a areia e o contorno
+  for (const [largura, cor] of [[20, '#BFE6EA'], [11, '#FFF9EA'], [3, CORES.tinta]] as const) {
+    g.strokeStyle = cor;
+    g.lineWidth = largura;
+    contornoDaCosta(g);
+    g.stroke();
+  }
+  g.strokeStyle = CORES.tinta;
+  contornoDaCosta(g);
+  g.fillStyle = '#F0D79C';
+  g.fill();
+  g.save();
+  g.clip();
+  for (let i = 0; i < 900; i++) elipse(g, 40 + acaso() * 320, 74 + acaso() * 480, 1.4, 1.1, 'rgba(150,105,60,.4)', false);
+  for (let i = 0; i < 16; i++) elipse(g, 40 + acaso() * 320, 74 + acaso() * 480, 16 + acaso() * 18, 6 + acaso() * 6, 'rgba(255,245,205,.6)', false);
+  // tufos de capim de praia
+  g.strokeStyle = '#7FA94E';
+  for (const [x, y] of [[72, 462], [160, 532], [262, 462], [318, 444], [80, 296], [160, 252], [226, 140], [344, 214], [196, 458]] as const)
+    traco(g, 2.5, () => {
+      for (const d of [-7, 0, 7]) {
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + d * 0.4, y - 8, x + d, y - 12);
+      }
+    });
+  g.restore();
+  g.strokeStyle = CORES.tinta;
+  g.lineWidth = 3;
+}
+
+/** O que fica em pé sobre a folha; alguns passam um pouco da beirada. */
+function marcosDaPraia(g: G) {
+  g.lineWidth = 3;
+  rosaDosVentos(g, 88, 390, 30);
+  barco(g, 306, 290);
+  baleia(g, 312, 520);
+  coqueiro(g, 52, 508, 1);
+  coqueiro(g, 340, 344, 0.8);
+  coqueiro(g, 126, 232, 0.75);
+  guardaSolEBalde(g, 188, 484);
+  cadeira(g, 322, 404);
+  coralEAncora(g, 70, 246);
+  farol(g, 318, 148);
+  estrela(g, 96, 530, 11);
+  estrela(g, 262, 428, 9);
+  for (const [x, y] of [[230, 312], [132, 186], [252, 534]] as const) {
+    bola(g, x, y, 6, 8, '#E2564B');
+    elipse(g, x, y - 1, 6, 2, '#FFF6E0');
+  }
+}
+
+const desenhoDaCosta = (g: G) => {
+  folhaDeMapa(g, praia);
+  rota(g, PONTOS[10]);
+  marcosDaPraia(g);
+};
+
+const MAPAS = [desenhoDaCosta];
 
 /** As ilhas do capítulo 3 começam na 10. */
 export function criarMapaDaCosta(cena: Phaser.Scene, area: number) {

@@ -124,6 +124,47 @@ async function mata(b) {
   conferir('mata: a folha segura um tiro e corta o cipó, a trepadeira prende e as pinhas caem', mata.cortou && mata.segurou && mata.segurado && mata.pinhas === 6, JSON.stringify(mata));
   conferir('mata: os marimbondos chegam em dupla e a pinha brava quica uma vez', mata.dupla.length === 2 && mata.dupla.every((d) => d === 'abelha-c3b') && mata.viradas === 1, JSON.stringify(mata));
 
+  // nenhum desenho de chefe do capítulo 3 sai cortado (a copa do Jequitibá saía reta no mapa)
+  const cortados = await t.evaluate(async () => {
+    const cena = window.jogo.scene.getScene('fase');
+    const { criarCapitulo3 } = await import('/src/capitulo3/arte.ts');
+    criarCapitulo3(cena, 0);
+    criarCapitulo3(cena, 1);
+    return ['concha', 'siri', 'baiacu', 'mare', 'samambaia', 'tucano', 'cogumelos', 'cogumelos2', 'jequitiba'].filter((nome) => {
+      const c = window.jogo.textures.get(`elite-${nome}`).getSourceImage();
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x += y && y < c.height - 1 ? c.width - 1 : 1) if (d[(y * c.width + x) * 4 + 3] > 40) return true;
+      return false;
+    });
+  });
+  conferir('capítulo 3: nenhum desenho de chefe encosta na borda', !cortados.length, cortados.join(', '));
+
+  // a água-viva e o cogumelo do capítulo 3 atiram a roda calibrada do modo e da área; os outros capítulos, não
+  const rodas = {};
+  for (const [id, modo] of [['c3-1-1', 'facil'], ['c3-1-1', 'normal'], ['c3-1-1', 'dificil'], ['c3-2-1', 'normal'], ['c2-1-1', 'normal']]) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, id) });
+    rodas[`${id} ${modo}`] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      s.scene.pause();
+      if (s.capitulo === 2) return s.perfil.roda?.tiros ?? null;
+      s.inimigos.length = 0;
+      s.mundo().chamar('catavento', 1);
+      const bicho = s.inimigos[0];
+      bicho.img.y = 200;
+      bicho.paradaY = 200;
+      bicho.recarga = 0;
+      let tiros = 0;
+      const mundo = { ...s.mundo(), atirar: () => tiros++ };
+      // praia: a bolha sobe antes de abrir a roda
+      for (let i = 0; i < 100 && !tiros; i++) bicho.atualizar(0.02, mundo);
+      bicho.destruir();
+      s.inimigos.length = 0;
+      return tiros;
+    });
+  }
+  const pedido = { 'c3-1-1 facil': 3, 'c3-1-1 normal': 4, 'c3-1-1 dificil': 6, 'c3-2-1 normal': 6, 'c2-1-1 normal': null };
+  conferir('capítulo 3: a roda de tiros dos inimigos é a calibrada contra o capítulo 2', JSON.stringify(rodas) === JSON.stringify(pedido), JSON.stringify(rodas));
+
   // os dois irmãos levam tiro
   await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-2-3'), noChefe: true });
   await t.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.abrirEscolha = () => {}; for (const j of s.jogadores) j.graca = 1e9; });

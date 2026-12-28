@@ -68,7 +68,19 @@ export const MODOS = {
 export type Modo = keyof typeof MODOS;
 
 type Alargar<T> = { [K in keyof T]: T[K] extends number ? number : T[K] extends string ? string : boolean };
-export type Perfil = Alargar<(typeof MODOS)['normal']>;
+/** `roda` é o tiro em volta da água-viva e do cogumelo voador quando a área tem número próprio. */
+export type Perfil = Alargar<(typeof MODOS)['normal']> & { roda?: { tiros: number; espera: number; vel: number } };
+
+/**
+ * Capítulo 3, por modo e por área (K209): as ondas têm que disparar o mesmo que as do capítulo 2,
+ * com 2% a mais. Quem passava disso era o inimigo que atira em roda, então só ele muda:
+ * `tiros` na roda, `espera` multiplica o intervalo entre uma e outra e `vel` é a velocidade.
+ */
+export const RODA_DO_CAPITULO_3: Partial<Record<Modo, NonNullable<Perfil['roda']>[]>> = {
+  facil: [{ tiros: 3, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1, vel: 105 }],
+  normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }],
+  dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }],
+};
 
 /**
  * Dois jogadores: os inimigos ficam com mais vida, mais numerosos e mais agressivos,

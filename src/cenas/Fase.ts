@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, perfilDe, type Modo, type Perfil } from '../config';
+import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, perfilDe, type Modo, type Perfil, RODA_DO_CAPITULO_3 } from '../config';
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
@@ -169,7 +169,9 @@ export class Fase extends Phaser.Scene {
   }
 
   private get perfil(): Perfil {
-    return perfilDe(this.modo, this.lugares.length);
+    const perfil = perfilDe(this.modo, this.lugares.length);
+    const roda = this.capitulo === 3 ? RODA_DO_CAPITULO_3[this.modo]?.[areaDe(this.fase.ilha)] : undefined;
+    return roda ? { ...perfil, roda } : perfil;
   }
 
   private get vivos() {

@@ -1,58 +1,12 @@
-/** Mapa da Mata dos Recados: clareiras flutuando, com um cenário para cada fase. Nada pinta o fundo inteiro nem encosta na borda. */
+/** Mapa da Mata dos Recados (a folha desdobrada está em `mapa-papel.ts`). */
 import type * as Phaser from 'phaser';
-import { MAPA, PONTOS, caminho } from '../mapa-arte';
-import { bola, braco, elipse, forma, fofura, sorteio, textura, traco } from '../arte';
+import { MAPA, PONTOS } from '../mapa-arte';
+import { CORES } from '../config';
+import { folhaDeMapa, rosaDosVentos, rota } from './mapa-papel';
+import { bola, elipse, forma, fofura, sorteio, textura, traco } from '../arte';
 
 type G = CanvasRenderingContext2D;
-type P = [number, number];
 const TAU = Math.PI * 2;
-
-/** Uma clareira: terra e raízes embaixo, grama por cima. */
-function clareira(g: G, x: number, y: number, rx: number, ry: number, semente: number) {
-  const acaso = sorteio(semente);
-  const pontos: P[] = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * TAU;
-    const r = 0.9 + acaso() * 0.16;
-    return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r];
-  });
-  const contorno = (dy: number, escala = 1) => {
-    const p = pontos.map(([px, py]): P => [x + (px - x) * escala, y + (py - y) * escala + dy]);
-    const meio = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    g.beginPath();
-    g.moveTo(...meio(p[p.length - 1], p[0]));
-    p.forEach((ponto, i) => g.quadraticCurveTo(...ponto, ...meio(ponto, p[(i + 1) % p.length])));
-    g.closePath();
-  };
-  contorno(28);
-  g.lineWidth = 7;
-  g.stroke();
-  for (let dy = 28; dy > 0; dy -= 2) {
-    contorno(dy);
-    g.fillStyle = dy > 17 ? '#6A442C' : dy > 8 ? '#8A5A38' : '#3F6A34';
-    g.fill();
-  }
-  // raízes penduradas
-  for (let i = 0; i < 4; i++) {
-    const px = x + (acaso() - 0.5) * rx * 1.4;
-    traco(g, 3, () => {
-      g.moveTo(px, y + ry * 0.85 + 26);
-      g.quadraticCurveTo(px + 8, y + ry + 34, px - 2 + acaso() * 6, y + ry + 40 + acaso() * 12);
-    });
-  }
-  g.lineWidth = 3;
-  contorno(0);
-  g.fillStyle = '#9CC866';
-  g.fill();
-  g.stroke();
-  contorno(-1, 0.88);
-  g.fillStyle = '#7FB04E';
-  g.fill();
-  g.save();
-  g.clip();
-  for (let i = 0; i < 5; i++) elipse(g, x + (acaso() - 0.5) * rx * 1.4, y + (acaso() - 0.5) * ry * 1.4, 16 + acaso() * 16, 6 + acaso() * 7, 'rgba(230,240,140,.45)', false);
-  for (let i = 0; i < (rx * ry) / 110; i++) elipse(g, x + (acaso() - 0.5) * rx * 1.8, y + (acaso() - 0.5) * ry * 1.8, 1.6, 2.4, 'rgba(40,85,35,.55)', false);
-  g.restore();
-}
 
 function sombraNoChao(g: G, x: number, y: number, rx: number) {
   elipse(g, x, y, rx, rx * 0.3, 'rgba(30,25,20,.3)', false);
@@ -86,14 +40,6 @@ function placaDaTrilha(g: G, x: number, y: number) {
 }
 
 function ponteDeCipo(g: G, x: number, y: number) {
-  // um fiozinho de rio embaixo
-  for (const [largura, cor] of [[30, '#2B1D17'], [24, '#4FA0A8']] as const) {
-    g.strokeStyle = cor;
-    traco(g, largura, () => {
-      g.moveTo(x - 6, y - 24);
-      g.quadraticCurveTo(x + 10, y + 4, x - 4, y + 30);
-    });
-  }
   g.strokeStyle = '#2B1D17';
   for (let i = 0; i < 7; i++) {
     const px = x - 36 + i * 12;
@@ -122,52 +68,73 @@ function cogumeloGrande(g: G, x: number, y: number, e: number, cor: string) {
   for (const [dx, dy, r] of [[-15, -14, 5], [4, -22, 6], [18, -9, 4]]) elipse(g, x + dx * e, y + dy * e, r * e, r * e * 0.85, '#FFF6E0');
 }
 
-function arvoreVelha(g: G, x: number, y: number) {
-  sombraNoChao(g, x, y + 44, 52);
-  for (const lado of [-1, 1]) braco(g, '#8A5A38', [x + lado * 10, y + 22, x + lado * 30, y + 32, x + lado * 44, y + 46], 8);
-  forma(g, '#8A5A38', () => {
-    g.moveTo(x - 17, y - 16);
-    g.quadraticCurveTo(x - 20, y + 24, x - 28, y + 44);
-    g.lineTo(x + 28, y + 44);
-    g.quadraticCurveTo(x + 20, y + 24, x + 17, y - 16);
-    g.closePath();
-  }, 36, x, y + 14);
-  fofura(g, '#3F7A3E', [[x - 40, y - 20, 24], [x - 16, y - 42, 28], [x + 20, y - 40, 28], [x + 42, y - 18, 22], [x, y - 20, 26]], '#2B1D17', 3);
-  fofura(g, '#65A84A', [[x - 22, y - 46, 13], [x + 12, y - 48, 14]], '#2B1D17', 2);
-  for (const dx of [-7, 7]) bola(g, x + dx, y + 8, 4.5, 6, '#FFFDF4');
-  for (const dx of [-7, 7]) elipse(g, x + dx, y + 9, 2.2, 3, '#2B1D17', false);
-  fofura(g, '#BFD98A', [[x - 8, y + 24, 7], [x + 8, y + 24, 7], [x, y + 31, 8]], '#2B1D17', 2);
+/** O rio desce do canto e passa ao lado da segunda fase. */
+function rio(g: G) {
+  g.moveTo(30, 150);
+  g.bezierCurveTo(120, 170, 130, 236, 208, 260);
+  g.bezierCurveTo(300, 288, 356, 320, 344, 392);
+  g.bezierCurveTo(332, 462, 262, 486, 282, 580);
 }
+
+/** Perto do caminho e do rio não nasce árvore. */
+const LIMPO: [number, number, number][] = [
+  [112, 478, 44], [288, 384, 44], [112, 278, 44], [246, 182, 44], [226, 459, 30], [174, 359, 30], [172, 468, 30], [268, 428, 30],
+  [230, 374, 28], [126, 328, 30], [150, 288, 28], [208, 262, 40], [130, 200, 28], [290, 295, 28], [346, 390, 30], [318, 462, 28], [282, 530, 28],
+];
 
 /** Área 2, Mata dos Recados. */
 function mata(g: G) {
-  g.lineWidth = 3;
-  clareira(g, 262, 170, 118, 68, 91);
-  clareira(g, 112, 284, 94, 54, 97);
-  clareira(g, 290, 390, 94, 54, 101);
-  clareira(g, 118, 484, 102, 58, 103);
-  caminho(g, PONTOS[11]);
-  placaDaTrilha(g, 190, 476);
-  ponteDeCipo(g, 340, 360);
-  cogumeloGrande(g, 62, 244, 1.1, '#C9452F');
-  cogumeloGrande(g, 92, 250, 0.65, '#8A5AB0');
-  arvoreVelha(g, 318, 132);
-  for (const [x, y, e] of [[44, 462, 0.9], [346, 286, 1], [196, 282, 0.7], [210, 128, 0.8], [54, 566, 0.7], [354, 530, 0.8]]) arvore(g, x, y, e, e > 0.8 ? '#3F7A3E' : '#4E9A4A');
-  for (const [x, y] of [[60, 506], [252, 420], [176, 300]] as const) toco(g, x, y, 11);
-  // folhas soltas
-  for (const [x, y, a] of [[66, 120, 0.6], [326, 548, -0.4], [206, 564, 1.2]] as const) {
-    g.save();
-    g.translate(x, y);
-    g.rotate(a);
-    forma(g, '#65A84A', () => {
-      g.moveTo(0, -12);
-      g.quadraticCurveTo(10, 0, 0, 12);
-      g.quadraticCurveTo(-10, 0, 0, -12);
-    }, 12, 0, 0);
-    g.restore();
+  const acaso = sorteio(97);
+  g.fillStyle = '#9CC866';
+  g.fillRect(0, 0, MAPA.largura, MAPA.altura);
+  for (let i = 0; i < 34; i++) elipse(g, 40 + acaso() * 320, 74 + acaso() * 480, 18 + acaso() * 26, 10 + acaso() * 12, i % 2 ? 'rgba(230,240,140,.45)' : 'rgba(70,120,55,.3)', false);
+  for (let i = 0; i < 700; i++) elipse(g, 40 + acaso() * 320, 74 + acaso() * 480, 1.2, 2, 'rgba(40,85,35,.4)', false);
+  for (const [largura, cor] of [[34, CORES.tinta], [28, '#4FA0A8'], [8, 'rgba(190,230,232,.55)']] as const) {
+    g.strokeStyle = cor;
+    traco(g, largura, () => rio(g));
   }
+  g.strokeStyle = CORES.tinta;
+  // vitórias-régias
+  for (const [x, y, r] of [[343, 372, 10], [336, 428, 8], [314, 456, 11], [310, 300, 7], [104, 176, 8]] as const) {
+    forma(g, '#5FA554', () => {
+      g.moveTo(x, y);
+      g.ellipse(x, y, r, r * 0.7, 0, 0.5, Math.PI * 2);
+      g.closePath();
+    }, r, x, y);
+    if (r > 8) bola(g, x - 2, y - 3, 3, 3, '#F5A9C4');
+  }
+  // a mata: copas pequenas onde não passa caminho nem rio
+  for (let y = 96; y < 556; y += 30)
+    for (let x = 54 + ((y / 30) % 2) * 17; x < 356; x += 36) {
+      const px = x + (acaso() - 0.5) * 16, py = y + (acaso() - 0.5) * 14;
+      const escolha = acaso();
+      if (LIMPO.some(([cx, cy, r]) => Math.hypot(px - cx, py - cy) < r) || escolha < 0.18) continue;
+      const cor = escolha > 0.66 ? '#3F7A3E' : escolha > 0.42 ? '#4E9A4A' : '#62A84E';
+      sombraNoChao(g, px + 3, py + 9, 13);
+      fofura(g, cor, [[px - 7, py + 2, 8], [px, py - 5, 11], [px + 8, py + 2, 8]], CORES.tinta, 2);
+    }
+  g.lineWidth = 3;
 }
 
+/** O que fica em pé sobre a folha; alguns passam um pouco da beirada. */
+function marcosDaMata(g: G) {
+  g.lineWidth = 3;
+  ponteDeCipo(g, 208, 260);
+  rosaDosVentos(g, 76, 118, 28);
+  placaDaTrilha(g, 190, 488);
+  cogumeloGrande(g, 62, 250, 1.1, '#C9452F');
+  cogumeloGrande(g, 94, 254, 0.65, '#8A5AB0');
+  arvore(g, 318, 132, 1.5, '#3F7A3E');
+  for (const [x, y, e] of [[46, 400, 1], [358, 250, 0.9], [52, 534, 0.8], [172, 120, 0.85]] as const) arvore(g, x, y, e, '#3F7A3E');
+  for (const [x, y] of [[58, 488], [252, 424], [172, 300]] as const) toco(g, x, y, 11);
+}
+
+const desenhoDaMata = (g: G) => {
+  folhaDeMapa(g, mata);
+  rota(g, PONTOS[11]);
+  marcosDaMata(g);
+};
+
 export function criarMapaDaMata(cena: Phaser.Scene) {
-  if (!cena.textures.exists('mapa-11')) textura(cena, 'mapa-11', MAPA.largura, MAPA.altura, mata);
+  if (!cena.textures.exists('mapa-11')) textura(cena, 'mapa-11', MAPA.largura, MAPA.altura, desenhoDaMata);
 }

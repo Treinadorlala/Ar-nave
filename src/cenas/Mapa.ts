@@ -446,17 +446,17 @@ export class Mapa extends Phaser.Scene {
       this.tweens.add({ targets: bicho, x: bicho.x + 100 * escala, duration: 3200, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       this.tweens.add({ targets: bicho, y: bicho.y - 18, duration: 700, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       this.time.addEvent({ delay: 90, loop: true, callback: () => bicho.setTexture(bicho.texture.key === 'abelha-c3b' ? 'abelha2-c3b' : 'abelha-c3b') });
-      const cogumelo = imagem([356, 452], 'catavento-c3b', 0.42);
+      const cogumelo = imagem([346, 484], 'catavento-c3b', 0.42);
       this.tweens.add({ targets: cogumelo, y: cogumelo.y - 16, angle: 8, duration: 1400, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       for (let i = 0; i < 3; i++) {
-        const pinha = imagem([50 + i * 140, 70], 'pinha-reforco', 0.8).setAlpha(0);
+        const pinha = imagem([70 + i * 130, 96], 'pinha-reforco', 0.8).setAlpha(0);
         this.tweens.add({ targets: pinha, y: pinha.y + 130 * escala, angle: 220, alpha: { from: 1, to: 0 }, duration: 2600, delay: i * 870, repeat: -1 });
       }
       return;
     }
-    const luz = imagem([322, 108], 'faisca', 1.4);
+    const luz = imagem([318, 110], 'faisca', 1.4);
     this.tweens.add({ targets: luz, alpha: 0.15, duration: 700, yoyo: true, repeat: -1 });
-    for (const [p, atraso] of [[[216, 330], 0], [[206, 560], 900]] as const) {
+    for (const [p, atraso] of [[[222, 326], 0], [[244, 532], 900]] as const) {
       const bola = imagem([...p], 'bola-praia', 0.9);
       this.tweens.add({ targets: bola, y: bola.y - 9, angle: 25, duration: 1300, delay: atraso, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     }

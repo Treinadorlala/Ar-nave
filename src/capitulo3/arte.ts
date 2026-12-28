@@ -149,7 +149,7 @@ function baiacu(g: G) {
 
 /** Dona Maré Cheia: uma onda grande de vestido de espuma e coroa de conchas. */
 function mare(g: G) {
-  g.translate(130, 108);
+  g.translate(130, 118);
   const espuma = (pontos: [number, number, number][]) => fofura(g, '#FFFDF4', pontos, CORES.tinta, 3);
   // a crista enrolando atrás
   forma(g, '#2F7A9A', () => {
@@ -301,5 +301,5 @@ export function criarChefesDaCosta(cena: Phaser.Scene) {
   textura(cena, 'elite-concha', 200, 190, concha);
   textura(cena, 'elite-siri', 210, 186, siri);
   textura(cena, 'elite-baiacu', 200, 196, baiacu);
-  textura(cena, 'elite-mare', 260, 210, mare);
+  textura(cena, 'elite-mare', 260, 230, mare);
 }

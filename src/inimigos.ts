@@ -73,7 +73,8 @@ export class Inimigo {
 
   private recargaCheia() {
     const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
-    const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * (this.raivoso ? 0.7 : 1);
+    const roda = this.tipo === 'catavento' ? (this.perfil.roda?.espera ?? 1) : 1;
+    const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * roda * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
   }
 
@@ -210,8 +211,8 @@ export class Inimigo {
       this.bolha = { img: this.cena.add.image(img.x, img.y + 34, 'bolha-c3').setScale(1 / RESOLUCAO).setDepth(3), t: 0.8 };
     } else if (this.tipo === 'catavento' && this.pele === '-c3b') {
       // o cogumelo solta a mesma roda, em esporos bem lentos
-      const quantos = this.perfil.tirosGuarda * 2;
-      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'esporo-c3', 92);
+      const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda * 2;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'esporo-c3', this.perfil.roda?.vel ?? 92);
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;
@@ -234,8 +235,8 @@ export class Inimigo {
     const { x, y } = b.img;
     const alvo = mundo.alvo(x, y);
     const mira = Math.atan2(alvo.y - y, alvo.x - x);
-    const quantos = this.perfil.tirosGuarda * 2;
-    for (let i = 0; i < quantos; i++) mundo.atirar(x, y, mira + (i * Math.PI * 2) / quantos, 'grao', 130);
+    const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda * 2;
+    for (let i = 0; i < quantos; i++) mundo.atirar(x, y, mira + (i * Math.PI * 2) / quantos, 'grao', this.perfil.roda?.vel ?? 130);
     b.img.destroy();
     this.bolha = null;
   }
