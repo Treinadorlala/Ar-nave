@@ -1,9 +1,11 @@
 /** Janelas por cima da tela: volumes do som e a pergunta da mão que move o avião. */
 import type * as Phaser from 'phaser';
-import { LARGURA } from './config';
+import { LARGURA, RESOLUCAO } from './config';
 import { botao, escrever } from './ui';
 import { som } from './som';
+import { calmo } from './tela';
 import { opcoes, salvarOpcoes } from './opcoes';
+import type { Conquista } from './equipe';
 
 // acima dos menus, da pausa e das histórias
 const CAMADA = 40;
@@ -29,7 +31,40 @@ function quadro(cena: Phaser.Scene, altura: number, titulo: string, alto: number
   const fechar = () => {
     for (const p of pecas.splice(0)) p.destroy();
   };
-  return { meio, tocavel, texto, fechar };
+  const por = <T extends { destroy(): void }>(peca: T) => {
+    pecas.push(peca);
+    return peca;
+  };
+  return { meio, tocavel, texto, por, fechar };
+}
+
+const POR_PAGINA = 5;
+
+/** Aviso grande do que a fase acabou de liberar; só sai com um toque no botão. */
+export function avisarLiberados(cena: Phaser.Scene, altura: number, itens: Conquista[], depois: () => void, pagina = 0) {
+  const paginas = Math.ceil(itens.length / POR_PAGINA);
+  if (pagina >= paginas) return depois();
+  const lista = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+  const alto = 214 + lista.length * 74;
+  const { meio, tocavel, texto, por, fechar } = quadro(cena, altura, 'Liberado!', alto);
+  const topo = meio - alto / 2;
+  texto(topo + 74, paginas > 1 ? `Novidades ${pagina + 1} de ${paginas}` : 'Você ganhou:', 14);
+  lista.forEach((c, i) => {
+    const y = topo + 130 + i * 74;
+    por(cena.add.rectangle(LARGURA / 2, y, 304, 66, 0xffd85c).setStrokeStyle(3, 0x2b1d17).setDepth(CAMADA));
+    const desenho = c.textura
+      ? por(cena.add.image(84, y, c.textura).setScale((c.escala ?? 0.9) / RESOLUCAO).setDepth(CAMADA + 1))
+      : por(cena.add.star(84, y, 5, 11, 24, 0xb8432f).setStrokeStyle(3, 0x2b1d17).setDepth(CAMADA + 1));
+    por(escrever(cena, 224, y - 13, c.tipo, 13).setDepth(CAMADA + 1));
+    por(escrever(cena, 224, y + 11, c.nome, 18, 'Rye', '#B8432F').setDepth(CAMADA + 1));
+    // o desenho "pula" para chamar o olho
+    if (!calmo()) cena.tweens.add({ targets: desenho, scale: desenho.scale * 1.25, duration: 220, delay: i * 120, yoyo: true });
+  });
+  som.carta();
+  tocavel(LARGURA / 2, meio + alto / 2 - 52, 'Continuar', () => {
+    fechar();
+    avisarLiberados(cena, altura, itens, depois, pagina + 1);
+  }, 240, true);
 }
 
 /** Som geral, música e efeitos separados. Devolve como fechar. */

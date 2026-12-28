@@ -3,7 +3,7 @@ import { ondeVencer } from './fases';
 import { ATALHO_DO_CHEFE } from './config';
 import { concluida, totalDeEstrelas, equipeSalva, salvarEquipe } from './progresso';
 import { HABILIDADES, type Id } from './habilidades';
-import { ROUPAS } from './roupas';
+import { ROUPAS, texturaDaRoupa } from './roupas';
 import { AVIOES } from './jogador';
 
 export const PILOTOS = [
@@ -181,8 +181,10 @@ export function proximo<T extends { id: string }>(lista: readonly T[], atual: st
   return lista[0];
 }
 
-/** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
-export function liberacoes(): string[] {
+/** Uma coisa liberada: `chave` é o nome que serve para comparar; o resto é o que o aviso mostra. */
+export type Conquista = { chave: string; tipo: string; nome: string; textura?: string; escala?: number };
+
+function conquistadas(): Conquista[] {
   // o que é emprestado na sala não conta como conquistado
   const { naSala } = grupo;
   grupo.naSala = false;
@@ -191,21 +193,28 @@ export function liberacoes(): string[] {
   return lista;
 }
 
-const conquistas = (): string[] => [
-  ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [`avião ${a.nome}`] : [])),
-  ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => `especial ${x.nome}`),
-  ...TRAVADOS.filter(reforcoLiberado).map((id) => `reforço ${HABILIDADES[id].nome}`),
-  ...AVIOES.flatMap((a, i) => ROUPAS[i].filter((x, n) => n && aviaoLiberado(i) && roupaLiberada(i, n)).map((x) => `roupa ${x.nome} (${a.nome})`)),
-  ...PILOTOS.filter((x) => pilotoLiberado(x.id)).map((x) => x.nome),
-  ...ITENS.filter((x) => itemLiberado(x.id)).map((x) => x.nome),
-  ...PODERES.filter((p) => poderLiberado(p.id)).map((p) => `poder ${p.nome}`),
+const conquistas = (): Conquista[] => [
+  ...AVIOES.flatMap((a, i) => (aviaoLiberado(i) ? [{ chave: `avião ${a.nome}`, tipo: 'Avião novo', nome: a.nome, textura: a.textura, escala: 0.5 }] : [])),
+  ...ESPECIAIS.filter((x) => especialLiberado(x.id)).map((x) => ({ chave: `especial ${x.nome}`, tipo: 'Especial novo', nome: x.nome, textura: `especial-${x.id}`, escala: 1.1 })),
+  ...TRAVADOS.filter(reforcoLiberado).map((id) => ({ chave: `reforço ${HABILIDADES[id].nome}`, tipo: 'Reforço novo', nome: HABILIDADES[id].nome, textura: `hab-${id}` })),
+  ...AVIOES.flatMap((a, i) =>
+    ROUPAS[i].flatMap((x, n) =>
+      n && aviaoLiberado(i) && roupaLiberada(i, n)
+        ? [{ chave: `roupa ${x.nome} (${a.nome})`, tipo: `Roupa nova de ${a.nome}`, nome: x.nome, textura: texturaDaRoupa(i, n), escala: 0.5 }]
+        : [],
+    ),
+  ),
+  ...PILOTOS.filter((x) => pilotoLiberado(x.id)).map((x) => ({ chave: x.nome, tipo: 'Piloto novo', nome: x.nome, textura: `piloto-${x.id}`, escala: 1.1 })),
+  ...ITENS.filter((x) => itemLiberado(x.id)).map((x) => ({ chave: x.nome, tipo: 'Equipamento novo', nome: x.nome, textura: `item-${x.id}`, escala: 1.1 })),
+  // os poderes não têm desenho próprio
+  ...PODERES.filter((p) => poderLiberado(p.id)).map((p) => ({ chave: `poder ${p.nome}`, tipo: 'Poder novo', nome: p.nome })),
 ];
 
-export function novidadeDesde(antes: string[]) {
-  const novas = liberacoes().filter((n) => !antes.includes(n));
-  if (!novas.length) return '';
-  return `Liberado: ${novas[0]}${novas.length > 1 ? ` e mais ${novas.length - 1}` : ''}`;
-}
+/** Nomes de tudo que já está liberado; comparar antes e depois de uma fase mostra o que é novo. */
+export const liberacoes = (): string[] => conquistadas().map((c) => c.chave);
+
+export const novidadesDesde = (antes: string[]) =>
+  conquistadas().filter((c) => !antes.includes(c.chave));
 
 /** O que vencer esta fase abre, para o cartaz. */
 export const premiosDaFase = (fase: string): string[] => [

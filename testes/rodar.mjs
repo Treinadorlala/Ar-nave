@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RAPIDAS = ['build', 'numeros', 'progresso', 'regras', 'telas', 'instalar', 'controles'];
+const RAPIDAS = ['build', 'numeros', 'progresso', 'regras', 'telas', 'instalar', 'controles', 'liberados'];
 const TODAS = [...RAPIDAS, 'fases', 'avisos', 'coop'];
 const pedidos = process.argv.slice(2);
 const lista = !pedidos.length ? RAPIDAS : pedidos.includes('tudo') ? TODAS : pedidos;

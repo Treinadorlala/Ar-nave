@@ -45,6 +45,7 @@ O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado 
 - `telas`: menu, hangar, poderes, roupas, arquivo, mapa e sala abrem sem travar; cada área mostra todos os caminhos; nenhum texto cortado em nenhuma fase; o botão de testar chefão só aparece com `#teste`.
 - `instalar`: o banner aparece só na primeira visita, no Android, iPhone e dentro de outro app; não aperta o menu atrás; não aparece instalado nem em convite de sala.
 - `controles`: a pergunta da mão na primeira partida (e no convite de sala), o botão do especial do lado certo, a troca em Ajustes, os volumes de música e efeitos separados e o campo do código da sala com o teclado aberto (o teclado é imitado encolhendo a tela).
+- `liberados`: o aviso grande ao fim da fase mostra cada item liberado, não é pulado pelo Enter, não repete o que já era seu e aparece também para o convidado.
 - `fases`: todas as fases jogadas até o fim no difícil, com um jogador que não morre.
 - `avisos`: em cada golpe de chefe, nada acerta antes do aviso terminar. Os chefes das fases 1-1, 1-2, 1-3, 1-4, 2-4 e 3-4 funcionam de outro jeito e não são medidos.
 - `coop`: 2 e 3 jogadores, um navegador para cada um: entrar na sala, escolher reforços, trocar cartas, botão de especial de cada um, soltar o dedo, um cair e os outros seguirem, chefe e avisos na tela de todos.
@@ -58,6 +59,7 @@ O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado 
 - `Fase.ts`, `jogador.ts`, `inimigos.ts`, `habilidades.ts`: tudo.
 - `rede/` ou `Convidado.ts`: `coop`.
 - `instalar.ts`: `instalar`.
+- `equipe.ts`, `roupas.ts`, fim de fase: `liberados`.
 - `som.ts`, `opcoes.ts`, `janelas.ts`, `Sala.ts`: `controles`.
 
 ## Referências
