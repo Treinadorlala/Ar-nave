@@ -36,7 +36,7 @@ function clareira(g: G, x: number, y: number, rx: number, ry: number, semente: n
     const px = x + (acaso() - 0.5) * rx * 1.4;
     traco(g, 3, () => {
       g.moveTo(px, y + ry * 0.85 + 26);
-      g.quadraticCurveTo(px + 8, y + ry + 38, px - 2 + acaso() * 6, y + ry + 46 + acaso() * 14);
+      g.quadraticCurveTo(px + 8, y + ry + 34, px - 2 + acaso() * 6, y + ry + 40 + acaso() * 12);
     });
   }
   g.lineWidth = 3;
