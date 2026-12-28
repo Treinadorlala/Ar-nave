@@ -3,6 +3,7 @@
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
 - Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Área 1 (ondas C2.0 e C2.1) publicada em 2026-12-27. Áreas 2 a 5, prêmios e história final (ondas C2.2 a C2.6) programadas e publicadas em 2026-12-28, com autorização do dono; falta o teste dele no celular. O dono dispensou, só para isso, a regra de uma onda por vez com teste. Código em `src/capitulo2/`. Coop com o conteúdo novo ainda não testado em celulares. Regra do convidado no Coop (pedido do dono em 2026-12-28): a fase ganha no jogo de um amigo fica salva e pode ser rejogada, com os prêmios dela, mas não abre a fase, a área, o capítulo nem a história seguintes até ele chegar nela sozinho.
+- Capítulo 3: proposta em `CAPITULO-3.md` (surpresas em `CAPITULO-3-SEGREDOS.md`), escrita a pedido do dono em 2026-12-28; aguarda a aprovação dele antes de programar.
 - Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
@@ -438,3 +439,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: o dono viu a Rainha Corvo invisível na 1-2 (celular). Não reproduzido; o desenho do chefe passou a ser conferido e refeito quando ele entra e quando o app volta. A confirmar no teste do dono.
 - 2026-12-28: o dono viu os mapas das áreas 2 a 5 do capítulo 2 como um print, iguais entre si. Redesenhados sem o retângulo de fundo, com um chão por área e um cenário por fase (`src/capitulo2/mapa-areas.ts`); a lua do céu da área 4 saiu de trás do seletor.
 - 2026-12-28: o dono viu o mesmo fundo dentro de fases diferentes da mesma área. As 23 fases das áreas 2 a 5 ganharam um fundo próprio; as ferramentas de pintura passaram para `src/chao-base.ts`.
+- 2026-12-28: o dono pediu o planejamento do capítulo 3 (mundos de praia, floresta, neve, vulcão e outros; poucas habilidades por área; 1 avião, 1 piloto e no máximo 2 especiais). Proposta gravada em `CAPITULO-3.md`.
