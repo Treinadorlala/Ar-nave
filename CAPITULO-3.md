@@ -1,6 +1,6 @@
 # Capítulo 3 (planejamento)
 
-**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 publicada no site em 2026-12-28. Áreas 2 e 3 programadas, aguardando o teste dele (ainda não publicadas); as áreas 4 a 6 aparecem no mapa como "em breve". Visual do mapa: folha desdobrada, diferente da pedra do capítulo 1 e das nuvens do 2; toda área nova pinta o terreno dela em `mapa-papel.ts`. Agressividade: toda área nova é calibrada contra a equivalente do capítulo 2 (K209). Os números que valem estão no `BALANCEAMENTO.md`.**
+**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 publicada no site em 2026-12-28. Áreas 2 e 3 publicadas no site em 2026-12-28, a pedido dele; as áreas 4 a 6 aparecem no mapa como "em breve". Visual do mapa: folha desdobrada, diferente da pedra do capítulo 1 e das nuvens do 2; toda área nova pinta o terreno dela em `mapa-papel.ts`. Agressividade: toda área nova é calibrada contra a equivalente do capítulo 2 (K209). Os números que valem estão no `BALANCEAMENTO.md`.**
 
 Este arquivo não tem surpresas: estrutura, números, regras e como implementar. Nomes, chefes, golpes, fases, inimigos e prêmios estão em `CAPITULO-3-SEGREDOS.md`.
 
