@@ -16,6 +16,8 @@ export class Sala extends Phaser.Scene {
   private altura = 0;
   private pecas: { destroy(): void }[] = [];
   private campo: HTMLInputElement | null = null;
+  /** o que já foi digitado, para não se perder se a tela for redesenhada */
+  private digitado = '';
   private falha = '';
   private copiado = false;
 
@@ -39,9 +41,15 @@ export class Sala extends Phaser.Scene {
     this.campo = null;
     const cenario = criarCenario(this, () => this.altura, false);
     const mover = (_: number, delta: number) => cenario.mover(Math.min(delta / 1000, 0.05));
-    const refazer = () => this.scene.restart({});
+    // o teclado encolhe a tela: redesenhar nessa hora apagaria o campo e fecharia o teclado
+    const refazer = () => {
+      const digitando = this.campo && document.activeElement === this.campo;
+      if (!digitando && Math.round(this.scale.height / RESOLUCAO) !== Math.round(this.altura)) return void this.scene.restart({});
+      this.posicionarCampo();
+    };
     this.events.on('update', mover);
-    this.scale.once('resize', refazer);
+    this.scale.on('resize', refazer);
+    window.visualViewport?.addEventListener('resize', this.posicionarCampo);
     // as teclas do jogo não podem roubar as letras do código
     this.input.keyboard!.disableGlobalCapture();
 
@@ -55,9 +63,11 @@ export class Sala extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.events.off('update', mover);
       this.scale.off('resize', refazer);
+      window.visualViewport?.removeEventListener('resize', this.posicionarCampo);
       this.input.keyboard!.enableGlobalCapture();
       this.campo?.remove();
       this.campo = null;
+      this.soltarTela();
       sessao.mudou = () => {};
       sessao.ouvir = () => {};
     });
@@ -96,16 +106,7 @@ export class Sala extends Phaser.Scene {
       }, true);
       texto(alto + 200, 'ou entre com o código do amigo', 15);
       this.pedirCodigo();
-      novo(alto + 320, 'Entrar', () => {
-        const codigo = (this.campo?.value ?? '').toUpperCase().replace(/[^A-Z]/g, '');
-        if (codigo.length !== 5) {
-          this.falha = 'O código tem 5 letras.';
-          return this.desenhar();
-        }
-        this.tirarCampo();
-        sessao.entrar(codigo);
-        this.desenhar();
-      });
+      novo(alto + 320, 'Entrar', () => this.entrar());
       texto(alto + 390, this.falha, 14, 'Quicksand', '#B8432F');
     } else {
       this.tirarCampo();
@@ -182,6 +183,17 @@ export class Sala extends Phaser.Scene {
     });
   }
 
+  private entrar() {
+    const codigo = (this.campo?.value ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (codigo.length !== 5) {
+      this.falha = 'O código tem 5 letras.';
+      return this.desenhar();
+    }
+    this.tirarCampo();
+    sessao.entrar(codigo);
+    this.desenhar();
+  }
+
   /** Campo de texto de verdade por cima do jogo, para o celular abrir o teclado. */
   private pedirCodigo() {
     if (this.campo) return;
@@ -189,20 +201,58 @@ export class Sala extends Phaser.Scene {
     campo.maxLength = 5;
     campo.autocomplete = 'off';
     campo.autocapitalize = 'characters';
+    campo.enterKeyHint = 'go';
     campo.setAttribute('aria-label', 'Código da sala');
     campo.placeholder = 'ABCDE';
+    campo.value = this.digitado;
+    campo.oninput = () => (this.digitado = campo.value);
+    campo.onkeydown = (e) => {
+      if (e.key === 'Enter') this.entrar();
+    };
+    // prende o tamanho do jogo antes de o teclado abrir
+    campo.onfocus = () => {
+      const caixa = document.getElementById('jogo')!;
+      if (caixa.style.height) return;
+      caixa.style.width = `${caixa.clientWidth}px`;
+      caixa.style.height = `${caixa.clientHeight}px`;
+    };
+    // espera o teclado terminar de fechar antes de soltar
+    campo.onblur = () =>
+      setTimeout(() => {
+        if (document.activeElement !== this.campo) this.soltarTela();
+      }, 600);
+    document.body.append(campo);
+    this.posicionarCampo();
+  }
+
+  /** Põe o campo no lugar dele no quadro; se o teclado cobrir, sobe o campo. */
+  private posicionarCampo = () => {
+    const campo = this.campo;
+    if (!campo) return;
     const caixa = this.game.canvas.getBoundingClientRect();
     const fator = caixa.width / LARGURA;
+    const altura = 46 * fator;
+    const visivel = window.visualViewport;
+    const limite = (visivel ? visivel.offsetTop + visivel.height : innerHeight) - altura - 12;
+    const top = Math.min(caixa.top + (this.altura / 2 - 250 + 232) * fator, limite);
     campo.style.cssText =
-      `position:fixed;left:${caixa.left + 80 * fator}px;top:${caixa.top + (this.altura / 2 - 250 + 232) * fator}px;` +
-      `width:${240 * fator}px;height:${46 * fator}px;box-sizing:border-box;text-align:center;text-transform:uppercase;` +
+      `position:fixed;left:${caixa.left + 80 * fator}px;top:${top}px;` +
+      `width:${240 * fator}px;height:${altura}px;box-sizing:border-box;text-align:center;text-transform:uppercase;` +
       `font:700 ${26 * fator}px Quicksand,sans-serif;letter-spacing:${6 * fator}px;border:${3 * fator}px solid #2B1D17;border-radius:8px;background:#fff;color:#2B1D17`;
-    document.body.append(campo);
+  };
+
+  private soltarTela() {
+    const caixa = document.getElementById('jogo')!;
+    if (!caixa.style.height) return;
+    caixa.style.width = caixa.style.height = '';
+    dispatchEvent(new Event('resize'));
   }
 
   private tirarCampo() {
     this.campo?.remove();
     this.campo = null;
+    this.digitado = '';
+    this.soltarTela();
   }
 
   private copiar() {
