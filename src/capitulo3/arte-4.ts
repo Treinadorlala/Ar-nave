@@ -96,7 +96,7 @@ function donaCacto(g: G) {
 
 /** Irmãs Miragem: a moça de véu que parece feita de areia e ar. */
 function miragem(g: G) {
-  g.translate(82, 108);
+  g.translate(86, 108);
   // a cauda de vento, no lugar dos pés
   forma(g, '#C99AC0', () => {
     g.moveTo(-44, 24);
@@ -114,7 +114,7 @@ function miragem(g: G) {
     g.bezierCurveTo(-42, 26, -50, 20, -60, 40);
     g.bezierCurveTo(-66, 14, -58, -8, -50, -44);
   }, 62, 0, -30);
-  maos(g, '#E6C0A0', 40, 16, 32, 6, 9);
+  maos(g, '#E6C0A0', 40, 16, 23, 6, 9);
   bola(g, 0, 18, 34, 30, '#D8A8C8');
   bola(g, 0, -34, 36, 34, '#F0CFAE');
   // a franja e a joia na testa
@@ -247,6 +247,6 @@ export function criarChefesDoDeserto(cena: Phaser.Scene) {
   tirosDoDeserto(cena);
   textura(cena, 'elite-camaleao', 230, 220, camaleao);
   textura(cena, 'elite-cacto', 240, 240, donaCacto);
-  textura(cena, 'elite-miragem', 164, 220, miragem);
+  textura(cena, 'elite-miragem', 172, 220, miragem);
   textura(cena, 'elite-duna', 280, 270, duna);
 }
