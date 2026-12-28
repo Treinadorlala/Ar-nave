@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, CORES } from './config';
 import { AVIOES } from './jogador';
 import { escrever, margens } from './ui';
+import { opcoes } from './opcoes';
 
 export type DadosDoPlacar = {
   pontos: number;
@@ -52,8 +53,8 @@ export function criarPlacar(cena: Phaser.Scene) {
   };
 }
 
-/** O especial fica embaixo, à esquerda, no celular de cada um. */
-export const lugarDoBotao = (cena: Phaser.Scene, altura: number) => ({ x: 52, y: altura - 62 - margens(cena).base, r: 34 });
+/** O especial fica embaixo, do lado oposto à mão que move o avião (cada celular com a sua). */
+export const lugarDoBotao = (cena: Phaser.Scene, altura: number) => ({ x: opcoes.mao === 'canhoto' ? LARGURA - 52 : 52, y: altura - 62 - margens(cena).base, r: 34 });
 
 export function desenharEspecial(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, cor: number, carga: number) {
   g.fillStyle(0xfff6e0).fillCircle(x, y, r);

@@ -10,7 +10,7 @@ import { Sala } from './cenas/Sala';
 import { Convidado } from './cenas/Convidado';
 import { Oficina } from './cenas/Oficina';
 import { Arquivo } from './cenas/Arquivo';
-import './instalar';
+import { convidarParaInstalar } from './instalar';
 
 const caixa = document.getElementById('jogo')!;
 
@@ -35,6 +35,7 @@ const jogo = new Phaser.Game({
 
 if (import.meta.env.DEV) Object.assign(window, { jogo });
 vigiarDesempenho(() => jogo.loop.actualFps);
+convidarParaInstalar(() => jogo.scene.isActive('menu'));
 
 // guarda o jogo no aparelho para abrir sem internet (onde o navegador não deixar, segue normal)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

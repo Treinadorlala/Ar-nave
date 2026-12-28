@@ -16,6 +16,9 @@ const textos = (p) => p.evaluate(() => {
 });
 const cortados = (l) => l.filter((o) => o.de < -2 || o.ate > 402).map((o) => `${o.t.replace(/\n/g, ' ')} (${Math.round(o.de)} a ${Math.round(o.ate)})`);
 
+/** Marca as histórias do mapa como vistas, para não ficarem na frente dos marcos. */
+const semHistorias = (p) => p.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2']) pr.marcarVista(v); });
+
 /** A tela continua desenhando: se travou, a resposta não vem ou o quadro não anda. */
 async function viva(p) {
   const quadro = () => Promise.race([p.evaluate(() => window.jogo.loop.frame), new Promise((r) => setTimeout(() => r(-1), 8000))]);
@@ -79,8 +82,7 @@ async function tocar(p, comeco) {
   }
 
   // mapa: cada área mostra todos os caminhos dela e abre o cartaz de cada um
-  // as histórias de abertura já vistas, para não ficarem na frente dos marcos
-  await p.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2']) pr.marcarVista(v); });
+  await semHistorias(p);
   const fases = await listaDeFases(p);
   const areas = [...new Set(fases.map((f) => f.ilha))];
   for (const ilha of areas) {
@@ -103,14 +105,13 @@ async function tocar(p, comeco) {
   // sem #teste o botão de testar chefão não pode aparecer
   const save = JSON.parse(lerReferencia('saves.json'))['começo do capítulo 2'].save;
   const q = await pagina(b, { save });
-  // as histórias já vistas, para nenhum quadro ficar na frente do cartaz
-  await q.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2']) pr.marcarVista(v); });
+  await semHistorias(q);
   await ir(q, 'mapa', { ilha: 0 });
   await q.waitForTimeout(900);
   const abriu = await tocar(q, '1-4');
   const vistos = await textos(q);
-  const cartaz = vistos.some((o) => o.t === 'Iniciar');
-  conferir('sem #teste, o cartaz não mostra o botão de testar chefão', abriu && cartaz && !vistos.some((o) => o.t.startsWith('Testar chef')), JSON.stringify({ abriu, cartaz }));
+  const aberto = abriu && ['Iniciar', 'Fechar'].every((b) => vistos.some((o) => o.t === b));
+  conferir('sem #teste, o cartaz não mostra o botão de testar chefão', aberto && !vistos.some((o) => o.t.startsWith('Testar chef')), aberto ? '' : 'o cartaz não abriu');
   await q.context().close();
 
   // todas as fases, no começo das ondas e do chefe: o nome tem de caber na tela

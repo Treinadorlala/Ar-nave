@@ -1,8 +1,18 @@
-/** Preferências do aparelho: som e efeitos de tela (grão e tremida). */
+/** Preferências do aparelho: som, efeitos de tela (grão e tremida) e a mão que move o avião. */
 const CHAVE = 'pipoca.opcoes';
 
-function ler(): { som: boolean; efeitos: boolean } {
-  const padrao = { som: true, efeitos: !matchMedia('(prefers-reduced-motion: reduce)').matches };
+type Opcoes = {
+  som: boolean;
+  efeitos: boolean;
+  /** de 0 a 1 */
+  volumeMusica: number;
+  volumeSons: number;
+  /** sem valor enquanto a pessoa não respondeu */
+  mao?: 'destro' | 'canhoto';
+};
+
+function ler(): Opcoes {
+  const padrao: Opcoes = { volumeMusica: 1, volumeSons: 1, som: true, efeitos: !matchMedia('(prefers-reduced-motion: reduce)').matches };
   try {
     return { ...padrao, ...JSON.parse(localStorage.getItem(CHAVE) ?? '{}') };
   } catch {

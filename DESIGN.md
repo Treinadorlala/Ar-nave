@@ -26,6 +26,9 @@ Vale para os capítulos 1 e 2.
 - Hangar: fita no título; palco azul-noite com holofote na cor do avião, tablado de madeira e lâmpadas piscando; o avião grande se mexe e atira como atira na fase; setas ou deslizar o dedo trocam de avião; embaixo, os seis em selos redondos (o escolhido em amarelo). Avião fechado aparece em silhueta, com o que falta para liberar.
 - Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
 
+## Banner de instalar
+Na primeira visita pelo link: quadro creme com o ícone, preso embaixo, sobre a tela escurecida. Botão vermelho "Instalar o jogo" e "Agora não" discreto.
+
 ## Letras
 - Rye: títulos e botões.
 - Quicksand, peso 700: textos, placar e avisos.
@@ -42,7 +45,7 @@ Vale para os capítulos 1 e 2.
 ## Proposta a confirmar no protótipo
 - Tamanhos: título 40, botão 22, texto 16, placar 18 (pixels de tela).
 - Vidas: corações em vermelho tijolo, no alto à esquerda; pausa no alto à direita.
-- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior esquerdo; o do segundo jogador, no direito.
+- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior do lado oposto à mão que move o avião (destro: esquerdo; canhoto: direito), em cada celular.
 - Texto sobre o céu é creme com contorno escuro grosso; quadros creme com filete vermelho.
 - Medidor do especial ao lado da Pipoca, além do botão redondo.
 

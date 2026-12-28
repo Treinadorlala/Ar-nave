@@ -43,6 +43,8 @@ O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado 
 - `progresso`: saves antigos continuam abrindo igual, e baixar e carregar o save devolve o mesmo progresso.
 - `regras`: capítulo 2 trancado até vencer o capítulo 1; arte do capítulo 2 só carrega quando aberto; primeiro reforço aos 3 segundos; pausa ao sair do app; sem vida a partida acaba; o aviso do chefe não encurta; desenho de chefe em branco é refeito.
 - `telas`: menu, hangar, poderes, roupas, arquivo, mapa e sala abrem sem travar; cada área mostra todos os caminhos; nenhum texto cortado em nenhuma fase; o botão de testar chefão só aparece com `#teste`.
+- `instalar`: o banner aparece só na primeira visita, no Android, iPhone e dentro de outro app; não aperta o menu atrás; não aparece instalado nem em convite de sala.
+- `controles`: a pergunta da mão na primeira partida (e no convite de sala), o botão do especial do lado certo, a troca em Ajustes e os volumes de música e efeitos separados.
 - `fases`: todas as fases jogadas até o fim no difícil, com um jogador que não morre.
 - `avisos`: em cada golpe de chefe, nada acerta antes do aviso terminar. Os chefes das fases 1-1, 1-2, 1-3, 1-4, 2-4 e 3-4 funcionam de outro jeito e não são medidos.
 - `coop`: 2 e 3 jogadores, um navegador para cada um: entrar na sala, escolher reforços, trocar cartas, botão de especial de cada um, soltar o dedo, um cair e os outros seguirem, chefe e avisos na tela de todos.
@@ -55,6 +57,8 @@ O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado 
 - Chefes: `avisos`, `fases`, `coop`.
 - `Fase.ts`, `jogador.ts`, `inimigos.ts`, `habilidades.ts`: tudo.
 - `rede/` ou `Convidado.ts`: `coop`.
+- `instalar.ts`: `instalar`.
+- `som.ts`, `opcoes.ts`, `janelas.ts`: `controles`.
 
 ## Referências
 
@@ -87,7 +91,7 @@ Número que mudou sem ter sido pedido é bug.
 - Dificuldade e sensação do controle.
 - Som só começa depois de tocar, e o mudo fica salvo.
 - O dedo não esconde o avião e os botões são fáceis de tocar.
-- Instalar o app e abrir sem internet.
+- Instalar o app pelo banner e abrir sem internet; abrir o link pelo WhatsApp e pelo Instagram.
 - Coop entre celulares pela internet de verdade.
 - Aviso antes dos golpes dos chefes 1-1 a 1-4, 2-4 e 3-4.
 - Nada copiado de outro jogo.
