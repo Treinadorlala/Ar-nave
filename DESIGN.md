@@ -1,4 +1,4 @@
-# Identidade visual: ArCrafit
+# Identidade visual: ArKraft
 
 ## Estilo
 Desenho animado dos anos 1930 pintado à mão, com personagens e cenários próprios: contorno grosso, volume com luz e sombra, olhos "de fatia", braços de borracha com luvas brancas, fumaça de bolinhas e explosões em estrela. Céu em aquarela com ilhas flutuantes do correio e nuvens em camadas; bordas escurecidas como filme antigo. Jogo em pé.

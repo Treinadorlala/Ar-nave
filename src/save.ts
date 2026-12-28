@@ -2,7 +2,7 @@
 import { exportarSave, importarSave } from './progresso';
 
 export function baixarSave(avisar: (recado: string) => void) {
-  const nome = `arcrafit-save-${new Date().toLocaleDateString('sv')}.json`;
+  const nome = `arkraft-save-${new Date().toLocaleDateString('sv')}.json`;
   const arquivo = new File([exportarSave()], nome, { type: 'application/json' });
   // no iPhone instalado o download comum falha; a folha de compartilhar salva em Arquivos
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);

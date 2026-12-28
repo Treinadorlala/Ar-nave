@@ -1,4 +1,4 @@
-# Testes de regressão do ArCrafit
+# Testes de regressão do ArKraft
 
 Para corrigir um bug sem criar outros. Leia antes de qualquer correção ou mudança no jogo.
 

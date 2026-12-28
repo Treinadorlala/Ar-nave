@@ -113,7 +113,7 @@ function abrirBanner() {
   icone.src = './icone-192.png';
   icone.alt = '';
   const recado = criar('p', 'Fica na tela inicial, abre em tela cheia e funciona sem internet.');
-  quadro.append(icone, criar('h2', 'Instale o ArCrafit'), recado);
+  quadro.append(icone, criar('h2', 'Instale o ArKraft'), recado);
 
   const depois = botao('Agora não', 'depois', fechar);
   if (dentroDeApp()) {

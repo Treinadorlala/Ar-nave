@@ -1,4 +1,4 @@
-# Planta do jogo ArCrafit
+# Planta do jogo ArKraft
 
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
@@ -449,3 +449,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: programada a área 5 do capítulo 3, a tempestade: 5 fases (a última é o chefão, com 5 ondas), 5 chefes, os raios que tiram coração e os perigos das áreas anteriores voltando um por onda, 3 inimigos, 3 reforços, o recheio da Tapioca trocando a cada onda, mapa e fundos próprios. O dono pediu para melhorar os fundos 5-2 e 5-4 e aprovou o resultado ("Bem melhor"). Ondas calibradas contra a área 5 do capítulo 2 e chefes contra os gêmeos do capítulo 1; o chefão segue os chefões finais dos capítulos 1 e 2.
 - 2026-12-28: o dono achou as áreas 4 e 5 do capítulo 3 difíceis demais (cada modo parecendo o de cima) e pediu para ver também a área 3, que não tinha testado. A calibragem anterior contava tiros com um avião que não levava dano e não mostrava isso; agora a medida é de corações perdidos por um piloto automático que desvia. Aliviadas as áreas 3, 4 e 5 (K221): inimigos atiram menos e mais devagar e aguentam menos, avisos mais longos, um inimigo a menos na tela e chefe atirando menos. A vida dos chefes não mudou. A conferir no teste do dono.
 - 2026-12-28: teste do dono no link: fácil da área 1 do capítulo 3 muito fácil (inimigos atiram 5% mais), áreas 2 a 4 bem assim, fácil da área 5 ainda parecido com o normal (um pouco mais leve, com raios mais espaçados); difícil no ponto. A pedido dele, sem rodar a bateria de testes agora: rodar completa (e atualizar a referência de números) antes de publicar no site.
+- 2026-12-28: o dono mudou o nome do jogo para ArKraft. O endereço do site, o repositório e as chaves do save não mudam.

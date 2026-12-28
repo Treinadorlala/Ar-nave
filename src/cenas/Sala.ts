@@ -264,7 +264,7 @@ export class Sala extends Phaser.Scene {
       this.copiado = true;
       this.desenhar();
     };
-    if (navigator.share) void navigator.share({ title: 'Voa comigo no ArCrafit', url: link }).catch(() => {});
+    if (navigator.share) void navigator.share({ title: 'Voa comigo no ArKraft', url: link }).catch(() => {});
     else void navigator.clipboard?.writeText(link).then(pronto, () => {});
   }
 }

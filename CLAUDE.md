@@ -1,4 +1,4 @@
-# ArCrafit (jogo de nave)
+# ArKraft (jogo de nave)
 
 Jogo 2D em PWA, para celular e navegador: nave/avião, chefões, estilo desenho animado dos anos 1930.
 

@@ -1,6 +1,6 @@
 {
-  "name": "ArCrafit",
-  "short_name": "ArCrafit",
+  "name": "ArKraft",
+  "short_name": "ArKraft",
   "description": "Entregue as cartas e recupere os três maços roubados.",
   "lang": "pt-BR",
   "start_url": "./",
