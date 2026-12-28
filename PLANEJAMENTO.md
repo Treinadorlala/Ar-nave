@@ -440,3 +440,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: o dono viu os mapas das áreas 2 a 5 do capítulo 2 como um print, iguais entre si. Redesenhados sem o retângulo de fundo, com um chão por área e um cenário por fase (`src/capitulo2/mapa-areas.ts`); a lua do céu da área 4 saiu de trás do seletor.
 - 2026-12-28: o dono viu o mesmo fundo dentro de fases diferentes da mesma área. As 23 fases das áreas 2 a 5 ganharam um fundo próprio; as ferramentas de pintura passaram para `src/chao-base.ts`.
 - 2026-12-28: o dono pediu o planejamento do capítulo 3 (mundos de praia, floresta, neve, vulcão e outros; poucas habilidades por área; 1 avião, 1 piloto e no máximo 2 especiais). Proposta gravada em `CAPITULO-3.md`.
+- 2026-12-28: o dono incluiu o deserto como sexta área, pôs o vulcão por último com o chefão final e encurtou as áreas (4, 4, 5, 4, 5 e 5 fases). Proposta atualizada.
