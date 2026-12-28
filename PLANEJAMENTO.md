@@ -17,7 +17,9 @@
 
 - Mão e som (pedido do dono, 2026-12-28; publicado no site; aguardando teste no celular). Na primeira partida o jogo pergunta se a pessoa é destra ou canhota (troca em Ajustes); só o botão do especial muda de lado, pois o avião já segue o dedo em qualquer lugar. "Som" (Ajustes e pausa) abre: som geral, música e efeitos de 0 a 100% de 25 em 25. Em `src/janelas.ts`, `src/som.ts` e `src/opcoes.ts`; vale por aparelho, não entra no save.
 
-- Aviso de liberação (pedido do dono, 2026-12-28; aguardando teste e publicação). Ao fim da fase, um quadro grande mostra cada avião, roupa, especial, reforço, piloto, equipamento ou poder liberado, e só sai no toque. Substitui a linha pequena. Em `avisarLiberados` (`src/janelas.ts`) e `src/equipe.ts`. No Coop, se o anfitrião começar outra fase antes, o aviso do amigo fecha junto.
+- Aviso de liberação (pedido do dono, 2026-12-28; publicado no site; aguardando teste no celular). Ao fim da fase, um quadro grande mostra cada avião, roupa, especial, reforço, piloto, equipamento ou poder liberado, e só sai no toque. Substitui a linha pequena. Em `avisarLiberados` (`src/janelas.ts`) e `src/equipe.ts`. No Coop, se o anfitrião começar outra fase antes, o aviso do amigo fecha junto.
+
+- Sala: o teclado fechava ao digitar o código (gravação do dono, Samsung Internet); corrigido e publicado em 2026-12-28; aguardando teste no celular.
 
 ## Visão (já dito pelo dono)
 - Jogo para celular, em PWA (site instalável, com ícone na tela inicial), que também funcione no navegador.
