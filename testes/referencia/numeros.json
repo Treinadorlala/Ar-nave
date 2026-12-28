@@ -174,6 +174,12 @@
     "tiros": 2,
     "espera": 1.09,
     "vel": 150
+   },
+   {
+    "tiros": 6,
+    "espera": 1.09,
+    "vel": 108,
+    "leque": 2
    }
   ],
   "normal": [
@@ -191,6 +197,12 @@
     "tiros": 2,
     "espera": 1.14,
     "vel": 150
+   },
+   {
+    "tiros": 7,
+    "espera": 1.17,
+    "vel": 100,
+    "leque": 2
    }
   ],
   "dificil": [
@@ -208,6 +220,12 @@
     "tiros": 4,
     "espera": 1.16,
     "vel": 150
+   },
+   {
+    "tiros": 10,
+    "espera": 1.03,
+    "vel": 100,
+    "leque": 2
    }
   ]
  },
@@ -4689,6 +4707,266 @@
      ]
     }
    ]
+  },
+  "c3-4-1": {
+   "ilha": 13,
+   "chefe": "camaleao",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-4-2": {
+   "ilha": 13,
+   "chefe": "cacto",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "abelha",
+      "abelha",
+      "catavento",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "corvo",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "catavento",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-4-3": {
+   "ilha": 13,
+   "chefe": "miragem",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "catavento",
+      "catavento",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "catavento",
+      "abelha",
+      "corvo",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "catavento",
+      "abelha",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c3-4-4": {
+   "ilha": 13,
+   "chefe": "duna",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "catavento",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "corvo",
+      "corvo",
+      "catavento",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "catavento",
+      "corvo",
+      "abelha",
+      "corvo",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "catavento",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -5490,6 +5768,30 @@
    "fase": "c3-3-4",
    "ambiente": 12
   },
+  "cantil": {
+   "nome": "Cantil",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-4-1",
+   "ambiente": 13
+  },
+  "espinhos": {
+   "nome": "Roda de espinhos",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-4-2",
+   "ambiente": 13
+  },
+  "feno": {
+   "nome": "Bola de feno",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-4-3",
+   "ambiente": 13
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -5565,7 +5867,11 @@
    "c3-3-2": 1994,
    "c3-3-3": 1994,
    "c3-3-4": 1994,
-   "c3-3-5": 2592
+   "c3-3-5": 2592,
+   "c3-4-1": 2247,
+   "c3-4-2": 2247,
+   "c3-4-3": 2247,
+   "c3-4-4": 2921
   },
   "normal": {
    "1-1": 1406,
@@ -5634,7 +5940,11 @@
    "c3-3-2": 2834,
    "c3-3-3": 2834,
    "c3-3-4": 2834,
-   "c3-3-5": 3685
+   "c3-3-5": 3685,
+   "c3-4-1": 3194,
+   "c3-4-2": 3194,
+   "c3-4-3": 3194,
+   "c3-4-4": 4153
   },
   "dificil": {
    "1-1": 1933,
@@ -5703,7 +6013,11 @@
    "c3-3-2": 3897,
    "c3-3-3": 3897,
    "c3-3-4": 3897,
-   "c3-3-5": 5066
+   "c3-3-5": 5066,
+   "c3-4-1": 4392,
+   "c3-4-2": 4392,
+   "c3-4-3": 4392,
+   "c3-4-4": 5709
   }
  }
 }

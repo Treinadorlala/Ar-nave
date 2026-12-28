@@ -1,10 +1,10 @@
 /**
  * As novidades das áreas do capítulo 3. Nenhuma tira coração, e todas avisam antes.
  * Praia: rajadas de vento empurram o avião e os tiros inimigos. Mata: cipós prendem o avião.
- * Serra: placas de gelo fazem o avião escorregar.
+ * Serra: placas de gelo fazem o avião escorregar. Deserto: miragens de inimigos que não são de verdade.
  */
 import * as Phaser from 'phaser';
-import { LARGURA, type Perfil } from '../config';
+import { LARGURA, RESOLUCAO, type Perfil } from '../config';
 import type { Mecanica } from '../capitulo2/mecanicas';
 import { som } from '../som';
 
@@ -254,6 +254,88 @@ export function geloDaSerra(cena: Phaser.Scene, perfil: Perfil, altura: () => nu
       const antes = placas.length;
       placas = placas.filter((p) => Math.hypot(x - p.x, y - p.y) > raio + p.r * 0.7);
       return placas.length < antes;
+    },
+  };
+}
+
+export const MIRAGEM = {
+  /** segundos sem miragem, sem e com chefe */
+  calma: 6,
+  calmaNoChefe: 10,
+  /** quanto tempo as cópias ficam no ar */
+  dura: 2,
+  /** quantas aparecem (metade no fácil) */
+  quantas: 4,
+  /** o quanto elas são transparentes */
+  alfa: 0.55,
+  /** o aviso é o do modo mais isto */
+  avisoAMais: 0.3,
+  /** nunca abaixo desta parte da altura: o pé da tela fica livre */
+  fundo: 0.62,
+};
+
+/** Cópias transparentes dos inimigos do deserto: não atiram, o tiro atravessa e a água desfaz. */
+export function miragensDoDeserto(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean): Mecanica {
+  const g = cena.add.graphics().setDepth(-0.5);
+  const quantas = MIRAGEM.quantas * (perfil.tirosLeque < 7 ? 0.5 : 1);
+  const aviso = perfil.aviso + MIRAGEM.avisoAMais;
+  const imagens = Array.from({ length: quantas }, () => cena.add.image(-200, -200, 'corvo-c3d').setScale(1 / RESOLUCAO).setDepth(1).setVisible(false));
+  let t = -(MIRAGEM.calma + aviso);
+  let copias: { img: Phaser.GameObjects.Image; x: number; y: number; fase: number }[] = [];
+  /** Uma em cada faixa de largura, com a cara de um dos inimigos. */
+  const sortear = () => {
+    const h = altura();
+    const vez = Math.floor(Math.random() * 3);
+    copias = imagens.map((img, i) => ({
+      img: img.setTexture(['corvo-c3d', 'abelha-c3d', 'catavento-c3d'][(vez + i) % 3]),
+      x: (LARGURA / quantas) * (i + 0.5) + (Math.random() - 0.5) * 30,
+      y: h * (0.2 + Math.random() * (MIRAGEM.fundo - 0.2)),
+      fase: Math.random() * 6,
+    }));
+  };
+  sortear();
+  const noAr = () => t >= 0 && t < MIRAGEM.dura;
+
+  return {
+    mover(dt) {
+      const antes = t;
+      t += dt;
+      if (antes < -aviso && t >= -aviso) som.aviso();
+      if (t >= MIRAGEM.dura) {
+        t = -((noChefe() ? MIRAGEM.calmaNoChefe : MIRAGEM.calma) + aviso);
+        sortear();
+      }
+      g.clear();
+      for (const img of imagens) img.setVisible(false);
+      if (noAr()) {
+        // aparecem e somem tremendo, como o ar quente
+        const alfa = MIRAGEM.alfa * Math.min(1, t * 4, (MIRAGEM.dura - t) * 3);
+        for (const c of copias)
+          c.img.setVisible(true).setPosition(c.x + Math.sin(t * 3 + c.fase) * 26, c.y + Math.sin(t * 7 + c.fase) * 3).setAlpha(alfa * (0.85 + 0.15 * Math.sin(t * 23 + c.fase)));
+      } else if (t >= -aviso && t < 0) {
+        const pisca = 0.5 + 0.45 * Math.abs(Math.sin(t * 9));
+        for (const c of copias) {
+          g.lineStyle(3, 0xe8447a, pisca);
+          // o ar treme onde a miragem vai aparecer
+          for (const dy of [-16, 0, 16]) {
+            g.beginPath().moveTo(c.x - 26, c.y + dy);
+            for (let k = 1; k <= 6; k++) g.lineTo(c.x - 26 + k * 8.7, c.y + dy + (k % 2 ? -6 : 0));
+            g.strokePath();
+          }
+        }
+      }
+    },
+    tiro: () => {},
+    puxao: () => [0, 0],
+    cortar(x, y, raio) {
+      if (!noAr()) return false;
+      const antes = copias.length;
+      copias = copias.filter((c) => {
+        const desfez = Math.hypot(x - c.img.x, y - c.img.y) < raio + 30;
+        if (desfez) c.img.setVisible(false);
+        return !desfez;
+      });
+      return copias.length < antes;
     },
   };
 }

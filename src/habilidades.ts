@@ -159,6 +159,19 @@ export const HABILIDADES = {
     nome: 'Fogareiro', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-3-4', ambiente: 12,
     texto: (n) => `O calor em volta derrete 1 tiro a cada ${n === 1 ? '2' : '1,5'} s`,
   },
+  // capítulo 3, área 4: só nas fases do deserto
+  cantil: {
+    nome: 'Cantil', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-4-1', ambiente: 13,
+    texto: (n) => `A cada ${n === 1 ? 6 : 4} s, um jato d'água para cima que desfaz miragem`,
+  },
+  espinhos: {
+    nome: 'Roda de espinhos', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-4-2', ambiente: 13,
+    texto: (n) => `A cada ${n === 1 ? 6 : 5} s, solta ${n === 1 ? 8 : 12} espinhos em roda`,
+  },
+  feno: {
+    nome: 'Bola de feno', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-4-3', ambiente: 13,
+    texto: (n) => `A cada ${n === 1 ? 6 : 4} s, atravessa a tela apagando tiros`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 

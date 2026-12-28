@@ -23,6 +23,10 @@ export type MundoDoChefe = Mundo & {
   ventar(velocidade: number, dt: number): void;
 };
 
+/** deserto: quanto o escorpião recua antes de atirar, e quanto dura a volta do urubu */
+export const RECUO = 22;
+export const VOLTINHA = 0.75;
+
 export class Inimigo {
   readonly img: Phaser.GameObjects.Image;
   private readonly exclamacao: Phaser.GameObjects.Text;
@@ -41,9 +45,12 @@ export class Inimigo {
   private lado = 0;
   /** praia: a bolha da água-viva, que sobe antes de abrir a roda de tiros */
   private bolha: { img: Phaser.GameObjects.Image; t: number } | null = null;
-  /** serra: para que lado o pinguim escorrega, e o leque que ainda vai abrir */
+  /** serra: para que lado o pinguim escorrega */
   private escorrega = 0;
-  private segundo: { t: number; mira: number; quantos: number } | null = null;
+  /** serra e deserto: a segunda metade de um golpe em dois tempos */
+  private segundo: { t: number; fazer: (mundo: Mundo) => void } | null = null;
+  /** deserto: a volta que o urubu dá antes de mergulhar */
+  private voltinha: { t: number; x: number; y: number; lado: number } | null = null;
   /** mata: a pinha quica uma vez no fim do mergulho */
   private quicou = false;
   /** segundos preso num cipó da Semente trepadeira: não anda nem atira */
@@ -79,8 +86,8 @@ export class Inimigo {
 
   private recargaCheia() {
     const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
-    // o que se calibra por área: a roda (água-viva e cogumelo) e, na serra, o floco e a bola de neve
-    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo');
+    // o que se calibra por área: a roda (água-viva, cogumelo, cacto), o floco e a bola de neve da serra e o escorpião
+    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo') || (this.pele === '-c3d' && this.tipo === 'abelha');
     const roda = calibrado ? (this.perfil.roda?.espera ?? 1) : 1;
     const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * roda * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
@@ -145,11 +152,11 @@ export class Inimigo {
 
     if (this.bolha) this.subirBolha(dt, mundo);
     if (this.segundo && (this.segundo.t -= dt) <= 0) {
-      // serra: a segunda metade do leque, aberta nos vãos da primeira
-      const { mira, quantos } = this.segundo;
-      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (quantos - 1) / 2) * 0.33, 'neve-c3', 150);
+      const { fazer } = this.segundo;
       this.segundo = null;
+      fazer(mundo);
     }
+    if (this.voltinha) return this.darVolta(dt, mundo);
     if (this.mergulho) {
       if (this.curva) {
         const gira = Math.sign(this.curva) * Math.min(Math.abs(this.curva), 1.5 * dt);
@@ -194,8 +201,11 @@ export class Inimigo {
     this.baseX += Phaser.Math.Clamp(alvo.x - this.baseX, -passo, passo);
     img.x = Phaser.Math.Clamp(this.baseX + Math.sin(this.idade * vai) * largura, 30, LARGURA - 30);
     if (preparando) img.x += Math.sin(this.idade * 60) * 3;
-    // a abelha voa em oitos
-    if (this.tipo === 'abelha' && img.y >= this.paradaY - 30) img.y = this.paradaY + Math.sin(this.idade * 8.4) * 16;
+    // a abelha voa em oitos; o escorpião quase não balança e recua antes de atirar
+    if (this.tipo === 'abelha' && img.y >= this.paradaY - 30) {
+      if (this.pele !== '-c3d') img.y = this.paradaY + Math.sin(this.idade * 8.4) * 16;
+      else img.y = this.paradaY + Math.sin(this.idade * 8.4) * 4 - Phaser.Math.Clamp(1 - this.recarga / this.perfil.aviso, 0, 1) * RECUO;
+    }
 
     const chegou = this.tipo === 'abelha' ? img.y >= this.paradaY - 30 : img.y >= this.paradaY - 1;
     // a fúria só encurta a espera: o aviso antes do golpe dura sempre o mesmo
@@ -214,7 +224,11 @@ export class Inimigo {
 
     if (this.recarga > 0) return;
     const mira = Math.atan2(alvo.y - img.y, alvo.x + alvo.vx * this.perfil.antecipa - img.x);
-    if (this.tipo === 'corvo') {
+    if (this.tipo === 'corvo' && this.pele === '-c3d') {
+      // dá a volta para o lado de fora e só então mergulha
+      this.voltinha = { t: 0, x: img.x, y: img.y, lado: alvo.x < img.x ? 1 : -1 };
+      return;
+    } else if (this.tipo === 'corvo') {
       this.mergulho = new Phaser.Math.Vector2(Math.cos(mira), Math.sin(mira)).scale(this.perfil.mergulho);
       if (this.pele === '-c3') {
         // abre para um lado e fecha a curva em cima de quem mirou
@@ -235,7 +249,13 @@ export class Inimigo {
       const quantos = this.perfil.tirosGuarda;
       const primeiro = Math.ceil(quantos / 2);
       for (let i = 0; i < primeiro; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (primeiro - 1) / 2) * 0.66, 'neve-c3', 150);
-      this.segundo = { t: 0.35, mira, quantos: quantos - primeiro };
+      const resto = quantos - primeiro;
+      this.segundo = {
+        t: 0.35,
+        fazer: (m) => {
+          for (let i = 0; i < resto; i++) m.atirar(img.x, img.y + 14, mira + (i - (resto - 1) / 2) * 0.33, 'neve-c3', 150);
+        },
+      };
     } else if (this.tipo === 'selo') {
       // gotas de cola caindo em fila, lentas
       const quantos = this.perfil.tirosGuarda - 1;
@@ -254,10 +274,23 @@ export class Inimigo {
       // o cogumelo solta a mesma roda, em esporos bem lentos
       const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda * 2;
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'esporo-c3', this.perfil.roda?.vel ?? 92);
+    } else if (this.tipo === 'catavento' && this.pele === '-c3d') {
+      // o cacto solta a roda em duas metades: os de casa par e, um instante depois, os do meio
+      const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda * 2;
+      const velocidade = this.perfil.roda?.vel ?? 130;
+      const metade = (m: Mundo, inicio: number) => {
+        for (let i = inicio; i < quantos; i += 2) m.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'farpa-c3', velocidade);
+      };
+      metade(mundo, 0);
+      this.segundo = { t: 0.45, fazer: (m) => metade(m, 1) };
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'grao', 130);
+    } else if (this.tipo === 'abelha' && this.pele === '-c3d') {
+      // o escorpião solta um leque fechado de ferrões
+      const quantos = this.perfil.roda?.leque ?? 1;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (quantos - 1) / 2) * 0.2, 'agulha-c3', (this.perfil.roda?.vel ?? 120) * 1.4);
     } else if (this.tipo === 'abelha') {
       mundo.atirar(img.x, img.y + 14, mira, 'grao', 240);
     } else {
@@ -265,6 +298,22 @@ export class Inimigo {
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y + 14, mira + (i - (quantos - 1) / 2) * 0.33);
     }
     this.recarga = this.recargaCheia();
+  }
+
+  private darVolta(dt: number, mundo: Mundo) {
+    const v = this.voltinha!;
+    const img = this.img;
+    const f = Math.min(1, (v.t += dt) / VOLTINHA);
+    img.x = v.x + v.lado * Math.sin(f * Math.PI * 2) * 40;
+    img.y = v.y - (1 - Math.cos(f * Math.PI * 2)) * 30;
+    img.setTexture((Math.floor(this.idade * 9) % 2 ? 'corvo2' : 'corvo') + this.pele);
+    this.exclamacao.setPosition(img.x, img.y - 52);
+    if (f < 1) return;
+    this.voltinha = null;
+    this.exclamacao.setVisible(false);
+    const alvo = mundo.alvo(img.x, img.y);
+    const mira = Math.atan2(alvo.y - img.y, alvo.x + alvo.vx * this.perfil.antecipa - img.x);
+    this.mergulho = new Phaser.Math.Vector2(Math.cos(mira), Math.sin(mira)).scale(this.perfil.mergulho);
   }
 
   private subirBolha(dt: number, mundo: Mundo) {

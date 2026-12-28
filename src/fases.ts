@@ -29,7 +29,7 @@ export const ILHAS_3 = [
   { nome: 'Costa dos Ventos', capitulo: 'Área 1 · Cartas ao mar' },
   { nome: 'Mata dos Recados', capitulo: 'Área 2 · Recados na mata' },
   { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Frio de rachar' },
-  { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Em breve' },
+  { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Miragens' },
   { nome: 'Mar de Trovões', capitulo: 'Área 5 · Em breve' },
   { nome: 'Boca do Vulcão', capitulo: 'Área 6 · Em breve' },
 ];
@@ -48,6 +48,7 @@ export const infoDaIlha = (ilha: number) => DOS_CAPITULOS[capituloDe(ilha) - 1][
 export type ChefeDaCosta = 'concha' | 'siri' | 'baiacu' | 'mare';
 export type ChefeDaMata = 'samambaia' | 'tucano' | 'cogumelos' | 'jequitiba';
 export type ChefeDaSerra = 'chaleira' | 'patinho' | 'boneco' | 'treno' | 'peludao';
+export type ChefeDoDeserto = 'camaleao' | 'cacto' | 'miragem' | 'duna';
 
 /** Os chefes das áreas 2 a 5 do capítulo 2. */
 export type ChefeDoCeu =
@@ -66,7 +67,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | ChefeDoDeserto | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -454,6 +455,26 @@ FASES.push(
   daSerra('3-3', { id: 'c3-3-3', mundo: 'serra3', nome: 'Bosque branco', chamada: 'O Cabo Boneco de Neve declarou o bosque fechado.', retrato: 'elite-boneco', chefe: 'boneco' }),
   daSerra('3-m', { id: 'c3-3-4', mundo: 'serra4', nome: 'Descida de trenó', chamada: 'Os Gêmeos Trenó apostaram quem leva a sua carta primeiro.', retrato: 'elite-treno', chefe: 'treno' }),
   daSerra('3-4', { id: 'c3-3-5', mundo: 'serra5', nome: 'O topo', chamada: 'Tio Peludão guarda os convites no alto da serra.', retrato: 'elite-peludao', chefe: 'peludao' }),
+);
+
+/**
+ * Fase do deserto (área 4 do capítulo 3): as ondas da gêmea do capítulo 1 com os inimigos da areia.
+ * Nuvenzinha, abelha e selo viram escorpião; corvo e carimbo viram urubu; guarda-chuva e cata-vento
+ * viram cacto balão (uma lanterna sim, outra não; a outra vira escorpião).
+ */
+function doDeserto(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  let lanternas = 0;
+  const trocar = (tipo: TipoInimigo) =>
+    tipo === n || tipo === s ? a : tipo === k ? c : tipo === g ? v : tipo === l ? (++lanternas % 2 ? v : a) : tipo;
+  return { ...f, ilha: primeiraIlha(3) + 3, forca: f.forca + 4, ondas: f.ondas.map((o) => ({ intervalo: o.intervalo, fila: o.fila.map(trocar) })), ...nova };
+}
+
+FASES.push(
+  doDeserto('4-1', { id: 'c3-4-1', mundo: 'areia1', nome: 'Mar de dunas', chamada: 'Seu Camaleão sumiu na areia com o mapa da caravana.', retrato: 'elite-camaleao', chefe: 'camaleao' }),
+  doDeserto('4-2', { id: 'c3-4-2', mundo: 'areia2', nome: 'O oásis', chamada: 'Dona Cacto não divide a água nem a correspondência.', retrato: 'elite-cacto', chefe: 'cacto' }),
+  doDeserto('4-3', { id: 'c3-4-3', mundo: 'areia3', nome: 'Ruínas na areia', chamada: 'As Irmãs Miragem juram que os convites nunca passaram por aqui.', retrato: 'elite-miragem', chefe: 'miragem' }),
+  doDeserto('4-5', { id: 'c3-4-4', mundo: 'areia4', nome: 'O grande cânion', chamada: 'Dona Duna enterrou o caminho e ficou sentada em cima.', retrato: 'elite-duna', chefe: 'duna' }),
 );
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */

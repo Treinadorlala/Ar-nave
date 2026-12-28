@@ -41,4 +41,9 @@ export const RITMO_DO_CEU: Record<string, [number, number, number]> = {
   'elite-boneco': [1.25, 1.46, 1.48],
   'elite-treno': [0.67, 0.63, 0.66],
   'elite-peludao': [0.35, 0.38, 0.44],
+  // capítulo 3, área 4 (deserto)
+  'elite-camaleao': [0.77, 0.76, 0.74],
+  'elite-cacto': [0.16, 0.29, 0.29],
+  'elite-miragem': [0.89, 1, 1],
+  'elite-duna': [0.68, 0.6, 0.51],
 };

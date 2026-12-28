@@ -128,7 +128,7 @@ async function mata(b) {
   const cortados = await t.evaluate(async () => {
     const cena = window.jogo.scene.getScene('fase');
     const { garantirQuadro } = await import('/src/arte.ts');
-    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 3]]) {
+    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 4]]) {
       const m = await import(`/src/${pasta}.ts`);
       for (let a = 0; a < areas; a++) m[fn](cena, a);
     }
@@ -489,6 +489,210 @@ async function capitulo3(b) {
   await t.context().close();
 }
 
+/** A área 4 do capítulo 3 (deserto): reforços, miragens, recheio de água, inimigos e as Irmãs Miragem. */
+async function deserto(b) {
+  const p = await pagina(b);
+  const regras = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const doDeserto = ['cantil', 'espinhos', 'feno'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 5, 9, 10, 11, 12]) {
+        if (sortear({ ...momento, ilha }).some((o) => doDeserto.includes(o.id))) fora++;
+        if (doDeserto.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 13 }).some((o) => doDeserto.includes(o.id))) semNada++;
+    }
+    return { fora, semNada };
+  });
+  conferir('reforços do deserto: só na área 4 do capítulo 3, e lá vem um nas três cartas', !regras.fora && !regras.semNada, JSON.stringify(regras));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  // a miragem: avisa antes, é transparente, não tira coração, metade no fácil e a água desfaz
+  const miragem = {};
+  for (const modo of ['facil', 'normal']) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, 'c3-4-1') });
+    miragem[modo] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      const j = s.jogadores[0];
+      s.scene.pause();
+      s.estado = 'jogando';
+      s.pausado = false;
+      s.inimigos.forEach((e) => e.destruir());
+      s.inimigos = [];
+      const areia = s.mecanica;
+      const copias = () => s.children.list.filter((o) => o.type === 'Image' && o.visible && o.texture.key.endsWith('-c3d'));
+      let aviso = 0, passos = 0;
+      while (!copias().length && passos++ < 1500) {
+        areia.mover(0.02);
+        const desenho = s.children.list.find((o) => o.type === 'Graphics' && o.depth === -0.5);
+        if (desenho?.commandBuffer.length && !copias().length) aviso += 0.02;
+      }
+      // quanto tempo ficam no ar, o quanto são transparentes e até onde descem
+      areia.mover(0.5);
+      const quantas = copias().length;
+      const alfa = Math.max(...copias().map((c) => c.alpha));
+      const baixo = Math.max(...copias().map((c) => c.y)) / s.altura;
+      // o avião no meio delas não perde coração, e o tiro passa direto
+      const vidas = j.vidas;
+      const [primeira, segunda] = copias();
+      j.graca = 0;
+      j.aviao.setPosition(primeira.x, primeira.y);
+      s.moverInimigos(0.01);
+      const tiro = s.add.image(segunda.x, segunda.y, 'tiro').setData('dano', 10).setData('recheio', 0);
+      s.tiros.add(tiro);
+      s.moverInimigos(0.01);
+      const passou = tiro.active;
+      tiro.setActive(false).setVisible(false);
+      const semDano = j.vidas === vidas;
+      // a bolinha com recheio de água desfaz a cópia por onde passa
+      const agua = s.add.image(segunda.x, segunda.y + 1, 'recheio-4').setData('dano', 1).setData('recheio', 4).setData('velocidade', 1).setData('quica', 0);
+      s.tiros.add(agua);
+      s.atirar(0.001);
+      const comAgua = quantas - copias().length;
+      // e o jato do cantil também
+      const alvo = copias()[0];
+      let comJato = 0;
+      if (alvo) {
+        j.poderes = { cantil: 1 };
+        j.esperaCantil = 0;
+        j.aviao.setPosition(alvo.x, alvo.y + 120);
+        const antes = copias().length;
+        s.usarReforcos(j, 0.01);
+        comJato = antes - copias().length;
+      }
+      let dura = 0.5;
+      while (copias().length && dura < 4) { areia.mover(0.02); dura += 0.02; }
+      return { aviso, quantas, alfa, baixo, semDano, passou, comAgua, comJato, dura };
+    });
+  }
+  const m = miragem.normal;
+  conferir('miragem: avisa antes, fica 2 s transparente, metade no fácil e não desce até o pé da tela',
+    m.aviso > 1 && m.quantas === 4 && miragem.facil.quantas === 2 && m.alfa < 0.6 && m.baixo < 0.7 && m.dura > 1.6 && m.dura < 2.3, JSON.stringify(miragem));
+  conferir('miragem: não tira coração, o tiro atravessa e a água desfaz (recheio e cantil)', m.semDano && m.passou && m.comAgua === 1 && m.comJato >= 1, JSON.stringify(miragem));
+
+  // os três reforços fazem o que o texto diz
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-4-1') });
+  const reforcos = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    s.mecanica = null;
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    j.aviao.setPosition(200, s.altura - 100);
+    const bicho = (x, y) => {
+      s.mundo().chamar('corvo', 1);
+      const e = s.inimigos[s.inimigos.length - 1];
+      e.img.setPosition(x, y);
+      e.vida = 100;
+      return e;
+    };
+    // o jato do cantil: 10 por segundo, por 1 s
+    const naFrente = bicho(200, s.altura - 240);
+    const deLado = (s.mundo().chamar('corvo', 2), s.inimigos[1]);
+    deLado.img.setPosition(80, s.altura - 240);
+    deLado.vida = 100;
+    j.poderes = { cantil: 1 };
+    j.esperaCantil = 0;
+    for (let i = 0; i < 100; i++) s.usarReforcos(j, 0.02);
+    const jato = 100 - naFrente.vida;
+    const fora = 100 - deLado.vida;
+    // a roda de espinhos
+    s.tiros.getChildren().forEach((x) => s.tiros.killAndHide(x));
+    j.poderes = { espinhos: 1 };
+    j.esperaEspinhos = 0;
+    s.usarReforcos(j, 0.01);
+    const espinhos = s.tiros.getChildren().filter((x) => x.active && x.texture.key === 'espinho-reforco');
+    const oito = { quantos: espinhos.length, dano: espinhos[0]?.getData('dano') };
+    // a bola de feno apaga o tiro e acerta cada um uma vez
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    j.poderes = { feno: 1 };
+    j.esperaFeno = 0;
+    s.usarReforcos(j, 0.01);
+    const y = s.fenos[0].img.y;
+    const alvo = bicho(200, y);
+    s.soltarBala(120, y, 0, 'bala', 0);
+    const antes = s.balas.filter((x) => x.img.visible).length;
+    for (let i = 0; i < 120; i++) s.moverFenos(0.02);
+    return { jato, fora, oito, apagou: antes - s.balas.filter((x) => x.img.visible).length, feno: 100 - alvo.vida, sobrou: s.fenos.length };
+  });
+  conferir('cantil: o jato dá 10 de dano por segundo, só em quem está na frente', Math.abs(reforcos.jato - 10) < 0.5 && !reforcos.fora, JSON.stringify(reforcos));
+  conferir('roda de espinhos e bola de feno: 8 espinhos de 3; o feno apaga o tiro e dá 8 uma vez', reforcos.oito.quantos === 8 && reforcos.oito.dano === 3 && reforcos.apagou === 1 && reforcos.feno === 8 && !reforcos.sobrou, JSON.stringify(reforcos));
+
+  // os três inimigos do deserto
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-4-1') });
+  const bichos = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    s.scene.pause();
+    const um = (tipo) => {
+      s.inimigos.forEach((e) => e.destruir());
+      s.inimigos = [];
+      s.mundo().chamar(tipo, 1);
+      const bicho = s.inimigos[0];
+      bicho.img.y = bicho.paradaY = 200;
+      return bicho;
+    };
+    let agora = 0;
+    const vezes = [];
+    const mundo = { ...s.mundo(), atirar: (x, y, a, textura) => vezes.push([+agora.toFixed(2), textura]) };
+    const andar = (bicho, quanto, cada) => {
+      for (let t0 = agora; agora - t0 < quanto; agora += 0.02) {
+        bicho.atualizar(0.02, mundo);
+        cada?.(bicho);
+      }
+    };
+    // o escorpião recua antes do tiro
+    const e = um('abelha');
+    e.recarga = s.perfil.aviso;
+    let alto = 999;
+    andar(e, s.perfil.aviso + 0.05, (bicho) => (alto = Math.min(alto, bicho.img.y)));
+    const escorpiao = { recuo: 200 - alto, ferroes: vezes.filter(([, x]) => x === 'agulha-c3').length, pedido: s.perfil.roda.leque };
+    // o cacto solta a roda em duas metades
+    vezes.length = 0;
+    const c = um('catavento');
+    c.recarga = 0;
+    andar(c, 1);
+    const cacto = { espinhos: vezes.filter(([, x]) => x === 'farpa-c3').length, pedido: s.perfil.roda.tiros, tempos: new Set(vezes.map(([q]) => q)).size };
+    // o urubu dá a volta antes de mergulhar
+    const u = um('corvo');
+    u.recarga = 0;
+    u.atualizar(0.02, mundo);
+    const logo = !!u.mergulho;
+    let subiu = 999;
+    andar(u, 0.5, (bicho) => (subiu = Math.min(subiu, bicho.img.y)));
+    const meio = !!u.mergulho;
+    andar(u, 0.4);
+    return { escorpiao, cacto, urubu: { logo, meio, subiu: 200 - subiu, depois: !!u.mergulho } };
+  });
+  conferir('escorpião: recua antes de atirar e solta o leque de ferrões', bichos.escorpiao.recuo > 14 && bichos.escorpiao.ferroes === bichos.escorpiao.pedido, JSON.stringify(bichos.escorpiao));
+  conferir('cacto balão: a roda sai em duas metades', bichos.cacto.espinhos === bichos.cacto.pedido && bichos.cacto.tempos === 2, JSON.stringify(bichos.cacto));
+  conferir('urubu: dá uma volta antes de mergulhar', !bichos.urubu.logo && !bichos.urubu.meio && bichos.urubu.subiu > 40 && bichos.urubu.depois, JSON.stringify(bichos.urubu));
+
+  // nas Irmãs Miragem só a de verdade leva tiro
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-4-3'), noChefe: true });
+  await t.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.abrirEscolha = () => {}; for (const j of s.jogadores) j.graca = 1e9; });
+  await t.mouse.move(200, 700);
+  await t.mouse.down();
+  await t.waitForFunction(() => {
+    const c = window.jogo.scene.getScene('fase').chefe;
+    return c?.img.y >= 178 && c.reflexos.every((r) => r.alpha > 0.6 && Math.abs(r.x - c.img.x) > 100);
+  }, null, { timeout: 90000, polling: 100 });
+  const irmas = await t.evaluate(() => {
+    const c = window.jogo.scene.getScene('fase').chefe;
+    return { ela: c.atinge(c.img.x, c.img.y), reflexos: c.reflexos.map((r) => c.atinge(r.x, r.y)) };
+  });
+  await t.mouse.up();
+  conferir('Irmãs Miragem: três no céu, e só a de verdade leva tiro', irmas.ela && irmas.reflexos.length === 2 && !irmas.reflexos.some(Boolean), JSON.stringify(irmas));
+  await t.context().close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const saves = JSON.parse(lerReferencia('saves.json'));
@@ -642,7 +846,7 @@ async function capitulo3(b) {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9, 10, 11, 12].map((ilha) => {
+    return [6, 7, 8, 9, 10, 11, 12, 13].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -667,6 +871,7 @@ async function capitulo3(b) {
   await capitulo3(b);
   await mata(b);
   await serra(b);
+  await deserto(b);
 
   await b.close();
   fim();

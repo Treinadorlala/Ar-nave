@@ -119,6 +119,12 @@ export class Jogador {
   esperaBrasas = 0;
   esperaFogareiro = 0;
   calor: Phaser.GameObjects.Image | null = null;
+  /** reforços do deserto (o jato do cantil dura um segundo) */
+  esperaCantil = 2;
+  jatoResta = 0;
+  jato: Phaser.GameObjects.Image | null = null;
+  esperaEspinhos = 3;
+  esperaFeno = 2.5;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -180,6 +186,7 @@ export class Jogador {
     this.helice.setVisible(visivel);
     this.pipa?.setVisible(visivel);
     if (!visivel) this.calor?.setVisible(false);
+    if (!visivel) this.jato?.setVisible(false);
     if (!visivel) for (const f of this.folhas) f.img.setVisible(false);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);

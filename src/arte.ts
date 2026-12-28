@@ -8,6 +8,7 @@ import { criarPremiosDoCeu } from './capitulo2/arte-premios';
 import { criarPremiosDaCosta } from './capitulo3/arte-premios';
 import { criarPremiosDaMata } from './capitulo3/arte-premios-2';
 import { criarPremiosDaSerra } from './capitulo3/arte-premios-3';
+import { criarPremiosDoDeserto } from './capitulo3/arte-premios-4';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -1439,6 +1440,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   criarPremiosDaCosta(cena);
   criarPremiosDaMata(cena);
   criarPremiosDaSerra(cena);
+  criarPremiosDoDeserto(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);
