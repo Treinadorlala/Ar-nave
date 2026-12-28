@@ -105,7 +105,7 @@ async function tocar(p, comeco) {
   const q = await pagina(b, { save });
   await ir(q, 'mapa', { ilha: 0 });
   await q.waitForTimeout(900);
-  for (let i = 0; i < 6; i++) { await q.mouse.click(200, 578); await q.waitForTimeout(500); }
+  for (let i = 0; i < 12 && (await tocar(q, 'Pular história')); i++);
   await ir(q, 'mapa', { ilha: 0 });
   await q.waitForTimeout(900);
   const abriu = await tocar(q, '1-4');
