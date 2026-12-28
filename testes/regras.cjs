@@ -151,8 +151,8 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   await t.context().close();
 
   // cada fase do capítulo 2 tem o seu próprio fundo: compara as cores de duas em duas, sem olhar a posição
-  const c = await pagina(b, { teste: true });
-  const parecidos = await c.evaluate(async () => {
+  const cap2 = await pagina(b, { teste: true });
+  const parecidos = await cap2.evaluate(async () => {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
@@ -173,7 +173,7 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
     });
   });
   parecidos.forEach(([diferenca, par], i) => conferir(`capítulo 2, área ${i + 2}: nenhuma fase repete o fundo de outra`, diferenca > 0.25, `${par}: ${diferenca}`));
-  await c.context().close();
+  await cap2.context().close();
 
   await b.close();
   fim();
