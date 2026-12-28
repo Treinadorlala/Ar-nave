@@ -53,7 +53,7 @@ Como o capítulo 3 tem 6 áreas, a "gêmea" não é a da mesma posição: cada f
 | 5 | 2-4, 3-5, 4-4, 5-1, 5-2 |
 | 6 | 5-3, 5-4, 5-5, 5-6, 5-7 |
 
-A vida não vem da gêmea: segue a tabela própria do capítulo (K207). Corações, couraça, fúria, paraquedas e grupo valem como no `BALANCEAMENTO.md`.
+A fase do chefão da área tem sempre 5 ondas: a 5-5 ganha uma onda sobre a gêmea. A vida não vem da gêmea: segue a tabela própria do capítulo (K207). Corações, couraça, fúria, paraquedas e grupo valem como no `BALANCEAMENTO.md`.
 
 | Nº | O que é | Proposta | Capítulo 2 hoje |
 |---|---|---|---|
