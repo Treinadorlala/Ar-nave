@@ -45,7 +45,7 @@ Na primeira visita pelo link: quadro creme com o ícone, preso embaixo, sobre a 
 ## Proposta a confirmar no protótipo
 - Tamanhos: título 40, botão 22, texto 16, placar 18 (pixels de tela).
 - Vidas: corações em vermelho tijolo, no alto à esquerda; pausa no alto à direita.
-- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior esquerdo; o do segundo jogador, no direito.
+- Botão do especial: redondo, pelo menos 64 pixels, no canto inferior do lado oposto à mão que move o avião (destro: esquerdo; canhoto: direito), em cada celular.
 - Texto sobre o céu é creme com contorno escuro grosso; quadros creme com filete vermelho.
 - Medidor do especial ao lado da Pipoca, além do botão redondo.
 

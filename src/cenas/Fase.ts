@@ -17,6 +17,7 @@ import { DonaNeblina, SenhorCachecol, IrmaosGranizo, ComandanteZepelim } from '.
 import { criarNevoa, ACIMA_DA_NEVOA } from '../capitulo2/nevoa';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
+import { abrirSom } from '../janelas';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
 import { sessao } from '../rede/sessao';
 import { minhaEquipe, meuAviao, especialDe, liberacoes, novidadeDesde, type Equipe } from '../equipe';
@@ -100,6 +101,7 @@ export class Fase extends Phaser.Scene {
   private modo: Modo = 'normal';
   private noChefe = false;
   private botoesPausa: ReturnType<typeof botao>[] = [];
+  private fecharSom: () => void = () => {};
   private mochila: Phaser.GameObjects.GameObject[] = [];
   private astro!: Phaser.GameObjects.Image;
 
@@ -251,10 +253,8 @@ export class Fase extends Phaser.Scene {
       b.mostrar(false);
       return b;
     };
-    const rotuloSom = () => (opcoes.som ? 'Som: sim' : 'Som: não');
-    const botaoSom = botao(this, LARGURA / 2, this.altura * 0.25 + 140, rotuloSom(), () => {
-      som.alternar();
-      botaoSom.texto.setText(rotuloSom());
+    const botaoSom = botao(this, LARGURA / 2, this.altura * 0.25 + 140, 'Som', () => {
+      this.fecharSom = abrirSom(this, this.altura);
     }, false, 220);
     botaoSom.mostrar(false);
     this.botoesPausa = [
@@ -1706,6 +1706,7 @@ export class Fase extends Phaser.Scene {
   }
 
   private esconderPausa() {
+    this.fecharSom();
     this.avisoPausa.setVisible(false);
     for (const b of this.botoesPausa) b.mostrar(false);
     this.limparMochila();

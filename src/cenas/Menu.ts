@@ -17,12 +17,15 @@ import { FASES, ILHAS, fimDe, capituloDe } from '../fases';
 import { sessao } from '../rede/sessao';
 import { baixarSave, carregarSave } from '../save';
 import { instalar } from '../instalar';
+import { abrirSom, perguntarMao } from '../janelas';
 import { fixarAltura } from '../tela';
 
 export class Menu extends Phaser.Scene {
   private altura = 0;
   /** aviso para mostrar nos Ajustes depois de recarregar o menu */
   private recado = '';
+  /** sala do link de convite, guardada até a pessoa responder qual é a mão */
+  private convite = '';
 
   constructor() {
     super('menu');
@@ -35,9 +38,9 @@ export class Menu extends Phaser.Scene {
     const convite = new URLSearchParams(location.search).get('sala')?.toUpperCase();
     if (convite && /^[A-Z]{5}$/.test(convite)) {
       history.replaceState(null, '', location.pathname + location.hash);
-      this.scene.start('sala', { codigo: convite });
-      return;
+      this.convite = convite;
     }
+    if (this.convite && opcoes.mao) return this.irAoConvite();
     som.musica('passeio');
     som.abaixar(false);
     const altura = (this.altura = enquadrar(this));
@@ -81,19 +84,31 @@ export class Menu extends Phaser.Scene {
         }),
       );
     };
+    // na primeira vez, pergunta a mão antes de qualquer partida
+    const comMao = (depois: () => void) => {
+      som.ligar();
+      if (opcoes.mao) depois();
+      else perguntarMao(this, altura, depois);
+    };
     botao(this, meio, altura - 188 - base, 'Iniciar', () => {
       sessao.sair();
-      iniciar();
+      comMao(iniciar);
     }, true, 250);
     botao(this, meio, altura - 121 - base, 'Jogar com um amigo', () => {
-      som.ligar();
-      transicao(() => this.scene.start('sala', {}));
+      comMao(() => transicao(() => this.scene.start('sala', {})));
     }, false, 250);
-    this.input.keyboard!.once('keydown-ENTER', iniciar);
+    this.input.keyboard!.once('keydown-ENTER', () => comMao(iniciar));
 
     this.barra(base);
     if (this.recado) this.painelAjustes(this.recado);
     this.recado = '';
+    if (this.convite) perguntarMao(this, altura, () => this.irAoConvite());
+  }
+
+  private irAoConvite() {
+    const codigo = this.convite;
+    this.convite = '';
+    this.scene.start('sala', { codigo });
   }
 
   private barra(base: number) {
@@ -135,32 +150,34 @@ export class Menu extends Phaser.Scene {
   }
 
   private painelAjustes(aviso = '') {
-    const { meio, pecas } = this.painel('Ajustes', 540);
-    const rotuloSom = () => (opcoes.som ? 'Som: sim' : 'Som: não');
+    const { meio, pecas } = this.painel('Ajustes', 610);
+    const rotuloMao = () => (opcoes.mao === 'canhoto' ? 'Mão: canhoto' : 'Mão: destro');
     const rotuloFilme = () => (opcoes.efeitos ? 'Filme: sim' : 'Filme: não');
     const item = (dy: number, rotulo: string, aoTocar: () => void) => {
       const b = botao(this, LARGURA / 2, meio + dy, rotulo, aoTocar, false, 220, 22);
       pecas.push({ destroy: b.destruir });
       return b;
     };
-    const botaoSom = item(-162, rotuloSom(), () => {
-      som.alternar();
-      botaoSom.texto.setText(rotuloSom());
+    item(-186, 'Som', () => abrirSom(this, this.altura));
+    const botaoMao = item(-124, rotuloMao(), () => {
+      opcoes.mao = opcoes.mao === 'canhoto' ? 'destro' : 'canhoto';
+      salvarOpcoes();
+      botaoMao.texto.setText(rotuloMao());
     });
-    const botaoFilme = item(-100, rotuloFilme(), () => {
+    const botaoFilme = item(-62, rotuloFilme(), () => {
       opcoes.efeitos = !opcoes.efeitos;
       salvarOpcoes();
       atualizarGrao();
       botaoFilme.texto.setText(rotuloFilme());
     });
-    const recado = escrever(this, LARGURA / 2, meio + 168, aviso || 'Guarde o save para não perder o progresso.', 13)
+    const recado = escrever(this, LARGURA / 2, meio + 188, aviso || 'Guarde o save para não perder o progresso.', 13)
       .setWordWrapWidth(310)
       .setDepth(23);
     pecas.push(recado);
     const avisar = (texto: string) => recado.active && recado.setText(texto);
-    item(-38, 'Instalar o jogo', () => avisar(instalar()));
-    item(36, 'Baixar save', () => baixarSave(avisar));
-    item(98, 'Carregar save', () =>
+    item(0, 'Instalar o jogo', () => avisar(instalar()));
+    item(66, 'Baixar save', () => baixarSave(avisar));
+    item(128, 'Carregar save', () =>
       carregarSave((deu) => {
         if (!this.scene.isActive()) return;
         if (!deu) return void avisar('Esse arquivo não é um save do jogo.');

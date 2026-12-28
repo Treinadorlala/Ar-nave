@@ -97,6 +97,14 @@ let tocandoMusica = true;
 let passo = 0;
 let proximo = 0;
 const ultimo: Record<string, number> = {};
+let musicaBaixa = false;
+
+function ajustarVolumes() {
+  if (!ctx) return;
+  saida.gain.value = opcoes.som ? 1 : 0;
+  musicaGanho.gain.value = (musicaBaixa ? 0.18 : 0.5) * opcoes.volumeMusica;
+  efeitosGanho.gain.value = 0.6 * opcoes.volumeSons;
+}
 
 function tom(freq: number, quando: number, dura: number, volume: number, tipo: OscillatorType, destino: AudioNode, ate = freq) {
   const o = ctx!.createOscillator();
@@ -203,20 +211,18 @@ export const som = {
       return; // aparelho sem áudio: o jogo segue mudo
     }
     saida = ctx.createGain();
-    saida.gain.value = opcoes.som ? 1 : 0;
     const limitador = ctx.createDynamicsCompressor(); // segura os picos para não estourar
     limitador.threshold.value = -12;
     limitador.ratio.value = 8;
     saida.connect(limitador).connect(ctx.destination);
     musicaGanho = ctx.createGain();
-    musicaGanho.gain.value = 0.5;
     const abafado = ctx.createBiquadFilter(); // tira o agudo, com cara de rádio antigo
     abafado.type = 'lowpass';
     abafado.frequency.value = 3200;
     musicaGanho.connect(abafado).connect(saida);
     efeitosGanho = ctx.createGain();
-    efeitosGanho.gain.value = 0.6;
     efeitosGanho.connect(saida);
+    ajustarVolumes();
     ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = ruido.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -228,9 +234,17 @@ export const som = {
   alternar() {
     opcoes.som = !opcoes.som;
     salvarOpcoes();
-    if (ctx) saida.gain.value = opcoes.som ? 1 : 0;
+    ajustarVolumes();
     return opcoes.som;
   },
+  /** Muda o volume da música ou dos efeitos em passos, de 0 a 1. */
+  volume(qual: 'volumeMusica' | 'volumeSons', passo: number) {
+    opcoes[qual] = Math.min(1, Math.max(0, opcoes[qual] + passo));
+    salvarOpcoes();
+    ajustarVolumes();
+  },
+  /** O que está chegando ao alto-falante; usado nas verificações. */
+  niveis: () => (ctx ? { musica: musicaGanho.gain.value, sons: efeitosGanho.gain.value } : null),
 
   musica(novo: Tema) {
     if (novo !== tema || !tocandoMusica) {
@@ -253,7 +267,8 @@ export const som = {
     }),
   /** Na pausa a música continua, mais baixa. */
   abaixar(baixo: boolean) {
-    if (ctx) musicaGanho.gain.value = baixo ? 0.18 : 0.5;
+    musicaBaixa = baixo;
+    ajustarVolumes();
   },
 
   tiro: () => efeito('tiro', 0.15, (a) => tom(700 + Math.random() * 80, a, 0.06, 0.05, 'square', efeitosGanho, 350)),

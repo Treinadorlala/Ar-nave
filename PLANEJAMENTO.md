@@ -15,6 +15,8 @@
 
 - Banner de instalar na primeira visita (pedido do dono, 2026-12-28; publicado no site; aguardando teste no celular). Android com Chrome ou parecido: um toque instala quando o navegador oferece; senão mostra o caminho. iPhone e Firefox não deixam a página instalar sozinha: mostra o passo a passo. Dentro de outro app (Instagram etc.): abrir no Chrome ou copiar o link. Em `src/instalar.ts`.
 
+- Mão e som (pedido do dono, 2026-12-28; aguardando teste e publicação). Na primeira partida o jogo pergunta se a pessoa é destra ou canhota (troca em Ajustes); só o botão do especial muda de lado, pois o avião já segue o dedo em qualquer lugar. "Som" (Ajustes e pausa) abre: som geral, música e efeitos de 0 a 100% de 25 em 25. Em `src/janelas.ts`, `src/som.ts` e `src/opcoes.ts`; vale por aparelho, não entra no save.
+
 ## Visão (já dito pelo dono)
 - Jogo para celular, em PWA (site instalável, com ícone na tela inicial), que também funcione no navegador.
 - Estilo e temática inspirados em Cuphead (desenho animado dos anos 1930, chefões), mas o jogador pilota uma nave ou avião.
