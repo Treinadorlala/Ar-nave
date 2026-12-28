@@ -1,6 +1,6 @@
 # Capítulo 3 (planejamento)
 
-**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 programada, aguardando o teste dele; as áreas 2 a 6 aparecem no mapa como "em breve". Os números que valem estão no `BALANCEAMENTO.md`.**
+**Estado: em construção, uma área por vez (pedido do dono em 2026-12-28). Área 1 publicada no site em 2026-12-28. Área 2 programada, aguardando o teste dele (ainda não publicada); as áreas 3 a 6 aparecem no mapa como "em breve". Os números que valem estão no `BALANCEAMENTO.md`.**
 
 Este arquivo não tem surpresas: estrutura, números, regras e como implementar. Nomes, chefes, golpes, fases, inimigos e prêmios estão em `CAPITULO-3-SEGREDOS.md`.
 

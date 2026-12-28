@@ -4099,6 +4099,233 @@
      ]
     }
    ]
+  },
+  "c3-2-1": {
+   "ilha": 11,
+   "chefe": "samambaia",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c3-2-2": {
+   "ilha": 11,
+   "chefe": "tucano",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2.2,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 2,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "carimbao",
+      "catavento",
+      "abelha",
+      "abelha",
+      "catavento"
+     ]
+    }
+   ]
+  },
+  "c3-2-3": {
+   "ilha": 11,
+   "chefe": "cogumelos",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "carimbao",
+      "catavento",
+      "abelha",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c3-2-4": {
+   "ilha": 11,
+   "chefe": "jequitiba",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "catavento",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -4211,6 +4438,17 @@
    "especial": "meteoros",
    "tiro": "estilingue",
    "arma": "Pedras pesadas que quicam nas bordas."
+  },
+  {
+   "nome": "Tapioca",
+   "ela": true,
+   "fase": "c3-2-4",
+   "textura": "pipoca11",
+   "coracao": "coracao-11",
+   "cor": 14182538,
+   "especial": "onda",
+   "tiro": "recheio",
+   "arma": "Bolinhas certeiras; na Costa, levam o recheio de cada área."
   }
  ],
  "PILOTOS": [
@@ -4834,6 +5072,30 @@
    "fase": "c3-1-3",
    "ambiente": 10
   },
+  "trepadeira": {
+   "nome": "Semente trepadeira",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-2-1",
+   "ambiente": 11
+  },
+  "pinhas": {
+   "nome": "Chuva de pinhas",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-2-2",
+   "ambiente": 11
+  },
+  "folhas": {
+   "nome": "Guarda de folhas",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 3,
+   "fase": "c3-2-3",
+   "ambiente": 11
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -4900,7 +5162,11 @@
    "c3-1-1": 1582,
    "c3-1-2": 1582,
    "c3-1-3": 1582,
-   "c3-1-4": 2057
+   "c3-1-4": 2057,
+   "c3-2-1": 1772,
+   "c3-2-2": 1772,
+   "c3-2-3": 1772,
+   "c3-2-4": 2304
   },
   "normal": {
    "1-1": 1406,
@@ -4960,7 +5226,11 @@
    "c3-1-1": 2250,
    "c3-1-2": 2250,
    "c3-1-3": 2250,
-   "c3-1-4": 2924
+   "c3-1-4": 2924,
+   "c3-2-1": 2520,
+   "c3-2-2": 2520,
+   "c3-2-3": 2520,
+   "c3-2-4": 3275
   },
   "dificil": {
    "1-1": 1933,
@@ -5020,7 +5290,11 @@
    "c3-1-1": 3093,
    "c3-1-2": 3093,
    "c3-1-3": 3093,
-   "c3-1-4": 4021
+   "c3-1-4": 4021,
+   "c3-2-1": 3464,
+   "c3-2-2": 3464,
+   "c3-2-3": 3464,
+   "c3-2-4": 4503
   }
  }
 }

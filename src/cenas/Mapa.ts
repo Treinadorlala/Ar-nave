@@ -440,6 +440,20 @@ export class Mapa extends Phaser.Scene {
   private vidaNaCosta(onde: (p: [number, number]) => [number, number], escala: number) {
     const imagem = (p: [number, number], textura: string, tamanho: number) =>
       this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    if (areaDe(this.ilha) === 1) {
+      // na mata: marimbondo passeando, cogumelo boiando e pinhas caindo
+      const bicho = imagem([60, 180], 'abelha-c3b', 0.45);
+      this.tweens.add({ targets: bicho, x: bicho.x + 100 * escala, duration: 3200, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.tweens.add({ targets: bicho, y: bicho.y - 18, duration: 700, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.time.addEvent({ delay: 90, loop: true, callback: () => bicho.setTexture(bicho.texture.key === 'abelha-c3b' ? 'abelha2-c3b' : 'abelha-c3b') });
+      const cogumelo = imagem([356, 452], 'catavento-c3b', 0.42);
+      this.tweens.add({ targets: cogumelo, y: cogumelo.y - 16, angle: 8, duration: 1400, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      for (let i = 0; i < 3; i++) {
+        const pinha = imagem([50 + i * 140, 70], 'pinha-reforco', 0.8).setAlpha(0);
+        this.tweens.add({ targets: pinha, y: pinha.y + 130 * escala, angle: 220, alpha: { from: 1, to: 0 }, duration: 2600, delay: i * 870, repeat: -1 });
+      }
+      return;
+    }
     const luz = imagem([322, 108], 'faisca', 1.4);
     this.tweens.add({ targets: luz, alpha: 0.15, duration: 700, yoyo: true, repeat: -1 });
     for (const [p, atraso] of [[[216, 330], 0], [[206, 560], 900]] as const) {

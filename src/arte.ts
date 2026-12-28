@@ -6,6 +6,7 @@
 import { ROUPAS, texturaDaRoupa, type Enfeite } from './roupas';
 import { criarPremiosDoCeu } from './capitulo2/arte-premios';
 import { criarPremiosDaCosta } from './capitulo3/arte-premios';
+import { criarPremiosDaMata } from './capitulo3/arte-premios-2';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -497,6 +498,24 @@ function chapeu(g: G, qual: Enfeite) {
     }, raio, 0, y);
   const aba = (cor: string, rx: number, ry = 4.5) => elipse(g, 0, -17, rx, ry, cor);
   switch (qual) {
+    case 'guarda':
+      // chapéu de aba reta com uma folha presa
+      elipse(g, 0, -17, 25, 5, '#8A6A3A');
+      poligono('#A8854A', [-14, -18, -11, -32, 0, -37, 11, -32, 14, -18], 16, -26);
+      elipse(g, 0, -20, 13.5, 3, '#4E3A22', false);
+      poligono('#5E9C4A', [9, -22, 22, -36, 18, -21], 9, -27);
+      break;
+    case 'apicultor':
+      // chapéu claro com o véu e uma abelha em volta
+      g.save();
+      g.globalAlpha = 0.45;
+      elipse(g, 0, -10, 22, 18, '#FFFDF4');
+      g.restore();
+      elipse(g, 0, -21, 24, 5.5, '#E9DCC0');
+      bola(g, 0, -28, 13, 9, '#F6E7C4');
+      elipse(g, 24, -34, 5, 4, '#F2C230');
+      elipse(g, 22, -39, 3.5, 2.5, 'rgba(220,240,255,.9)');
+      break;
     case 'estelar':
       // um cometa em volta da cabeça e três estrelas
       g.save();
@@ -1395,6 +1414,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   criarEquipe(cena);
   criarPremiosDoCeu(cena);
   criarPremiosDaCosta(cena);
+  criarPremiosDaMata(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);
@@ -1437,6 +1457,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   textura(cena, 'coracao-8', 32, 32, (g) => coracao(g, '#A8622F'));
   textura(cena, 'coracao-9', 32, 32, (g) => coracao(g, '#EE7A3A'));
   textura(cena, 'coracao-10', 32, 32, (g) => coracao(g, '#D9B86A'));
+  textura(cena, 'coracao-11', 32, 32, (g) => coracao(g, '#D8688A'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));

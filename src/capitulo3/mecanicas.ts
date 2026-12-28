@@ -1,6 +1,6 @@
 /**
- * A novidade da praia: rajadas de vento. Riscos avisam primeiro; depois o avião e os tiros
- * inimigos são empurrados para um lado por 2 segundos. Não tira coração.
+ * As novidades das áreas do capítulo 3. Nenhuma tira coração, e todas avisam antes.
+ * Praia: rajadas de vento empurram o avião e os tiros inimigos. Mata: cipós prendem o avião.
  */
 import type * as Phaser from 'phaser';
 import { LARGURA, type Perfil } from '../config';
@@ -71,5 +71,104 @@ export function ventoDaPraia(cena: Phaser.Scene, perfil: Perfil, altura: () => n
     },
     puxao: () => [0, 0],
     vento: () => (soprando() ? sentido * VENTO.aviao * forca : 0),
+  };
+}
+
+export const CIPO = {
+  /** segundos sem cipó, sem e com chefe */
+  calma: 7,
+  calmaNoChefe: 10,
+  /** quanto tempo ele fica atravessado */
+  dura: 2.4,
+  /** quanto o avião fica lento depois de encostar (metade no fácil) */
+  prende: 1.5,
+  /** o aviso é o do modo mais isto */
+  avisoAMais: 0.3,
+  /** até onde ele atravessa, da largura da tela: sempre sobra passagem */
+  alcance: 0.64,
+  /** nunca abaixo desta parte da altura: o pé da tela fica livre */
+  fundo: 0.72,
+};
+
+export function ciposDaMata(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean): Mecanica {
+  const g = cena.add.graphics().setDepth(-0.5);
+  const duracao = CIPO.prende * (perfil.tirosLeque < 7 ? 0.5 : 1);
+  const aviso = perfil.aviso + CIPO.avisoAMais;
+  let lado = Math.random() < 0.5 ? 1 : -1;
+  let t = -(CIPO.calma + aviso);
+  let y0 = 0;
+  let y1 = 0;
+  const sortearAltura = () => {
+    const h = altura();
+    y0 = h * (0.3 + Math.random() * 0.3);
+    y1 = Math.min(h * CIPO.fundo, y0 + (Math.random() - 0.3) * h * 0.2);
+  };
+  sortearAltura();
+  const esticado = () => t >= 0 && t < CIPO.dura;
+  /** O ponto do cipó na fração `k` do caminho, da beirada até a ponta. */
+  const ponto = (k: number): [number, number] => {
+    const x = (lado > 0 ? 0 : LARGURA) + lado * LARGURA * CIPO.alcance * k;
+    return [x, y0 + (y1 - y0) * k + Math.sin(k * 9) * 7];
+  };
+  const trecho = (ate: number) => {
+    g.beginPath().moveTo(...ponto(0));
+    for (let i = 1; i <= 16; i++) g.lineTo(...ponto((ate * i) / 16));
+    g.strokePath();
+  };
+  /** A que distância (x, y) está do cipó esticado. */
+  const distancia = (x: number, y: number) => {
+    let menor = Infinity;
+    for (let i = 0; i <= 24; i++) {
+      const [px, py] = ponto(i / 24);
+      menor = Math.min(menor, Math.hypot(px - x, py - y));
+    }
+    return menor;
+  };
+
+  return {
+    mover(dt) {
+      const antes = t;
+      t += dt;
+      if (antes < -aviso && t >= -aviso) som.aviso();
+      if (t >= CIPO.dura) {
+        t = -((noChefe() ? CIPO.calmaNoChefe : CIPO.calma) + aviso);
+        lado = -lado;
+        sortearAltura();
+      }
+      g.clear();
+      if (esticado()) {
+        // cresce depressa e fica
+        const ate = Math.min(1, t / 0.2);
+        g.lineStyle(13, 0x2b1d17);
+        trecho(ate);
+        g.lineStyle(8, 0x4e8a3e);
+        trecho(ate);
+        for (let i = 1; i <= 7; i++) {
+          if (i / 7.5 > ate) break;
+          const [x, y] = ponto(i / 7.5);
+          const dy = i % 2 ? -9 : 9;
+          // folha de um lado e espinho rosa do outro: este cipó é perigo, não é o reforço
+          g.fillStyle(0x2b1d17).fillEllipse(x, y + dy, 17, 11).fillStyle(0x7fbf55).fillEllipse(x, y + dy, 13, 7);
+          g.fillStyle(0xe8447a).lineStyle(2, 0x2b1d17);
+          g.fillTriangle(x - 6, y - dy / 2.4, x + 6, y - dy / 2.4, x, y - dy * 1.5);
+          g.strokeTriangle(x - 6, y - dy / 2.4, x + 6, y - dy / 2.4, x, y - dy * 1.5);
+        }
+      } else if (t >= -aviso) {
+        g.lineStyle(18, 0xe8447a, 0.16);
+        trecho(1);
+        // pontilhado correndo no caminho por onde ele vem
+        const corre = (1 - (-t % 0.4) / 0.4) / 10;
+        g.fillStyle(0xe8447a, 0.55 + 0.4 * Math.abs(Math.sin(t * 9)));
+        for (let k = corre; k <= 1; k += 0.1) g.fillCircle(...ponto(k), 4);
+      }
+    },
+    tiro: () => {},
+    puxao: () => [0, 0],
+    prende: (x, y) => (esticado() && distancia(x, y) < 13 ? duracao : 0),
+    cortar(x, y, raio) {
+      if (!esticado() || distancia(x, y) > raio) return false;
+      t = CIPO.dura;
+      return true;
+    },
   };
 }

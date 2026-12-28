@@ -48,7 +48,7 @@ export abstract class DeElite extends Chefe {
   }
 
   /** Objeto que cruza a tela em linha reta, com a faixa de onde vai passar marcada antes. */
-  protected rolar(textura: string, raio: number, de: [number, number], ate: [number, number], aviso: number, dura: number, quica = 0) {
+  protected rolar(textura: string, raio: number, de: [number, number], ate: [number, number], aviso: number, dura: number, quica = 0, gira = 7, angulo = 0) {
     const [x0, y0] = de;
     const [x1, y1] = ate;
     const onde = (t: number): [number, number] => [x0 + ((x1 - x0) * t) / dura, y0 + ((y1 - y0) * t) / dura - Math.abs(Math.sin(t * 5)) * quica];
@@ -63,7 +63,7 @@ export abstract class DeElite extends Chefe {
             return;
           }
           const [x, y] = onde(t);
-          m.img!.setVisible(true).setPosition(x, y).setRotation(t * 7);
+          m.img!.setVisible(true).setPosition(x, y).setRotation(angulo + t * gira);
         },
         fere: (x, y, t) => {
           const [ox, oy] = onde(t);

@@ -133,6 +133,19 @@ export const HABILIDADES = {
     nome: 'Pipa', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-1-3', ambiente: 10,
     texto: (n) => `Uma pipa fere o que tocar${n > 1 ? ' mais forte' : ''} e segura o vento`,
   },
+  // capítulo 3, área 2: só nas fases da floresta
+  trepadeira: {
+    nome: 'Semente trepadeira', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-2-1', ambiente: 11,
+    texto: (n) => `A cada ${n === 1 ? 6 : 5} s, um cipó prende os inimigos por ${n === 1 ? '1,5' : '2,5'} s`,
+  },
+  pinhas: {
+    nome: 'Chuva de pinhas', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-2-2', ambiente: 11,
+    texto: (n) => `A cada ${n === 1 ? 7 : 5} s, ${n === 1 ? 4 : 6} pinhas caem do céu`,
+  },
+  folhas: {
+    nome: 'Guarda de folhas', raridade: 'raro', tipo: 'defesa', max: 3, fase: 'c3-2-3', ambiente: 11,
+    texto: (n) => `${n === 1 ? 'Uma folha segura um tiro' : `${n} folhas seguram um tiro cada`} e corta cipó; volta em 8 s`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 

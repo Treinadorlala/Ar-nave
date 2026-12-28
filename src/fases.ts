@@ -27,7 +27,7 @@ export const ILHAS_2 = [
 /** Capítulo 3: as áreas de 10 em diante. As que ainda não têm fases aparecem como "em breve". */
 export const ILHAS_3 = [
   { nome: 'Costa dos Ventos', capitulo: 'Área 1 · Cartas ao mar' },
-  { nome: 'Mata dos Recados', capitulo: 'Área 2 · Em breve' },
+  { nome: 'Mata dos Recados', capitulo: 'Área 2 · Recados na mata' },
   { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Em breve' },
   { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Em breve' },
   { nome: 'Mar de Trovões', capitulo: 'Área 5 · Em breve' },
@@ -46,6 +46,7 @@ export const infoDaIlha = (ilha: number) => DOS_CAPITULOS[capituloDe(ilha) - 1][
 
 /** Os chefes do capítulo 3, área por área. */
 export type ChefeDaCosta = 'concha' | 'siri' | 'baiacu' | 'mare';
+export type ChefeDaMata = 'samambaia' | 'tucano' | 'cogumelos' | 'jequitiba';
 
 /** Os chefes das áreas 2 a 5 do capítulo 2. */
 export type ChefeDoCeu =
@@ -64,7 +65,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -411,6 +412,25 @@ FASES.push(
   daPraia('1-2', { id: 'c3-1-2', mundo: 'praia2', nome: 'Posto de salva-vidas', chamada: 'O Sargento Siri apitou: ninguém passa sem ordem.', retrato: 'elite-siri', chefe: 'siri' }),
   daPraia('1-3', { id: 'c3-1-3', mundo: 'praia3', nome: 'Recife', chamada: 'O Capitão Baiacu se encheu de razão e de espinhos.', retrato: 'elite-baiacu', chefe: 'baiacu' }),
   daPraia('1-4', { id: 'c3-1-4', mundo: 'praia4', nome: 'Farol da maré', chamada: 'Dona Maré Cheia quer levar o maço para o fundo.', retrato: 'elite-mare', chefe: 'mare' }),
+);
+
+/**
+ * Fase da mata (área 2 do capítulo 3): o mesmo tamanho e o mesmo ritmo da gêmea do capítulo 1, com os
+ * inimigos da floresta. Guarda-chuva vira pinha brava; nuvenzinha e corvo viram marimbondo (um corvo
+ * sim, outro não, também vira pinha); o resto fica como está.
+ */
+function daMata(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  let corvos = 0;
+  const trocar = (tipo: TipoInimigo) => (tipo === g ? k : tipo === n ? a : tipo === c ? (++corvos % 2 ? a : k) : tipo);
+  return { ...f, ilha: primeiraIlha(3) + 1, forca: f.forca + 4, ondas: f.ondas.map((o) => ({ intervalo: o.intervalo, fila: o.fila.map(trocar) })), ...nova };
+}
+
+FASES.push(
+  daMata('2-1', { id: 'c3-2-1', mundo: 'mata1', nome: 'Trilha das samambaias', chamada: 'Dona Samambaia abriu as folhas e fechou a trilha.', retrato: 'elite-samambaia', chefe: 'samambaia' }),
+  daMata('2-2', { id: 'c3-2-2', mundo: 'mata2', nome: 'Rio das vitórias-régias', chamada: 'O Capitão Tucano cobra pedágio em cartas.', retrato: 'elite-tucano', chefe: 'tucano' }),
+  daMata('2-3', { id: 'c3-2-3', mundo: 'mata3', nome: 'Roda de cogumelos', chamada: 'Os Irmãos Cogumelo não sabem entregar, só brincar.', retrato: 'elite-cogumelos', chefe: 'cogumelos' }),
+  daMata('2-4', { id: 'c3-2-4', mundo: 'mata4', nome: 'A árvore mais velha', chamada: 'Vovô Jequitibá guardou os recados nas raízes.', retrato: 'elite-jequitiba', chefe: 'jequitiba' }),
 );
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */

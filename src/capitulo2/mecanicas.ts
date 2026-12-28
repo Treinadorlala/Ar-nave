@@ -17,6 +17,10 @@ export type Mecanica = {
   puxao(x: number, y: number): [number, number];
   /** Vento de lado que empurra todos os aviões, em pixels por segundo (praia do capítulo 3). */
   vento?(): number;
+  /** Quantos segundos de lentidão dá encostar em (x, y) agora; 0 se não há nada ali (cipós do capítulo 3). */
+  prende?(x: number, y: number): number;
+  /** Corta o que estiver a até `raio` de (x, y); devolve se cortou. */
+  cortar?(x: number, y: number, raio: number): boolean;
 };
 
 const PARADO = (): [number, number] => [0, 0];

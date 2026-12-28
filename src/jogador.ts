@@ -20,6 +20,7 @@ export const AVIOES = [
   { nome: 'Rapadura', ela: true, fase: 'c2-3-5', textura: 'pipoca8', coracao: 'coracao-8', cor: 0x8a4a22, especial: 'torpedo', tiro: 'torpedo', arma: 'Torpedo lento que explode e pega o grupo.' },
   { nome: 'Cajuzinho', ela: false, fase: 'c2-4-5', textura: 'pipoca9', coracao: 'coracao-9', cor: 0xe2702f, especial: 'buraconegro', tiro: 'bobina', arma: 'Choque que procura o inimigo, até meia tela.' },
   { nome: 'Canjica', ela: true, fase: 'c2-5-5', textura: 'pipoca10', coracao: 'coracao-10', cor: 0xc9a85a, especial: 'meteoros', tiro: 'estilingue', arma: 'Pedras pesadas que quicam nas bordas.' },
+  { nome: 'Tapioca', ela: true, fase: 'c3-2-4', textura: 'pipoca11', coracao: 'coracao-11', cor: 0xd8688a, especial: 'onda', tiro: 'recheio', arma: 'Bolinhas certeiras; na Costa, levam o recheio de cada área.' },
 ] as const;
 
 type Tecla = Phaser.Input.Keyboard.Key;
@@ -103,6 +104,12 @@ export class Jogador {
   esperaSopro = 3;
   esperaPipa = 0;
   pipa: Phaser.GameObjects.Image | null = null;
+  /** reforços da mata */
+  esperaTrepadeira = 2;
+  esperaPinhas = 3;
+  folhas: { img: Phaser.GameObjects.Image; volta: number }[] = [];
+  /** preso num cipó: quanto falta para voar solto de novo */
+  lento = 0;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -163,6 +170,7 @@ export class Jogador {
     this.aviao.setVisible(visivel);
     this.helice.setVisible(visivel);
     this.pipa?.setVisible(visivel);
+    if (!visivel) for (const f of this.folhas) f.img.setVisible(false);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);
     if (!visivel) this.reflexo?.setVisible(false);

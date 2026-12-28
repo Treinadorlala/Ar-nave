@@ -55,7 +55,7 @@ async function tocar(p, comeco) {
   }
 
   const p = await pagina(b, { teste: true });
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     await ir(p, 'oficina', { vendo: i });
     await olhar(p, `hangar, avião ${i + 1}`);
     for (const botao of ['Poderes', 'Roupas']) {

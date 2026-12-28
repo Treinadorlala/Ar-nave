@@ -4,6 +4,141 @@ const { chromium, pagina, ir, conferir, indiceDaFase, lerReferencia, fim } = req
 const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].children.list.filter((o) => o.type === 'Text').map((o) => o.text));
 
 /** Capítulo 3: quando abre, o que só existe na praia, o vento e o especial novo. */
+/** A área 2 do capítulo 3 (mata): reforços próprios, cipós, inimigos, o avião novo e as roupas. */
+async function mata(b) {
+  const p = await pagina(b);
+  const regras = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const { AVIOES } = await import('/src/jogador.ts');
+    const { ROUPAS } = await import('/src/roupas.ts');
+    const equipe = await import('/src/equipe.ts');
+    const pr = await import('/src/progresso.ts');
+    const daMata = ['trepadeira', 'pinhas', 'folhas'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 4, 5, 9, 10]) {
+        if (sortear({ ...momento, ilha }).some((o) => daMata.includes(o.id))) fora++;
+        if (daMata.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 11 }).some((o) => daMata.includes(o.id))) semNada++;
+    }
+    const antes = equipe.aviaoLiberado(10);
+    pr.guardarResultado('normal', 'c3-2-4', 1, 0);
+    return {
+      fora, semNada, antes, depois: equipe.aviaoLiberado(10), nome: AVIOES[10].nome,
+      // uma roupa da mata para cada avião
+      semRoupa: AVIOES.filter((_, i) => !ROUPAS[i].some((r) => r.fase === 'c3-2-4')).map((a) => a.nome),
+    };
+  });
+  conferir('reforços da mata: só na área 2 do capítulo 3, e lá vem um nas três cartas', !regras.fora && !regras.semNada, JSON.stringify(regras));
+  conferir('a Tapioca só abre vencendo o chefão da mata, e há uma roupa da mata para cada avião', !regras.antes && regras.depois && regras.nome === 'Tapioca' && !regras.semRoupa.length, JSON.stringify(regras));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-2-1') });
+  const mata = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    const cipos = s.mecanica;
+    // o cipó: primeiro o aviso, sem prender, e só depois ele atravessa
+    const preso = () => {
+      for (let x = 0; x <= 400; x += 6) for (let y = 0; y <= s.altura; y += 6) if (cipos.prende(x, y)) return { x, y, dura: cipos.prende(x, y) };
+      return null;
+    };
+    let aviso = 0, passos = 0, onde = null;
+    while (!(onde = preso()) && passos++ < 1500) {
+      cipos.mover(0.02);
+      const desenho = s.children.list.find((o) => o.type === 'Graphics' && o.depth === -0.5);
+      if (desenho?.commandBuffer.length && !preso()) aviso += 0.02;
+    }
+    // preso, o avião anda devagar
+    j.solto = false;
+    const andar = () => {
+      j.aviao.x = 200;
+      j.aviao.y = j.destino.y = s.altura - 40;
+      j.destino.x = 340;
+      s.moverAviao(j, 0.1, 0);
+      return j.aviao.x - 200;
+    };
+    j.lento = 0;
+    s.mecanica = null;
+    const solto = andar();
+    s.mecanica = { mover() {}, tiro() {}, puxao: () => [0, 0], prende: () => 1.5 };
+    const lento = andar();
+    j.lento = 0;
+    // a folha segura um tiro e corta o cipó
+    s.mecanica = cipos;
+    const cortou = cipos.cortar(onde.x, onde.y, 18) && !preso();
+    j.poderes = { folhas: 1 };
+    s.usarReforcos(j, 0.01);
+    const folha = j.folhas[0].img;
+    s.soltarBala(folha.x, folha.y, Math.PI / 2, 'bala', 0);
+    const bala = s.balas.find((b) => b.img.visible && Math.abs(b.img.y - folha.y) < 1);
+    s.usarReforcos(j, 0.01);
+    // o tiro some e a folha fica fora até crescer de novo
+    const segurou = !bala.img.visible && j.folhas[0].volta > 0;
+
+    // a trepadeira prende o inimigo comum, que não anda nem atira; as pinhas caem do céu
+    s.inimigos.length = 0;
+    s.mundo().chamar('abelha', 1);
+    const inimigo = s.inimigos[0];
+    inimigo.img.y = 300;
+    j.poderes = { trepadeira: 1, pinhas: 2 };
+    j.esperaTrepadeira = j.esperaPinhas = 0;
+    s.usarReforcos(j, 0.01);
+    const de = inimigo.img.y;
+    inimigo.atualizar(0.5, s.mundo());
+    const segurado = inimigo.preso > 0 && inimigo.img.y === de;
+    const pinhas = s.tirosVivos().filter((x) => x.texture.key === 'pinha-reforco').length;
+
+    // os marimbondos chegam em dupla
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    s.onda = 0;
+    s.proximoDaFila = 0;
+    s.esperaInimigo = 0;
+    s.conduzirOnda(0.01);
+    const dupla = s.inimigos.map((e) => e.tipo + e.img.texture.key.slice(-4));
+
+    // a pinha brava quica uma vez
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    s.mundo().chamar('carimbao', 1);
+    const pinha = s.inimigos[0];
+    pinha.mergulho = pinha.img.getCenter().set(0, 400);
+    pinha.mergulho.rotate = () => {};
+    pinha.img.y = s.altura - 200;
+    let viradas = 0, sentido = 1;
+    for (let i = 0; i < 300 && pinha.mergulho; i++) {
+      pinha.atualizar(0.02, s.mundo());
+      if (pinha.mergulho && Math.sign(pinha.mergulho.y) !== sentido) (viradas++, (sentido = Math.sign(pinha.mergulho.y)));
+    }
+    return { aviso, dura: onde?.dura, solto, lento, cortou, segurou, segurado, pinhas, dupla, viradas };
+  });
+  conferir('cipó: avisa antes de atravessar e prende o avião por 1,5 s', mata.aviso > 0.8 && mata.dura === 1.5 && mata.lento < mata.solto / 3, JSON.stringify(mata));
+  conferir('mata: a folha segura um tiro e corta o cipó, a trepadeira prende e as pinhas caem', mata.cortou && mata.segurou && mata.segurado && mata.pinhas === 6, JSON.stringify(mata));
+  conferir('mata: os marimbondos chegam em dupla e a pinha brava quica uma vez', mata.dupla.length === 2 && mata.dupla.every((d) => d === 'abelha-c3b') && mata.viradas === 1, JSON.stringify(mata));
+
+  // os dois irmãos levam tiro
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-2-3'), noChefe: true });
+  await t.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.abrirEscolha = () => {}; for (const j of s.jogadores) j.graca = 1e9; });
+  await t.mouse.move(200, 700);
+  await t.mouse.down();
+  await t.waitForFunction(() => window.jogo.scene.getScene('fase').chefe?.img.y >= 178, null, { timeout: 60000, polling: 100 });
+  const irmaos = await t.evaluate(() => {
+    const c = window.jogo.scene.getScene('fase').chefe;
+    return { um: c.atinge(c.img.x, c.img.y), outro: c.atinge(c.outro.x, c.outro.y), longe: Math.abs(c.outro.x - c.img.x) };
+  });
+  await t.mouse.up();
+  conferir('Irmãos Cogumelo: dois corpos separados, e os dois levam tiro', irmaos.um && irmaos.outro && irmaos.longe > 100, JSON.stringify(irmaos));
+  await t.context().close();
+}
+
 async function capitulo3(b) {
   const p = await pagina(b);
   await p.mouse.click(1, 1);
@@ -37,7 +172,7 @@ async function capitulo3(b) {
     const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
     let fora = 0, semNada = 0;
     for (let i = 0; i < 400; i++) {
-      for (const ilha of [0, 4, 5, 9]) {
+      for (const ilha of [0, 4, 5, 9, 11]) {
         if (sortear({ ...momento, ilha }).some((o) => praia.includes(o.id))) fora++;
         if (praia.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
       }
@@ -263,7 +398,7 @@ async function capitulo3(b) {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9, 10].map((ilha) => {
+    return [6, 7, 8, 9, 10, 11].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -280,12 +415,13 @@ async function capitulo3(b) {
     });
   });
   parecidos.forEach(([diferenca, par], i) => {
-    const onde = i < 4 ? `capítulo 2, área ${i + 2}` : 'capítulo 3, área 1';
+    const onde = i < 4 ? `capítulo 2, área ${i + 2}` : `capítulo 3, área ${i - 3}`;
     conferir(`${onde}: nenhuma fase repete o fundo de outra`, diferenca > 0.25, `${par}: ${diferenca}`);
   });
   await cap2.context().close();
 
   await capitulo3(b);
+  await mata(b);
 
   await b.close();
   fim();

@@ -128,6 +128,7 @@ Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar.
 | A13 | Rapadura | 1 | 4 no alvo + 2 em volta (raio 60); vel. 300 | Torpedo | capítulo 2, 3-5 |
 | A14 | Cajuzinho | 6 | 1, no inimigo mais perto, até meia tela | Buraco negro | capítulo 2, 4-5 |
 | A15 | Canjica | 2 | 3; vel. 430, quica 2 vezes nas bordas | Chuva de meteoros | capítulo 2, 5-5 |
+| A16 | Tapioca | 5 | 1,2; vel. 480; no capítulo 3 ganha o recheio da área (1: empurra o inimigo comum um pouco para cima; 2: atravessa 1 inimigo comum) | Grande onda | capítulo 3, 2-4 |
 
 | Nº | Regra do avião | Valor |
 |---|---|---|
@@ -193,6 +194,9 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 | R201 | Bola de praia | 3 | a cada 4 s, 1 / 2 / 3 bolas; quicam e estouram no 3º toque ou em quem tocar: 8 de dano num raio de 40 | capítulo 3, 1-1 (só na área 1) |
 | R202 | Sopro de vento | 2 | a cada 8 / 6 s empurra para os lados os tiros num raio de 190 | capítulo 3, 1-2 (só na área 1) |
 | R203 | Pipa | 2 | 6 / 10 de dano/s no que encosta; quem tem não é levado pelo vento | capítulo 3, 1-3 (só na área 1) |
+| R204 | Semente trepadeira | 2 | a cada 6 / 5 s, segura os inimigos comuns num raio de 60 por 1,5 / 2,5 s | capítulo 3, 2-1 (só na área 2) |
+| R205 | Chuva de pinhas | 2 | a cada 7 / 5 s caem 4 / 6 pinhas, 6 de dano cada | capítulo 3, 2-2 (só na área 2) |
+| R206 | Guarda de folhas | 3 | 1 / 2 / 3 folhas na frente, cada uma segura 1 tiro e volta em 8 s; cortam o cipó | capítulo 3, 2-3 (só na área 2) |
 
 O R01 (Carimbo pesado) aumenta o dano dos R102 a R108 como o dos outros.
 
@@ -1042,7 +1046,7 @@ Novidades de cada área (`src/capitulo2/mecanicas.ts`):
 
 ## Capítulo 3 · números (sem estragar a surpresa)
 
-Só a área 1 está programada. Os nomes e os golpes estão no `CAPITULO-3-SEGREDOS.md`.
+Só as áreas 1 e 2 estão programadas. Os nomes e os golpes estão no `CAPITULO-3-SEGREDOS.md`.
 
 | Nº | Item | Valor |
 |---|---|---|
@@ -1052,9 +1056,11 @@ Só a área 1 está programada. Os nomes e os golpes estão no `CAPITULO-3-SEGRE
 | K205 | Aviso do vento da praia | aviso do modo + 0,3 s |
 | K206 | Vento no fácil | metade da força |
 | K207 | Vida dos chefes por área, da 1 à 6 | 1 · 1,12 · 1,26 · 1,42 · 1,6 · 1,8 (`VIDA_DA_AREA_DO_CAPITULO_3`) |
+| K208 | Cipó no fácil | prende metade do tempo |
 | V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
+| V02 | Cipó da mata | 7 s sem cipó (10 s com chefe), atravessado 2,4 s, prende 1,5 s (o avião anda a 120 px/s); aviso do modo + 0,3 s; cobre até 64% da largura (`src/capitulo3/mecanicas.ts`) |
 
-Em cada escolha de reforço dentro da área 1, uma das três cartas é da própria área (enquanto houver alguma abaixo do nível máximo). Os reforços e o especial da área estão nas tabelas R e E.
+Em cada escolha de reforço dentro de uma área deste capítulo, uma das três cartas é da própria área (enquanto houver alguma abaixo do nível máximo). Os reforços e o especial da área estão nas tabelas R e E.
 
 ### B201 · Capítulo 3 · fase 1-1 (elite)
 
@@ -1099,6 +1105,50 @@ Em cada escolha de reforço dentro da área 1, uma das três cartas é da própr
 | Tiros por segundo | 2,5 | 3,8 | 5,2 |
 | Tiros/s do equivalente no capítulo 1 | 2,3 | 3,5 | 4,9 |
 | Máximo de tiros na tela | 24 | 26 | 29 |
+
+### B205 · Capítulo 3 · fase 2-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1772 | 2520 | 3464 |
+| Tempo para matar sem reforço | 4 min 58 s | 7 min 05 s | 9 min 40 s |
+| Tempo para matar com reforços | 2 min 14 s | 3 min 10 s | 4 min 22 s |
+| Tiros por segundo | 1,6 | 2,8 | 6,4 |
+| Tiros/s do equivalente no capítulo 1 | 1,5 | 3,1 | 5,6 |
+| Máximo de tiros na tela | 22 | 22 | 31 |
+
+### B206 · Capítulo 3 · fase 2-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1772 | 2520 | 3464 |
+| Tempo para matar sem reforço | 4 min 57 s | 7 min 02 s | 9 min 39 s |
+| Tempo para matar com reforços | 2 min 32 s | 3 min 35 s | 4 min 55 s |
+| Tiros por segundo | 1,2 | 2,2 | 3,9 |
+| Tiros/s do equivalente no capítulo 1 | 1,1 | 2,3 | 3,7 |
+| Máximo de tiros na tela | 13 | 17 | 25 |
+
+### B207 · Capítulo 3 · fase 2-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1772 | 2520 | 3464 |
+| Tempo para matar sem reforço | 5 min 02 s | 7 min 10 s | 9 min 53 s |
+| Tempo para matar com reforços | 2 min 12 s | 3 min 06 s | 4 min 17 s |
+| Tiros por segundo | 1,4 | 1,7 | 2,7 |
+| Tiros/s do equivalente no capítulo 1 | 1,3 | 1,8 | 2,4 |
+| Máximo de tiros na tela | 16 | 16 | 18 |
+
+### B208 · Capítulo 3 · fase 2-4 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2304 | 3275 | 4503 |
+| Tempo para matar sem reforço | 6 min 25 s | 9 min 08 s | 12 min 33 s |
+| Tempo para matar com reforços | 2 min 49 s | 3 min 57 s | 5 min 28 s |
+| Tiros por segundo | 4 | 6,3 | 10,5 |
+| Tiros/s do equivalente no capítulo 1 | 4,1 | 6,1 | 10,4 |
+| Máximo de tiros na tela | 30 | 35 | 38 |
 
 ## Como os números foram medidos
 

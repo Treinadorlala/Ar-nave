@@ -76,6 +76,15 @@ const JEITOS: ((t: number) => Quadro)[] = [
     const p = (c - 1.2) / 1.2;
     return { dy: 26 * Math.cos(p * 14) * Math.exp(-p * 4), giro: Math.sin(p * 16) * 7 * (1 - p) };
   },
+  // Tapioca: pula e vira no ar, como na frigideira
+  (t) => {
+    const c = t % 3;
+    if (c < 0.8) {
+      const a = Math.sin((c / 0.8) * Math.PI);
+      return { dy: -30 * a, sy: Math.cos((c / 0.8) * Math.PI * 2), giro: Math.sin(t * 2) * 4 };
+    }
+    return { dx: Math.sin(t * 1.3) * 16, dy: Math.sin(t * 2.6) * 5, giro: Math.sin(t * 1.3) * 7 };
+  },
 ];
 
 function efeitos(cena: Phaser.Scene) {
@@ -202,6 +211,8 @@ export function animarAviao(cena: Phaser.Scene, img: Phaser.GameObjects.Image, a
       if (cada(0.1)) soltar('fx-raio', x + sorteio(300) * k, y + sorteio(200) * k, { total: 0.22, e: 2, ate: 1.2, frente: Math.random() > 0.5, roda: sorteio(6) });
     } else if (aviao === 9) {
       if (cada(0.12)) soltar('fx-pipoca', x + sorteio(200) * k, y + 90 * k, { vy: 40, vx: sorteio(80), peso: 300, total: 0.8, e: 0.8, tinta: 0xffe08a, roda: sorteio(8) });
+    } else if (aviao === 10) {
+      if (cada(0.13)) soltar('fx-pipoca', x + sorteio(240) * k, y + sorteio(120) * k, { vy: 70, vx: sorteio(40), total: 0.8, e: 0.6, ate: 0.2, roda: sorteio(8) });
     } else if (cada(0.11)) {
       const a = t * 3.2;
       soltar('fx-estrela', x + Math.cos(a) * 150 * k, y + Math.sin(a) * 85 * k, { total: 0.55, e: 1.4, ate: 0.2, frente: Math.sin(a) > 0, roda: 4 });

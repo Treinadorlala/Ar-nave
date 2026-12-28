@@ -41,6 +41,10 @@ export class Inimigo {
   private lado = 0;
   /** praia: a bolha da água-viva, que sobe antes de abrir a roda de tiros */
   private bolha: { img: Phaser.GameObjects.Image; t: number } | null = null;
+  /** mata: a pinha quica uma vez no fim do mergulho */
+  private quicou = false;
+  /** segundos preso num cipó da Semente trepadeira: não anda nem atira */
+  preso = 0;
 
   /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
@@ -92,8 +96,28 @@ export class Inimigo {
     this.piscar = 0.08;
   }
 
+  /** Empurrado para cima (o recheio de brisa da Tapioca); depois ele volta a descer. */
+  empurrar(quanto: number) {
+    this.img.y = Math.max(20, this.img.y - quanto);
+  }
+
+  /** Marimbondos chegam em dupla: este voa ao lado do outro. */
+  acompanhar(outro: Inimigo) {
+    this.baseX = outro.baseX + (outro.baseX > LARGURA / 2 ? -58 : 58);
+    this.paradaY = outro.paradaY;
+    this.idade = outro.idade;
+    this.img.x = this.baseX;
+  }
+
   atualizar(dt: number, mundo: Mundo) {
     const img = this.img;
+    if (this.preso > 0) {
+      this.preso -= dt;
+      this.piscar -= dt;
+      img.setAlpha(this.piscar > 0 ? 0.55 : 1);
+      this.exclamacao.setVisible(false);
+      return;
+    }
     this.idade += this.raivoso ? dt * 1.35 : dt;
     this.piscar -= dt;
     if (this.raivoso) img.setTint(0xffa090);
@@ -108,8 +132,18 @@ export class Inimigo {
       }
       img.x += this.mergulho.x * dt;
       img.y += this.mergulho.y * dt;
+      if (this.tipo === 'carimbao' && this.pele === '-c3b') {
+        img.rotation += 9 * dt;
+        if (!this.quicou && this.mergulho.y > 0 && img.y > mundo.altura - 110) {
+          this.quicou = true;
+          this.mergulho.set(img.x < LARGURA / 2 ? 90 : -90, -this.mergulho.y * 0.62);
+        }
+      }
       // errou o mergulho: volta por cima
-      if (img.y > mundo.altura + 60 || img.x < -60 || img.x > LARGURA + 60) {
+      if (img.y > mundo.altura + 60 || img.x < -60 || img.x > LARGURA + 60 || (img.y < -70 && this.mergulho.y < 0)) {
+        if (this.quicou) this.baseX = Phaser.Math.Clamp(img.x, 40, LARGURA - 40);
+        this.quicou = false;
+        img.setRotation(0);
         this.mergulho = null;
         img.y = -50;
         this.recarga = this.recargaCheia();
@@ -141,7 +175,7 @@ export class Inimigo {
       const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
       img.setTexture((bate ? `${this.tipo}2` : this.tipo) + this.pele);
     }
-    if (this.tipo === 'catavento' && this.pele !== '-c3') img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
+    if (this.tipo === 'catavento' && !this.pele.startsWith('-c3')) img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
     if (avisando && !this.exclamacao.visible) som.aviso();
     this.exclamacao.setVisible(avisando).setPosition(img.x, img.y - 52);
     const pulso = avisando ? 1.18 : 1 + Math.sin(this.idade * 6) * 0.05;
@@ -174,6 +208,10 @@ export class Inimigo {
     } else if (this.tipo === 'catavento' && this.pele === '-c3') {
       this.bolha?.img.destroy();
       this.bolha = { img: this.cena.add.image(img.x, img.y + 34, 'bolha-c3').setScale(1 / RESOLUCAO).setDepth(3), t: 0.8 };
+    } else if (this.tipo === 'catavento' && this.pele === '-c3b') {
+      // o cogumelo solta a mesma roda, em esporos bem lentos
+      const quantos = this.perfil.tirosGuarda * 2;
+      for (let i = 0; i < quantos; i++) mundo.atirar(img.x, img.y, mira + (i * Math.PI * 2) / quantos, 'esporo-c3', 92);
     } else if (this.tipo === 'catavento') {
       // roda de grãos: mira um no avião e espalha o resto em volta
       const quantos = this.perfil.tirosGuarda * 2;

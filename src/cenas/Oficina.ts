@@ -187,13 +187,15 @@ export class Oficina extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('update', passo));
   }
 
-  /** Os dez aviões em duas fileiras, cada um se mexendo do seu jeito. */
+  /** Os onze aviões em duas fileiras, cada um se mexendo do seu jeito. */
   private frota(baixo: number) {
     const meio = LARGURA / 2;
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
-      const x = meio + ((i % 5) - 2) * 72;
-      const y = baixo - 60 + Math.floor(i / 5) * 60;
+      // seis em cima e cinco embaixo, cada fileira centrada
+      const fileira = Math.floor(i / 6);
+      const x = meio + ((i % 6) - (Math.min(6, AVIOES.length - fileira * 6) - 1) / 2) * 62;
+      const y = baixo - 60 + fileira * 60;
       const livre = aviaoLiberado(i);
       const aqui = i === this.vendo;
       const selo = this.add.circle(x, y, aqui ? 24 : 21, aqui ? 0xffd85c : livre ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 5 : 3, 0x2b1d17);

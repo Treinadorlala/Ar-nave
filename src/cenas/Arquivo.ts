@@ -7,6 +7,7 @@ import { som } from '../som';
 import { transicao } from '../tela';
 import { FASES, capituloDe, ondeVencer, rotulo, type Fase } from '../fases';
 import { criarChefesDaCosta } from '../capitulo3/arte';
+import { criarChefesDaMata } from '../capitulo3/arte-2';
 import { criarChefesDoCeu } from '../capitulo2/arte';
 import { concluida, capituloAberto } from '../progresso';
 import { AVIOES } from '../jogador';
@@ -41,6 +42,7 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   amanha: 'Carteiro do Amanhã', borracha: 'Madame Borracha',
   neblina: 'Dona Neblina', cachecol: 'Senhor Cachecol', granizo: 'Irmãos Granizo', zepelim: 'Comandante Zepelim',
   concha: 'Dona Concha', siri: 'Sargento Siri', baiacu: 'Capitão Baiacu', mare: 'Dona Maré Cheia',
+  samambaia: 'Dona Samambaia', tucano: 'Capitão Tucano', cogumelos: 'Irmãos Cogumelo', jequitiba: 'Vovô Jequitibá',
 };
 
 const ABAS = ['Inimigos', 'Chefes', 'Equipe'] as const;
@@ -80,7 +82,10 @@ export class Arquivo extends Phaser.Scene {
   create() {
     criarTexturas(this);
     if (capituloAberto(2)) criarChefesDoCeu(this);
-    if (capituloAberto(3)) criarChefesDaCosta(this);
+    if (capituloAberto(3)) {
+      criarChefesDaCosta(this);
+      criarChefesDaMata(this);
+    }
     const altura = enquadrar(this);
     const { topo, base } = margens(this);
     const meio = LARGURA / 2;
