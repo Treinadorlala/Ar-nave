@@ -180,6 +180,11 @@
     "espera": 1.09,
     "vel": 108,
     "leque": 2
+   },
+   {
+    "tiros": 3,
+    "espera": 0.87,
+    "vel": 160
    }
   ],
   "normal": [
@@ -203,6 +208,11 @@
     "espera": 1.17,
     "vel": 100,
     "leque": 2
+   },
+   {
+    "tiros": 3,
+    "espera": 0.83,
+    "vel": 157
    }
   ],
   "dificil": [
@@ -226,6 +236,11 @@
     "espera": 1.03,
     "vel": 100,
     "leque": 2
+   },
+   {
+    "tiros": 7,
+    "espera": 0.95,
+    "vel": 126
    }
   ]
  },
@@ -4967,6 +4982,349 @@
      ]
     }
    ]
+  },
+  "c3-5-1": {
+   "ilha": 14,
+   "chefe": "avesso",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "traca",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "traca"
+     ]
+    }
+   ]
+  },
+  "c3-5-2": {
+   "ilha": 14,
+   "chefe": "ventania",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "guardachuva",
+      "nuvenzinha",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "traca",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "nuvenzinha",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "guardachuva",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "nuvenzinha",
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "nuvenzinha",
+      "traca",
+      "guardachuva"
+     ]
+    }
+   ]
+  },
+  "c3-5-3": {
+   "ilha": 14,
+   "chefe": "gotas",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "nuvenzinha",
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "nuvenzinha",
+      "nuvenzinha",
+      "traca",
+      "guardachuva",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "nuvenzinha",
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "nuvenzinha",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "nuvenzinha",
+      "guardachuva",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "nuvenzinha",
+      "guardachuva"
+     ]
+    }
+   ]
+  },
+  "c3-5-4": {
+   "ilha": 14,
+   "chefe": "coral",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "traca",
+      "traca",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "nuvenzinha",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "traca",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "nuvenzinha",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "nuvenzinha",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "traca",
+      "nuvenzinha",
+      "guardachuva",
+      "traca"
+     ]
+    }
+   ]
+  },
+  "c3-5-5": {
+   "ilha": 14,
+   "chefe": "catatempo",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "nuvenzinha",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "traca",
+      "nuvenzinha",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "traca",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "traca",
+      "nuvenzinha",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "guardachuva",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.2999999999999998,
+     "fila": [
+      "traca",
+      "nuvenzinha",
+      "guardachuva",
+      "traca",
+      "traca",
+      "traca",
+      "guardachuva",
+      "guardachuva",
+      "nuvenzinha",
+      "traca",
+      "guardachuva",
+      "guardachuva"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -5792,6 +6150,30 @@
    "fase": "c3-4-3",
    "ambiente": 13
   },
+  "pararaios": {
+   "nome": "Para-raios",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-5-1",
+   "ambiente": 14
+  },
+  "calmaria": {
+   "nome": "Olho calmo",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-5-2",
+   "ambiente": 14
+  },
+  "estimacao": {
+   "nome": "Nuvem de estimação",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-5-4",
+   "ambiente": 14
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -5871,7 +6253,12 @@
    "c3-4-1": 2247,
    "c3-4-2": 2247,
    "c3-4-3": 2247,
-   "c3-4-4": 2921
+   "c3-4-4": 2921,
+   "c3-5-1": 2532,
+   "c3-5-2": 2532,
+   "c3-5-3": 2532,
+   "c3-5-4": 2532,
+   "c3-5-5": 3291
   },
   "normal": {
    "1-1": 1406,
@@ -5944,7 +6331,12 @@
    "c3-4-1": 3194,
    "c3-4-2": 3194,
    "c3-4-3": 3194,
-   "c3-4-4": 4153
+   "c3-4-4": 4153,
+   "c3-5-1": 3599,
+   "c3-5-2": 3599,
+   "c3-5-3": 3599,
+   "c3-5-4": 3599,
+   "c3-5-5": 4679
   },
   "dificil": {
    "1-1": 1933,
@@ -6017,7 +6409,12 @@
    "c3-4-1": 4392,
    "c3-4-2": 4392,
    "c3-4-3": 4392,
-   "c3-4-4": 5709
+   "c3-4-4": 5709,
+   "c3-5-1": 4948,
+   "c3-5-2": 4948,
+   "c3-5-3": 4948,
+   "c3-5-4": 4948,
+   "c3-5-5": 6433
   }
  }
 }

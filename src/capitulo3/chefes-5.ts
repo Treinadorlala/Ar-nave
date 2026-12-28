@@ -257,13 +257,13 @@ export class MestreCataTempo extends DoCeu {
     (mundo: MundoDoChefe) => {
       this.lado = -this.lado;
       this.ventania(this.lado, 58, 2.6);
-      this.espiral(mundo, Math.max(3, this.tiros - 4), 11, 0.2 * this.lado, 0.21, 'chuvisco-c3', 120);
+      this.espiral(mundo, Math.round(this.tiros / 2), 10, 0.2 * this.lado, 0.23, 'chuvisco-c3', 120);
       for (const t of [1, 2.2]) this.leques(mundo, this.antecedencia + t, this.tiros - 2, 0.22, 'seta-c3', 158);
       return 3.8;
     },
     // setas que saem em cruz e vão girando
     (mundo: MundoDoChefe) => {
-      for (let k = 0; k < 6; k++) this.rodas(mundo, this.antecedencia + k * 0.36, 8, k * 0.22, 'seta-c3', 132);
+      for (let k = 0; k < 3; k++) this.rodas(mundo, this.antecedencia + k * 0.72, Math.max(5, this.tiros), k * 0.3, 'seta-c3', 132);
       this.pontos(mundo, [[60, 250], [LARGURA - 60, 250], [LARGURA / 2, 300]], 0.6, 'seta-c3', 178, 0.3);
       for (const t of [1.4, 2.5]) this.leques(mundo, this.antecedencia + t, this.tiros - 1, 0.24, 'seta-c3', 150);
       return 3.8;
@@ -284,10 +284,10 @@ export class MestreCataTempo extends DoCeu {
       for (let i = 0; i < 2; i++)
         this.agendar(i * 1.9, () => {
           const [ax, ay] = this.perto(mundo, 90, mundo.altura * 0.5, 130);
-          this.laco(mundo, ax, ay, 150, this.tiros * 2 + 4, 'seta-c3', 86);
+          this.laco(mundo, ax, ay, 150, this.tiros + 6, 'seta-c3', 86);
         });
       this.cortinaDeLado(mundo, this.antecedencia + 0.9, this.lado > 0, 'chuvisco-c3', 138);
-      this.rodas(mundo, this.antecedencia + 1.6, this.tiros + 8, 0.5, 'chuvisco-c3', 110);
+      this.rodas(mundo, this.antecedencia + 1.6, this.tiros + 2, 0.5, 'chuvisco-c3', 110);
       return 4.4;
     },
   ];

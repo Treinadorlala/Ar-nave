@@ -47,5 +47,5 @@ export const RITMO_DO_CEU: Record<string, [number, number, number]> = {
   'elite-miragem': [0.89, 1, 1],
   'elite-duna': [0.68, 0.6, 0.51],
   // capítulo 3, área 5 (tempestade)
-  'elite-avesso': [1, 1, 1], 'elite-ventania': [1, 1, 1], 'elite-gotas': [1, 1, 1], 'elite-coral': [1, 1, 1], 'elite-catatempo': [1, 1, 1],
+  'elite-avesso': [0.17, 0.4, 0.51], 'elite-ventania': [1.26, 0.87, 0.7], 'elite-gotas': [0.85, 0.87, 0.9], 'elite-coral': [0.45, 0.39, 0.31], 'elite-catatempo': [0.23, 0.34, 0.33],
 };

@@ -55,6 +55,37 @@ function cidade(g: G) {
         }
     }
   }
+  // a avenida corta a cidade em curva, molhada, com gente de guarda-chuva
+  const meio = (y: number) => 200 + Math.sin((y / H) * VOLTA) * 118;
+  const pista = (cor: string, largura: number, alinhar = 0) => risco(g, cor, largura, () => {
+    for (let y = -60; y <= H + 60; y += 10) {
+      if (y === -60) g.moveTo(meio(y) + alinhar, y);
+      else g.lineTo(meio(y) + alinhar, y);
+    }
+  });
+  pista('rgba(43,29,23,.7)', 92);
+  pista('#9C94A0', 86);
+  pista('#3F4256', 68);
+  pista('rgba(150,185,230,.25)', 16, -18);
+  g.setLineDash([18, 18]);
+  pista('rgba(240,225,170,.7)', 4);
+  g.setLineDash([]);
+  for (let i = 0, y = 30; y < H; y += 112, i++) {
+    const x = meio(y) + (i % 2 ? 19 : -19);
+    const cor = ['#A8626A', '#C99A4A', '#5F8A96', '#7E6A9A'][i % 4];
+    volta(g, y, (yy) => {
+      sombra(g, x + 6, yy + 8, 17);
+      elipse(g, x, yy, 17, 17, cor);
+      risco(g, 'rgba(43,29,23,.55)', 1.6, () => {
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 4 + i;
+          g.moveTo(x - Math.cos(a) * 17, yy - Math.sin(a) * 17);
+          g.lineTo(x + Math.cos(a) * 17, yy + Math.sin(a) * 17);
+        }
+      });
+      elipse(g, x, yy, 3, 3, '#F3E7CC', false);
+    });
+  }
   // as poças, com os anéis dos pingos
   espalhar(1009, 170, 190, (x, y, t) => {
     const rx = 24 + t() * 30;
@@ -65,102 +96,219 @@ function cidade(g: G) {
   garoa(g, 1013, 260);
 }
 
-/** 5-2: os quintais, com cercas, varais e roupa voando. */
+/** 5-2: o vale dos varais: uma estrada em curva entre hortas e casas, varais atravessados e o redemoinho levando a roupa. */
 function quintais(g: G) {
   base(g, '#5F7462', ['rgba(150,175,120,.3)', 'rgba(30,40,55,.35)'], 1021);
-  const faixaDe = H / 4;
-  for (let l = -1; l <= 4; l++) {
-    const linha = ((l % 4) + 4) % 4;
-    const y = l * faixaDe;
-    const meio = [150, 262, 190, 232][linha];
-    // o terreno de terra de cada lado e as cercas
-    g.fillStyle = 'rgba(140,110,85,.4)';
-    g.fillRect(linha % 2 ? 0 : meio, y + 8, linha % 2 ? meio : W - meio, faixaDe - 16);
-    for (let x = 4; x < W; x += 17) forma(g, '#9A8468', () => g.roundRect(x, y - 6, 9, 17, 3), 9, x + 4, y + 2);
-    for (let yy = y + 20; yy < y + faixaDe - 14; yy += 18) forma(g, '#8A765E', () => g.roundRect(meio - 4, yy, 9, 13, 3), 8, meio, yy + 6);
-    casinha(g, linha % 2 ? 56 : W - 62, y + 74, 1.5, '#B9AC98', ['#7A5560', '#55707A', '#80684E', '#655A7E'][linha]);
-    // o varal, inclinado, com as roupas penduradas
-    const x0 = linha % 2 ? meio + 20 : 20;
-    const x1 = linha % 2 ? W - 20 : meio - 20;
-    const y0 = y + 118;
-    const y1 = y + 176;
-    for (const [px, py] of [[x0, y0], [x1, y1]]) {
-      sombra(g, px + 6, py + 4, 8);
-      elipse(g, px, py, 6, 6, '#8A6A45');
-    }
-    risco(g, '#D8CBB0', 2.5, () => {
-      g.moveTo(x0, y0);
-      g.lineTo(x1, y1);
-    });
-    for (let k = 1; k <= 3; k++) {
-      const px = x0 + ((x1 - x0) * k) / 4;
-      const py = y0 + ((y1 - y0) * k) / 4;
+  // as hortas, cada uma de um tamanho e com os canteiros para um lado
+  for (const [x, y, w, h, giro, chao, planta] of [
+    [58, 100, 130, 150, 0.16, '#8A7058', '#9CB070'], [342, 260, 120, 170, -0.2, '#9A8A5E', '#C9A85A'],
+    [50, 450, 116, 120, -0.1, '#7E6A68', '#B87890'], [350, 610, 140, 130, 0.22, '#8A7058', '#9CB070'],
+    [62, 800, 140, 160, 0.12, '#9A8A5E', '#C9764A'], [330, 910, 110, 100, -0.14, '#7E6A68', '#9CB070'],
+  ] as const)
+    volta(g, y, (yy) => {
       g.save();
-      g.translate(px, py);
-      g.rotate(Math.sin(k * 2 + linha) * 0.3);
-      const cor = ['#A8626A', '#C9BFA8', '#5F8A96', '#B08E5A'][(k + linha) % 4];
-      if ((k + linha) % 2) forma(g, cor, () => g.roundRect(-11, 2, 22, 30, 3), 16, 0, 16);
-      else forma(g, cor, () => {
-        g.moveTo(-9, 2);
-        g.lineTo(9, 2);
-        g.lineTo(21, 13);
-        g.lineTo(13, 19);
-        g.lineTo(10, 15);
-        g.lineTo(10, 30);
-        g.lineTo(-10, 30);
-        g.lineTo(-10, 15);
-        g.lineTo(-13, 19);
-        g.lineTo(-21, 13);
-        g.closePath();
-      }, 20, 0, 16);
+      g.translate(x, yy);
+      g.rotate(giro);
+      forma(g, chao, () => g.roundRect(-w / 2, -h / 2, w, h, 14), w / 2, 0, 0);
+      for (let cx = -w / 2 + 16; cx < w / 2 - 8; cx += 22) {
+        risco(g, 'rgba(43,29,23,.3)', 3, () => {
+          g.moveTo(cx, -h / 2 + 10);
+          g.lineTo(cx, h / 2 - 10);
+        });
+        for (let cy = -h / 2 + 16; cy < h / 2 - 8; cy += 18) elipse(g, cx, cy, 5.5, 5, planta, false);
+      }
       g.restore();
+    });
+  // a estrada de terra que desce em curva
+  const meio = (y: number) => 200 + Math.sin((y / H) * VOLTA) * 74 + Math.sin((y / H) * VOLTA * 3) * 24;
+  const estrada = (cor: string, largura: number) => risco(g, cor, largura, () => {
+    for (let y = -60; y <= H + 60; y += 8) {
+      if (y === -60) g.moveTo(meio(y), y);
+      else g.lineTo(meio(y), y);
     }
-  }
-  // o que escapou do varal, e as folhas no vento
-  espalhar(1027, 190, 230, (x, y, t) => {
-    g.save();
-    g.translate(x, y);
-    g.rotate(t() * VOLTA);
-    forma(g, ['#A8626A', '#C9BFA8', '#5F8A96'][Math.floor(t() * 3)], () => g.roundRect(-8, -12, 16, 24, 6), 12, 0, 0);
-    g.restore();
-    for (let i = 0; i < 4; i++) elipse(g, x + 30 + i * 14, y - 20 + Math.sin(i * 2) * 8, 5, 2.6, '#9CB070', false);
   });
-  garoa(g, 1031, 90, 0.2);
+  estrada('rgba(43,29,23,.6)', 54);
+  estrada('#A89274', 48);
+  estrada('rgba(215,195,160,.45)', 22);
+  const pedra = sorteio(1023);
+  for (let y = 10; y < H; y += 26) elipse(g, meio(y) + (pedra() - 0.5) * 30, y, 3 + pedra() * 3, 2.5, 'rgba(70,55,45,.5)', false);
+  // as casas, cada uma de um tamanho
+  for (const [x, y, e, telhado] of [[330, 90, 1.9, '#7A5560'], [74, 290, 1.4, '#55707A'], [92, 620, 2.1, '#80684E'], [318, 770, 1.5, '#655A7E'], [186, 930, 1.1, '#7A5560']] as const)
+    volta(g, y, (yy) => casinha(g, x, yy, e, '#B9AC98', telhado));
+  // as árvores
+  for (const [x, y, r] of [[206, 36, 30], [378, 440, 36], [26, 690, 30], [236, 560, 20], [150, 860, 24], [250, 180, 18]] as const)
+    volta(g, y, (yy) => {
+      sombra(g, x + 9, yy + 12, r * 1.3);
+      fofura(g, '#4F6A4C', [[x - r * 0.7, yy + 4, r * 0.7], [x + r * 0.7, yy + 4, r * 0.7], [x, yy - r * 0.45, r * 0.9]], 'rgba(30,28,30,.65)', 2.5);
+    });
+  // as roupas: camisa, lençol ou meia
+  const roupa = (tipo: number, cor: string, e: number) => {
+    if (tipo === 0) forma(g, cor, () => {
+      for (const [i, [px, py]] of [[-9, 0], [9, 0], [23, 12], [14, 19], [11, 15], [11, 34], [-11, 34], [-11, 15], [-14, 19], [-23, 12]].entries())
+        if (!i) g.moveTo(px * e, py * e);
+        else g.lineTo(px * e, py * e);
+      g.closePath();
+    }, 22 * e, 0, 17 * e);
+    else if (tipo === 1) forma(g, cor, () => {
+      g.moveTo(-24 * e, 0);
+      g.lineTo(24 * e, 0);
+      g.quadraticCurveTo(34 * e, 22 * e, 27 * e, 42 * e);
+      g.quadraticCurveTo(8 * e, 32 * e, -8 * e, 42 * e);
+      g.quadraticCurveTo(-20 * e, 48 * e, -26 * e, 36 * e);
+      g.closePath();
+    }, 28 * e, 0, 20 * e);
+    else forma(g, cor, () => {
+      g.moveTo(-6 * e, 0);
+      g.lineTo(6 * e, 0);
+      g.lineTo(6 * e, 18 * e);
+      g.quadraticCurveTo(6 * e, 30 * e, -12 * e, 28 * e);
+      g.quadraticCurveTo(-16 * e, 20 * e, -6 * e, 18 * e);
+      g.closePath();
+    }, 16 * e, -3 * e, 14 * e);
+  };
+  const tecidos = ['#A8626A', '#C9BFA8', '#5F8A96', '#B08E5A', '#7E6A9A'];
+  // os varais atravessados por cima de tudo
+  [[24, 180, 236, 216], [150, 390, 382, 340], [20, 510, 244, 560], [130, 700, 372, 668], [40, 940, 250, 880]].forEach(([x0, y0, x1, y1], n) =>
+    volta(g, y0, (yy) => {
+      const dy = yy - y0;
+      const fio = (t: number) => [x0 + (x1 - x0) * t, y0 + dy + (y1 - y0) * t + Math.sin(t * Math.PI) * 20] as const;
+      for (const [px, py] of [fio(0), fio(1)]) {
+        sombra(g, px + 6, py + 4, 9);
+        elipse(g, px, py, 6.5, 6.5, '#8A6A45');
+      }
+      risco(g, '#D8CBB0', 2.5, () => {
+        g.moveTo(...fio(0));
+        g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + dy + 40, ...fio(1));
+      });
+      for (let k = 1; k <= 3 + (n % 2); k++) {
+        const t = k / (4 + (n % 2));
+        g.save();
+        g.translate(...fio(t));
+        g.rotate(Math.sin(k * 2.1 + n) * 0.34);
+        roupa((k + n) % 3, tecidos[(k * 2 + n) % 5], 1);
+        g.restore();
+      }
+    }));
+  // os redemoinhos, com a roupa que escapou girando junto
+  for (const [x, y, r, semente] of [[304, 505, 74, 1], [96, 45, 60, 4], [262, 842, 52, 2]] as const)
+    volta(g, y, (yy) => {
+      for (let v = 0; v < 3; v++)
+        risco(g, `rgba(225,240,255,${0.5 - v * 0.12})`, 4 - v, () => {
+          for (let i = 0; i <= 40; i++) {
+            const a = (i / 40) * VOLTA * 0.9 + v * 2.1 + semente, rr = r * (0.3 + (i / 40) * 0.75);
+            if (!i) g.moveTo(x + Math.cos(a) * rr, yy + Math.sin(a) * rr * 0.7);
+            else g.lineTo(x + Math.cos(a) * rr, yy + Math.sin(a) * rr * 0.7);
+          }
+        });
+      for (let k = 0; k < 3; k++) {
+        const a = (k * VOLTA) / 3 + semente;
+        g.save();
+        g.translate(x + Math.cos(a) * r * 0.62, yy + Math.sin(a) * r * 0.44);
+        g.rotate(a + 1.8);
+        roupa((k + semente) % 3, tecidos[(k + semente) % 5], 0.8);
+        g.restore();
+      }
+    });
+  garoa(g, 1031, 100, 0.2);
 }
 
-/** 5-3: o mar de nuvens carregadas, com cortinas de chuva. */
-function nuvens(g: G) {
-  base(g, '#3E4458', ['rgba(120,130,165,.35)', 'rgba(15,12,30,.35)'], 1041);
-  const linhas = 6;
-  const passo = H / linhas;
-  for (let l = -1; l <= linhas; l++) {
-    const i = ((l % linhas) + linhas) % linhas;
-    const y = l * passo + 40;
-    const desvio = (i * 67) % 120;
-    // cada fileira é um banco de nuvem comprido, de ponta a ponta
-    for (let x = -60 - desvio; x < W + 80; x += 62) {
-      const r = 34 + ((x + desvio + i * 13 + 620) % 26);
-      elipse(g, x + 10, y + 26, r * 1.15, r * 0.62, 'rgba(15,12,30,.4)', false);
-      fofura(g, ['#6A7088', '#5E647C', '#747A92'][i % 3], [[x - r * 0.6, y + 6, r * 0.62], [x, y - 8, r * 0.82], [x + r * 0.66, y + 4, r * 0.6]], 'rgba(30,24,48,.6)', 2);
-    }
-  }
-  // as cortinas de chuva caindo entre os bancos
-  for (const [x, y, largo] of [[70, 90, 90], [260, 300, 110], [120, 560, 80], [310, 760, 90], [40, 880, 70]] as const)
+/** 5-3: o vale alagado pela chuva grossa: telhados e copas saindo da água, barquinhos e uma ponte partida. */
+function alagado(g: G) {
+  base(g, '#3D5764', ['rgba(120,165,180,.3)', 'rgba(15,20,40,.35)'], 1041);
+  espalhar(1043, 92, 84, (x, y, t) => {
+    const l = 10 + t() * 16;
+    risco(g, 'rgba(190,225,235,.32)', 2, () => {
+      g.moveTo(x - l, y);
+      g.quadraticCurveTo(x - l / 2, y - 6, x, y);
+      g.quadraticCurveTo(x + l / 2, y + 6, x + l, y);
+    });
+  });
+  // o que sobrou de terra: cada morro tem um formato e um lugar
+  const morro = (x: number, y: number, rx: number, ry: number, semente: number) => volta(g, y, (yy) => {
+    const acaso = sorteio(semente);
+    const pontos = Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 11) * VOLTA, r = 0.78 + acaso() * 0.34;
+      return [x + Math.cos(a) * rx * r, yy + Math.sin(a) * ry * r];
+    });
+    // começa no meio do último lado e arredonda cada canto até o meio do lado seguinte
+    const meioDe = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as const;
+    const contorno = () => {
+      g.moveTo(...meioDe(pontos[10], pontos[0]));
+      pontos.forEach((ponto, i) => g.quadraticCurveTo(ponto[0], ponto[1], ...meioDe(ponto, pontos[(i + 1) % 11])));
+      g.closePath();
+    };
+    elipse(g, x, yy + 8, rx * 1.28, ry * 1.25, 'rgba(180,220,230,.2)', false);
+    forma(g, '#6E7A5A', contorno, rx, x, yy);
+  });
+  morro(46, 130, 104, 92, 5);
+  morro(352, 420, 96, 130, 8);
+  morro(88, 700, 118, 76, 13);
+  morro(318, 915, 84, 66, 21);
+  // copas e telhados com água pelo pescoço
+  const copas = (x: number, y: number, r: number) => volta(g, y, (yy) => {
+    elipse(g, x, yy + r * 0.7, r * 1.3, r * 0.5, 'rgba(190,225,235,.35)', false);
+    fofura(g, '#4F6A4C', [[x - r * 0.6, yy + 3, r * 0.7], [x + r * 0.6, yy + 3, r * 0.7], [x, yy - r * 0.5, r * 0.85]], 'rgba(30,28,30,.6)', 2);
+  });
+  for (const [x, y, r] of [[34, 108, 22], [84, 150, 17], [372, 380, 20], [344, 462, 24], [60, 690, 19], [128, 724, 15], [214, 250, 14], [180, 850, 16]] as const) copas(x, y, r);
+  for (const [x, y, cor] of [[96, 96, '#8A5A5C'], [338, 344, '#55707A'], [252, 600, '#80684E'], [110, 672, '#655A7E'], [320, 892, '#8A5A5C'], [292, 140, '#80684E']] as const)
+    volta(g, y, (yy) => {
+      elipse(g, x, yy + 20, 40, 11, 'rgba(190,225,235,.35)', false);
+      forma(g, '#B9AC98', () => g.rect(x - 22, yy, 44, 18), 30, x, yy + 9);
+      forma(g, cor, () => {
+        g.moveTo(x - 30, yy + 2);
+        g.lineTo(x, yy - 26);
+        g.lineTo(x + 30, yy + 2);
+        g.closePath();
+      }, 30, x, yy - 10);
+      elipse(g, x, yy + 9, 5, 5, '#FFE39A');
+    });
+  // a ponte partida no meio
+  for (const [x0, y0, x1, y1] of [[0, 300, 128, 338], [220, 366, 300, 390]] as const)
+    volta(g, y0, (yy) => {
+      const dy = yy - y0, passos = Math.round((x1 - x0) / 18);
+      for (let k = 0; k < passos; k++) {
+        const x = x0 + ((x1 - x0) * k) / passos, y = y0 + dy + ((y1 - y0) * k) / passos;
+        forma(g, '#8A6E52', () => g.roundRect(x, y - 17, 13, 34, 3), 14, x + 6, y);
+      }
+    });
+  // os barquinhos, com o rastro na água
+  for (const [x, y, giro] of [[232, 200, 0.5], [160, 520, -0.7], [250, 772, 0.2]] as const)
+    volta(g, y, (yy) => {
+      g.save();
+      g.translate(x, yy);
+      g.rotate(giro);
+      risco(g, 'rgba(210,240,250,.4)', 2.5, () => {
+        for (const lado of [-1, 1]) {
+          g.moveTo(lado * 12, 20);
+          g.quadraticCurveTo(lado * 30, 46, lado * 36, 74);
+        }
+      });
+      forma(g, '#A8784E', () => {
+        g.moveTo(0, -34);
+        g.quadraticCurveTo(24, -8, 15, 28);
+        g.lineTo(-15, 28);
+        g.quadraticCurveTo(-24, -8, 0, -34);
+      }, 30, 0, 0);
+      for (const by of [-8, 12]) forma(g, '#D8C39A', () => g.rect(-13, by, 26, 6), 12, 0, by + 3);
+      g.restore();
+    });
+  // as cortinas da chuva grossa
+  for (const [x, y, largo] of [[40, 60, 90], [260, 480, 100], [120, 800, 80]] as const)
     volta(g, y, (yy) => {
       for (let k = 0; k < largo; k += 9)
-        risco(g, 'rgba(190,210,245,.34)', 2.4, () => {
+        risco(g, 'rgba(200,220,250,.3)', 2.4, () => {
           g.moveTo(x + k, yy + (k % 27));
           g.lineTo(x + k - 26, yy + 92 + (k % 36));
         });
     });
-  garoa(g, 1049, 120);
+  garoa(g, 1049, 170);
 }
 
-/** 5-4: o céu escuro dos trovões, com clarões e pautas de música. */
+/** 5-4: o concerto na tempestade: um teclado gigante serpenteando, tambores sobre as nuvens, claves e raios. */
 function pautas(g: G) {
   base(g, '#2D2A48', ['rgba(110,90,170,.3)', 'rgba(5,4,18,.4)'], 1061);
   // os clarões ao longe
-  for (const [x, y, r] of [[80, 120, 150], [330, 430, 170], [110, 720, 130]] as const)
+  for (const [x, y, r] of [[60, 130, 150], [340, 430, 170], [90, 760, 130]] as const)
     volta(g, y, (yy) => {
       const luz = g.createRadialGradient(x, yy, 0, x, yy, r);
       luz.addColorStop(0, 'rgba(255,244,190,.3)');
@@ -168,38 +316,84 @@ function pautas(g: G) {
       g.fillStyle = luz;
       g.fillRect(x - r, yy - r, r * 2, r * 2);
     });
-  // duas pautas largas que serpenteiam de cima a baixo, cruzando uma com a outra
-  const pauta = (y: number, lado: number) => 200 + Math.sin((y / H) * VOLTA * 2 + (lado > 0 ? 0 : Math.PI)) * 118;
-  for (const lado of [-1, 1]) {
-    for (let k = -2; k <= 2; k++)
-      risco(g, 'rgba(195,185,240,.42)', 2.2, () => {
-        for (let y = -40; y <= H + 40; y += 10) {
-          if (y === -40) g.moveTo(pauta(y, lado) + k * 13, y);
-          else g.lineTo(pauta(y, lado) + k * 13, y);
+  // as fitas de pauta que atravessam de lado a lado, por trás do teclado
+  for (const [y, giro] of [[96, 1], [430, -1], [612, 1], [905, -1]] as const)
+    volta(g, y, (yy) => {
+      const fio = (x: number) => yy + Math.sin((x / W) * VOLTA * 1.2) * 34 * giro;
+      for (let k = -2; k <= 2; k++)
+        risco(g, 'rgba(195,185,240,.34)', 1.8, () => {
+          for (let x = -10; x <= W + 10; x += 10) {
+            if (x === -10) g.moveTo(x, fio(x) + k * 9);
+            else g.lineTo(x, fio(x) + k * 9);
+          }
+        });
+      for (let x = 34, i = 0; x < W; x += 66, i++) {
+        const ny = fio(x) + ((i % 5) - 2) * 9;
+        elipse(g, x, ny, 8, 6, '#B8AEE0');
+        risco(g, '#B8AEE0', 2.6, () => {
+          g.moveTo(x + 7, ny);
+          g.lineTo(x + 7, ny - 25);
+          if (i % 2) g.lineTo(x + 40, fio(x + 33) + (((i + 1) % 5) - 2) * 9 - 25);
+          else g.quadraticCurveTo(x + 19, ny - 19, x + 15, ny - 9);
+        });
+      }
+    });
+  // o teclado gigante: 42 teclas fecham a volta certinho (6 oitavas)
+  const meio = (y: number) => 200 + Math.sin((y / H) * VOLTA) * 92;
+  const passo = H / 42;
+  const tecla = (y0: number, y1: number, de: number, ate: number, cor: string) => {
+    g.fillStyle = cor;
+    g.strokeStyle = 'rgba(30,22,44,.85)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(meio(y0) + de, y0);
+    g.lineTo(meio(y0) + ate, y0);
+    g.lineTo(meio(y1) + ate, y1);
+    g.lineTo(meio(y1) + de, y1);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  };
+  for (let i = -2; i < 45; i++) tecla(i * passo, (i + 1) * passo, -52, 52, i % 2 ? '#8F89A8' : '#9A94B4');
+  for (let i = -2; i < 45; i++) {
+    const nota = ((i % 7) + 7) % 7;
+    if (nota !== 2 && nota !== 6) tecla((i + 0.68) * passo, (i + 1.32) * passo, -52, 10, '#2A2440');
+  }
+  // os tambores, cada um na sua nuvem, com o raio batendo
+  for (const [x, y, r] of [[64, 270, 34], [336, 120, 24], [342, 760, 38], [66, 880, 22]] as const)
+    volta(g, y, (yy) => {
+      elipse(g, x + 8, yy + r + 22, r * 1.8, r * 0.7, 'rgba(10,6,24,.4)', false);
+      fofura(g, '#5A5478', [[x - r, yy + r * 0.8, r * 0.8], [x, yy + r * 0.9, r], [x + r, yy + r * 0.8, r * 0.75]], 'rgba(20,14,34,.7)', 2);
+      forma(g, '#8A4A52', () => g.roundRect(x - r, yy - r * 0.4, r * 2, r * 1.1, 8), r, x, yy);
+      risco(g, 'rgba(240,215,150,.7)', 2, () => {
+        for (let k = 0; k < 4; k++) {
+          g.moveTo(x - r + (k * r) / 2, yy - r * 0.2);
+          g.lineTo(x - r + (k * r) / 2 + r / 4, yy + r * 0.62);
+          g.lineTo(x - r + ((k + 1) * r) / 2, yy - r * 0.2);
         }
       });
-    // as notas penduradas nas linhas
-    for (let y = lado > 0 ? 40 : 100; y < H; y += 125) {
-      const k = ((y / 25) % 5) - 2;
-      const x = pauta(y, lado) + k * 13;
-      volta(g, y, (yy) => {
-        elipse(g, x, yy, 10, 7.5, '#B8AEE0');
-        risco(g, '#B8AEE0', 3, () => {
-          g.moveTo(x + 9, yy);
-          g.lineTo(x + 9, yy - 32);
-          g.quadraticCurveTo(x + 24, yy - 24, x + 20, yy - 12);
-        });
+      elipse(g, x, yy - r * 0.4, r, r * 0.38, '#C9BFA8');
+      risco(g, 'rgba(255,240,170,.85)', 4, () => {
+        g.moveTo(x + r * 0.7, yy - r * 2.7);
+        g.lineTo(x + r * 0.1, yy - r * 1.6);
+        g.lineTo(x + r * 0.5, yy - r * 1.5);
+        g.lineTo(x, yy - r * 0.45);
       });
-    }
-  }
-  // raios distantes
-  for (const [x, y] of [[350, 120], [45, 420], [345, 800]] as const)
-    volta(g, y, (yy) => risco(g, 'rgba(255,240,170,.6)', 3, () => {
-      g.moveTo(x, yy);
-      g.lineTo(x - 18, yy + 34);
-      g.lineTo(x - 4, yy + 36);
-      g.lineTo(x - 24, yy + 76);
-    }));
+    });
+  // as claves grandes
+  for (const [x, y, e] of [[62, 545, 1.25], [346, 320, 0.95]] as const)
+    volta(g, y, (yy) => {
+      for (const [cor, largura] of [['rgba(30,18,40,.6)', 10], ['#C9A45E', 6]] as const)
+        risco(g, cor, largura * e, () => {
+          g.moveTo(x + 2 * e, yy + 6 * e);
+          g.bezierCurveTo(x - 22 * e, yy + 4 * e, x - 14 * e, yy - 30 * e, x + 10 * e, yy - 24 * e);
+          g.bezierCurveTo(x + 36 * e, yy - 16 * e, x + 28 * e, yy + 30 * e, x - 4 * e, yy + 28 * e);
+          g.bezierCurveTo(x - 44 * e, yy + 24 * e, x - 34 * e, yy - 24 * e, x - 4 * e, yy - 48 * e);
+          g.bezierCurveTo(x + 24 * e, yy - 70 * e, x + 10 * e, yy - 104 * e, x - 4 * e, yy - 78 * e);
+          g.lineTo(x + 8 * e, yy + 52 * e);
+          g.bezierCurveTo(x + 10 * e, yy + 68 * e, x - 12 * e, yy + 68 * e, x - 14 * e, yy + 54 * e);
+        });
+    });
   garoa(g, 1069, 110, 0.18);
 }
 
@@ -222,6 +416,37 @@ function olhoDoFuracao(g: G) {
         g.ellipse(200, yy, r, r * 0.7, 0, Math.PI + 0.3, Math.PI + 2.5);
       });
   });
+  // o vento que leva um pouco de cada estação, de uma ilha à outra
+  const curso = (y: number) => 200 + Math.sin((y / H) * VOLTA * 2 + 2.2) * 96;
+  for (const [cor, largura] of [['rgba(235,245,255,.1)', 74], ['rgba(235,245,255,.16)', 34]] as const)
+    risco(g, cor, largura, () => {
+      for (let y = -60; y <= H + 60; y += 10) {
+        if (y === -60) g.moveTo(curso(y), y);
+        else g.lineTo(curso(y), y);
+      }
+    });
+  const acaso = sorteio(1087);
+  for (let y = 6; y < H; y += 13) {
+    const x = curso(y) + (acaso() - 0.5) * 62;
+    const estacao = Math.floor(y / (H / 4));
+    const giro = acaso() * VOLTA;
+    volta(g, y, (yy) => {
+      g.save();
+      g.translate(x, yy);
+      g.rotate(giro);
+      if (estacao === 0) elipse(g, 0, 0, 6, 4, '#C98AA0');
+      else if (estacao === 1) elipse(g, 0, 0, 4, 4, '#D9B45A');
+      else if (estacao === 2) elipse(g, 0, 0, 8, 4.5, giro > 3 ? '#B06A44' : '#A8854A');
+      else risco(g, '#EEF6FA', 2.2, () => {
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI) / 3;
+          g.moveTo(-Math.cos(a) * 6, -Math.sin(a) * 6);
+          g.lineTo(Math.cos(a) * 6, Math.sin(a) * 6);
+        }
+      });
+      g.restore();
+    });
+  }
   // as estações em ilhas, dos dois lados: primavera, verão, outono e inverno
   const ilha = (x: number, y: number, chao: string, enfeite: (x: number, y: number, i: number) => void) =>
     volta(g, y, (yy) => {
@@ -254,4 +479,4 @@ function olhoDoFuracao(g: G) {
   }));
 }
 
-export const chaosDaTempestade = { chuva1: cidade, chuva2: quintais, chuva3: nuvens, chuva4: pautas, chuva5: olhoDoFuracao };
+export const chaosDaTempestade = { chuva1: cidade, chuva2: quintais, chuva3: alagado, chuva4: pautas, chuva5: olhoDoFuracao };

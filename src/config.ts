@@ -77,9 +77,9 @@ export type Perfil = Alargar<(typeof MODOS)['normal']> & { roda?: { leque?: numb
  * `tiros` na roda, `espera` multiplica o intervalo entre uma e outra e `vel` é a velocidade.
  */
 export const RODA_DO_CAPITULO_3: Partial<Record<Modo, NonNullable<Perfil['roda']>[]>> = {
-  facil: [{ tiros: 3, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1, vel: 105 }, { tiros: 2, espera: 1.09, vel: 150 }, { tiros: 6, espera: 1.09, vel: 108, leque: 2 }, { tiros: 3, espera: 1, vel: 170 }],
-  normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }, { tiros: 2, espera: 1.14, vel: 150 }, { tiros: 7, espera: 1.17, vel: 100, leque: 2 }, { tiros: 3, espera: 1, vel: 170 }],
-  dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }, { tiros: 4, espera: 1.16, vel: 150 }, { tiros: 10, espera: 1.03, vel: 100, leque: 2 }, { tiros: 5, espera: 1, vel: 170 }],
+  facil: [{ tiros: 3, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1, vel: 105 }, { tiros: 2, espera: 1.09, vel: 150 }, { tiros: 6, espera: 1.09, vel: 108, leque: 2 }, { tiros: 3, espera: 0.87, vel: 160 }],
+  normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }, { tiros: 2, espera: 1.14, vel: 150 }, { tiros: 7, espera: 1.17, vel: 100, leque: 2 }, { tiros: 3, espera: 0.83, vel: 157 }],
+  dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }, { tiros: 4, espera: 1.16, vel: 150 }, { tiros: 10, espera: 1.03, vel: 100, leque: 2 }, { tiros: 7, espera: 0.95, vel: 126 }],
 };
 
 /**

@@ -203,6 +203,9 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 | R210 | Cantil | 2 | a cada 6 / 4 s, jato d'água para cima por 1 s, 10 de dano por segundo; desfaz miragem | capítulo 3, 4-1 (só na área 4) |
 | R211 | Roda de espinhos | 2 | a cada 6 / 5 s solta 8 / 12 espinhos de 3 de dano | capítulo 3, 4-2 (só na área 4) |
 | R212 | Bola de feno | 2 | a cada 6 / 4 s atravessa a tela apagando tiros, 8 de dano (uma vez em cada um) | capítulo 3, 4-3 (só na área 4) |
+| R213 | Para-raios | 2 | a cada 9 / 7 s, por 2 s, puxa o raio e os tiros num raio de 80 | capítulo 3, 5-1 (só na área 5) |
+| R214 | Olho calmo | 2 | a cada 12 s, por 1,5 / 2,5 s nenhum vento empurra e os tiros a menos de 90 px andam pela metade | capítulo 3, 5-2 (só na área 5) |
+| R215 | Nuvem de estimação | 2 | vai até o inimigo mais perto e chove nele, 2 / 3 de dano por segundo | capítulo 3, 5-4 (só na área 5) |
 
 O R01 (Carimbo pesado) aumenta o dano dos R102 a R108 como o dos outros.
 
@@ -1053,7 +1056,7 @@ Novidades de cada área (`src/capitulo2/mecanicas.ts`):
 
 ## Capítulo 3 · números (sem estragar a surpresa)
 
-Só as áreas 1 a 4 estão programadas. Os nomes e os golpes estão no `CAPITULO-3-SEGREDOS.md`.
+Só as áreas 1 a 5 estão programadas. Os nomes e os golpes estão no `CAPITULO-3-SEGREDOS.md`.
 
 | Nº | Item | Valor |
 |---|---|---|
@@ -1073,10 +1076,14 @@ Só as áreas 1 a 4 estão programadas. Os nomes e os golpes estão no `CAPITULO
 | K215 | Ondas do deserto: cacto balão e escorpião (espinhos na roda, intervalo, velocidade, ferrões por vez) | fácil 6 · ×1,09 · 108 · 2 / normal 7 · ×1,17 · 100 · 2 / difícil 10 · ×1,03 · 100 · 2. Os ferrões saem a 1,4 vez a velocidade dos espinhos |
 | K216 | Miragem no fácil | metade das cópias |
 | K217 | Aviso da miragem | aviso do modo + 0,3 s |
+| K218 | Ondas da tempestade: guarda-chuva virado e Gotão (pingos do guarda-chuva por vez, intervalo, velocidade) | fácil 3 · ×0,87 · 160 / normal 3 · ×0,83 · 157 / difícil 7 · ×0,95 · 126. Os pingos do Gotão saem 15 px/s mais rápidos; a faísca da nuvem é sempre 238 |
+| K219 | Raio no fácil | 1 por vez (2 nos outros modos) |
+| K220 | Aviso do raio | aviso do modo + 0,3 s |
 | V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
 | V02 | Cipó da mata | 7 s sem cipó (10 s com chefe), atravessado 2,4 s, prende 1,5 s (o avião anda a 120 px/s); aviso do modo + 0,3 s; cobre até 64% da largura (`src/capitulo3/mecanicas.ts`) |
 | V03 | Gelo da serra | 6 s sem placa (10 s com chefe), 3 placas por 4 s, raio 38, escorrega 1 s, sem tirar coração; nunca no pé da tela (até 70% da altura); o fogo derrete (`src/capitulo3/mecanicas.ts`) |
 | V04 | Miragens do deserto | 6 s sem miragem (10 s com chefe), 4 cópias transparentes por 2 s (2 no fácil); não atiram, o tiro atravessa, não tiram coração; a água desfaz (recheio e cantil); nunca abaixo de 62% da altura (`src/capitulo3/mecanicas.ts`) |
+| V05 | Raios da tempestade | 4,5 s sem raio (8 s com chefe), 2 alvos (1 no fácil), raio 30, o clarão dura 0,35 s e fere nos primeiros 0,18 s; tira 1 coração. A cada onda volta um perigo antigo (vento, cipó, gelo, miragem), um de cada vez; com o chefe, só os raios (`src/capitulo3/mecanicas.ts`) |
 
 Em cada escolha de reforço dentro de uma área deste capítulo, uma das três cartas é da própria área (enquanto houver alguma abaixo do nível máximo). Os reforços e o especial da área estão nas tabelas R e E.
 
@@ -1266,6 +1273,61 @@ Em cada escolha de reforço dentro de uma área deste capítulo, uma das três c
 | Tiros por segundo | 3 | 4,6 | 5,8 |
 | Tiros/s do equivalente no capítulo 1 | 3,4 | 4,9 | 6 |
 | Máximo de tiros na tela | 35 | 38 | 38 |
+
+### B218 · Capítulo 3 · fase 5-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2532 | 3599 | 4948 |
+| Tempo para matar sem reforço | 7 min 05 s | 10 min 06 s | 13 min 54 s |
+| Tempo para matar com reforços | 3 min 05 s | 4 min 21 s | 6 min 02 s |
+| Tiros por segundo | 2,6 | 5,1 | 7,8 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 4,8 | 7,5 |
+| Máximo de tiros na tela | 24 | 27 | 31 |
+
+### B219 · Capítulo 3 · fase 5-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2532 | 3599 | 4948 |
+| Tempo para matar sem reforço | 7 min 04 s | 10 min 01 s | 13 min 46 s |
+| Tempo para matar com reforços | 3 min 04 s | 4 min 21 s | 5 min 58 s |
+| Tiros por segundo | 2,5 | 3 | 4 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 3,3 | 4 |
+| Máximo de tiros na tela | 28 | 28 | 30 |
+
+### B220 · Capítulo 3 · fase 5-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2532 | 3599 | 4948 |
+| Tempo para matar sem reforço | 7 min 04 s | 10 min 03 s | 13 min 48 s |
+| Tempo para matar com reforços | 3 min 04 s | 4 min 22 s | 5 min 59 s |
+| Tiros por segundo | 4 | 6,4 | 8,5 |
+| Tiros/s do equivalente no capítulo 1 | 3,9 | 6,3 | 8,5 |
+| Máximo de tiros na tela | 47 | 49 | 52 |
+
+### B221 · Capítulo 3 · fase 5-4 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2532 | 3599 | 4948 |
+| Tempo para matar sem reforço | 7 min 04 s | 10 min 01 s | 13 min 46 s |
+| Tempo para matar com reforços | 3 min 04 s | 4 min 21 s | 5 min 58 s |
+| Tiros por segundo | 2,6 | 3,6 | 3,8 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 3,4 | 4,1 |
+| Máximo de tiros na tela | 21 | 22 | 20 |
+
+### B222 · Capítulo 3 · fase 5-5 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 3291 | 4679 | 6433 |
+| Tempo para matar sem reforço | 9 min 10 s | 13 min 02 s | 17 min 54 s |
+| Tempo para matar com reforços | 3 min 59 s | 5 min 41 s | 7 min 46 s |
+| Tiros por segundo | 4,8 | 7,3 | 9,3 |
+| Tiros/s do chefão final do capítulo 1 | 4,4 | 6,9 | 9,2 |
+| Máximo de tiros na tela | 36 | 38 | 46 |
 
 ## Como os números foram medidos
 

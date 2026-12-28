@@ -284,7 +284,7 @@ export class Inimigo {
         mundo.atirar(img.x + lado * 28, img.y, Math.PI / 2 - lado * (0.7 + 0.34 * Math.floor(i / 2)), 'pingo-c3e', velocidade);
       }
     } else if (this.tipo === 'traca' && this.pele === '-c3e') {
-      for (const lado of [-1, 1]) mundo.atirar(img.x, img.y + 10, mira + lado * 0.14, 'pingo-c3e', 185);
+      for (const lado of [-1, 1]) mundo.atirar(img.x, img.y + 10, mira + lado * 0.14, 'pingo-c3e', (this.perfil.roda?.vel ?? 170) + 15);
     } else if (carimbo) {
       this.mergulho = new Phaser.Math.Vector2(0, this.perfil.mergulho * 1.25);
       this.exclamacao.setVisible(false);
