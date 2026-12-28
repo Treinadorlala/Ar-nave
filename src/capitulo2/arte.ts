@@ -408,8 +408,9 @@ const CEUS: [string, (g: G) => void][] = [
   ['ceu-feira', (g) => ceuDaArea(g, ['#241A4A', '#7A3F7E', '#E9A07A'], ['rgba(255,190,120,.16)', 'rgba(60,20,90,.2)', 'rgba(240,120,170,.14)'], 90, 151)],
   ['ceu-lua', (g) => {
     ceuDaArea(g, ['#080C22', '#222A52', '#6A6490'], ['rgba(120,130,190,.12)', 'rgba(5,5,20,.2)', 'rgba(190,180,230,.08)'], 160, 161);
-    bola(g, 318, 150, 46, 46, '#F2E6B8');
-    for (const [x, y, r] of [[300, 134, 8], [332, 162, 11], [310, 172, 5]]) elipse(g, x, y, r, r * 0.8, '#D8C990', false);
+    // à esquerda e abaixo do seletor de áreas do mapa, para não aparecer atrás dos botões
+    bola(g, 66, 242, 38, 38, '#F2E6B8');
+    for (const [x, y, r] of [[51, 229, 7], [77, 252, 9], [59, 260, 4]]) elipse(g, x, y, r, r * 0.8, '#D8C990', false);
   }],
   // o céu vai ficando em branco, mas sem apagar o rosa dos tiros
   ['ceu-fim', (g) => ceuDaArea(g, ['#4A3F6E', '#9A8FB4', '#DCD6DE'], ['rgba(250,248,255,.16)', 'rgba(60,40,100,.12)', 'rgba(255,255,255,.14)'], 30, 171)],

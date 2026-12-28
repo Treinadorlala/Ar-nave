@@ -407,7 +407,7 @@ export class Mapa extends Phaser.Scene {
       });
     if (area === 1) {
       piscar('faisca', 1.2, [[52, 150], [330, 110], [96, 330], [352, 300], [210, 90], [300, 420]]);
-      for (const [p, tamanho] of [[[44, 250], 0.5], [[352, 190], 0.42]] as const) {
+      for (const [p, tamanho] of [[[206, 548], 0.5], [[356, 190], 0.42]] as const) {
         const c = imagem([...p], 'catavento-c2', tamanho);
         this.tweens.add({ targets: c, angle: 360, duration: 4200, repeat: -1 });
       }
