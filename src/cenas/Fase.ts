@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, perfilDe, type Modo, type Perfil, RODA_DO_CAPITULO_3 } from '../config';
+import { LARGURA, RESOLUCAO, PIPOCA, REGRAS, CORES, CHEFE, ESPECIAL, MODOS, NIVEL, VIDA_DA_AREA, CHEFAO_DA_AREA, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3, VIDA_DA_AREA_DO_CAPITULO_3, perfilDe, type Modo, type Perfil, RODA_DO_CAPITULO_3, ALIVIO_DO_CAPITULO_3, aliviar } from '../config';
 import { Chefe, Maestro } from '../chefe';
 import { Barao } from '../barao';
 import { Gaveta } from '../gaveta';
@@ -179,8 +179,10 @@ export class Fase extends Phaser.Scene {
 
   private get perfil(): Perfil {
     const perfil = perfilDe(this.modo, this.lugares.length);
-    const roda = this.capitulo === 3 ? RODA_DO_CAPITULO_3[this.modo]?.[areaDe(this.fase.ilha)] : undefined;
-    return roda ? { ...perfil, roda } : perfil;
+    if (this.capitulo !== 3) return perfil;
+    const area = areaDe(this.fase.ilha);
+    const roda = RODA_DO_CAPITULO_3[this.modo]?.[area];
+    return aliviar(roda ? { ...perfil, roda } : perfil, ALIVIO_DO_CAPITULO_3[this.modo][area]);
   }
 
   private get vivos() {
@@ -1801,7 +1803,7 @@ export class Fase extends Phaser.Scene {
     }
     b.img.setTexture(textura).setPosition(x, y).setVisible(true).setRotation(0);
     b.quicou = false;
-    const v = velocidade * this.perfil.fatorTiro;
+    const v = velocidade * this.perfil.fatorTiro * (this.perfil.velocidadeDosTiros ?? 1);
     b.vx = Math.cos(angulo) * v;
     b.vy = Math.sin(angulo) * v;
   }

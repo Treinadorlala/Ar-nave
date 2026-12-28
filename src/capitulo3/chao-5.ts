@@ -214,10 +214,10 @@ function quintais(g: G) {
 
 /** 5-3: o vale alagado pela chuva grossa: telhados e copas saindo da água, barquinhos e uma ponte partida. */
 function alagado(g: G) {
-  base(g, '#3D5764', ['rgba(120,165,180,.3)', 'rgba(15,20,40,.35)'], 1041);
+  base(g, '#76603F', ['rgba(185,160,110,.3)', 'rgba(40,28,18,.35)'], 1041); // água barrenta de enchente
   espalhar(1043, 92, 84, (x, y, t) => {
     const l = 10 + t() * 16;
-    risco(g, 'rgba(190,225,235,.32)', 2, () => {
+    risco(g, 'rgba(240,225,180,.32)', 2, () => {
       g.moveTo(x - l, y);
       g.quadraticCurveTo(x - l / 2, y - 6, x, y);
       g.quadraticCurveTo(x + l / 2, y + 6, x + l, y);

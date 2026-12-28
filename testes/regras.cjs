@@ -915,6 +915,37 @@ async function tempestade(b) {
   await t.context().close();
 }
 
+/** K221: nas áreas 3 a 5 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
+async function alivio(b) {
+  const p = await pagina(b, { teste: true });
+  const lido = {};
+  for (const modo of ['facil', 'normal', 'dificil'])
+    for (const area of [1, 2, 3, 4, 5]) {
+      await ir(p, 'fase', { modo, fase: await indiceDaFase(p, `c3-${area}-1`) });
+      lido[`${modo}-${area}`] = await p.evaluate(async () => {
+        const { MODOS } = await import('/src/config.ts');
+        const s = window.jogo.scene.getScene('fase');
+        s.scene.pause();
+        const base = MODOS[s.modo];
+        const q = s.perfil;
+        s.balas.forEach((x) => x.img.setVisible(false));
+        s.soltarBala(200, 100, Math.PI / 2, 'bala', 100);
+        const tiro = s.balas.find((x) => x.img.visible).vy / (100 * base.fatorTiro);
+        return {
+          tiro: +tiro.toFixed(2), recarga: +(q.cadencia / base.cadencia).toFixed(2), vida: +(q.vidaInimigo / base.vidaInimigo).toFixed(2),
+          vivos: base.maximo - q.maximo, aviso: +(q.aviso - base.aviso).toFixed(2), chefe: q.folgaDoChefe ?? 1,
+        };
+      });
+    }
+  await p.context().close();
+  const igual = (x) => x.tiro === 1 && x.recarga === 1 && x.vida === 1 && !x.vivos && !x.aviso && x.chefe === 1;
+  const leve = (x) => x.tiro < 1 && x.recarga > 1 && x.vida < 1 && x.vivos >= 1 && x.aviso > 0 && x.chefe < 1;
+  const modos = ['facil', 'normal', 'dificil'];
+  conferir('capítulo 3: as áreas 1 e 2 seguem com a dificuldade de antes', modos.every((m) => igual(lido[`${m}-1`]) && igual(lido[`${m}-2`])), JSON.stringify(lido));
+  conferir('capítulo 3: nas áreas 3 a 5 o inimigo atira menos e mais devagar, aguenta menos e o chefe avisa mais, nos três modos',
+    modos.every((m) => [3, 4, 5].every((a) => leve(lido[`${m}-${a}`]))), JSON.stringify(lido));
+}
+
 (async () => {
   const b = await chromium.launch();
   const saves = JSON.parse(lerReferencia('saves.json'));
@@ -1095,6 +1126,7 @@ async function tempestade(b) {
   await serra(b);
   await deserto(b);
   await tempestade(b);
+  await alivio(b);
 
   await b.close();
   fim();

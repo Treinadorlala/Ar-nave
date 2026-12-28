@@ -69,7 +69,13 @@ export type Modo = keyof typeof MODOS;
 
 type Alargar<T> = { [K in keyof T]: T[K] extends number ? number : T[K] extends string ? string : boolean };
 /** `roda` é o tiro em volta da água-viva e do cogumelo voador quando a área tem número próprio. */
-export type Perfil = Alargar<(typeof MODOS)['normal']> & { roda?: { leque?: number; tiros: number; espera: number; vel: number } };
+export type Perfil = Alargar<(typeof MODOS)['normal']> & {
+  roda?: { leque?: number; tiros: number; espera: number; vel: number };
+  /** multiplica a velocidade de todo tiro inimigo (ver `ALIVIO_DO_CAPITULO_3`) */
+  velocidadeDosTiros?: number;
+  /** multiplica o quanto o chefe atira (ver `ALIVIO_DO_CAPITULO_3`) */
+  folgaDoChefe?: number;
+};
 
 /**
  * Capítulo 3, por modo e por área (K209): as ondas têm que disparar o mesmo que as do capítulo 2,
@@ -81,6 +87,56 @@ export const RODA_DO_CAPITULO_3: Partial<Record<Modo, NonNullable<Perfil['roda']
   normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }, { tiros: 2, espera: 1.14, vel: 150 }, { tiros: 7, espera: 1.17, vel: 100, leque: 2 }, { tiros: 3, espera: 0.83, vel: 157 }],
   dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }, { tiros: 4, espera: 1.16, vel: 150 }, { tiros: 10, espera: 1.03, vel: 100, leque: 2 }, { tiros: 7, espera: 0.95, vel: 126 }],
 };
+
+/**
+ * Capítulo 3, áreas 3 a 5 (K221): o dono achou cada modo parecido com o de cima ("o fácil parece o normal,
+ * o normal o difícil"). As áreas 1 e 2 ficam como estavam. A vida dos chefes não muda.
+ */
+export type Alivio = {
+  /** multiplica o intervalo entre um tiro e outro dos inimigos comuns */
+  recarga: number;
+  /** multiplica a vida dos inimigos comuns */
+  vida: number;
+  /** multiplica a velocidade de todo tiro inimigo */
+  velocidade: number;
+  /** segundos a mais de aviso antes dos golpes e dos perigos */
+  aviso: number;
+  /** inimigos a menos na tela ao mesmo tempo */
+  vivos: number;
+  /** multiplica o quanto o chefe atira */
+  chefe: number;
+  /** multiplica o quanto os inimigos perseguem o avião */
+  persegue: number;
+};
+
+const FACIL: Alivio = { recarga: 1.4, vida: 0.8, velocidade: 0.88, aviso: 0.15, vivos: 1, chefe: 0.75, persegue: 1 };
+const NORMAL: Alivio = { recarga: 1.45, vida: 0.8, velocidade: 0.87, aviso: 0.15, vivos: 1, chefe: 0.75, persegue: 0.6 };
+const DIFICIL: Alivio = { recarga: 1.65, vida: 0.75, velocidade: 0.83, aviso: 0.2, vivos: 2, chefe: 0.65, persegue: 0.5 };
+/** No fácil das áreas 4 e 5 o alívio da serra deixava quase sem perigo. */
+const FACIL_ALTO: Alivio = { recarga: 1.2, vida: 0.88, velocidade: 0.93, aviso: 0.1, vivos: 1, chefe: 0.9, persegue: 1 };
+/** O difícil das áreas 4 e 5 precisa de menos: com o alívio da serra ele ficava igual ao normal. */
+const DIFICIL_ALTO: Alivio = { recarga: 1.3, vida: 0.82, velocidade: 0.91, aviso: 0.1, vivos: 1, chefe: 0.85, persegue: 0.7 };
+
+/** Por modo e por área (índice 0 = área 1). */
+export const ALIVIO_DO_CAPITULO_3: Record<Modo, (Alivio | undefined)[]> = {
+  facil: [undefined, undefined, FACIL, FACIL_ALTO, FACIL_ALTO],
+  normal: [undefined, undefined, NORMAL, NORMAL, NORMAL],
+  dificil: [undefined, undefined, DIFICIL, DIFICIL_ALTO, DIFICIL_ALTO],
+};
+
+export function aliviar(p: Perfil, a?: Alivio): Perfil {
+  if (!a) return p;
+  return {
+    ...p,
+    cadencia: p.cadencia * a.recarga,
+    vidaInimigo: p.vidaInimigo * a.vida,
+    aviso: p.aviso + a.aviso,
+    maximo: p.maximo - a.vivos,
+    persegue: p.persegue * a.persegue,
+    velocidadeDosTiros: a.velocidade,
+    folgaDoChefe: a.chefe,
+  };
+}
 
 /**
  * Dois jogadores: os inimigos ficam com mais vida, mais numerosos e mais agressivos,

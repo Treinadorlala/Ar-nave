@@ -26,7 +26,7 @@ export abstract class DoCeu extends DeElite {
   constructor(cena: Phaser.Scene, perfil: Perfil, textura: string) {
     super(cena, perfil, textura);
     // 5, 7 e 9 tiros por leque dizem qual é o modo, também no grupo
-    const acerto = RITMO_DO_CEU[textura]?.[perfil.tirosLeque < 7 ? 0 : perfil.tirosLeque < 9 ? 1 : 2] ?? 1;
+    const acerto = (RITMO_DO_CEU[textura]?.[perfil.tirosLeque < 7 ? 0 : perfil.tirosLeque < 9 ? 1 : 2] ?? 1) * (perfil.folgaDoChefe ?? 1);
     // para atirar menos, corta mais tiros que ritmo; para atirar mais, enche os leques e encurta o descanso
     this.volume = acerto ** 0.65;
     this.folego = acerto ** -0.35;
