@@ -17,7 +17,7 @@ const textos = (p) => p.evaluate(() => {
 const cortados = (l) => l.filter((o) => o.de < -2 || o.ate > 402).map((o) => `${o.t.replace(/\n/g, ' ')} (${Math.round(o.de)} a ${Math.round(o.ate)})`);
 
 /** Marca as histórias do mapa como vistas, para não ficarem na frente dos marcos. */
-const semHistorias = (p) => p.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2']) pr.marcarVista(v); });
+const semHistorias = (p) => p.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2', 'capitulo3']) pr.marcarVista(v); });
 
 /** A tela continua desenhando: se travou, a resposta não vem ou o quadro não anda. */
 async function viva(p) {
