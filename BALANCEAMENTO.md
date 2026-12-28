@@ -190,6 +190,9 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 | R106 | Arco voltaico | 2 | a cada 4 / 3 s, choque de 9 de dano salta entre 2 / 3 inimigos | capítulo 2, 4-4 |
 | R107 | Esfera de plasma | 2 | a cada 8 / 6 s, sobe queimando 14 de dano/s | capítulo 2, 5-1 |
 | R108 | Mini buraco negro | 2 | a cada 10 / 8 s, 2 s engolindo tiros e tirando 10 de dano/s num raio de 90 | capítulo 2, 5-4 |
+| R201 | Bola de praia | 3 | a cada 4 s, 1 / 2 / 3 bolas; quicam e estouram no 3º toque ou em quem tocar: 8 de dano num raio de 40 | capítulo 3, 1-1 (só na área 1) |
+| R202 | Sopro de vento | 2 | a cada 8 / 6 s empurra para os lados os tiros num raio de 190 | capítulo 3, 1-2 (só na área 1) |
+| R203 | Pipa | 2 | 6 / 10 de dano/s no que encosta; quem tem não é levado pelo vento | capítulo 3, 1-3 (só na área 1) |
 
 O R01 (Carimbo pesado) aumenta o dano dos R102 a R108 como o dos outros.
 
@@ -222,6 +225,7 @@ Onde: lista em `src/equipe.ts` (`ESPECIAIS`); efeito em `especial` de `src/cenas
 | E103 | Esfera de energia | bola que sobe engolindo tiros, 30 de dano/s, no máximo 75 no chefe | 1 | capítulo 2, 3-3 |
 | E104 | Buraco negro | 3 s puxando tiros e inimigos comuns, depois implode com 70 | 0,85 | capítulo 2, 4-3 |
 | E105 | Chuva de meteoros | 5 meteoros de 16 que quicam por 4 s | 1 | capítulo 2, 5-3 |
+| E201 | Grande onda | apaga os tiros, 50 de dano em tudo e empurra os inimigos 110 px | 0,9 | capítulo 3, 1-4 |
 
 O E101 (Torpedo) está na seção do capítulo 2, mais abaixo.
 
@@ -1049,12 +1053,8 @@ Só a área 1 está programada. Os nomes e os golpes estão no `CAPITULO-3-SEGRE
 | K206 | Vento no fácil | metade da força |
 | K207 | Vida dos chefes por área, da 1 à 6 | 1 · 1,12 · 1,26 · 1,42 · 1,6 · 1,8 (`VIDA_DA_AREA_DO_CAPITULO_3`) |
 | V01 | Vento da praia | sopra 2 s; calmaria de 7 s (10 s com chefe); leva o avião a 90 px/s e desvia os tiros a 80 px/s (`src/capitulo3/mecanicas.ts`) |
-| R201 | Bola de praia (nível 3, libera na 1-1, só na praia) | a cada 4 s, 1 / 2 / 3 bolas; quicam e estouram no 3º toque ou em quem tocar: 8 de dano num raio de 40 |
-| R202 | Sopro de vento (nível 2, libera na 1-2, só na praia) | a cada 8 / 6 s empurra para os lados os tiros num raio de 190 |
-| R203 | Pipa (nível 2, libera na 1-3, só na praia) | 6 / 10 de dano/s no que encosta; quem tem não é levado pelo vento |
-| E201 | Grande onda (libera na 1-4) | apaga os tiros, 50 de dano em tudo e empurra os inimigos 110 px; carrega com ritmo 0,9 |
 
-Em cada escolha de reforço dentro da área, uma das três cartas é da praia (enquanto houver alguma abaixo do nível máximo). O R01 aumenta o dano dos R201 e R203.
+Em cada escolha de reforço dentro da área 1, uma das três cartas é da própria área (enquanto houver alguma abaixo do nível máximo). Os reforços e o especial da área estão nas tabelas R e E.
 
 ### B201 · Capítulo 3 · fase 1-1 (elite)
 
