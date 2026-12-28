@@ -66,6 +66,16 @@ export class Inimigo {
     return INIMIGOS[this.tipo].raio;
   }
 
+  /** Arrastado por um buraco negro. */
+  puxar(x: number, y: number, passo: number) {
+    const d = Math.hypot(x - this.img.x, y - this.img.y) || 1;
+    const anda = Math.min(passo, d);
+    this.baseX += ((x - this.img.x) / d) * anda;
+    this.img.x += ((x - this.img.x) / d) * anda;
+    this.img.y += ((y - this.img.y) / d) * anda;
+    this.paradaY = Math.max(60, this.img.y);
+  }
+
   ferir(dano: number) {
     this.vida -= dano;
     this.piscar = 0.08;

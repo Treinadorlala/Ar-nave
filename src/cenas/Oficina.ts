@@ -38,8 +38,8 @@ export class Oficina extends Phaser.Scene {
     const voltarY = altura - 40 - base;
     const botoesY = voltarY - 70;
     const fichaY = botoesY - 182;
-    const frotaY = fichaY - 72;
-    this.palco(72 + topo, frotaY - 40);
+    const frotaY = fichaY - 66;
+    this.palco(72 + topo, frotaY - 96);
     this.frota(frotaY);
 
     const i = this.vendo;
@@ -128,6 +128,24 @@ export class Oficina extends Phaser.Scene {
     const escala = (0.55 + tamanho * 0.7) / RESOLUCAO;
     let espera = 0.3;
     let salva = 0;
+    // o laser é um feixe parado; o choque pisca de tempos em tempos
+    const feixe = this.add.graphics().setDepth(0.8);
+    let choque: number[] = [];
+    let some = 0;
+    let relogio = 0;
+    const riscar = (dt: number) => {
+      feixe.clear();
+      if (tiro === 'laser') {
+        relogio += dt;
+        const x = aviao.x, y = aviao.y - 100 * tamanho;
+        for (const [largura, cor, alfa] of [[12, 0x8fd83a, 0.4], [6, 0xfff0a0, 0.9], [2.5, 0xffffff, 1]])
+          feixe.lineStyle(largura * (0.9 + 0.1 * Math.sin(relogio * 30)), cor, alfa).lineBetween(x, y, x, teto);
+      }
+      if ((some -= dt) > 0 && choque.length) {
+        const pontos = Array.from({ length: choque.length / 2 }, (_, n) => new Phaser.Math.Vector2(choque[n * 2], choque[n * 2 + 1]));
+        feixe.lineStyle(7, 0x2b1d17, 0.8).strokePoints(pontos).lineStyle(3.5, 0x9fd8ff).strokePoints(pontos);
+      }
+    };
     const solta = (dx: number, angulo: number, nome: string, e: number) => {
       const img = this.add.image(aviao.x + dx, aviao.y - 100 * tamanho, nome).setScale(escala * e).setRotation(angulo).setDepth(0.8);
       const v = PIPOCA.velocidadeTiro * 0.55;
@@ -136,14 +154,23 @@ export class Oficina extends Phaser.Scene {
     const passo = (_: number, delta: number) => {
       const dt = Math.min(delta / 1000, 0.05);
       espera -= dt;
-      if (espera <= 0) {
+      riscar(dt);
+      if (tiro !== 'laser' && espera <= 0) {
         const ritmo = PIPOCA.tirosPorSegundo;
         if (tiro === 'duplo') for (const lado of [-10, 10]) solta(lado, 0, 'tiro', 1);
         else if (tiro === 'foguete') solta(0, 0, 'foguete', 1.1);
         else if (tiro === 'metralha') solta((Math.random() - 0.5) * 18, 0, 'tiro', 0.7);
         else if (tiro === 'leque') for (const lado of [-1, 0, 1]) solta(lado * 9, lado * 0.12, 'gota-quindim', 1);
-        else solta(0, 0, 'tiro', 1);
-        espera += tiro === 'foguete' ? 3 / ritmo : tiro === 'metralha' ? 0.5 / ritmo : tiro === 'rajada' ? (++salva % 3 ? 0.07 : 3 / ritmo) : 1 / ritmo;
+        else if (tiro === 'torpedo') solta(0, 0, 'torpedo-tiro', 1);
+        else if (tiro === 'estilingue') solta(0, ++salva % 2 ? 0.2 : -0.2, 'pedra-tiro', 1);
+        else if (tiro === 'bobina') {
+          const [x, y] = [aviao.x, aviao.y - 100 * tamanho];
+          const [fx, fy] = [x + (Math.random() - 0.5) * 220, teto + 20 + Math.random() * (y - teto) * 0.4];
+          choque = [0, 0.25, 0.5, 0.75, 1].flatMap((f, n) => [x + (fx - x) * f + (n % 4 ? (n % 2 ? 12 : -12) : 0), y + (fy - y) * f]);
+          some = 0.1;
+        } else solta(0, 0, 'tiro', 1);
+        espera += tiro === 'foguete' ? 3 / ritmo : tiro === 'metralha' ? 0.5 / ritmo : tiro === 'rajada' ? (++salva % 3 ? 0.07 : 3 / ritmo)
+          : tiro === 'torpedo' ? 6 / ritmo : tiro === 'estilingue' ? 3 / ritmo : 1 / ritmo;
       }
       for (let n = tiros.length - 1; n >= 0; n--) {
         const t = tiros[n];
@@ -160,22 +187,23 @@ export class Oficina extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('update', passo));
   }
 
-  /** Os seis aviões lado a lado, cada um se mexendo do seu jeito. */
-  private frota(y: number) {
+  /** Os dez aviões em duas fileiras, cada um se mexendo do seu jeito. */
+  private frota(baixo: number) {
     const meio = LARGURA / 2;
     const { roupas } = minhaEquipe();
     AVIOES.forEach((aviao, i) => {
-      const x = meio + (i - (AVIOES.length - 1) / 2) * 62;
+      const x = meio + ((i % 5) - 2) * 72;
+      const y = baixo - 60 + Math.floor(i / 5) * 60;
       const livre = aviaoLiberado(i);
       const aqui = i === this.vendo;
-      const selo = this.add.circle(x, y, aqui ? 29 : 26, aqui ? 0xffd85c : livre ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 5 : 3, 0x2b1d17);
-      const img = this.add.image(x, y, texturaDaRoupa(i, roupas[i])).setScale(0.42 / RESOLUCAO).setDepth(1);
+      const selo = this.add.circle(x, y, aqui ? 24 : 21, aqui ? 0xffd85c : livre ? 0xfff6e0 : 0xb9ae9a).setStrokeStyle(aqui ? 5 : 3, 0x2b1d17);
+      const img = this.add.image(x, y, texturaDaRoupa(i, roupas[i])).setScale(0.34 / RESOLUCAO).setDepth(1);
       if (livre) animarAviao(this, img, i, { atraso: i * 0.37, amplitude: 1.8 });
       else {
         img.setTint(0x555a72);
-        this.add.image(x + 17, y + 16, 'cadeado').setScale(0.6 / RESOLUCAO).setDepth(2);
+        this.add.image(x + 15, y + 13, 'cadeado').setScale(0.5 / RESOLUCAO).setDepth(2);
       }
-      escrever(this, x, y + 38, aviao.nome, 10, 'Rye', CORES.creme).setStroke(CORES.tinta, 4);
+      escrever(this, x, y + 30, aviao.nome, 9, 'Rye', CORES.creme).setStroke(CORES.tinta, 4).setDepth(2);
       selo.setInteractive({ useHandCursor: true }).on('pointerup', () => this.ver(i));
     });
   }

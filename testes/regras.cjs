@@ -30,6 +30,35 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   conferir('com o capítulo 1 vencido, a aba leva ao capítulo 2', await q.evaluate(() => window.jogo.scene.getScene('mapa').ilha === 5));
   await q.context().close();
 
+  // fase vencida no jogo de um amigo: dá para rejogar, mas não pula o caminho até ela
+  const c = await pagina(b);
+  const convidado = await c.evaluate(async () => {
+    const pr = await import('/src/progresso.ts');
+    const { FASES } = await import('/src/fases.ts');
+    const n = (id) => FASES.findIndex((f) => f.id === id);
+    const aberta = (id) => pr.liberada(n(id));
+    pr.guardarComoConvidado('normal', '3-2', 1);
+    const soAmigo = { jogavel: aberta('3-2'), antes: aberta('3-1'), depois: aberta('3-3'), inicio: aberta('1-2'), area: pr.areaAberta(2), outra: pr.areaAberta(1), proxima: FASES[pr.faseAtual()].id };
+    // rejogar sozinho a fase do amigo não abre a seguinte
+    pr.guardarResultado('normal', '3-2', 3, 10);
+    const rejogou = aberta('3-3');
+    // o chefão final vencido com um amigo não abre o capítulo 2
+    pr.guardarComoConvidado('normal', '5-7', 1);
+    const fim = { capitulo2: pr.capituloAberto(2), primeira: aberta('c2-1-1') };
+    const texto = pr.exportarSave();
+    pr.importarSave(texto);
+    const carregado = aberta('3-3');
+    // subindo sozinho até a fase do amigo, o caminho continua dali
+    for (const f of FASES.slice(0, n('3-2'))) pr.guardarResultado('normal', f.id, 1, 0);
+    return { soAmigo, rejogou, fim, carregado, subiu: aberta('3-3'), alem: aberta('3-4') };
+  });
+  const s = convidado.soAmigo;
+  conferir('convidado: a fase vencida com o amigo fica jogável e a área aparece', s.jogavel && s.area && !s.outra, JSON.stringify(s));
+  conferir('convidado: as fases de antes e de depois continuam trancadas', !s.antes && !s.depois && !s.inicio && s.proxima === '1-1' && !convidado.rejogou && !convidado.carregado, JSON.stringify(convidado));
+  conferir('convidado: vencer o chefão final com um amigo não abre a primeira fase do capítulo 2', !convidado.fim.primeira && !convidado.fim.capitulo2, JSON.stringify(convidado.fim));
+  conferir('convidado: subindo até a fase do amigo, o caminho passa dela', convidado.subiu && !convidado.alem, JSON.stringify(convidado));
+  await c.context().close();
+
   const r = await pagina(b, { teste: true });
 
   // a neblina do capítulo 2 é só um véu: nunca cobre os tiros nem os aviões
@@ -88,6 +117,39 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
       conferir(`${id} ${modo}: o aviso do chefe (${f.depois.aviso}s) não encurta com o avião forte`, f.antes.aviso === f.depois.aviso && f.depois.aviso >= f.perfil && (modo === 'facil' ? f.depois.furia === 1 : f.depois.furia > 1), `fúria ${f.depois.furia}`);
     }
   }
+  // chefe invisível (1-2 num celular): desenho em branco é refeito quando o chefe entra e quando o app volta
+  const t = await pagina(b, { teste: true });
+  const fase12 = await indiceDaFase(t, '1-2');
+  const tinta = () => t.evaluate(() => Object.keys(window.jogo.textures.list).filter((k) => /^rainha/.test(k)).sort().map((k) => {
+    const c = window.jogo.textures.get(k).getSourceImage();
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+    return `${k}:${n}`;
+  }).join(' '));
+  const apagar = () => t.evaluate(() => {
+    for (const k of Object.keys(window.jogo.textures.list).filter((k) => /^rainha/.test(k))) {
+      const tela = window.jogo.textures.get(k);
+      // o desenho deixa o pincel deslocado: volta à origem para apagar a tela toda
+      tela.context.setTransform(1, 0, 0, 1, 0, 0);
+      tela.context.clearRect(0, 0, 9999, 9999);
+      tela.refresh();
+    }
+  });
+  await ir(t, 'fase', { modo: 'normal', fase: fase12, noChefe: true });
+  const inteiro = await tinta();
+  await apagar();
+  const vazio = await tinta();
+  await ir(t, 'mapa', { ilha: 0 });
+  await ir(t, 'fase', { modo: 'normal', fase: fase12, noChefe: true });
+  const naEntrada = await tinta();
+  conferir('chefe com o desenho em branco é refeito igual quando entra', inteiro.includes('rainha~a:') && !/:0( |$)/.test(inteiro) && !/:[1-9]/.test(vazio) && naEntrada === inteiro, naEntrada.slice(0, 90));
+  await apagar();
+  await t.evaluate(() => window.jogo.events.emit('visible'));
+  const naVolta = await tinta();
+  conferir('chefe com o desenho em branco é refeito quando o app volta para a frente', naVolta === inteiro, naVolta.slice(0, 90));
+  await t.context().close();
+
   await b.close();
   fim();
 })();

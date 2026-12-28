@@ -41,7 +41,7 @@ O comando sobe o jogo sozinho e desliga no fim. Precisa do Playwright instalado 
 - `build`: tipos e geração do site.
 - `numeros`: todos os números de equilíbrio, a lista de fases, aviões, itens, poderes e a vida real de cada chefe nos três modos. Também confere que o chefe de elite tem menos vida que o chefão da área e que o chefão cresce de área para área.
 - `progresso`: saves antigos continuam abrindo igual, e baixar e carregar o save devolve o mesmo progresso.
-- `regras`: capítulo 2 trancado até vencer o capítulo 1; arte do capítulo 2 só carrega quando aberto; primeiro reforço aos 3 segundos; pausa ao sair do app; sem vida a partida acaba; o aviso do chefe não encurta.
+- `regras`: capítulo 2 trancado até vencer o capítulo 1; arte do capítulo 2 só carrega quando aberto; primeiro reforço aos 3 segundos; pausa ao sair do app; sem vida a partida acaba; o aviso do chefe não encurta; desenho de chefe em branco é refeito.
 - `telas`: menu, hangar, poderes, roupas, arquivo, mapa e sala abrem sem travar; cada área mostra todos os caminhos; nenhum texto cortado em nenhuma fase; o botão de testar chefão só aparece com `#teste`.
 - `fases`: todas as fases jogadas até o fim no difícil, com um jogador que não morre.
 - `avisos`: em cada golpe de chefe, nada acerta antes do aviso terminar. Os chefes das fases 1-1, 1-2, 1-3, 1-4, 2-4 e 3-4 funcionam de outro jeito e não são medidos.
@@ -78,6 +78,7 @@ Número que mudou sem ter sido pedido é bug.
 - As chaves `pipoca.*` do save não mudam.
 - A partida começa parada até todos encostarem o dedo, e o primeiro reforço abre aos 3 segundos. Teste que ignora isso mede o jogo parado.
 - O jogo instalado só mostra a versão nova depois de fechar e abrir.
+- Desenho com nome repetido trava a fase ao abrir. No capítulo 2, nome que já existe no capítulo 1 leva `-c2`.
 - Nem todo chefe começa atirando: há os que marcam colunas ou faixas na tela. Contar só tiros engana.
 
 ## Conferir no celular (o computador não testa)
@@ -94,6 +95,9 @@ Número que mudou sem ter sido pedido é bug.
 ## Bugs que não podem voltar
 
 Entre parênteses, a verificação que cobre cada um.
+
+- A vitória como convidado no Coop abria a fase seguinte no aparelho do amigo (`regras`, `coop`).
+- A Rainha Corvo ficou invisível num celular na 1-2: só a aura e o "!" apareciam. A causa não foi reproduzida; o jogo passou a conferir o desenho do chefe quando ele entra e quando o app volta, refazendo o que estiver em branco (`regras`).
 
 - O mapa da área 2 mostrava os caminhos antigos, sem os novos (`telas`).
 - O jogo travava ao tocar numa aba do Arquivo (`telas`).

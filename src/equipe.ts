@@ -12,6 +12,10 @@ export const PILOTOS = [
   { id: 'gansa', nome: 'Dona Gansa', texto: '+1 coração em toda fase.', estrelas: 12 },
   { id: 'rato', nome: 'Rato Faísca', texto: 'O especial carrega 25% mais rápido.', estrelas: 20 },
   { id: 'coruja', nome: 'Professora Coruja', texto: 'O grupo ganha 15% mais experiência.', estrelas: 28 },
+  { id: 'calma', nome: 'Dona Calma, a capivara', texto: 'Mais meio segundo protegido após um golpe.', estrelas: 90 },
+  { id: 'lupita', nome: 'Lupita, a arara', texto: 'As cartas caem 15% mais cedo.', estrelas: 105 },
+  { id: 'tatu', nome: 'Tatu Tampinha', texto: 'Os tiros precisam chegar 10% mais perto.', estrelas: 120 },
+  { id: 'neco', nome: 'Neco, o morcego', texto: 'Começa a fase com 15% do especial.', estrelas: 140 },
 ] as const;
 
 export const ITENS = [
@@ -21,6 +25,9 @@ export const ITENS = [
   { id: 'colete', nome: 'Colete de lona', texto: 'Segura o primeiro golpe da fase.', fase: '2-3' },
   { id: 'lata', nome: 'Lata de reserva', texto: 'Começa com meio especial.', fase: '3-2' },
   { id: 'lanterna', nome: 'Lanterna de bordo', texto: 'A neblina fica pela metade.', fase: 'c2-1-2' },
+  { id: 'lastro', nome: 'Lastro', texto: 'Vento e gravidade empurram pela metade.', fase: 'c2-2-4' },
+  { id: 'apito', nome: 'Apito de alerta', texto: 'Os avisos dos chefes piscam e apitam.', fase: 'c2-3-6' },
+  { id: 'reserva', nome: 'Paraquedas reserva', texto: 'Com 1 coração, cai um reforço (1 vez por fase).', fase: 'c2-5-6' },
 ] as const;
 
 /** Qualquer avião usa qualquer um dos liberados (`fase` vencida libera). `ritmo` é a velocidade com que carrega. */
@@ -37,6 +44,10 @@ export const ESPECIAIS = [
   { id: 'fogos', nome: 'Fogos de artifício', texto: 'Limpa os tiros e estoura dez rojões.', fase: '4-5', ritmo: 0.9 },
   { id: 'redemoinho', nome: 'Redemoinho postal', texto: 'Engole os tiros por 4 s e fere todos.', fase: '5-4', ritmo: 0.85 },
   { id: 'torpedo', nome: 'Torpedo gigante', texto: 'Três torpedos que explodem no alvo.', fase: 'c2-1-3', ritmo: 1 },
+  { id: 'eletrica', nome: 'Rajada elétrica', texto: 'Raios em todos, apaga os tiros e para os inimigos.', fase: 'c2-2-3', ritmo: 0.85 },
+  { id: 'esfera', nome: 'Esfera de energia', texto: 'Bola enorme que sobe engolindo os tiros.', fase: 'c2-3-3', ritmo: 1 },
+  { id: 'buraconegro', nome: 'Buraco negro', texto: 'Puxa tiros e inimigos e depois implode.', fase: 'c2-4-3', ritmo: 0.85 },
+  { id: 'meteoros', nome: 'Chuva de meteoros', texto: 'Cinco meteoros que quicam nas bordas.', fase: 'c2-5-3', ritmo: 1 },
 ] as const;
 
 export type Especial = (typeof ESPECIAIS)[number]['id'];
@@ -70,6 +81,11 @@ export const PODERES = [
   { id: 'pressa', nome: 'Pressa de entrega', texto: 'Com 1 coração, atira 20% mais rápido.', fase: '5-3' },
   { id: 'isca', nome: 'Isca de carta', texto: 'As cartas caem mais vezes.', fase: '5-5' },
   { id: 'olhada', nome: 'Segunda olhada', texto: 'Uma vez por fase, troca as 3 cartas.', fase: 'c2-1-4' },
+  { id: 'respiro', nome: 'Respiro', texto: 'Ao levar um golpe, apaga os tiros em volta.', fase: 'c2-2-2' },
+  { id: 'guiado', nome: 'Paraquedas guiado', texto: 'O reforço do céu cai perto do avião.', fase: 'c2-3-2' },
+  { id: 'teimoso', nome: 'Escudo teimoso', texto: 'O Guarda-correio volta 25% mais rápido.', fase: 'c2-4-2' },
+  { id: 'ombro', nome: 'Ombro amigo', texto: 'No grupo, a carta Reviver aparece mais.', fase: 'c2-5-2' },
+  { id: 'ultima', nome: 'Última carta', texto: 'Com 1 coração, ganha um escudo (1 vez por fase).', fase: 'c2-5-7' },
 ] as const;
 
 export type Poder = (typeof PODERES)[number]['id'];

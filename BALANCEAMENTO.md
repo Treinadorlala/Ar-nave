@@ -47,7 +47,7 @@ Tempo para matar sem nenhum reforço (avião sempre embaixo do chefe) e tiros po
 
 ## Progressão de vida dos chefes por área
 
-Todos os chefes saem da mesma base (G02). Mudar a base muda os 31 (os do capítulo 2 ainda ganham G28 por cima). Um pedido de vida depois de testar um chefe vale para todos, a não ser que o pedido seja só para aquele.
+Todos os chefes saem da mesma base (G02). Mudar a base muda os 54 (os do capítulo 2 ainda ganham G28 por cima). Um pedido de vida depois de testar um chefe vale para todos, a não ser que o pedido seja só para aquele.
 
 | Área | Elites (todos da área) | Chefão da área |
 |---|---|---|
@@ -124,6 +124,10 @@ Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar.
 | A04 | Cocada | 2 | 3 | Trovão de bolso | vencer 2-2 |
 | A05 | Brigadeiro | 12 | 0,5 | Rajada expressa | vencer 3-2 |
 | A06 | Quindim | 6 trios | 3 × 0,33 | Quindão gigante | vencer 4-3 |
+| A12 | Pamonha | feixe contínuo | 6 de dano/s; atravessa os inimigos comuns e para no chefe | Rajada elétrica | capítulo 2, 2-5 |
+| A13 | Rapadura | 1 | 4 no alvo + 2 em volta (raio 60); vel. 300 | Torpedo | capítulo 2, 3-5 |
+| A14 | Cajuzinho | 6 | 1, no inimigo mais perto, até meia tela | Buraco negro | capítulo 2, 4-5 |
+| A15 | Canjica | 2 | 3; vel. 430, quica 2 vezes nas bordas | Chuva de meteoros | capítulo 2, 5-5 |
 
 | Nº | Regra do avião | Valor |
 |---|---|---|
@@ -179,6 +183,15 @@ Onde: nomes e níveis em `src/habilidades.ts`; números em `usarReforcos` e fun�
 | R22 | Tinta carregada | 3 | especial carrega +30% por nível | - |
 | R23 | Gorjeta | - | +500 pontos | - |
 | R24 | Reviver | - | traz um amigo de volta com vida cheia | grupo |
+| R102 | Bolha de sabão | 2 | a cada 8 / 6 s apaga os tiros num raio de 70 | capítulo 2, 2-1 |
+| R103 | Torpedo de bordo | 3 | 1/2/3 torpedos a cada 4 s, 8 de dano em área de 50 | capítulo 2, 3-1 |
+| R104 | Rede de borboletas | 2 | a cada 10 / 7 s apanha os tiros num raio de 110; cada um enche 0,5% / 1% do especial | capítulo 2, 3-4 |
+| R105 | Soldadinho de chumbo | 2 | a cada 8 s, atira por 4 s: 3 / 5 de dano por segundo | capítulo 2, 4-1 |
+| R106 | Arco voltaico | 2 | a cada 4 / 3 s, choque de 9 de dano salta entre 2 / 3 inimigos | capítulo 2, 4-4 |
+| R107 | Esfera de plasma | 2 | a cada 8 / 6 s, sobe queimando 14 de dano/s | capítulo 2, 5-1 |
+| R108 | Mini buraco negro | 2 | a cada 10 / 8 s, 2 s engolindo tiros e tirando 10 de dano/s num raio de 90 | capítulo 2, 5-4 |
+
+O R01 (Carimbo pesado) aumenta o dano dos R102 a R108 como o dos outros.
 
 | Nº | Ritmo dos reforços | Valor |
 |---|---|---|
@@ -205,6 +218,12 @@ Onde: lista em `src/equipe.ts` (`ESPECIAIS`); efeito em `especial` de `src/cenas
 | E09 | Quindão gigante | 75 de dano/s, raio 80, apaga tiros | 1 | 4-3 |
 | E10 | Fogos de artifício | 10 estouros de 11 (110) | 0,9 | 4-5 |
 | E11 | Redemoinho postal | 4 s: 22/s no chefe, 10/s nos outros, engole tiros | 0,85 | 5-4 |
+| E102 | Rajada elétrica | limpa os tiros, 40 de dano em todos, para os inimigos e o chefe por 2 s | 0,85 | capítulo 2, 2-3 |
+| E103 | Esfera de energia | bola que sobe engolindo tiros, 30 de dano/s, no máximo 75 no chefe | 1 | capítulo 2, 3-3 |
+| E104 | Buraco negro | 3 s puxando tiros e inimigos comuns, depois implode com 70 | 0,85 | capítulo 2, 4-3 |
+| E105 | Chuva de meteoros | 5 meteoros de 16 que quicam por 4 s | 1 | capítulo 2, 5-3 |
+
+O E101 (Torpedo) está na seção do capítulo 2, mais abaixo.
 
 ## P. Poderes, pilotos e equipamentos
 
@@ -238,6 +257,20 @@ Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes 
 | P24 | Piloto Professora Coruja | +15% de experiência |
 | P25 | Hélice de cobre | +10% de tiros |
 | P26 | Tinta forte | +10% de dano |
+| P102 | Respiro | ao levar um golpe, apaga os tiros num raio de 90 |
+| P103 | Paraquedas guiado | o reforço do céu cai perto do avião |
+| P104 | Escudo teimoso | o Guarda-correio volta 25% mais rápido |
+| P105 | Ombro amigo | no grupo, a carta Reviver aparece +15% |
+| P106 | Última carta | com 1 coração, ganha um escudo (1 vez por fase) |
+| P121 | Piloto Dona Calma (90 estrelas) | +0,5 s de proteção depois de um golpe |
+| P122 | Piloto Lupita (105) | cartas 15% mais cedo |
+| P123 | Piloto Tatu Tampinha (120) | área de dano 10% menor |
+| P124 | Piloto Neco (140) | começa a fase com 15% do especial |
+| P126 | Lastro | vento e gravidade empurram pela metade |
+| P127 | Apito de alerta | os avisos dos chefes piscam e apitam |
+| P128 | Paraquedas reserva | com 1 coração, cai um reforço (1 vez por fase) |
+
+Nenhum dos itens P102 a P128 aumenta o dano ou a quantidade de tiros.
 | P27 | Colete de lona | segura o primeiro golpe |
 | P28 | Lata de reserva | começa com 50% do especial |
 
@@ -732,6 +765,261 @@ Aqui ficam só os números. Os nomes e os golpes de cada chefe estão no fim do 
 | Tiros/s do equivalente no capítulo 1 | 2,3 | 3,2 | 4,8 |
 | Máximo de tiros na tela | 14 | 22 | 25 |
 
+### B105 · Capítulo 2 · fase 2-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1535 | 2183 | 3001 |
+| Tempo para matar sem reforço | 4 min 34 s | 6 min 29 s | 8 min 54 s |
+| Tempo para matar com reforços | 2 min 19 s | 3 min 15 s | 4 min 25 s |
+| Tiros por segundo | 1,6 | 2,9 | 5,3 |
+| Tiros/s do equivalente no capítulo 1 | 1,5 | 3,1 | 5,5 |
+| Máximo de tiros na tela | 14 | 22 | 32 |
+
+### B106 · Capítulo 2 · fase 2-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1535 | 2183 | 3001 |
+| Tempo para matar sem reforço | 4 min 18 s | 6 min 05 s | 8 min 22 s |
+| Tempo para matar com reforços | 1 min 54 s | 2 min 40 s | 3 min 37 s |
+| Tiros por segundo | 1,2 | 2,4 | 4 |
+| Tiros/s do equivalente no capítulo 1 | 1,1 | 2,3 | 3,7 |
+| Máximo de tiros na tela | 18 | 25 | 27 |
+
+### B107 · Capítulo 2 · fase 2-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1535 | 2183 | 3001 |
+| Tempo para matar sem reforço | 4 min 18 s | 6 min 06 s | 8 min 22 s |
+| Tempo para matar com reforços | 1 min 54 s | 2 min 40 s | 3 min 38 s |
+| Tiros por segundo | 1,4 | 1,7 | 2,6 |
+| Tiros/s do equivalente no capítulo 1 | 1,3 | 1,8 | 2,4 |
+| Máximo de tiros na tela | 14 | 15 | 15 |
+
+### B108 · Capítulo 2 · fase 2-4 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1535 | 2183 | 3001 |
+| Tempo para matar sem reforço | 8 min 28 s | 12 min 03 s | 18 min 08 s |
+| Tempo para matar com reforços | 3 min 34 s | 5 min 00 s | 7 min 00 s |
+| Tiros por segundo | 2,8 | 4,7 | 8,1 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 4,8 | 7,4 |
+| Máximo de tiros na tela | 32 | 43 | 59 |
+
+### B109 · Capítulo 2 · fase 2-5 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1996 | 2838 | 3901 |
+| Tempo para matar sem reforço | 5 min 48 s | 8 min 23 s | 12 min 08 s |
+| Tempo para matar com reforços | 2 min 29 s | 3 min 29 s | 4 min 53 s |
+| Tiros por segundo | 3,9 | 6,1 | 9,7 |
+| Tiros/s do equivalente no capítulo 1 | 4 | 6,1 | 10,4 |
+| Máximo de tiros na tela | 64 | 68 | 77 |
+
+### B110 · Capítulo 2 · fase 3-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 4 min 51 s | 6 min 53 s | 9 min 27 s |
+| Tempo para matar com reforços | 2 min 07 s | 3 min 00 s | 4 min 06 s |
+| Tiros por segundo | 4,9 | 7,1 | 10,2 |
+| Tiros/s do equivalente no capítulo 1 | 4,8 | 7,6 | 10,3 |
+| Máximo de tiros na tela | 39 | 45 | 52 |
+
+### B111 · Capítulo 2 · fase 3-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 4 min 52 s | 6 min 54 s | 9 min 52 s |
+| Tempo para matar com reforços | 2 min 08 s | 3 min 03 s | 4 min 06 s |
+| Tiros por segundo | 3,7 | 5,4 | 7,1 |
+| Tiros/s do equivalente no capítulo 1 | 3,7 | 5,4 | 6,9 |
+| Máximo de tiros na tela | 63 | 68 | 77 |
+
+### B112 · Capítulo 2 · fase 3-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 4 min 54 s | 7 min 00 s | 9 min 39 s |
+| Tempo para matar com reforços | 2 min 08 s | 3 min 03 s | 4 min 12 s |
+| Tiros por segundo | 2,9 | 5,2 | 8,8 |
+| Tiros/s do equivalente no capítulo 1 | 2,7 | 5,4 | 9,1 |
+| Máximo de tiros na tela | 27 | 37 | 54 |
+
+### B113 · Capítulo 2 · fase 3-4 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 11 min 23 s | 16 min 09 s | 22 min 14 s |
+| Tempo para matar com reforços | 4 min 54 s | 6 min 57 s | 9 min 30 s |
+| Tiros por segundo | 2,2 | 4 | 6,2 |
+| Tiros/s do equivalente no capítulo 1 | 2 | 4 | 6,3 |
+| Máximo de tiros na tela | 33 | 33 | 36 |
+
+### B114 · Capítulo 2 · fase 3-5 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1736 | 2468 | 3392 |
+| Tempo para matar sem reforço | 4 min 51 s | 6 min 53 s | 9 min 27 s |
+| Tempo para matar com reforços | 2 min 07 s | 3 min 00 s | 4 min 06 s |
+| Tiros por segundo | 2,4 | 3,6 | 4 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 3,3 | 4 |
+| Máximo de tiros na tela | 29 | 36 | 32 |
+
+### B115 · Capítulo 2 · fase 3-6 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2256 | 3208 | 4410 |
+| Tempo para matar sem reforço | 6 min 17 s | 8 min 57 s | 12 min 17 s |
+| Tempo para matar com reforços | 2 min 46 s | 3 min 55 s | 5 min 22 s |
+| Tiros por segundo | 3,5 | 5,4 | 11,4 |
+| Tiros/s do equivalente no capítulo 1 | 3,9 | 5,9 | 11,4 |
+| Máximo de tiros na tela | 52 | 65 | 84 |
+
+### B116 · Capítulo 2 · fase 4-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1936 | 2752 | 3784 |
+| Tempo para matar sem reforço | 8 min 56 s | 12 min 42 s | 17 min 26 s |
+| Tempo para matar com reforços | 3 min 39 s | 5 min 07 s | 7 min 02 s |
+| Tiros por segundo | 1,9 | 3,8 | 6 |
+| Tiros/s do equivalente no capítulo 1 | 2 | 3,7 | 5,7 |
+| Máximo de tiros na tela | 25 | 34 | 39 |
+
+### B117 · Capítulo 2 · fase 4-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1936 | 2752 | 3784 |
+| Tempo para matar sem reforço | 5 min 24 s | 7 min 42 s | 10 min 34 s |
+| Tempo para matar com reforços | 2 min 22 s | 3 min 20 s | 4 min 38 s |
+| Tiros por segundo | 1,8 | 3,3 | 4,5 |
+| Tiros/s do equivalente no capítulo 1 | 2 | 3,2 | 4,4 |
+| Máximo de tiros na tela | 30 | 36 | 48 |
+
+### B118 · Capítulo 2 · fase 4-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1936 | 2752 | 3784 |
+| Tempo para matar sem reforço | 5 min 24 s | 7 min 40 s | 10 min 32 s |
+| Tempo para matar com reforços | 2 min 22 s | 3 min 19 s | 4 min 34 s |
+| Tiros por segundo | 3,5 | 6 | 8,9 |
+| Tiros/s do equivalente no capítulo 1 | 3,3 | 6 | 8,9 |
+| Máximo de tiros na tela | 35 | 44 | 49 |
+
+### B119 · Capítulo 2 · fase 4-4 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 1936 | 2752 | 3784 |
+| Tempo para matar sem reforço | 5 min 24 s | 7 min 40 s | 10 min 32 s |
+| Tempo para matar com reforços | 2 min 22 s | 3 min 19 s | 4 min 34 s |
+| Tiros por segundo | 3,9 | 6 | 8,1 |
+| Tiros/s do equivalente no capítulo 1 | 3,9 | 6,3 | 8,5 |
+| Máximo de tiros na tela | 36 | 43 | 41 |
+
+### B120 · Capítulo 2 · fase 4-5 (chefão)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2517 | 3578 | 4919 |
+| Tempo para matar sem reforço | 7 min 01 s | 9 min 58 s | 13 min 43 s |
+| Tempo para matar com reforços | 3 min 03 s | 4 min 20 s | 5 min 57 s |
+| Tiros por segundo | 3,3 | 5,1 | 6,2 |
+| Tiros/s do equivalente no capítulo 1 | 3,4 | 4,9 | 6 |
+| Máximo de tiros na tela | 37 | 47 | 45 |
+
+### B121 · Capítulo 2 · fase 5-1 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 6 min 42 s | 9 min 31 s | 13 min 05 s |
+| Tempo para matar com reforços | 2 min 55 s | 4 min 07 s | 5 min 39 s |
+| Tiros por segundo | 2,5 | 3,5 | 4,4 |
+| Tiros/s do equivalente no capítulo 1 | 2,4 | 3,4 | 4,1 |
+| Máximo de tiros na tela | 19 | 26 | 23 |
+
+### B122 · Capítulo 2 · fase 5-2 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 6 min 42 s | 9 min 31 s | 13 min 05 s |
+| Tempo para matar com reforços | 2 min 55 s | 4 min 07 s | 5 min 39 s |
+| Tiros por segundo | 1 | 1,9 | 3,3 |
+| Tiros/s do equivalente no capítulo 1 | 1 | 1,9 | 3 |
+| Máximo de tiros na tela | 10 | 11 | 14 |
+
+### B123 · Capítulo 2 · fase 5-3 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 6 min 42 s | 9 min 32 s | 13 min 05 s |
+| Tempo para matar com reforços | 2 min 56 s | 4 min 08 s | 5 min 42 s |
+| Tiros por segundo | 3,6 | 5,1 | 7,2 |
+| Tiros/s do equivalente no capítulo 1 | 3,9 | 5,4 | 6,5 |
+| Máximo de tiros na tela | 30 | 35 | 42 |
+
+### B124 · Capítulo 2 · fase 5-4 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 6 min 42 s | 9 min 31 s | 13 min 04 s |
+| Tempo para matar com reforços | 2 min 55 s | 4 min 07 s | 5 min 40 s |
+| Tiros por segundo | 2,6 | 3,9 | 4,9 |
+| Tiros/s do equivalente no capítulo 1 | 2,5 | 4 | 5,4 |
+| Máximo de tiros na tela | 28 | 32 | 34 |
+
+### B125 · Capítulo 2 · fase 5-5 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 7 min 06 s | 10 min 14 s | 15 min 41 s |
+| Tempo para matar com reforços | 3 min 00 s | 4 min 11 s | 5 min 54 s |
+| Tiros por segundo | 6,3 | 8,5 | 9,4 |
+| Tiros/s do equivalente no capítulo 1 | 6,4 | 8,9 | 10,4 |
+| Máximo de tiros na tela | 77 | 79 | 68 |
+
+### B126 · Capítulo 2 · fase 5-6 (elite)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2043 | 2904 | 3992 |
+| Tempo para matar sem reforço | 11 min 55 s | 16 min 58 s | 23 min 18 s |
+| Tempo para matar com reforços | 5 min 01 s | 7 min 05 s | 9 min 45 s |
+| Tiros por segundo | 2,4 | 3,6 | 3,8 |
+| Tiros/s do equivalente no capítulo 1 | 2,5 | 3,4 | 4 |
+| Máximo de tiros na tela | 33 | 38 | 38 |
+
+### B127 · Capítulo 2 · fase 5-7 (super chefão, com escudo)
+
+|  | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vida | 2344 | 3332 | 4581 |
+| Tempo para matar sem reforço | 8 min 43 s | 12 min 25 s | 17 min 04 s |
+| Tempo para matar com reforços | 3 min 48 s | 5 min 22 s | 7 min 24 s |
+| Tiros por segundo | 4,4 | 6,9 | 10 |
+| Tiros/s do equivalente no capítulo 1 | 4,4 | 6,9 | 9,2 |
+| Máximo de tiros na tela | 35 | 41 | 47 |
+
+Nas áreas 2 a 5, os tiros por segundo de cada chefe são acertados em `src/capitulo2/ritmo.ts` (fácil, normal, difícil). Os chefes da área 5 têm o escudo K04; o tempo acima já conta o escudo.
+
 | Nº | Prêmio | Números |
 |---|---|---|
 | R101 | Reforço que se ganha na 1-1 | 1/2/3 projéteis a cada 3 s, 6 de dano cada, duram 2,6 s |
@@ -739,8 +1027,17 @@ Aqui ficam só os números. Os nomes e os golpes de cada chefe estão no fim do 
 | E101 | Especial que se ganha na 1-3 | 3 projéteis de 25 de dano (75), carga 1 |
 | P101 | Poder que se ganha na 1-4 | troca as 3 cartas uma vez por fase |
 
+Novidades de cada área (`src/capitulo2/mecanicas.ts`):
+
+| Nº | Área | Números |
+|---|---|---|
+| K11 | 2 | faixas de aurora em 36% e 60% da tela, 70 de largura, empurram os tiros com 90 de aceleração |
+| K12 | 3 | cada tiro inimigo quica uma vez nas bordas |
+| K13 | 4 | gravidade: 4,5 s de calma, 1,2 s de aviso, 3,5 s puxando (avião 40/s, tiros 80) |
+| K04 | 5 | escudo do chefe: 5% da vida por etapa, tirado da própria vida |
+
 ## Como os números foram medidos
 
 `node ferramentas/medir-ondas.mjs` mede quanto duram as ondas e com que nível se chega ao chefe.
 
-`node ferramentas/medir-chefes.mjs` roda as 31 lutas no próprio jogo. O avião fica sempre embaixo do chefe e não leva dano, por isso o tempo é o mais curto possível: quem desvia demora mais. Os tiros por segundo variam um pouco a cada medição.
+`node ferramentas/medir-chefes.mjs` roda as 54 lutas no próprio jogo (aceita o endereço, um filtro de fase como `"^c2"` e `sem-kit`). O avião fica sempre embaixo do chefe e não leva dano, por isso o tempo é o mais curto possível: quem desvia demora mais. Os tiros por segundo variam um pouco a cada medição.

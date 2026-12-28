@@ -10,7 +10,10 @@ export abstract class Chefe {
   abstract readonly etapas: readonly string[];
   readonly img: Phaser.GameObjects.Image;
   vida: number;
-  readonly vidaTotal: number;
+  vidaTotal: number;
+  /** escudo que cai a tiro e volta a cada etapa (chefes da Área 5 do capítulo 2) */
+  escudo = 0;
+  private escudoCheio = 0;
   etapa = 0;
   protected idade = 0;
   protected espera = 2.5;
@@ -47,6 +50,12 @@ export abstract class Chefe {
     this.desenho.setDepth(profundidade);
   }
 
+  /** Separa uma parte da vida em escudos, um por etapa: o total de tiros para vencer não muda. */
+  blindar(parte = 0.05) {
+    this.escudoCheio = this.escudo = Math.round(this.vida * parte);
+    this.vida = this.vidaTotal = this.vida - this.escudoCheio * this.etapas.length;
+  }
+
   /** Só leva tiro depois de entrar na tela. */
   get presente() {
     return this.img.y > 100;
@@ -63,8 +72,15 @@ export abstract class Chefe {
 
   /** Devolve true quando o golpe fez o chefão mudar de etapa. */
   ferir(dano: number) {
-    this.vida = Math.max(0, this.vida - dano);
     this.piscar = 0.08;
+    if (this.escudo > 0) {
+      const sobra = dano - this.escudo;
+      this.escudo = Math.max(0, -sobra);
+      if (this.escudo === 0) this.onda = 0.5; // o escudo estoura
+      if (sobra <= 0) return false;
+      dano = sobra;
+    }
+    this.vida = Math.max(0, this.vida - dano);
     if (dano >= 10) this.dor = Math.max(this.dor, 0.3); // golpe forte: faz careta
     // partes iguais da vida: três etapas, ou mais nos chefões das áreas novas
     const total = this.etapas.length;
@@ -75,6 +91,7 @@ export abstract class Chefe {
     this.onda = 0.9;
     this.espera = 2;
     this.ciclo = 0;
+    this.escudo = this.escudoCheio;
     this.interromper();
     return true;
   }
@@ -139,6 +156,12 @@ export abstract class Chefe {
         const ey = y - h * 0.9 + Math.sin(a) * 18;
         g.fillStyle(0x2b1d17).fillCircle(ex, ey, 6.5).fillStyle(cor).fillCircle(ex, ey, 4.5);
       }
+    }
+    if (this.escudo > 0) {
+      const forca = 0.35 + (0.65 * this.escudo) / this.escudoCheio;
+      g.fillStyle(0x9fd8ff, 0.16 * forca).fillEllipse(x, y, w * 2.3, h * 2.3);
+      g.lineStyle(5, 0x9fd8ff, 0.9 * forca).strokeEllipse(x, y, w * 2.3, h * 2.3);
+      g.lineStyle(2, 0xfff6e0, forca).strokeEllipse(x, y, w * 2.3 - 10, h * 2.3 - 10);
     }
     if (this.onda > 0) {
       const raio = (0.9 - this.onda) * 420 + 40;

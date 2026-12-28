@@ -24,6 +24,8 @@ export abstract class DeElite extends Chefe {
   private marcas: Marca[] = [];
   private agenda: { t: number; fazer: () => void }[] = [];
   private avisando = 0;
+  /** multiplica o descanso entre os golpes */
+  protected folego = 1;
 
   constructor(private readonly tela: Phaser.Scene, perfil: Perfil, textura: string, vida = perfil.vidaChefe) {
     super(tela, perfil, textura, vida);
@@ -161,7 +163,7 @@ export abstract class DeElite extends Chefe {
     this.ciclo++;
     som.aviso();
     this.avisando = this.antecedencia;
-    this.espera = golpe(mundo) * this.perfil.ritmoChefe + this.antecedencia;
+    this.espera = golpe(mundo) * this.perfil.ritmoChefe * this.folego + this.antecedencia;
   }
 
   destruir() {

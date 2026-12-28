@@ -6,7 +6,7 @@ import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
 import { FASES, capituloDe, ondeVencer, rotulo, type Fase } from '../fases';
-import { criarCapitulo2 } from '../capitulo2/arte';
+import { criarChefesDoCeu } from '../capitulo2/arte';
 import { concluida, capituloAberto } from '../progresso';
 import { AVIOES } from '../jogador';
 import { PILOTOS, ITENS, pilotoLiberado, itemLiberado, comoLiberarPiloto, comoLiberarItem, aviaoLiberado, comoLiberarAviao } from '../equipe';
@@ -33,6 +33,11 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   lamparina: 'Dona Lamparina', bambu: 'Mestre Bambu', carpa: 'Dona Carpa', zabumba: 'Zé Zabumba', rojao: 'Mestre Rojão',
   chaveiro: 'Guarda Chaveiro', sapo: 'Sapo Selador', mariposa: 'Madame Traça', cadeado: 'Dom Cadeado',
   engrenagem: 'Capitão Engrenagem', sombra: 'Sombra Carteira', extravio: 'Conde Extravio',
+  prisma: 'Dona Prisma', bussola: 'Professor Bússola', foca: 'Dona Foca da Aurora', piao: 'Tenente Pião', baronesa: 'Baronesa Arco-Íris',
+  realejo: 'Seu Realejo', algodao: 'Dona Algodão-Doce', cartolao: 'Mágico Cartolão', trapezista: 'Trapezista Estrela', roda: 'Dona Roda-Gigante', domador: 'Domador Cometa',
+  coelha: 'Dona Coelha Lunar', gancho: 'Seu Gancho', telescopio: 'Doutor Telescópio', cratera: 'Dona Cratera', luacheia: 'Prefeito Lua Cheia',
+  ampulheta: 'Senhorita Ampulheta', apontador: 'Seu Apontador', catadoras: 'Irmãs Cata-Estrela', poeira: 'Capitão Poeira', envelope: 'Dom Envelope Negro',
+  amanha: 'Carteiro do Amanhã', borracha: 'Madame Borracha',
   neblina: 'Dona Neblina', cachecol: 'Senhor Cachecol', granizo: 'Irmãos Granizo', zepelim: 'Comandante Zepelim',
 };
 
@@ -72,7 +77,7 @@ export class Arquivo extends Phaser.Scene {
 
   create() {
     criarTexturas(this);
-    if (capituloAberto(2)) criarCapitulo2(this);
+    if (capituloAberto(2)) criarChefesDoCeu(this);
     const altura = enquadrar(this);
     const { topo, base } = margens(this);
     const meio = LARGURA / 2;

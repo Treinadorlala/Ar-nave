@@ -1,5 +1,7 @@
 // Mede cada chefe dentro do jogo: tempo para matar e tiros por segundo, nos três modos.
-// Uso: com o `npm run dev` aberto, `node ferramentas/medir-chefes.mjs [endereco] > medidas.json`
+// Uso: com o `npm run dev` aberto, `node ferramentas/medir-chefes.mjs [endereco] [filtro] > medidas.json`
+// (o filtro escolhe as fases pelo número, ex.: "^c2" mede só o capítulo 2; um quarto
+// argumento "sem-kit" mede só sem reforços, que basta para os tiros por segundo)
 // (precisa do Playwright). O avião é o Pipoca, fica sempre embaixo do chefe e não leva dano,
 // então o tempo é o mais curto possível: quem desvia demora mais.
 import { createRequire } from 'node:module';
@@ -24,8 +26,9 @@ const fases = await primeira.evaluate(async () => {
 });
 await primeira.close();
 
+const filtro = new RegExp(process.argv[3] ?? '');
 const fila = [];
-for (const f of fases) for (const modo of ['facil', 'normal', 'dificil']) for (const kit of [false, true]) fila.push({ ...f, modo, kit });
+for (const f of fases.filter((f) => f.chefe && filtro.test(f.rotulo))) for (const modo of ['facil', 'normal', 'dificil']) for (const kit of process.argv[4] === 'sem-kit' ? [false] : [false, true]) fila.push({ ...f, modo, kit });
 const saida = [];
 
 async function medir() {

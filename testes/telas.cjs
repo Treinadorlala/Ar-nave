@@ -52,7 +52,7 @@ async function tocar(p, comeco) {
   }
 
   const p = await pagina(b, { teste: true });
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     await ir(p, 'oficina', { vendo: i });
     await olhar(p, `hangar, avião ${i + 1}`);
     for (const botao of ['Poderes', 'Roupas']) {
@@ -103,14 +103,14 @@ async function tocar(p, comeco) {
   // sem #teste o botão de testar chefão não pode aparecer
   const save = JSON.parse(lerReferencia('saves.json'))['começo do capítulo 2'].save;
   const q = await pagina(b, { save });
-  await ir(q, 'mapa', { ilha: 0 });
-  await q.waitForTimeout(900);
-  for (let i = 0; i < 6; i++) { await q.mouse.click(200, 578); await q.waitForTimeout(500); }
+  // as histórias já vistas, para nenhum quadro ficar na frente do cartaz
+  await q.evaluate(async () => { const pr = await import('/src/progresso.ts'); for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2']) pr.marcarVista(v); });
   await ir(q, 'mapa', { ilha: 0 });
   await q.waitForTimeout(900);
   const abriu = await tocar(q, '1-4');
   const vistos = await textos(q);
-  conferir('sem #teste, o cartaz não mostra o botão de testar chefão', abriu && vistos.length > 5 && !vistos.some((o) => o.t.startsWith('Testar chef')));
+  const cartaz = vistos.some((o) => o.t === 'Iniciar');
+  conferir('sem #teste, o cartaz não mostra o botão de testar chefão', abriu && cartaz && !vistos.some((o) => o.t.startsWith('Testar chef')), JSON.stringify({ abriu, cartaz }));
   await q.context().close();
 
   // todas as fases, no começo das ondas e do chefe: o nome tem de caber na tela

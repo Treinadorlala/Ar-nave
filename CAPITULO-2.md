@@ -1,6 +1,6 @@
 # Capítulo 2 (planejamento)
 
-**Estado: aprovado pelo dono (2026-12-27). Ondas C2.0 (escolha de capítulo) e C2.1 (Área 1) programadas a pedido dele, sem esperar o fim do equilíbrio do capítulo 1; publicadas em 2026-12-27 e aguardando o teste do dono.**
+**Estado: aprovado pelo dono (2026-12-27). C2.0 (escolha de capítulo) e C2.1 (Área 1) publicadas em 2026-12-27. Depois o dono pediu a programação do capítulo inteiro de uma vez (C2.2 a C2.6), dispensando a regra de uma onda por vez com teste no meio: programadas em 2026-12-28, ainda não publicadas e aguardando o teste dele.**
 
 Este arquivo não tem surpresas: só a estrutura e os números. Nomes, golpes, inimigos e mecânicas estão em `CAPITULO-2-SEGREDOS.md`. Quem quiser jogar sem saber o que vem, não abre aquele.
 
@@ -33,6 +33,7 @@ Cada fase do capítulo 2 copia a fase na mesma posição do capítulo 1: ondas, 
 | K01 | Vida dos chefes, sobre a do gêmeo | ×1,35 | quem terminou o capítulo 1 pode causar até 1,44 vez mais dano (Pontaria, Hélice afinada, Caça-chefe e um equipamento) |
 | K02 | Força dos inimigos | a da fase gêmea + 2 | cerca de 36% mais vida no começo e 17% no fim |
 | K03 | Tiros por segundo e velocidade | iguais aos do gêmeo | a dificuldade de desviar é a que o dono aprovar no capítulo 1 |
+| K04 | Escudo dos chefes da área 5 | 5% da vida por etapa, tirado da própria vida | muda o ritmo sem deixar o chefe mais resistente |
 
 A testar no capítulo 2: se os 4 corações mais os bônus e escudos dos poderes deixam o jogo fácil.
 
@@ -64,7 +65,7 @@ Pedido do dono (2026-12-27): o visual novo do capítulo 1 vale para o capítulo 
 | Mapa das áreas | ilha que flutua, fita no título, cinco selos de área com as estrelas de cada uma, marcos redondos com estrelas em arco, barra com Voltar, trocar avião e próxima fase; cada área nova ganha a sua cor de selo |
 | Escolha de capítulo | entra acima dos selos das áreas, no mesmo estilo |
 | Avião novo (A101 a A104) | chega com um jeito próprio de se mexer e um efeito próprio (`src/animacoes.ts`), piscada e demonstração do tiro no Hangar |
-| Hangar | mesmo palco; com 10 aviões, os selos passam para duas fileiras de 5 |
+| Hangar e sala em grupo | mesmo palco; os 10 aviões ficam em duas fileiras de 5 |
 | Na fase | o avião não ganha o movimento de cartaz, para não atrapalhar o desvio |
 | Celular que pede menos movimento | só sobe e desce, sem efeitos |
 
@@ -93,7 +94,7 @@ Armas e habilidades novas, a pedido do dono: laser, torpedo, rajada de eletricid
 - Com 8 reforços a mais, fica mais difícil sair a carta que se quer. Conferir no teste.
 
 ## Ondas de construção
-Uma onda por vez, com teste do dono. C2.0 e C2.1 estão programadas; a C2.2 só começa depois do teste delas.
+Todas estão programadas. O plano era uma onda por vez, com teste no meio; o dono dispensou isso em 2026-12-27 e pediu o capítulo inteiro. O teste dele continua valendo para cada área, e o que não passar é corrigido dentro da onda dela.
 
 | Onda | Entrega | Teste do dono |
 |---|---|---|

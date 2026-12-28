@@ -1,12 +1,13 @@
 /** Estrelas, pontos e história vistos, guardados no próprio aparelho. */
 import { MODOS, ATALHO_DO_CHEFE, type Modo } from './config';
-import { FASES, fimDe } from './fases';
+import { FASES, fimDe, capituloDe } from './fases';
 
 const CHAVE = 'pipoca.progresso';
 
 type Resultado = { estrelas: number; pontos: number };
 export type Salva = { aviao?: number; piloto?: string; item?: string; especiais?: string[]; roupas?: number[]; poderes?: (string[] | null)[] };
-type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>> };
+/** `amigo`: fases vencidas como convidado, antes de o dono do aparelho chegar nelas sozinho. */
+type Progresso = { equipe?: Salva; modo?: Modo; vistas?: string[]; fases?: Partial<Record<Modo, Record<string, Resultado>>>; amigo?: string[] };
 
 /** Cada bit é uma estrela. */
 export const objetivos = (jogadores: number) =>
@@ -60,10 +61,32 @@ const todasAsEstrelas = (fase: string) =>
 
 export const concluida = (fase: string) => (todasAsEstrelas(fase) & 1) === 1;
 
-/** O capítulo 2 abre ao vencer o último chefe do primeiro. */
-export const capituloAberto = (capitulo: number) => capitulo === 1 || ATALHO_DO_CHEFE || concluida(fimDe(4));
+/**
+ * Vencida e já alcançada no próprio caminho: é o que abre a fase, a área, o capítulo e a história seguintes.
+ * Uma fase vencida no jogo de um amigo só passa a valer quando a anterior também vale.
+ */
+export function noCaminho(fase: string): boolean {
+  if (!concluida(fase)) return false;
+  if (!atual.amigo?.includes(fase)) return true;
+  const i = FASES.findIndex((f) => f.id === fase);
+  return i === 0 || noCaminho(FASES[i - 1].id);
+}
 
-export const liberada = (indice: number) => ATALHO_DO_CHEFE || indice === 0 || concluida(FASES[indice - 1].id) || concluida(FASES[indice].id);
+/** Vitória como convidado: a fase fica ganha e dá para rejogar, sem pular o caminho até ela. */
+export function guardarComoConvidado(modo: Modo, fase: string, estrelas: number) {
+  if (estrelas & 1 && !concluida(fase)) atual.amigo = [...(atual.amigo ?? []), fase];
+  guardarResultado(modo, fase, estrelas, 0);
+}
+
+/** O capítulo 2 abre ao vencer o último chefe do primeiro, ou para rejogar uma fase dele vencida com um amigo. */
+export const capituloAberto = (capitulo: number) =>
+  capitulo === 1 || ATALHO_DO_CHEFE || noCaminho(fimDe(4)) || FASES.some((f) => capituloDe(f.ilha) === capitulo && concluida(f.id));
+
+/** A área aparece no mapa quando a anterior foi vencida, ou quando há nela uma fase ganha com um amigo. */
+export const areaAberta = (ilha: number) =>
+  ilha === 0 || ATALHO_DO_CHEFE || noCaminho(fimDe(ilha - 1)) || FASES.some((f) => f.ilha === ilha && concluida(f.id));
+
+export const liberada = (indice: number) => ATALHO_DO_CHEFE || indice === 0 || concluida(FASES[indice].id) || noCaminho(FASES[indice - 1].id);
 
 /** A fase que o mapa destaca: a primeira liberada que ainda falta concluir. */
 export function faseAtual() {
@@ -102,6 +125,12 @@ export function importarSave(texto: string): boolean {
   }
   if (arquivo.jogo !== 'pipoca') return false;
   const salvo = objeto(arquivo.progresso);
+  // o que foi ganho com um amigo continua assim, a não ser que um dos dois lados tenha vencido sozinho
+  const doArquivo = Array.isArray(salvo.amigo) ? FASES.map((f) => f.id).filter((id) => (salvo.amigo as unknown[]).includes(id)) : [];
+  const ganhouNoArquivo = (id: string) => Object.values(objeto(salvo.fases)).some((m) => Number(objeto(objeto(m)[id]).estrelas) & 1);
+  const sozinho = new Set(
+    FASES.map((f) => f.id).filter((id) => (concluida(id) && !atual.amigo?.includes(id)) || (ganhouNoArquivo(id) && !doArquivo.includes(id))),
+  );
   for (const modo of Object.keys(MODOS) as Modo[])
     for (const { id } of FASES) {
       const r = objeto(objeto(objeto(salvo.fases)[modo])[id]);
@@ -109,6 +138,8 @@ export function importarSave(texto: string): boolean {
       const pontos = Number.isFinite(r.pontos) ? Math.max(0, r.pontos as number) : 0;
       if (estrelas || pontos) guardarResultado(modo, id, estrelas, pontos);
     }
+  const amigo = [...new Set([...(atual.amigo ?? []), ...doArquivo])].filter((id) => !sozinho.has(id));
+  if (amigo.length || atual.amigo) atual.amigo = amigo;
   if (Array.isArray(salvo.vistas)) for (const cena of salvo.vistas) if (typeof cena === 'string') marcarVista(cena);
   // a equipe é conferida de novo na leitura (validarEquipe)
   if (Object.keys(objeto(salvo.equipe)).length) atual.equipe = salvo.equipe as Salva;

@@ -7,6 +7,12 @@ import { CORES } from '../config';
 import { aquarela, bola, braco, elipse, estrela, fofura, forma, luva, olho, sorteio, textura, traco } from '../arte';
 import { boca, caminho, sobrancelhas } from '../arte-elites';
 import { criarMapaDoCeu } from './mapa';
+import { tirosDoCeu } from './pintar';
+import { inimigosDoCeu } from './inimigos';
+import { criarArea2 } from './arte-2';
+import { criarArea3 } from './arte-3';
+import { criarArea4 } from './arte-4';
+import { criarArea5 } from './arte-5';
 
 type G = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -369,22 +375,84 @@ function tiros(cena: Phaser.Scene) {
   });
 }
 
-/** Cria tudo do capítulo 2 de uma vez, na primeira vez que ele é aberto. */
-export function criarCapitulo2(cena: Phaser.Scene) {
-  if (cena.textures.exists('ceu-nuvens')) return;
-  textura(cena, 'ceu-nuvens', 400, 900, ceu);
-  textura(cena, 'nevoa', 320, 160, nevoa);
-  criarMapaDoCeu(cena);
+/** Os céus das áreas 1 a 5: cores do alto ao baixo, manchas e estrelas. */
+function ceuDaArea(g: G, cores: [string, string, string], manchas: string[], estrelas: number, semente: number) {
+  const fundo = g.createLinearGradient(0, 0, 0, 900);
+  cores.forEach((cor, i) => fundo.addColorStop(i / 2, cor));
+  g.fillStyle = fundo;
+  g.fillRect(0, 0, 400, 900);
+  aquarela(g, 400, 900, manchas, 70, 90, semente);
+  const acaso = sorteio(semente * 7 + 1);
+  for (let i = 0; i < estrelas; i++) elipse(g, acaso() * 400, acaso() * 520, 0.8 + acaso(), 0.8 + acaso(), 'rgba(255,250,230,.75)', false);
+}
 
+/** Fitas de luz da aurora, no alto do céu. */
+function fitas(g: G) {
+  for (const [y, cor, fase] of [[120, 'rgba(122,224,184,.3)', 0], [190, 'rgba(240,138,176,.22)', 2], [260, 'rgba(159,216,255,.2)', 4]] as const) {
+    g.strokeStyle = cor;
+    for (const [largura, d] of [[46, 0], [18, 8]]) {
+      g.lineWidth = largura;
+      g.beginPath();
+      for (let x = -20; x <= 420; x += 10) g.lineTo(x, y + d + Math.sin(x / 60 + fase) * 30);
+      g.stroke();
+    }
+  }
+}
+
+const CEUS: [string, (g: G) => void][] = [
+  ['ceu-nuvens', ceu],
+  ['ceu-aurora', (g) => {
+    ceuDaArea(g, ['#16285A', '#35648A', '#C9DCE8'], ['rgba(122,224,184,.12)', 'rgba(20,20,60,.16)', 'rgba(190,170,225,.14)'], 80, 141);
+    fitas(g);
+  }],
+  ['ceu-feira', (g) => ceuDaArea(g, ['#241A4A', '#7A3F7E', '#E9A07A'], ['rgba(255,190,120,.16)', 'rgba(60,20,90,.2)', 'rgba(240,120,170,.14)'], 90, 151)],
+  ['ceu-lua', (g) => {
+    ceuDaArea(g, ['#080C22', '#222A52', '#6A6490'], ['rgba(120,130,190,.12)', 'rgba(5,5,20,.2)', 'rgba(190,180,230,.08)'], 160, 161);
+    bola(g, 318, 150, 46, 46, '#F2E6B8');
+    for (const [x, y, r] of [[300, 134, 8], [332, 162, 11], [310, 172, 5]]) elipse(g, x, y, r, r * 0.8, '#D8C990', false);
+  }],
+  // o céu vai ficando em branco, mas sem apagar o rosa dos tiros
+  ['ceu-fim', (g) => ceuDaArea(g, ['#4A3F6E', '#9A8FB4', '#DCD6DE'], ['rgba(250,248,255,.16)', 'rgba(60,40,100,.12)', 'rgba(255,255,255,.14)'], 30, 171)],
+];
+
+/** Os chefes de cada área. */
+const CHEFES: ((cena: Phaser.Scene) => void)[] = [
+  (cena) => {
+    textura(cena, 'elite-neblina', 200, 180, neblina);
+    textura(cena, 'elite-cachecol', 200, 196, cachecol);
+    textura(cena, 'elite-granizo', 270, 180, granizo);
+    textura(cena, 'zepelim', 270, 190, (g) => zepelim(g, false));
+    textura(cena, 'zepelim-bravo', 270, 190, (g) => zepelim(g, true));
+  },
+  criarArea2,
+  criarArea3,
+  criarArea4,
+  criarArea5,
+];
+const PRIMEIRO_CHEFE = ['elite-neblina', 'elite-prisma', 'elite-realejo', 'elite-coelha', 'elite-ampulheta'];
+
+function comum(cena: Phaser.Scene) {
+  if (cena.textures.exists('nevoa')) return;
+  textura(cena, 'nevoa', 320, 160, nevoa);
+  inimigosDoCeu(cena);
   textura(cena, 'nuvenzinha-c2', 92, 76, gotinha);
   textura(cena, 'corvo-c2', 96, 72, (g) => andorinha(g, false));
   textura(cena, 'corvo2-c2', 96, 72, (g) => andorinha(g, true));
   textura(cena, 'guardachuva-c2', 100, 104, guardaSol);
-
-  textura(cena, 'elite-neblina', 200, 180, neblina);
-  textura(cena, 'elite-cachecol', 200, 196, cachecol);
-  textura(cena, 'elite-granizo', 270, 180, granizo);
-  textura(cena, 'zepelim', 270, 190, (g) => zepelim(g, false));
-  textura(cena, 'zepelim-bravo', 270, 190, (g) => zepelim(g, true));
   tiros(cena);
+  tirosDoCeu(cena);
+}
+
+/** Só os chefes (o Arquivo mostra todos, sem precisar dos céus nem dos mapas). */
+export function criarChefesDoCeu(cena: Phaser.Scene, areas = [0, 1, 2, 3, 4]) {
+  comum(cena);
+  for (const i of areas) if (!cena.textures.exists(PRIMEIRO_CHEFE[i])) CHEFES[i](cena);
+}
+
+/** Cria o que a área pedida (0 a 4) precisa, na primeira vez que ela é aberta. */
+export function criarCapitulo2(cena: Phaser.Scene, area: number) {
+  criarChefesDoCeu(cena, [area]);
+  criarMapaDoCeu(cena, area);
+  const [nome, pintar] = CEUS[area];
+  if (!cena.textures.exists(nome)) textura(cena, nome, 400, 900, pintar);
 }

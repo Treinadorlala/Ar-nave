@@ -4,6 +4,7 @@
  * Cada um vira uma textura do Phaser.
  */
 import { ROUPAS, texturaDaRoupa, type Enfeite } from './roupas';
+import { criarPremiosDoCeu } from './capitulo2/arte-premios';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -32,14 +33,55 @@ export function garantirQuadro(cena: Phaser.Scene, chave: string) {
   pose.olhos = pose.gesto = 0;
 }
 
-/** Desenha de uma vez todos os quadros do chefe da fase, para não engasgar no meio da luta. */
-export function prepararChefe(cena: Phaser.Scene, chefe: string | null) {
-  if (!chefe) return;
+/** Todos os desenhos que o chefe de uma fase pode usar (nem todos existem). */
+function desenhosDoChefe(chefe: string) {
   const exatas = chefe === 'maestro' ? ['maestro-0', 'maestro-1', 'maestro-bravo'] : [chefe, `${chefe}-brava`, `${chefe}-bravo`, `${chefe}-2`, `elite-${chefe}`, `elite-${chefe}2`];
   if (chefe === 'tesoura') exatas.push('elite-tesoura2');
   if (chefe === 'zumbidela') exatas.push('elite-zumbidela');
   if (chefe === 'mariposa') exatas.push('elite-mariposa2');
-  for (const base of exatas) if (receitas.has(base)) for (const q of ['p', 'a', '1', '2']) garantirQuadro(cena, `${base}~${q}`);
+  return exatas.filter((base) => receitas.has(base));
+}
+
+const QUADROS = ['p', 'a', '1', '2'];
+
+/** Desenha de uma vez todos os quadros do chefe da fase, para não engasgar no meio da luta. */
+export function prepararChefe(cena: Phaser.Scene, chefe: string | null) {
+  if (!chefe) return;
+  for (const base of desenhosDoChefe(chefe)) for (const q of QUADROS) garantirQuadro(cena, `${base}~${q}`);
+}
+
+/** Nenhum ponto pintado numa amostra da tela. */
+function emBranco(tela: Phaser.Textures.CanvasTexture) {
+  const { width, height } = tela.canvas;
+  if (width < 2 || height < 2) return true;
+  const pontos = tela.context.getImageData(0, 0, width, height).data;
+  for (let i = 3; i < pontos.length; i += 4 * 61) if (pontos[i]) return false;
+  return true;
+}
+
+/**
+ * Refaz os desenhos do chefe que estiverem em branco e reenvia todos para a tela:
+ * um celular mostrou a Rainha Corvo invisível (só a aura e o "!" apareciam).
+ */
+export function conferirChefe(cena: Phaser.Scene, chefe: string | null) {
+  if (!chefe) return;
+  for (const base of desenhosDoChefe(chefe)) {
+    const r = receitas.get(base)!;
+    for (const q of ['', ...QUADROS]) {
+      const chave = q ? `${base}~${q}` : base;
+      if (!cena.textures.exists(chave)) continue;
+      const tela = cena.textures.get(chave) as Phaser.Textures.CanvasTexture;
+      if (emBranco(tela)) {
+        // mudar o tamanho limpa a tela e zera o pincel
+        tela.canvas.width = r.w * RESOLUCAO;
+        tela.canvas.height = r.h * RESOLUCAO;
+        pose.olhos = q === 'p' ? 1 : q === 'a' ? 2 : 0;
+        pose.gesto = q === '1' ? -1 : q === '2' ? 1 : 0;
+        pintar(tela, chave, r.w, r.h, r.desenhar);
+        pose.olhos = pose.gesto = 0;
+      } else tela.refresh();
+    }
+  }
 }
 
 /** Contorno grosso de adesivo, sombra solta e luz de cima: os chefes saltam do fundo. */
@@ -71,7 +113,10 @@ function acabamento(tela: Phaser.Textures.CanvasTexture) {
 }
 
 export function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenhar: (g: G) => void) {
-  const tela = cena.textures.createCanvas(nome, w * RESOLUCAO, h * RESOLUCAO)!;
+  pintar(cena.textures.createCanvas(nome, w * RESOLUCAO, h * RESOLUCAO)!, nome, w, h, desenhar);
+}
+
+function pintar(tela: Phaser.Textures.CanvasTexture, nome: string, w: number, h: number, desenhar: (g: G) => void) {
   const g = tela.context;
   g.scale(RESOLUCAO, RESOLUCAO);
   g.lineWidth = 3.5;
@@ -451,6 +496,14 @@ function chapeu(g: G, qual: Enfeite) {
     }, raio, 0, y);
   const aba = (cor: string, rx: number, ry = 4.5) => elipse(g, 0, -17, rx, ry, cor);
   switch (qual) {
+    case 'estelar':
+      // um cometa em volta da cabeça e três estrelas
+      g.save();
+      g.strokeStyle = '#FFF3B0';
+      traco(g, 3, () => g.ellipse(0, -28, 26, 8, -0.2, 0, Math.PI * 2));
+      g.restore();
+      for (const [x, y, r] of [[-15, -30, 6], [2, -42, 8], [19, -33, 5]]) estrela(g, x, y, 5, r, r * 0.45, '#FFD85C', 9 + x);
+      break;
     case 'lenda':
       // a roupa de quem venceu o último chefe: auréola e coroa de estrelas
       elipse(g, 0, -42, 17, 5, '#FFF3B0');
@@ -1339,6 +1392,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   criarElites(cena);
   criarNovas(cena);
   criarEquipe(cena);
+  criarPremiosDoCeu(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);
@@ -1377,6 +1431,10 @@ export function criarTexturas(cena: Phaser.Scene) {
   textura(cena, 'coracao-4', 32, 32, (g) => coracao(g, '#D99A62'));
   textura(cena, 'coracao-5', 32, 32, (g) => coracao(g, '#8A5A3A'));
   textura(cena, 'coracao-6', 32, 32, (g) => coracao(g, '#E8A21F'));
+  textura(cena, 'coracao-7', 32, 32, (g) => coracao(g, '#8FB03A'));
+  textura(cena, 'coracao-8', 32, 32, (g) => coracao(g, '#A8622F'));
+  textura(cena, 'coracao-9', 32, 32, (g) => coracao(g, '#EE7A3A'));
+  textura(cena, 'coracao-10', 32, 32, (g) => coracao(g, '#D9B86A'));
   textura(cena, 'maestro-0', 300, 244, (g) => maestro(g, 0, false));
   textura(cena, 'maestro-1', 300, 244, (g) => maestro(g, 1, false));
   textura(cena, 'maestro-bravo', 300, 244, (g) => maestro(g, 1, true));

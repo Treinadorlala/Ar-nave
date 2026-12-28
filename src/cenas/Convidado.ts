@@ -1,7 +1,7 @@
 /** A partida no celular do amigo: redesenha a foto que chega e comanda o próprio avião. */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, PIPOCA, CORES } from '../config';
-import { criarTexturas, prepararChefe } from '../arte';
+import { conferirChefe, criarTexturas, prepararChefe } from '../arte';
 import { criarCenario } from '../cenario';
 import { botao, enquadrar, escrever } from '../ui';
 import { som } from '../som';
@@ -9,9 +9,9 @@ import { opcoes } from '../opcoes';
 import { transicao, fixarAltura } from '../tela';
 import { mostrarEscolha } from '../escolha';
 import { AVIOES } from '../jogador';
-import { FASES, capituloDe } from '../fases';
+import { FASES, areaDe, capituloDe } from '../fases';
 import { criarCapitulo2 } from '../capitulo2/arte';
-import { guardarResultado } from '../progresso';
+import { guardarComoConvidado } from '../progresso';
 import { liberacoes, novidadeDesde } from '../equipe';
 import { sessao } from '../rede/sessao';
 import { criarReflexo } from '../rede/espelho';
@@ -54,12 +54,15 @@ export class Convidado extends Phaser.Scene {
     this.altura = enquadrar(this);
     Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false, postado: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
-    if (capituloDe(fase.ilha) === 2) criarCapitulo2(this);
+    if (capituloDe(fase.ilha) === 2) criarCapitulo2(this, areaDe(fase.ilha));
     this.cenario = criarCenario(this, () => this.altura, true, fase.ilha, fase.mundo);
     const astro = this.add.image(LARGURA - 62, 122, 'sol').setScale(1 / RESOLUCAO).setDepth(-4);
     this.events.on('anoiteceu', () => astro.setTexture('lua'));
     this.events.once('shutdown', () => this.events.off('anoiteceu'));
     prepararChefe(this, fase.chefe);
+    const voltarAoApp = () => conferirChefe(this, fase.chefe);
+    this.game.events.on('visible', voltarAoApp);
+    this.events.once('shutdown', () => this.game.events.off('visible', voltarAoApp));
     this.reflexo = criarReflexo(this);
     this.placar = criarPlacar(this);
     this.botao = this.add.graphics().setDepth(8);
@@ -160,7 +163,7 @@ export class Convidado extends Phaser.Scene {
     this.sair.mostrar(false);
     // as estrelas também ficam guardadas no celular do amigo
     const antes = liberacoes();
-    if (m.ganhas && !m.teste) guardarResultado(m.modo, m.id, m.ganhas, 0);
+    if (m.ganhas && !m.teste) guardarComoConvidado(m.modo, m.id, m.ganhas);
     quadroDeFim(this, this.altura, m.quadro, novidadeDesde(antes));
     const meio = this.altura / 2;
     escrever(this, LARGURA / 2, meio + 66, 'Esperando o amigo escolher\na próxima...', 16);

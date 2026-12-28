@@ -21,7 +21,8 @@ export type Mundo =
   | 'festival' | 'bambuzal' | 'carpas' | 'arraial' | 'fogueiras'
   | 'sotao' | 'pantano' | 'biblioteca' | 'cristais' | 'engrenagens' | 'abismo' | 'vortice'
   // capítulo 2
-  | 'marnuvens' | 'arcoiris' | 'granizal' | 'aerodromo';
+  | 'marnuvens' | 'arcoiris' | 'granizal' | 'aerodromo'
+  | `aurora${1 | 2 | 3 | 4 | 5}` | `feira${1 | 2 | 3 | 4 | 5 | 6}` | `lua${1 | 2 | 3 | 4 | 5}` | `fim${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
 
 /** Desenha três vezes, para o que passa da borda de baixo continuar em cima. */
 function volta(g: G, y: number, desenhar: (y: number) => void) {
@@ -180,7 +181,134 @@ function tufo(g: G, x: number, y: number, r: number, cor: string, sombraDe = 'rg
   elipse(g, x - r * 0.2, y - r * 0.55, r * 0.42, r * 0.18, 'rgba(255,255,255,.65)', false);
 }
 
-const pintores: Record<Mundo, (g: G) => void> = {
+/** Ilha de nuvem (ou de gelo) com um enfeite em cima: a base dos mundos das áreas 2 a 5. */
+function ilhotas(semente: number, g: G, passoX: number, passoY: number, chance: number, cores: string[], contornoSombra: string, enfeite?: (x: number, y: number, t: Acaso) => void) {
+  espalhar(semente, passoX, passoY, (x, y, t) => {
+    if (t() < chance) return;
+    tufo(g, x, y, 24 + t() * 20, cores[Math.floor(t() * cores.length)], contornoSombra);
+    enfeite?.(x, y, t);
+  });
+}
+
+/** Área 2, Estrada da Aurora: nuvens de neve, gelo e o brilho das luzes lá embaixo. */
+function aurora(g: G, n: number) {
+  base(g, ['#6E94BC', '#5E84B4', '#7A9AC4', '#54749E', '#8AA8CC'][n - 1], ['rgba(122,224,184,.3)', 'rgba(240,138,176,.22)', 'rgba(240,248,255,.35)'], 241 + n);
+  // o caminho de luz que dá nome à estrada
+  faixa(g, 200, 90, 1 + (n % 2), [[46, 'rgba(122,224,184,.22)'], [20, 'rgba(159,216,255,.3)']], n);
+  ilhotas(251 + n * 7, g, 104, 96, 0.34, ['#EAF4FC', '#DCEAF8', '#F4F8FF'], 'rgba(40,70,120,.34)', (x, y, t) => {
+    const v = t();
+    if (v < 0.16) pinheiro(g, x, y, 0.8, '#3F6A72', true);
+    else if (v < 0.26 + n * 0.02) forma(g, '#AFD4EA', () => {
+      g.moveTo(x - 20, y + 4);
+      g.lineTo(x - 7, y - 30);
+      g.lineTo(x + 3, y - 12);
+      g.lineTo(x + 11, y - 24);
+      g.lineTo(x + 22, y + 4);
+      g.closePath();
+    }, 24, x, y - 10);
+    else if (v > 0.93) casinha(g, x, y, 0.7, '#D8E4F0', '#5E7AB0');
+  });
+}
+
+/** Área 3, Feira dos Cometas: barracas, carrosséis e cordões de lâmpadas na noite. */
+function feira(g: G, n: number) {
+  base(g, ['#4A3A72', '#5A3A6E', '#40346A', '#6A3E6E', '#382C60', '#523262'][n - 1], ['rgba(240,150,120,.22)', 'rgba(20,10,50,.35)', 'rgba(150,110,210,.25)'], 263 + n);
+  faixa(g, 200, 120, 1, [[30, 'rgba(233,192,110,.18)'], [10, 'rgba(255,224,150,.3)']], n * 1.7);
+  ilhotas(271 + n * 11, g, 112, 108, 0.3, ['#8F7AB8', '#A489BE', '#7E6AA8'], 'rgba(10,5,30,.45)', (x, y, t) => {
+    const v = t();
+    if (v < 0.3) {
+      const cor = ['#B8433A', '#3F7A74', '#B85A8A'][Math.floor(t() * 3)];
+      forma(g, '#E9DCC0', () => g.rect(x - 17, y - 18, 34, 18), 22, x, y - 8);
+      forma(g, cor, () => {
+        g.moveTo(x - 24, y - 18);
+        g.lineTo(x, y - 44);
+        g.lineTo(x + 24, y - 18);
+        g.closePath();
+      }, 24, x, y - 26);
+    } else if (v < 0.4 + n * 0.015) {
+      // carrossel visto de cima
+      for (let i = 0; i < 8; i++)
+        forma(g, i % 2 ? '#C9645A' : '#E9DCC0', () => {
+          g.moveTo(x, y - 8);
+          g.arc(x, y - 8, 25, (i * VOLTA) / 8, ((i + 1) * VOLTA) / 8);
+          g.closePath();
+        }, 25, x, y - 8);
+      elipse(g, x, y - 8, 6, 6, '#E9C36A');
+    } else {
+      for (let i = -2; i <= 2; i++) elipse(g, x + i * 15, y - 14 + Math.abs(i) * 3, 3.5, 4, ['#E9C36A', '#D98AB0', '#8ACAB8'][(i + 2) % 3], false);
+    }
+  });
+}
+
+/** Área 4, Cidade da Lua: o chão claro e esburacado, com casas redondas e antenas. */
+function lua(g: G, n: number) {
+  base(g, ['#8A86A4', '#7E7A9C', '#928CAC', '#6E6A8E', '#847E9E'][n - 1], ['rgba(230,225,250,.3)', 'rgba(50,45,90,.3)', 'rgba(180,170,210,.3)'], 281 + n);
+  espalhar(283 + n * 5, 96, 92, (x, y, t) => {
+    if (t() < 0.3) return;
+    const r = 10 + t() * 22;
+    elipse(g, x, y, r, r * 0.62, '#77738F');
+    elipse(g, x + 2, y + r * 0.12, r * 0.7, r * 0.38, '#63607C', false);
+  });
+  faixa(g, 120 + n * 34, 70, 1, [[26, '#6A6684'], [16, '#9A94B4']], n);
+  espalhar(293 + n * 13, 150, 160, (x, y, t) => {
+    const v = t();
+    if (v < 0.35) return;
+    sombra(g, x + 8, y + 2, 26);
+    forma(g, ['#B8B2CE', '#9AAAC4', '#BCA0BC'][Math.floor(t() * 3)], () => g.ellipse(x, y, 24, 22, 0, Math.PI, VOLTA), 24, x, y - 10);
+    forma(g, '#E9C36A', () => g.ellipse(x, y - 8, 6, 6, 0, 0, VOLTA), 6, x, y - 8);
+    if (v > 0.7) {
+      traco(g, 2.5, () => {
+        g.moveTo(x + 18, y - 14);
+        g.lineTo(x + 26, y - 40);
+      });
+      elipse(g, x + 27, y - 42, 5, 5, '#C9645A');
+    }
+  });
+}
+
+/** Área 5, O Fim do Céu: o mundo vai virando papel em branco, com restos de cartas. */
+function fim(g: G, n: number) {
+  base(g, ['#9A92B4', '#A8A0BE', '#B4ACC6', '#BEB8CE', '#C8C2D4', '#D0CCDA', '#D8D4E0'][n - 1], ['rgba(255,253,248,.5)', 'rgba(90,70,130,.22)', 'rgba(255,240,245,.3)'], 307 + n);
+  ilhotas(311 + n * 17, g, 120, 112, 0.25 + n * 0.05, ['#F4F0F4', '#E9E4EE', '#FBF8F2'], 'rgba(60,45,100,.26)');
+  espalhar(313 + n * 19, 130, 120, (x, y, t) => {
+    const v = t();
+    if (v < 0.4) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(t() * VOLTA);
+    if (v < 0.7) {
+      forma(g, '#EDE6D6', () => {
+        g.moveTo(-20, -14);
+        g.lineTo(14, -18);
+        g.lineTo(22, 10);
+        g.lineTo(4, 7);
+        g.lineTo(-16, 18);
+        g.closePath();
+      }, 24, 0, 0);
+      g.strokeStyle = 'rgba(70,60,110,.4)';
+      for (const d of [-6, 1]) traco(g, 1.4, () => {
+        g.moveTo(-12, d);
+        g.lineTo(12, d - 2);
+      });
+    } else if (v < 0.86) {
+      forma(g, '#E4DAC2', () => g.rect(-15, -10, 30, 20), 18, 0, 0);
+      traco(g, 1.6, () => {
+        g.moveTo(-15, -10);
+        g.lineTo(0, 2);
+        g.lineTo(15, -10);
+      });
+    } else {
+      // um risco de borracha, apagando o que estava ali
+      for (let i = 0; i < 5; i++) elipse(g, -26 + i * 13, Math.sin(i) * 7, 15, 9, 'rgba(253,250,244,.85)', false);
+    }
+    g.restore();
+  });
+}
+
+const repetidos = <K extends string>(nome: K, quantos: number, pintar: (g: G, n: number) => void) =>
+  Object.fromEntries(Array.from({ length: quantos }, (_, i) => [`${nome}${i + 1}`, (g: G) => pintar(g, i + 1)]));
+
+const pintores = {
   marnuvens(g) {
     base(g, '#8FB6D2', ['rgba(250,248,255,.6)', 'rgba(90,120,180,.35)'], 211);
     espalhar(223, 92, 78, (x, y, t) => {
@@ -887,7 +1015,11 @@ const pintores: Record<Mundo, (g: G) => void> = {
       }
     }
   },
-};
+  ...repetidos('aurora', 5, aurora),
+  ...repetidos('feira', 6, feira),
+  ...repetidos('lua', 5, lua),
+  ...repetidos('fim', 7, fim),
+} as Record<Mundo, (g: G) => void>;
 
 /** Cria o quadro do mundo pedido e solta os outros, que ocupam muita memória. */
 export function texturaDoChao(cena: Phaser.Scene, mundo: Mundo) {
@@ -900,7 +1032,7 @@ export function texturaDoChao(cena: Phaser.Scene, mundo: Mundo) {
       g.strokeStyle = 'rgba(43,29,23,.8)';
       pintores[mundo](g);
       // um véu claro afasta o chão, para os aviões e os tiros ficarem na frente
-      g.fillStyle = ['telhados', 'vulcao', 'festival', 'fogueiras', 'biblioteca', 'abismo', 'vortice'].includes(mundo) ? 'rgba(150,150,200,.08)' : 'rgba(225,232,235,.2)';
+      g.fillStyle = ['telhados', 'vulcao', 'festival', 'fogueiras', 'biblioteca', 'abismo', 'vortice'].includes(mundo) || mundo.startsWith('feira') ? 'rgba(150,150,200,.08)' : 'rgba(225,232,235,.2)';
       g.fillRect(0, 0, W, H);
     });
   return nome;

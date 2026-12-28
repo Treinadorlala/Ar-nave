@@ -26,9 +26,11 @@ const { chromium, pagina, ir, conferir, listaDeFases, fim } = require('./base.cj
         };
         for (let n = 0; n < 600; n++) passo();
         const golpes = [];
-        for (let k = 0; k < 3; k++)
+        // os chefões com mais etapas têm mais golpes: mede todos, na última etapa
+        const quantos = c.golpes?.length ?? 3;
+        for (let k = 0; k < quantos; k++)
           for (let vez = 0; vez < 4; vez++) {
-            c.interromper(); c.etapa = 2; c.ciclo = k; c.espera = 0;
+            c.interromper(); c.etapa = c.etapas.length - 1; c.ciclo = k; c.espera = 0;
             j.destino.set(60 + Math.random() * 280, s.altura - 60 - Math.random() * 300);
             for (let n = 0; n < 40; n++) { c.espera = 99; passo(); }
             c.interromper(); c.espera = 0; primeiro = null; sim = 0;

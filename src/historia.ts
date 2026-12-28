@@ -92,6 +92,25 @@ export const CARTA_SEM_ENDERECO: Pagina[] = [
   },
 ];
 
+/** Fecha o capítulo 2, depois do último chefe. */
+export const FIM_DO_CEU: Pagina[] = [
+  {
+    titulo: 'Endereço apagado',
+    texto: 'Madame Borracha apagava os endereços porque o dela foi o primeiro a ser esquecido.',
+    figuras: [['elite-borracha', 0, 0, 0.62], ['carta', -120, -55, 1.1, -0.4], ['carta', 120, 50, 1, 0.5]],
+  },
+  {
+    titulo: 'Em mãos',
+    texto: 'Pipoca entregou a carta sem endereço na mão dela. Era um convite para voltar, escrito por todos os chefes das ilhas.',
+    figuras: [['elite-borracha', 70, -6, 0.45], ['pipoca-grande', -80, 30, 0.5], ['carta', -8, 16, 1.6, -0.2]],
+  },
+  {
+    titulo: 'Correio de todo o céu',
+    texto: 'Ela ganhou uma caixa postal, vizinhos e carta toda semana. E nunca mais apagou nada. Fim... por enquanto!',
+    figuras: [['maestro-0', -100, 6, 0.36], ['extravio', 0, -30, 0.36], ['rojao', 100, 8, 0.36], ['pipoca', 0, 62, 0.8, -0.1]],
+  },
+];
+
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;

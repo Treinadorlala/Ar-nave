@@ -8,12 +8,12 @@ import { textura } from '../arte';
 import { animarAviao } from '../animacoes';
 import { som } from '../som';
 import { transicao, calmo } from '../tela';
-import { FASES, AREAS_POR_CAPITULO, capituloDe, infoDaIlha, temFases, fimDaIlha, fimDe, rotulo } from '../fases';
+import { FASES, AREAS_POR_CAPITULO, areaDe, capituloDe, infoDaIlha, temFases, fimDaIlha, fimDe, rotulo } from '../fases';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO, FIM_DO_CEU } from '../historia';
 import { sessao } from '../rede/sessao';
-import { objetivos, concluida, capituloAberto, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
+import { objetivos, concluida, noCaminho, areaAberta, capituloAberto, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
 import { texturaDaRoupa } from '../roupas';
 import { mostrarAvioes } from '../seletor';
@@ -55,7 +55,7 @@ function pecasDoMapa(cena: Phaser.Scene) {
 }
 
 /** A ilha aparece quando o maço da anterior foi recuperado. */
-const ilhaAberta = (ilha: number) => ilha === 0 || (temFases(ilha) && (ATALHO_DO_CHEFE || concluida(fimDe(ilha - 1))));
+const ilhaAberta = (ilha: number) => ilha === 0 || (temFases(ilha) && areaAberta(ilha));
 
 export class Mapa extends Phaser.Scene {
   private altura = 0;
@@ -73,7 +73,7 @@ export class Mapa extends Phaser.Scene {
   create() {
     criarTexturas(this);
     pecasDoMapa(this);
-    if (capituloDe(this.ilha) === 2) criarCapitulo2(this);
+    if (capituloDe(this.ilha) === 2) criarCapitulo2(this, areaDe(this.ilha));
     som.musica('passeio');
     som.abaixar(false);
     this.cartazAberto = false;
@@ -115,7 +115,10 @@ export class Mapa extends Phaser.Scene {
       // no desenho do mapa só aparece o chefão do maço; os outros ficam no cartaz
       const chefao = fimDaIlha(i);
       if (chefao) {
-        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato).setScale([0.27, 0.3, 0.32, 0.3, 0.26, 0.28][this.ilha] / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
+        const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato);
+        // os do capítulo 2 têm tamanhos variados: a escala vem da largura do desenho
+        const tamanho = [0.27, 0.3, 0.32, 0.3, 0.26, 0.28][this.ilha] ?? (74 * RESOLUCAO) / chefe.width;
+        chefe.setScale(tamanho / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
       const marco = this.marco(x, y, rotulo(fase.id), {
@@ -154,7 +157,7 @@ export class Mapa extends Phaser.Scene {
     const macos = [PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA];
     for (let i = macos.length - 1; i >= 0; i--) {
       const vista = `maco${i + 1}`;
-      if (!concluida(fimDe(i)) || jaViu(vista)) continue;
+      if (!noCaminho(fimDe(i)) || jaViu(vista)) continue;
       mostrarHistoria(this, altura, macos[i], () => {
         marcarVista(vista);
         // depois da última entrega, o mapa sobe para o capítulo 2
@@ -164,6 +167,10 @@ export class Mapa extends Phaser.Scene {
     }
     if (capituloDe(this.ilha) === 2 && !jaViu('capitulo2') && capituloAberto(2))
       mostrarHistoria(this, altura, CARTA_SEM_ENDERECO, () => marcarVista('capitulo2'));
+    // o fim da aventura, depois do último chefe do capítulo 2
+    const ultima = AREAS_POR_CAPITULO * 2 - 1;
+    if (this.ilha === ultima && noCaminho(fimDe(ultima)) && !jaViu('fim-ceu'))
+      mostrarHistoria(this, altura, FIM_DO_CEU, () => marcarVista('fim-ceu'));
   }
 
   /** O marco de uma fase: medalha com o número e as estrelas em arco embaixo. */
@@ -353,6 +360,7 @@ export class Mapa extends Phaser.Scene {
       this.tweens.add({ targets: gota, x: gota.x - 40 * escala, y: gota.y - 14 * escala, duration: 2100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       return;
     }
+    if (this.ilha > 5) return this.vidaNoCeu(onde, escala);
     if (this.ilha === 4) {
       // traças rondando e cartas sendo puxadas para o alto
       for (const [p, atraso] of [[[70, 300], 0], [[330, 390], 800]] as const) {
@@ -381,6 +389,44 @@ export class Mapa extends Phaser.Scene {
     this.time.addEvent({ delay: 170, loop: true, callback: () => corvo.setTexture(corvo.texture.key === 'corvo' ? 'corvo2' : 'corvo') });
   }
 
+  /** O que se mexe nas áreas 2 a 5 do capítulo 2. */
+  private vidaNoCeu(onde: (p: [number, number]) => [number, number], escala: number) {
+    const imagem = (p: [number, number], textura: string, tamanho: number) =>
+      this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    const area = areaDe(this.ilha);
+    const sobe = (textura: string, tamanho: number, quantos: number, altura: number, tempo: number) => {
+      for (let i = 0; i < quantos; i++) {
+        const img = imagem([50 + (i * 290) / quantos + (i % 2) * 20, 320 + (i % 3) * 60], textura, tamanho);
+        this.tweens.add({ targets: img, y: img.y - altura * escala, angle: i % 2 ? 16 : -16, alpha: { from: 1, to: 0 }, duration: tempo, delay: (i * tempo) / quantos, repeat: -1 });
+      }
+    };
+    const piscar = (textura: string, tamanho: number, pontos: [number, number][]) =>
+      pontos.forEach((p, i) => {
+        const img = imagem(p, textura, tamanho).setAlpha(0);
+        this.tweens.add({ targets: img, alpha: 1, scale: ((tamanho * 1.5) * escala) / RESOLUCAO, duration: 800, delay: i * 320, yoyo: true, repeat: -1 });
+      });
+    if (area === 1) {
+      piscar('faisca', 1.2, [[52, 150], [330, 110], [96, 330], [352, 300], [210, 90], [300, 420]]);
+      for (const [p, tamanho] of [[[44, 250], 0.5], [[352, 190], 0.42]] as const) {
+        const c = imagem([...p], 'catavento-c2', tamanho);
+        this.tweens.add({ targets: c, angle: 360, duration: 4200, repeat: -1 });
+      }
+    } else if (area === 2) {
+      sobe('lanterna-c2', 0.4, 4, 150, 4200);
+      piscar('estouro', 0.22, [[70, 140], [330, 190], [220, 80]]);
+    } else if (area === 3) {
+      piscar('faisca', 1, [[40, 100], [120, 60], [330, 90], [360, 220], [60, 300], [250, 130]]);
+      const meteoro = imagem([430, 90], 'carimbao-c2', 0.4);
+      this.tweens.add({ targets: meteoro, x: onde([-40, 0])[0], y: onde([0, 260])[1], angle: -360, duration: 4600, repeat: -1, repeatDelay: 2200 });
+    } else {
+      sobe('carta', 0.45, 5, 260, 4600);
+      for (let i = 0; i < 2; i++) {
+        const tufo = imagem([-20, 160 + i * 220], 'nuvem', 0.6).setAlpha(0.6);
+        this.tweens.add({ targets: tufo, x: onde([430, 0])[0], duration: 11000 + i * 3000, delay: i * 2400, repeat: -1 });
+      }
+    }
+  }
+
   private jogar(indice: number, noChefe = false) {
     som.ligar();
     transicao(() => this.scene.start('fase', { modo: modoEscolhido(), fase: indice, noChefe }));
@@ -407,7 +453,10 @@ export class Mapa extends Phaser.Scene {
     por(this.add.rectangle(x, meio, 344, 640, 0xfff6e0).setStrokeStyle(6, 0x2b1d17), 21);
     por(this.add.rectangle(x, meio, 324, 620).setStrokeStyle(2, 0xb8432f), 21);
     por(this.add.circle(x, meio - 238, 62, fase.chefe ? 0x6e6a86 : 0x77a8ae).setStrokeStyle(5, 0x2b1d17));
-    por(this.add.image(x, meio - 238, fase.retrato).setScale((fase.chefe === 'maestro' ? 0.42 : fase.chefe === 'granizo' || fase.chefe === 'zepelim' ? 0.4 : fase.chefe ? 0.5 : 1.05) / RESOLUCAO));
+    const retrato = por(this.add.image(x, meio - 238, fase.retrato));
+    let tamanho = fase.chefe === 'maestro' ? 0.42 : fase.chefe === 'granizo' || fase.chefe === 'zepelim' ? 0.4 : fase.chefe ? 0.5 : 1.05;
+    if (fase.chefe && this.ilha > 5) tamanho = Math.min(tamanho, (110 * RESOLUCAO) / retrato.width);
+    retrato.setScale(tamanho / RESOLUCAO);
     if (fase.chefe) por(escrever(this, 88, meio - 284, 'Alerta!', 24, 'Rye', '#B8432F').setAngle(-14), 23);
     por(this.add.rectangle(x, meio - 156, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));
     por(escrever(this, x, meio - 156, `${rotulo(fase.id)} · ${fase.nome}`, 17, 'Rye', CORES.nuvem), 23);

@@ -2,7 +2,7 @@
 
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
-- Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Ondas C2.0 (escolha de capítulo no mapa) e C2.1 (Área 1, 4 caminhos e prêmios) programadas em 2026-12-27; aguardando teste do dono, que também vale para o equilíbrio. Código em `src/capitulo2/`. Coop no capítulo 2 ainda não testado.
+- Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Área 1 (ondas C2.0 e C2.1) publicada em 2026-12-27. Áreas 2 a 5, prêmios e história final (ondas C2.2 a C2.6) programadas em 2026-12-28, **ainda não publicadas**: aguardam o dono testar pelo link privado e autorizar a main. O dono dispensou, só para isso, a regra de uma onda por vez com teste. Código em `src/capitulo2/`. Coop com o conteúdo novo ainda não testado em celulares. Regra do convidado no Coop (pedido do dono em 2026-12-28): a fase ganha no jogo de um amigo fica salva e pode ser rejogada, com os prêmios dela, mas não abre a fase, a área, o capítulo nem a história seguintes até ele chegar nela sozinho.
 - Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
@@ -294,6 +294,7 @@ Substitui o coop no mesmo aparelho, que o dono descartou.
 - Vidas são de cada um; nível, cartas e pontos são do grupo. A partida segue enquanto alguém tiver vida; perde quando todos caem. Quem cai só volta pela carta "Reviver" (pedido do dono): com um caído, 30% de chance de ela ser uma das 3 escolhas dos que voam; com dois, 40%. Volta um por vez (quem caiu primeiro), com a vida cheia (pedido do dono). A dificuldade não muda quando alguém cai. A antiga volta por 3 cartas apanhadas saiu.
 - Estrelas valem para os dois celulares (o objetivo de golpes vira no máximo um por jogador); recorde de pontos é só de quem joga sozinho.
 - Se a ligação cair, quem criou a sala pode seguir sozinho; o amigo tenta voltar e reentra na partida.
+- O convidado joga qualquer fase com o que já tem. A fase ganha com o amigo fica salva no aparelho dele, com as estrelas e os prêmios, e pode ser rejogada sozinho; as anteriores e as seguintes continuam trancadas até ele subir pelo próprio caminho.
 
 Como funciona: o celular de quem criou a sala roda a partida (`src/cenas/Fase.ts`) e manda uma foto dos desenhos cerca de 20 vezes por segundo (`src/rede/espelho.ts`); os dos amigos redesenham e move o próprio avião na hora (`src/cenas/Convidado.ts`). Ligação direta por PeerJS e, se não abrir, ponte MQTT pública (`src/rede/canal.ts`), o mesmo caminho do App-bingo. Passam só dados da partida; não há conta nem dado pessoal. Precisa de internet. Não funciona no link de teste dentro do Claude.
 
@@ -424,3 +425,6 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-27: capítulo 2 (escolha de capítulo e Área 1) publicado na main a pedido do dono, depois das conferências no computador (regras do plano, todas as fases no difícil e Coop com 2 e 3 jogadores). Falta o teste dele no celular.
 - 2026-12-27: pedido do dono, para não consertar um bug e criar outros: testes de regressão em `testes/` e arquivo de contexto `TESTES.md` (`npm test` e `npm run test:tudo`).
 - 2026-12-27: o dono testou a área 1 do capítulo 2 no normal: a neblina escondia as gotinhas e elas quase não atacavam. Neblina mais transparente e abaixo dos aviões e tiros; no normal, nuvenzinha e gotinha atiram cerca de um terço mais (G30 e G31; número escolhido pelo Claude, a confirmar no teste). Vale para os dois capítulos no caso do ataque.
+- 2026-12-28: a pedido do dono ("programação de todo o capítulo", depois de publicar a correção da neblina), programadas as áreas 2 a 5 do capítulo 2: 23 fases e chefes, 4 aviões com armas novas, 4 especiais, 7 reforços, 5 poderes, 3 equipamentos, 4 pilotos, skins e a história final. Os desenhos, golpes e números são propostas do Claude, a ajustar nos testes do dono.
+- 2026-12-28: pedido do dono: no Coop, o convidado fica com a fase que ajudou a vencer (para rejogar sozinho), sem pular o caminho até ela.
+- 2026-12-28: o dono viu a Rainha Corvo invisível na 1-2 (celular). Não reproduzido; o desenho do chefe passou a ser conferido e refeito quando ele entra e quando o app volta. A confirmar no teste do dono.

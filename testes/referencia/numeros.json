@@ -2391,6 +2391,1492 @@
      ]
     }
    ]
+  },
+  "c2-2-1": {
+   "ilha": 6,
+   "chefe": "prisma",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "nuvenzinha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "nuvenzinha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "nuvenzinha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "nuvenzinha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "abelha",
+      "nuvenzinha",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c2-2-2": {
+   "ilha": 6,
+   "chefe": "bussola",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2.2,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "catavento",
+      "nuvenzinha",
+      "abelha",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 2,
+     "fila": [
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "catavento"
+     ]
+    }
+   ]
+  },
+  "c2-2-3": {
+   "ilha": 6,
+   "chefe": "foca",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "corvo",
+      "abelha",
+      "catavento",
+      "abelha",
+      "corvo",
+      "guardachuva",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "catavento",
+      "guardachuva",
+      "catavento",
+      "corvo",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c2-2-4": {
+   "ilha": 6,
+   "chefe": "piao",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "corvo",
+      "corvo",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "corvo",
+      "corvo",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "corvo",
+      "abelha",
+      "guardachuva",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "corvo",
+      "corvo",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "corvo",
+      "catavento",
+      "corvo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "corvo",
+      "abelha",
+      "catavento",
+      "corvo",
+      "corvo",
+      "abelha",
+      "guardachuva",
+      "catavento",
+      "corvo",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c2-2-5": {
+   "ilha": 6,
+   "chefe": "baronesa",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "abelha",
+      "abelha",
+      "corvo",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "corvo",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "catavento",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "guardachuva",
+      "corvo",
+      "abelha",
+      "abelha",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "catavento",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "abelha",
+      "abelha",
+      "catavento",
+      "corvo",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "catavento",
+      "nuvenzinha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "corvo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "corvo",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c2-3-1": {
+   "ilha": 7,
+   "chefe": "realejo",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "nuvenzinha",
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "selo",
+      "corvo",
+      "selo",
+      "abelha",
+      "abelha",
+      "selo",
+      "corvo",
+      "selo",
+      "abelha",
+      "abelha",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "selo",
+      "abelha",
+      "abelha",
+      "selo",
+      "corvo",
+      "selo",
+      "selo",
+      "nuvenzinha",
+      "abelha",
+      "abelha",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c2-3-2": {
+   "ilha": 7,
+   "chefe": "algodao",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 2,
+     "fila": [
+      "carimbao",
+      "selo",
+      "carimbao",
+      "nuvenzinha",
+      "selo",
+      "carimbao",
+      "selo",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.8,
+     "fila": [
+      "carimbao",
+      "abelha",
+      "abelha",
+      "selo",
+      "carimbao",
+      "corvo",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "carimbao",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "selo",
+      "corvo",
+      "carimbao",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c2-3-3": {
+   "ilha": 7,
+   "chefe": "cartolao",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "selo",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "carimbao",
+      "catavento",
+      "selo",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "guardachuva",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "catavento",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "selo",
+      "catavento",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "selo",
+      "carimbao",
+      "corvo",
+      "selo",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c2-3-4": {
+   "ilha": 7,
+   "chefe": "trapezista",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "guardachuva",
+      "selo",
+      "carimbao",
+      "abelha",
+      "selo",
+      "selo",
+      "guardachuva"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "selo",
+      "guardachuva",
+      "carimbao",
+      "selo",
+      "abelha",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "selo",
+      "carimbao",
+      "catavento",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "selo",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-3-5": {
+   "ilha": 7,
+   "chefe": "roda",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "carimbao",
+      "selo",
+      "selo",
+      "corvo",
+      "corvo",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "selo",
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "corvo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "carimbao",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "carimbao",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "selo",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "catavento",
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "selo",
+      "corvo",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-3-6": {
+   "ilha": 7,
+   "chefe": "domador",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "selo",
+      "selo",
+      "corvo",
+      "selo",
+      "abelha",
+      "abelha",
+      "selo",
+      "carimbao",
+      "selo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "catavento",
+      "selo",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "selo",
+      "selo",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "catavento",
+      "selo",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "catavento",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "carimbao",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "carimbao",
+      "selo",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "guardachuva",
+      "corvo",
+      "selo",
+      "carimbao",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c2-4-1": {
+   "ilha": 8,
+   "chefe": "coelha",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.7,
+     "fila": [
+      "lanterna",
+      "nuvenzinha",
+      "selo",
+      "lanterna",
+      "corvo",
+      "nuvenzinha",
+      "lanterna",
+      "selo",
+      "nuvenzinha"
+     ]
+    },
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "lanterna",
+      "selo",
+      "corvo",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "selo",
+      "corvo",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "selo",
+      "lanterna",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "corvo",
+      "lanterna",
+      "selo",
+      "lanterna",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-4-2": {
+   "ilha": 8,
+   "chefe": "gancho",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "corvo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "corvo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "abelha",
+      "abelha",
+      "catavento",
+      "lanterna",
+      "corvo",
+      "abelha",
+      "abelha",
+      "catavento",
+      "lanterna",
+      "corvo"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "lanterna",
+      "corvo",
+      "corvo",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "lanterna",
+      "corvo",
+      "abelha",
+      "abelha",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "abelha",
+      "abelha",
+      "lanterna",
+      "catavento",
+      "corvo",
+      "corvo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "catavento",
+      "corvo"
+     ]
+    }
+   ]
+  },
+  "c2-4-3": {
+   "ilha": 8,
+   "chefe": "telescopio",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "guardachuva",
+      "lanterna",
+      "selo",
+      "guardachuva",
+      "lanterna",
+      "selo",
+      "nuvenzinha",
+      "guardachuva",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "lanterna",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "selo",
+      "lanterna",
+      "guardachuva",
+      "selo",
+      "corvo",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "lanterna",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "lanterna",
+      "catavento",
+      "selo",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-4-4": {
+   "ilha": 8,
+   "chefe": "cratera",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "lanterna",
+      "carimbao",
+      "lanterna",
+      "corvo",
+      "selo",
+      "lanterna",
+      "carimbao",
+      "corvo",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "selo",
+      "corvo",
+      "catavento",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "lanterna",
+      "carimbao",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "carimbao",
+      "selo",
+      "corvo",
+      "lanterna",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "lanterna",
+      "lanterna",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "catavento",
+      "lanterna",
+      "carimbao",
+      "selo",
+      "corvo",
+      "lanterna",
+      "lanterna"
+     ]
+    }
+   ]
+  },
+  "c2-4-5": {
+   "ilha": 8,
+   "chefe": "luacheia",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "lanterna",
+      "selo",
+      "corvo",
+      "lanterna",
+      "nuvenzinha",
+      "selo",
+      "lanterna",
+      "corvo",
+      "selo",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "selo",
+      "lanterna",
+      "carimbao",
+      "corvo",
+      "lanterna",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "lanterna",
+      "selo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "guardachuva",
+      "corvo",
+      "lanterna",
+      "carimbao",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "lanterna",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "catavento",
+      "corvo",
+      "lanterna",
+      "carimbao",
+      "selo",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "lanterna",
+      "catavento",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "guardachuva",
+      "corvo",
+      "lanterna",
+      "carimbao",
+      "selo",
+      "lanterna"
+     ]
+    }
+   ]
+  },
+  "c2-5-1": {
+   "ilha": 9,
+   "chefe": "ampulheta",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.6,
+     "fila": [
+      "traca",
+      "traca",
+      "selo",
+      "traca",
+      "traca",
+      "carimbao",
+      "traca",
+      "selo",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "traca",
+      "carimbao",
+      "selo",
+      "traca",
+      "abelha",
+      "abelha",
+      "traca",
+      "carimbao",
+      "selo",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "selo",
+      "traca",
+      "catavento",
+      "carimbao",
+      "traca",
+      "abelha",
+      "abelha",
+      "traca",
+      "selo",
+      "carimbao",
+      "traca"
+     ]
+    }
+   ]
+  },
+  "c2-5-2": {
+   "ilha": 9,
+   "chefe": "apontador",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "selo",
+      "guardachuva",
+      "traca",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "traca",
+      "guardachuva",
+      "lanterna",
+      "selo",
+      "traca",
+      "abelha",
+      "abelha",
+      "guardachuva",
+      "traca",
+      "lanterna",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "guardachuva",
+      "traca",
+      "carimbao",
+      "selo",
+      "abelha",
+      "abelha",
+      "traca",
+      "guardachuva",
+      "lanterna",
+      "traca",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "traca",
+      "lanterna",
+      "guardachuva",
+      "abelha",
+      "abelha",
+      "traca",
+      "catavento",
+      "guardachuva",
+      "selo",
+      "traca",
+      "lanterna",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-5-3": {
+   "ilha": 9,
+   "chefe": "catadoras",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "traca",
+      "traca",
+      "traca",
+      "selo",
+      "traca",
+      "traca",
+      "traca",
+      "selo",
+      "traca",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "traca",
+      "selo",
+      "abelha",
+      "abelha",
+      "traca",
+      "traca",
+      "selo",
+      "corvo",
+      "traca",
+      "traca",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "traca",
+      "traca",
+      "carimbao",
+      "selo",
+      "traca",
+      "traca",
+      "catavento",
+      "abelha",
+      "abelha",
+      "traca",
+      "traca",
+      "selo"
+     ]
+    }
+   ]
+  },
+  "c2-5-4": {
+   "ilha": 9,
+   "chefe": "poeira",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "traca",
+      "selo",
+      "carimbao",
+      "traca",
+      "lanterna",
+      "carimbao",
+      "traca",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "carimbao",
+      "carimbao",
+      "traca",
+      "abelha",
+      "abelha",
+      "selo",
+      "carimbao",
+      "traca",
+      "lanterna",
+      "carimbao",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "carimbao",
+      "traca",
+      "selo",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "traca",
+      "guardachuva",
+      "carimbao",
+      "selo",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "carimbao",
+      "traca",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "traca",
+      "catavento",
+      "selo",
+      "carimbao",
+      "traca",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c2-5-5": {
+   "ilha": 9,
+   "chefe": "envelope",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "catavento",
+      "traca",
+      "catavento",
+      "selo",
+      "carimbao",
+      "traca",
+      "catavento",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "catavento",
+      "carimbao",
+      "traca",
+      "abelha",
+      "abelha",
+      "catavento",
+      "lanterna",
+      "traca",
+      "selo",
+      "carimbao",
+      "catavento"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "traca",
+      "catavento",
+      "guardachuva",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "traca",
+      "catavento",
+      "selo",
+      "lanterna",
+      "carimbao",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "catavento",
+      "catavento",
+      "traca",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "selo",
+      "lanterna",
+      "traca",
+      "catavento",
+      "carimbao",
+      "traca"
+     ]
+    }
+   ]
+  },
+  "c2-5-6": {
+   "ilha": 9,
+   "chefe": "amanha",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "corvo",
+      "traca",
+      "selo",
+      "corvo",
+      "traca",
+      "abelha",
+      "abelha",
+      "corvo",
+      "traca",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "traca",
+      "carimbao",
+      "corvo",
+      "selo",
+      "abelha",
+      "abelha",
+      "traca",
+      "catavento",
+      "lanterna",
+      "corvo",
+      "traca",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "selo",
+      "traca",
+      "corvo",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "traca",
+      "lanterna",
+      "guardachuva",
+      "corvo",
+      "selo",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.2,
+     "fila": [
+      "traca",
+      "corvo",
+      "carimbao",
+      "catavento",
+      "abelha",
+      "abelha",
+      "traca",
+      "lanterna",
+      "selo",
+      "carimbao",
+      "corvo",
+      "traca"
+     ]
+    }
+   ]
+  },
+  "c2-5-7": {
+   "ilha": 9,
+   "chefe": "borracha",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "traca",
+      "selo",
+      "lanterna",
+      "traca",
+      "carimbao",
+      "selo",
+      "traca",
+      "corvo",
+      "lanterna",
+      "traca"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "carimbao",
+      "traca",
+      "abelha",
+      "abelha",
+      "catavento",
+      "selo",
+      "traca",
+      "carimbao",
+      "lanterna",
+      "traca",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "lanterna",
+      "traca",
+      "corvo",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "selo",
+      "traca",
+      "guardachuva",
+      "catavento",
+      "traca",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "traca",
+      "carimbao",
+      "lanterna",
+      "selo",
+      "abelha",
+      "abelha",
+      "traca",
+      "catavento",
+      "carimbao",
+      "corvo",
+      "traca",
+      "lanterna",
+      "selo"
+     ]
+    },
+    {
+     "intervalo": 1.2,
+     "fila": [
+      "catavento",
+      "traca",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "traca",
+      "selo",
+      "guardachuva",
+      "carimbao",
+      "traca",
+      "corvo",
+      "lanterna",
+      "selo"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -2459,6 +3945,50 @@
    "especial": "quindao",
    "tiro": "leque",
    "arma": "Leque: três gotas de calda, um pouco abertas."
+  },
+  {
+   "nome": "Pamonha",
+   "ela": true,
+   "fase": "c2-2-5",
+   "textura": "pipoca7",
+   "coracao": "coracao-7",
+   "cor": 8034863,
+   "especial": "eletrica",
+   "tiro": "laser",
+   "arma": "Laser: feixe fino que acerta na hora e atravessa."
+  },
+  {
+   "nome": "Rapadura",
+   "ela": true,
+   "fase": "c2-3-5",
+   "textura": "pipoca8",
+   "coracao": "coracao-8",
+   "cor": 9062946,
+   "especial": "torpedo",
+   "tiro": "torpedo",
+   "arma": "Torpedo lento que explode e pega o grupo."
+  },
+  {
+   "nome": "Cajuzinho",
+   "ela": false,
+   "fase": "c2-4-5",
+   "textura": "pipoca9",
+   "coracao": "coracao-9",
+   "cor": 14839855,
+   "especial": "buraconegro",
+   "tiro": "bobina",
+   "arma": "Choque que procura o inimigo, até meia tela."
+  },
+  {
+   "nome": "Canjica",
+   "ela": true,
+   "fase": "c2-5-5",
+   "textura": "pipoca10",
+   "coracao": "coracao-10",
+   "cor": 13215834,
+   "especial": "meteoros",
+   "tiro": "estilingue",
+   "arma": "Pedras pesadas que quicam nas bordas."
   }
  ],
  "PILOTOS": [
@@ -2491,6 +4021,30 @@
    "nome": "Professora Coruja",
    "texto": "O grupo ganha 15% mais experiência.",
    "estrelas": 28
+  },
+  {
+   "id": "calma",
+   "nome": "Dona Calma, a capivara",
+   "texto": "Mais meio segundo protegido após um golpe.",
+   "estrelas": 90
+  },
+  {
+   "id": "lupita",
+   "nome": "Lupita, a arara",
+   "texto": "As cartas caem 15% mais cedo.",
+   "estrelas": 105
+  },
+  {
+   "id": "tatu",
+   "nome": "Tatu Tampinha",
+   "texto": "Os tiros precisam chegar 10% mais perto.",
+   "estrelas": 120
+  },
+  {
+   "id": "neco",
+   "nome": "Neco, o morcego",
+   "texto": "Começa a fase com 15% do especial.",
+   "estrelas": 140
   }
  ],
  "ITENS": [
@@ -2529,6 +4083,24 @@
    "nome": "Lanterna de bordo",
    "texto": "A neblina fica pela metade.",
    "fase": "c2-1-2"
+  },
+  {
+   "id": "lastro",
+   "nome": "Lastro",
+   "texto": "Vento e gravidade empurram pela metade.",
+   "fase": "c2-2-4"
+  },
+  {
+   "id": "apito",
+   "nome": "Apito de alerta",
+   "texto": "Os avisos dos chefes piscam e apitam.",
+   "fase": "c2-3-6"
+  },
+  {
+   "id": "reserva",
+   "nome": "Paraquedas reserva",
+   "texto": "Com 1 coração, cai um reforço (1 vez por fase).",
+   "fase": "c2-5-6"
   }
  ],
  "ESPECIAIS": [
@@ -2614,6 +4186,34 @@
    "nome": "Torpedo gigante",
    "texto": "Três torpedos que explodem no alvo.",
    "fase": "c2-1-3",
+   "ritmo": 1
+  },
+  {
+   "id": "eletrica",
+   "nome": "Rajada elétrica",
+   "texto": "Raios em todos, apaga os tiros e para os inimigos.",
+   "fase": "c2-2-3",
+   "ritmo": 0.85
+  },
+  {
+   "id": "esfera",
+   "nome": "Esfera de energia",
+   "texto": "Bola enorme que sobe engolindo os tiros.",
+   "fase": "c2-3-3",
+   "ritmo": 1
+  },
+  {
+   "id": "buraconegro",
+   "nome": "Buraco negro",
+   "texto": "Puxa tiros e inimigos e depois implode.",
+   "fase": "c2-4-3",
+   "ritmo": 0.85
+  },
+  {
+   "id": "meteoros",
+   "nome": "Chuva de meteoros",
+   "texto": "Cinco meteoros que quicam nas bordas.",
+   "fase": "c2-5-3",
    "ritmo": 1
   }
  ],
@@ -2743,6 +4343,36 @@
    "nome": "Segunda olhada",
    "texto": "Uma vez por fase, troca as 3 cartas.",
    "fase": "c2-1-4"
+  },
+  {
+   "id": "respiro",
+   "nome": "Respiro",
+   "texto": "Ao levar um golpe, apaga os tiros em volta.",
+   "fase": "c2-2-2"
+  },
+  {
+   "id": "guiado",
+   "nome": "Paraquedas guiado",
+   "texto": "O reforço do céu cai perto do avião.",
+   "fase": "c2-3-2"
+  },
+  {
+   "id": "teimoso",
+   "nome": "Escudo teimoso",
+   "texto": "O Guarda-correio volta 25% mais rápido.",
+   "fase": "c2-4-2"
+  },
+  {
+   "id": "ombro",
+   "nome": "Ombro amigo",
+   "texto": "No grupo, a carta Reviver aparece mais.",
+   "fase": "c2-5-2"
+  },
+  {
+   "id": "ultima",
+   "nome": "Última carta",
+   "texto": "Com 1 coração, ganha um escudo (1 vez por fase).",
+   "fase": "c2-5-7"
   }
  ],
  "HABILIDADES": {
@@ -2866,6 +4496,55 @@
    "max": 3,
    "fase": "c2-1-1"
   },
+  "bolha": {
+   "nome": "Bolha de sabão",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c2-2-1"
+  },
+  "torpedeiro": {
+   "nome": "Torpedo de bordo",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 3,
+   "fase": "c2-3-1"
+  },
+  "rede": {
+   "nome": "Rede de borboletas",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c2-3-4"
+  },
+  "soldado": {
+   "nome": "Soldadinho de chumbo",
+   "raridade": "raro",
+   "tipo": "ataque",
+   "max": 2,
+   "fase": "c2-4-1"
+  },
+  "arco": {
+   "nome": "Arco voltaico",
+   "raridade": "epico",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c2-4-4"
+  },
+  "plasma": {
+   "nome": "Esfera de plasma",
+   "raridade": "epico",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c2-5-1"
+  },
+  "miniburaco": {
+   "nome": "Mini buraco negro",
+   "raridade": "epico",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c2-5-4"
+  },
   "escudo": {
    "nome": "Guarda-correio",
    "raridade": "raro",
@@ -2941,7 +4620,30 @@
    "c2-1-1": 1335,
    "c2-1-2": 1335,
    "c2-1-3": 1335,
-   "c2-1-4": 1736
+   "c2-1-4": 1736,
+   "c2-2-1": 1535,
+   "c2-2-2": 1535,
+   "c2-2-3": 1535,
+   "c2-2-4": 1535,
+   "c2-2-5": 1996,
+   "c2-3-1": 1736,
+   "c2-3-2": 1736,
+   "c2-3-3": 1736,
+   "c2-3-4": 1736,
+   "c2-3-5": 1736,
+   "c2-3-6": 2256,
+   "c2-4-1": 1936,
+   "c2-4-2": 1936,
+   "c2-4-3": 1936,
+   "c2-4-4": 1936,
+   "c2-4-5": 2517,
+   "c2-5-1": 2043,
+   "c2-5-2": 2043,
+   "c2-5-3": 2043,
+   "c2-5-4": 2043,
+   "c2-5-5": 2043,
+   "c2-5-6": 2043,
+   "c2-5-7": 2344
   },
   "normal": {
    "1-1": 1406,
@@ -2974,7 +4676,30 @@
    "c2-1-1": 1898,
    "c2-1-2": 1898,
    "c2-1-3": 1898,
-   "c2-1-4": 2468
+   "c2-1-4": 2468,
+   "c2-2-1": 2183,
+   "c2-2-2": 2183,
+   "c2-2-3": 2183,
+   "c2-2-4": 2183,
+   "c2-2-5": 2838,
+   "c2-3-1": 2468,
+   "c2-3-2": 2468,
+   "c2-3-3": 2468,
+   "c2-3-4": 2468,
+   "c2-3-5": 2468,
+   "c2-3-6": 3208,
+   "c2-4-1": 2752,
+   "c2-4-2": 2752,
+   "c2-4-3": 2752,
+   "c2-4-4": 2752,
+   "c2-4-5": 3578,
+   "c2-5-1": 2904,
+   "c2-5-2": 2904,
+   "c2-5-3": 2904,
+   "c2-5-4": 2904,
+   "c2-5-5": 2904,
+   "c2-5-6": 2904,
+   "c2-5-7": 3332
   },
   "dificil": {
    "1-1": 1933,
@@ -3007,7 +4732,30 @@
    "c2-1-1": 2610,
    "c2-1-2": 2610,
    "c2-1-3": 2610,
-   "c2-1-4": 3392
+   "c2-1-4": 3392,
+   "c2-2-1": 3001,
+   "c2-2-2": 3001,
+   "c2-2-3": 3001,
+   "c2-2-4": 3001,
+   "c2-2-5": 3901,
+   "c2-3-1": 3392,
+   "c2-3-2": 3392,
+   "c2-3-3": 3392,
+   "c2-3-4": 3392,
+   "c2-3-5": 3392,
+   "c2-3-6": 4410,
+   "c2-4-1": 3784,
+   "c2-4-2": 3784,
+   "c2-4-3": 3784,
+   "c2-4-4": 3784,
+   "c2-4-5": 4919,
+   "c2-5-1": 3992,
+   "c2-5-2": 3992,
+   "c2-5-3": 3992,
+   "c2-5-4": 3992,
+   "c2-5-5": 3992,
+   "c2-5-6": 3992,
+   "c2-5-7": 4581
   }
  }
 }

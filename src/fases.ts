@@ -15,14 +15,27 @@ export const ILHAS = [
   { nome: 'Ilha do Extravio', capitulo: 'Área 5 · Devolvido ao remetente' },
 ];
 
-/** Capítulo 2: as áreas de 5 em diante. As que ainda não têm fase aparecem fechadas no mapa. */
-export const ILHAS_2 = [{ nome: 'Mar de Nuvens', capitulo: 'Área 1 · A carta sem endereço' }];
+/** Capítulo 2: as áreas de 5 em diante. */
+export const ILHAS_2 = [
+  { nome: 'Mar de Nuvens', capitulo: 'Área 1 · A carta sem endereço' },
+  { nome: 'Estrada da Aurora', capitulo: 'Área 2 · As cores do caminho' },
+  { nome: 'Feira dos Cometas', capitulo: 'Área 3 · O picadeiro do céu' },
+  { nome: 'Cidade da Lua', capitulo: 'Área 4 · A prefeitura da noite' },
+  { nome: 'O Fim do Céu', capitulo: 'Área 5 · Sem endereço' },
+];
 
 export const AREAS_POR_CAPITULO = 5;
 export const capituloDe = (ilha: number) => (ilha < AREAS_POR_CAPITULO ? 1 : 2);
 /** A posição da área dentro do capítulo dela (0 a 4). */
 export const areaDe = (ilha: number) => ilha % AREAS_POR_CAPITULO;
 export const infoDaIlha = (ilha: number) => (capituloDe(ilha) === 1 ? ILHAS[ilha] : ILHAS_2[ilha - AREAS_POR_CAPITULO]);
+
+/** Os chefes das áreas 2 a 5 do capítulo 2. */
+export type ChefeDoCeu =
+  | 'prisma' | 'bussola' | 'foca' | 'piao' | 'baronesa'
+  | 'realejo' | 'algodao' | 'cartolao' | 'trapezista' | 'roda' | 'domador'
+  | 'coelha' | 'gancho' | 'telescopio' | 'cratera' | 'luacheia'
+  | 'ampulheta' | 'apontador' | 'catadoras' | 'poeira' | 'envelope' | 'amanha' | 'borracha';
 
 export type Fase = {
   id: string;
@@ -34,7 +47,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -320,6 +333,50 @@ FASES.push(
   gemea('1-3', { id: 'c2-1-3', mundo: 'granizal', nome: 'Chuva de pedra', chamada: 'Os Irmãos Granizo jogam peteca com o correio.', retrato: 'elite-granizo', chefe: 'granizo' }),
   gemea('1-4', { id: 'c2-1-4', mundo: 'aerodromo', nome: 'Porto dos balões', chamada: 'Sem bilhete ninguém sobe, avisa o Comandante Zepelim.', retrato: 'zepelim', chefe: 'zepelim' }),
 );
+
+/** Áreas 2 a 5: chefe, nome da fase e chamada, na ordem do caminho. O desenho do chefe é `elite-<chefe>`. */
+const CEU: [ChefeDoCeu, string, string][][] = [
+  [
+    ['prisma', 'Estrada das cores', 'Dona Prisma separou o caminho em três.'],
+    ['bussola', 'Norte perdido', 'O Professor Bússola jura que o caminho é o outro.'],
+    ['foca', 'Gelo que canta', 'Dona Foca da Aurora quer brincar antes de deixar passar.'],
+    ['piao', 'Guarda do rodopio', 'O Tenente Pião não sai do posto nem parado.'],
+    ['baronesa', 'O arco da Baronesa', 'A Baronesa Arco-Íris cobra pedágio de cada cor.'],
+  ],
+  [
+    ['realejo', 'Entrada da feira', 'O Seu Realejo só abre o portão no compasso dele.'],
+    ['algodao', 'Barraca de açúcar', 'Dona Algodão-Doce grudou o caminho inteiro.'],
+    ['cartolao', 'Tenda dos mistérios', 'O Mágico Cartolão fez a placa do caminho sumir.'],
+    ['trapezista', 'Lá no alto da lona', 'A Trapezista Estrela ensaia bem no meio da rota.'],
+    ['roda', 'Volta completa', 'Dona Roda-Gigante não para para ninguém descer.'],
+    ['domador', 'O grande picadeiro', 'O Domador Cometa quer o carteiro no espetáculo.'],
+  ],
+  [
+    ['coelha', 'Quintais de prata', 'Dona Coelha Lunar não quer poeira na horta.'],
+    ['gancho', 'A central telefônica', 'O Seu Gancho diz que a linha está ocupada.'],
+    ['telescopio', 'O observatório', 'O Doutor Telescópio viu você chegando de longe.'],
+    ['cratera', 'Bairro das crateras', 'Dona Cratera acordou com o barulho do motor.'],
+    ['luacheia', 'A prefeitura', 'O Prefeito Lua Cheia decretou céu fechado.'],
+  ],
+  [
+    ['ampulheta', 'A última hora', 'A Senhorita Ampulheta diz que o prazo acabou.'],
+    ['apontador', 'Lascas no ar', 'O Seu Apontador afia o que vai riscar o caminho.'],
+    ['catadoras', 'Rede de estrelas', 'As Irmãs Cata-Estrela apanham tudo o que voa.'],
+    ['poeira', 'Depósito do esquecido', 'O Capitão Poeira cobre o que ninguém procurou.'],
+    ['envelope', 'A carta fechada', 'Dom Envelope Negro não deixa ninguém abrir.'],
+    ['amanha', 'A entrega de amanhã', 'Alguém de uniforme chegou antes de você.'],
+    ['borracha', 'Onde o céu acaba', 'Madame Borracha apaga os endereços. Entregue a carta.'],
+  ],
+];
+
+CEU.forEach((area, i) => {
+  const deCima = FASES.filter((f) => f.ilha === i + 1);
+  area.forEach(([chefe, nome, chamada], n) =>
+    FASES.push(
+      gemea(deCima[n].id, { id: `c2-${i + 2}-${n + 1}`, mundo: `${(['aurora', 'feira', 'lua', 'fim'] as const)[i]}${n + 1}` as Mundo, nome, chamada, retrato: `elite-${chefe}`, chefe }),
+    ),
+  );
+});
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */
 export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop()!.id;

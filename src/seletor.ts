@@ -62,12 +62,24 @@ function abrirLista(cena: Phaser.Scene, titulo: string, linhas: Linha[], nota = 
   });
 }
 
-function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void) {
+const POR_PAGINA = 5;
+
+/** A linha que passa para a próxima página de uma lista comprida. */
+const verMais = (pagina: number, paginas: number, ir: (p: number) => void): Linha => ({
+  nome: 'Ver mais ›',
+  texto: `Página ${pagina + 1} de ${paginas}`,
+  sinal: '›',
+  aoTocar: () => ir((pagina + 1) % paginas),
+});
+
+const ESPECIAIS_POR_PAGINA = 7;
+
+function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void, pagina?: number) {
   const atual = minhaEquipe().especiais[aviao];
-  abrirLista(
-    cena,
-    `Especial de ${AVIOES[aviao].nome}`,
-    ESPECIAIS.map((x) => {
+  const paginas = Math.ceil(ESPECIAIS.length / ESPECIAIS_POR_PAGINA);
+  // abre na página do que está em uso
+  const p = pagina ?? Math.floor(ESPECIAIS.findIndex((x) => x.id === atual) / ESPECIAIS_POR_PAGINA);
+  const linhas: Linha[] = ESPECIAIS.slice(p * ESPECIAIS_POR_PAGINA, (p + 1) * ESPECIAIS_POR_PAGINA).map((x) => {
       const livre = especialLiberado(x.id);
       return {
         nome: x.nome,
@@ -82,8 +94,9 @@ function escolherEspecial(cena: Phaser.Scene, aviao: number, aoMudar: () => void
             }
           : undefined,
       };
-    }),
-  );
+  });
+  linhas.push(verMais(p, paginas, (n) => escolherEspecial(cena, aviao, aoMudar, n)));
+  abrirLista(cena, `Especial de ${AVIOES[aviao].nome}`, linhas);
 }
 
 export function mostrarRoupas(cena: Phaser.Scene, aviao: number, aoMudar: () => void) {
@@ -139,8 +152,6 @@ export function mostrarAvioes(cena: Phaser.Scene, aoEscolher: () => void) {
   );
 }
 
-const POR_PAGINA = 5;
-
 /** Liga e desliga até cinco poderes no avião. */
 export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () => void, pagina = 0, aviso = '') {
   const ligados = minhaEquipe().poderes[aviao];
@@ -163,12 +174,7 @@ export function mostrarPoderes(cena: Phaser.Scene, aviao: number, aoFechar: () =
         : undefined,
     };
   });
-  linhas.push({
-    nome: 'Ver mais ›',
-    texto: `Página ${pagina + 1} de ${paginas}`,
-    sinal: '›',
-    aoTocar: () => mostrarPoderes(cena, aviao, aoFechar, (pagina + 1) % paginas),
-  });
+  linhas.push(verMais(pagina, paginas, (n) => mostrarPoderes(cena, aviao, aoFechar, n)));
   abrirLista(cena, `Poderes de ${AVIOES[aviao].nome}`, linhas, aviso || `${ligados.length} de ${MAXIMO_DE_PODERES} ligados. Toque fora para fechar.`, aoFechar);
 }
 

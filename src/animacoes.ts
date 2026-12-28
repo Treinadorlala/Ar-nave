@@ -49,6 +49,33 @@ const JEITOS: ((t: number) => Quadro)[] = [
     const a = Math.sin(p * Math.PI);
     return { dy: Math.sin(t * 2) * 10, giro: suave(p) * 360, sx: 1 + 0.12 * a, sy: 1 + 0.12 * a };
   },
+  // Pamonha: balança como palha no vento e, antes do feixe, estufa o peito
+  (t) => {
+    const c = t % 2.8;
+    const carga = c > 2.2 ? Math.sin(((c - 2.2) / 0.6) * Math.PI) : 0;
+    return { dx: Math.sin(t * 1.1) * 14, dy: Math.sin(t * 2.2) * 5, giro: Math.sin(t * 1.1 + 1) * 9, sx: 1 + 0.1 * carga, sy: 1 + 0.1 * carga };
+  },
+  // Rapadura: pesada, leva um coice a cada torpedo
+  (t) => {
+    const c = t % 2.2;
+    const coice = c < 0.4 ? Math.sin((c / 0.4) * Math.PI) : 0;
+    return { dx: Math.sin(t * 0.8) * 8, dy: Math.sin(t * 1.6) * 7 + 30 * coice, sx: 1 + 0.08 * coice, sy: 1 - 0.08 * coice };
+  },
+  // Cajuzinho: dá saltinhos de um lugar para outro, como faísca
+  (t) => {
+    const casas = [[0, 0], [26, -18], [-22, -6], [14, 14], [-28, 12], [6, -24]];
+    const n = Math.floor(t / 0.7);
+    const p = Math.min(1, (t % 0.7) / 0.12);
+    const [de, ate] = [casas[n % casas.length], casas[(n + 1) % casas.length]];
+    return { dx: de[0] + (ate[0] - de[0]) * p + Math.sin(t * 45) * 1.2, dy: de[1] + (ate[1] - de[1]) * p, giro: p < 1 ? (ate[0] - de[0]) * 0.3 : Math.sin(t * 5) * 3 };
+  },
+  // Canjica: puxa para trás como o elástico e solta
+  (t) => {
+    const c = t % 2.4;
+    if (c < 1.2) return { dy: 26 * suave(c / 1.2), sx: 1 + 0.08 * suave(c / 1.2), sy: 1 - 0.08 * suave(c / 1.2), giro: Math.sin(t * 30) * (c / 1.2) * 2 };
+    const p = (c - 1.2) / 1.2;
+    return { dy: 26 * Math.cos(p * 14) * Math.exp(-p * 4), giro: Math.sin(p * 16) * 7 * (1 - p) };
+  },
 ];
 
 function efeitos(cena: Phaser.Scene) {
@@ -81,6 +108,15 @@ function efeitos(cena: Phaser.Scene) {
       g.fill();
       if (l > 5) g.stroke();
     }
+  });
+  textura(cena, 'fx-raio', 16, 24, (g) => {
+    g.lineWidth = 1.5;
+    g.beginPath();
+    for (const [x, y] of [[9, 1], [3, 13], [8, 13], [5, 23], [14, 9], [9, 9], [12, 1]]) g.lineTo(x, y);
+    g.closePath();
+    g.fillStyle = '#AEE8FF';
+    g.fill();
+    g.stroke();
   });
   textura(cena, 'fx-vento', 30, 8, (g) => {
     g.strokeStyle = '#FFF6E0';
@@ -156,6 +192,16 @@ export function animarAviao(cena: Phaser.Scene, img: Phaser.GameObjects.Image, a
       if (cada(0.14)) soltar('fumaca', x + sorteio(80) * k, y + 150 * k, { vy: 90, vx: sorteio(90), total: 0.7, e: 0.5, ate: 1.3 });
     } else if (aviao === 4) {
       if (cada(0.07)) soltar('fx-granulado', x + sorteio(240) * k, y + 40 * k + sorteio(40) * k, { vy: 60, vx: sorteio(50), peso: 260, total: 0.8, e: 1.3, roda: sorteio(8), tinta: [0x6b3f2a, 0xe8447a, 0xffd85c, 0x5fc4b0][(Math.random() * 4) | 0] });
+    } else if (aviao === 6) {
+      // fagulhas verdes subindo do nariz, por onde sai o laser
+      if (cada(0.09)) soltar('fx-estrela', x + sorteio(40) * k, y - 120 * k, { vy: -220, total: 0.5, e: 0.7, ate: 0.2, tinta: 0xc8ff7a, frente: true, roda: 6 });
+    } else if (aviao === 7) {
+      if ((t % 2.2) - dt <= 0.05 && t % 2.2 > 0.05)
+        for (let i = 0; i < 5; i++) soltar('fumaca', x + sorteio(120) * k, y - 90 * k, { vx: sorteio(220), vy: -40 - Math.random() * 60, total: 0.8, e: 0.6, ate: 1.5, frente: true });
+    } else if (aviao === 8) {
+      if (cada(0.1)) soltar('fx-raio', x + sorteio(300) * k, y + sorteio(200) * k, { total: 0.22, e: 2, ate: 1.2, frente: Math.random() > 0.5, roda: sorteio(6) });
+    } else if (aviao === 9) {
+      if (cada(0.12)) soltar('fx-pipoca', x + sorteio(200) * k, y + 90 * k, { vy: 40, vx: sorteio(80), peso: 300, total: 0.8, e: 0.8, tinta: 0xffe08a, roda: sorteio(8) });
     } else if (cada(0.11)) {
       const a = t * 3.2;
       soltar('fx-estrela', x + Math.cos(a) * 150 * k, y + Math.sin(a) * 85 * k, { total: 0.55, e: 1.4, ate: 0.2, frente: Math.sin(a) > 0, roda: 4 });

@@ -12,7 +12,7 @@ import { animarAviao } from '../animacoes';
 import { AVIOES } from '../jogador';
 import { meuAviao, minhaEquipe } from '../equipe';
 import { mostrarAvioes } from '../seletor';
-import { concluida, jaViu, marcarVista, totalDeEstrelas, capituloAberto } from '../progresso';
+import { noCaminho, jaViu, marcarVista, totalDeEstrelas, capituloAberto } from '../progresso';
 import { FASES, ILHAS, fimDe, capituloDe } from '../fases';
 import { sessao } from '../rede/sessao';
 import { baixarSave, carregarSave } from '../save';
@@ -59,7 +59,7 @@ export class Menu extends Phaser.Scene {
     escrever(this, 318, 34 + topo, `★ ${totalDeEstrelas()}/${FASES.filter((f) => capituloAberto(capituloDe(f.ilha))).length * 3}`, 18, 'Quicksand', '#FFD85C');
 
     claro(meio, altura * 0.155, 'ArCrafit', 62, 'Rye').setShadow(4, 6, 'rgba(20,10,18,.6)');
-    const recuperados = ILHAS.filter((_, i) => concluida(fimDe(i))).length;
+    const recuperados = ILHAS.filter((_, i) => noCaminho(fimDe(i))).length;
     this.add.rectangle(meio, altura * 0.155 + 76, 270, 52, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
     escrever(this, meio, altura * 0.155 + 64, 'Cartas roubadas', 17, 'Rye', '#B8432F');
     escrever(this, meio, altura * 0.155 + 88, `maços recuperados: ${recuperados} de ${ILHAS.length}`, 13);
@@ -174,7 +174,7 @@ export class Menu extends Phaser.Scene {
     const { meio, pecas, fechar } = this.painel('Cartas roubadas', 564);
     ILHAS.forEach(({ nome }, i) => {
       const y = meio - 182 + i * 66;
-      const achado = concluida(fimDe(i));
+      const achado = noCaminho(fimDe(i));
       pecas.push(
         this.add.rectangle(LARGURA / 2, y, 296, 58, achado ? 0xdcefee : 0xe9dcc0).setStrokeStyle(3, 0x2b1d17).setDepth(22),
         this.add.image(80, y, achado ? 'carta' : 'cadeado').setScale(1 / RESOLUCAO).setDepth(23),
@@ -185,7 +185,7 @@ export class Menu extends Phaser.Scene {
     const rever = botao(this, LARGURA / 2, meio + 162, 'Rever a história', () => {
       fechar();
       const partes = [PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA];
-      const vistas = [...ABERTURA, ...partes.flatMap((p, i) => (concluida(fimDe(i)) ? p : []))];
+      const vistas = [...ABERTURA, ...partes.flatMap((p, i) => (noCaminho(fimDe(i)) ? p : []))];
       mostrarHistoria(this, this.altura, vistas, () => {});
     }, false, 250, 22);
     pecas.push({ destroy: rever.destruir });

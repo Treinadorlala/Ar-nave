@@ -151,6 +151,16 @@ async function jogar(dono, amigos, segundos) {
     for (const p of todos) vistos.push(await p.evaluate(() => window.visto));
     conferir(`${nome}: o chefe ataca e todos veem os avisos de golpe`, vistos.every((v) => v > 0), JSON.stringify(vistos));
     for (const [n, p] of todos.entries()) await p.screenshot({ path: `${SAIDA}/coop${quantos}-jogador${n + 1}.png` });
+
+    // a vitória em grupo fica no aparelho do amigo, marcada como ganha no jogo de outra pessoa
+    await chamar({ modo: 'normal', fase });
+    await jogar(dono, amigos, 2);
+    await dono.evaluate(() => window.jogo.scene.getScene('fase').terminar(true));
+    await dono.waitForTimeout(2000);
+    for (const [n, a] of amigos.entries()) {
+      const save = await a.evaluate(async () => JSON.parse((await import('/src/progresso.ts')).exportarSave()).progresso);
+      conferir(`${nome}: a fase vencida fica salva no aparelho do amigo ${n + 1}`, !!(save.fases?.normal?.[idDaFase]?.estrelas & 1) && !!save.amigo?.includes(idDaFase), JSON.stringify(save.amigo));
+    }
     for (const n of navegadores) await n.close();
   }
   fim();

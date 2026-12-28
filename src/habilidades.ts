@@ -79,6 +79,34 @@ export const HABILIDADES = {
     nome: 'Estilingue de bolso', raridade: 'raro', tipo: 'area', max: 3, fase: 'c2-1-1',
     texto: (n) => `${n === 1 ? 'Uma pedra' : `${n} pedras`} a cada 3 s, quicando nas bordas`,
   },
+  bolha: {
+    nome: 'Bolha de sabão', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c2-2-1',
+    texto: (n) => `A cada ${n === 1 ? 8 : 6} s, apaga os tiros em volta`,
+  },
+  torpedeiro: {
+    nome: 'Torpedo de bordo', raridade: 'raro', tipo: 'area', max: 3, fase: 'c2-3-1',
+    texto: (n) => `${n === 1 ? 'Um torpedo' : `${n} torpedos`} a cada 4 s, explodindo no alvo`,
+  },
+  rede: {
+    nome: 'Rede de borboletas', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c2-3-4',
+    texto: (n) => `A cada ${n === 1 ? 10 : 7} s apanha os tiros perto e vira especial`,
+  },
+  soldado: {
+    nome: 'Soldadinho de chumbo', raridade: 'raro', tipo: 'ataque', max: 2, fase: 'c2-4-1',
+    texto: (n) => `A cada 8 s, um soldadinho atira por 4 s${n > 1 ? ', mais forte' : ''}`,
+  },
+  arco: {
+    nome: 'Arco voltaico', raridade: 'epico', tipo: 'area', max: 2, fase: 'c2-4-4',
+    texto: (n) => `A cada ${n === 1 ? 4 : 3} s, um choque salta entre ${n + 1} inimigos`,
+  },
+  plasma: {
+    nome: 'Esfera de plasma', raridade: 'epico', tipo: 'area', max: 2, fase: 'c2-5-1',
+    texto: (n) => `A cada ${n === 1 ? 8 : 6} s, uma esfera sobe queimando o que toca`,
+  },
+  miniburaco: {
+    nome: 'Mini buraco negro', raridade: 'epico', tipo: 'area', max: 2, fase: 'c2-5-4',
+    texto: (n) => `A cada ${n === 1 ? 10 : 8} s, engole tiros e fere o que estiver perto`,
+  },
   escudo: {
     nome: 'Guarda-correio', raridade: 'raro', tipo: 'defesa', max: 3,
     texto: (n) => `Escudo que segura 1 golpe e volta em ${[22, 17, 12][n - 1]} s`,
@@ -99,6 +127,8 @@ export type Momento = {
   poderes: Poderes; vidas: number; faltando: number; noChefe: boolean; inimigos: number; novos?: string[];
   /** no grupo: quantos estão sem vida e o nome de quem volta primeiro */
   caidos?: number; caido?: string;
+  /** Ombro amigo: a carta Reviver aparece mais */
+  ombro?: boolean;
 };
 
 /** Chance de uma das três cartas ser "Reviver", conforme quantos estão sem vida. */
@@ -155,7 +185,7 @@ export function sortear(m: Momento, acaso: () => number = Math.random): Oferta[]
       return { id, nivel: (m.poderes[id] ?? 0) + 1, motivo };
     });
   // quem caiu só volta por esta carta
-  if (acaso() < chanceDeReviver(m.caidos ?? 0))
+  if (acaso() < chanceDeReviver(m.caidos ?? 0) + (m.caidos && m.ombro ? 0.15 : 0))
     ofertas[Math.floor(acaso() * ofertas.length)] = { id: 'reviver', nivel: 1, motivo: `${m.caido} caiu` };
   return ofertas;
 }
