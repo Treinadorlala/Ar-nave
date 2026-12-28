@@ -1,7 +1,7 @@
 /** Mapa das ilhas: fases em sequência, estrelas e o cartaz de cada fase. */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, CORES, MODOS, perfilDe, ATALHO_DO_CHEFE, type Modo } from '../config';
-import { criarTexturas } from '../arte';
+import { criarTexturas, folgaDe } from '../arte';
 import { criarCenario } from '../cenario';
 import { enquadrar, escrever, botao, margens, fita } from '../ui';
 import { textura } from '../arte';
@@ -120,7 +120,7 @@ export class Mapa extends Phaser.Scene {
       if (chefao) {
         const chefe = this.add.image(x + (x > meio ? -4 : 4), y - 62, fase.retrato);
         // os do capítulo 2 têm tamanhos variados: a escala vem da largura do desenho
-        const tamanho = [0.27, 0.3, 0.32, 0.3, 0.26, 0.28][this.ilha] ?? (74 * RESOLUCAO) / chefe.width;
+        const tamanho = [0.27, 0.3, 0.32, 0.3, 0.26, 0.28][this.ilha] ?? (74 * RESOLUCAO) / (chefe.width - 2 * folgaDe(fase.retrato) * RESOLUCAO);
         chefe.setScale(tamanho / RESOLUCAO).setTint(aberta ? 0xffffff : 0x555a72);
         this.tweens.add({ targets: chefe, y: chefe.y - 7, duration: 1100, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       }
@@ -493,7 +493,7 @@ export class Mapa extends Phaser.Scene {
     por(this.add.circle(x, meio - 238, 62, fase.chefe ? 0x6e6a86 : 0x77a8ae).setStrokeStyle(5, 0x2b1d17));
     const retrato = por(this.add.image(x, meio - 238, fase.retrato));
     let tamanho = fase.chefe === 'maestro' ? 0.42 : fase.chefe === 'granizo' || fase.chefe === 'zepelim' ? 0.4 : fase.chefe ? 0.5 : 1.05;
-    if (fase.chefe && this.ilha > 5) tamanho = Math.min(tamanho, (110 * RESOLUCAO) / retrato.width);
+    if (fase.chefe && this.ilha > 5) tamanho = Math.min(tamanho, (110 * RESOLUCAO) / (retrato.width - 2 * folgaDe(fase.retrato) * RESOLUCAO));
     retrato.setScale(tamanho / RESOLUCAO);
     if (fase.chefe) por(escrever(this, 88, meio - 284, 'Alerta!', 24, 'Rye', '#B8432F').setAngle(-14), 23);
     por(this.add.rectangle(x, meio - 156, 296, 38, 0xb8432f).setStrokeStyle(3, 0x2b1d17));

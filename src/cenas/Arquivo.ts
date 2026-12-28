@@ -1,7 +1,7 @@
 /** Arquivo de coleção: inimigos vistos, chefes vencidos e a equipe. Sai tudo do progresso salvo. */
 import * as Phaser from 'phaser';
-import { LARGURA, CORES, type TipoInimigo } from '../config';
-import { criarTexturas } from '../arte';
+import { LARGURA, CORES, type TipoInimigo, RESOLUCAO } from '../config';
+import { criarTexturas, folgaDe } from '../arte';
 import { enquadrar, escrever, botao, margens } from '../ui';
 import { som } from '../som';
 import { transicao } from '../tela';
@@ -117,7 +117,8 @@ export class Arquivo extends Phaser.Scene {
       const y = alto + linha / 2 + Math.floor(i / 2) * linha;
       this.add.rectangle(x, y, 176, linha - 10, 0xfff6e0).setStrokeStyle(4, 0x2b1d17);
       const img = this.add.image(x, y - linha * 0.17, c.textura);
-      img.setScale(Math.min((linha * 0.46) / img.height, 120 / img.width));
+      const folga = 2 * folgaDe(c.textura) * RESOLUCAO;
+      img.setScale(Math.min((linha * 0.46) / (img.height - folga), 120 / (img.width - folga)));
       if (!c.visto) img.setTint(0x2b1d17).setTintMode(Phaser.TintModes.FILL).setAlpha(0.6);
       escrever(this, x, y + linha * 0.17, c.visto ? c.nome : '???', 13, 'Rye');
       escrever(this, x, y + linha * 0.32, c.visto ? c.texto : c.dica, 10.5).setWordWrapWidth(166);

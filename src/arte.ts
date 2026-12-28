@@ -23,6 +23,26 @@ const pose = { olhos: 0, gesto: 0 };
 const CHEFES = /^(maestro|barao|gaveta|balao|rainha|baleia|rojao|extravio|zepelim|elite-)/;
 const receitas = new Map<string, { w: number; h: number; desenhar: (g: G) => void }>();
 
+/**
+ * Desenhos que passavam da beirada da própria textura (chapéu, chaves, sombra) ganham esta folga
+ * igual dos quatro lados: o centro não muda de lugar e nada sai cortado em linha reta.
+ */
+const FOLGA: Record<string, number> = {
+  balao: 6, 'balao-bravo': 6, barao: 6, 'barao-bravo': 6, 'elite-algodao': 6, 'elite-amanha': 2,
+  'elite-ampulheta': 5, 'elite-apontador': 5, 'elite-baronesa': 4, 'elite-baronesa2': 4, 'elite-borracha': 4,
+  'elite-borracha2': 4, 'elite-brasa': 9, 'elite-bussola': 2, 'elite-cachecol': 8, 'elite-cadeado': 4,
+  'elite-cartolao': 9, 'elite-catadoras': 6, 'elite-chaveiro': 26, 'elite-coelha': 6, 'elite-cratera': 8,
+  'elite-domador': 6, 'elite-domador2': 6, 'elite-engrenagem': 7, 'elite-envelope': 5, 'elite-envelope2': 6,
+  'elite-espantalho': 5, 'elite-foca': 3, 'elite-granizo': 3, 'elite-lamparina': 4, 'elite-luacheia': 4,
+  'elite-luacheia2': 4, 'elite-neblina': 2, 'elite-nevasca': 6, 'elite-poeira': 4, 'elite-ponteiro': 3,
+  'elite-prisma': 8, 'elite-rabiola': 2, 'elite-realejo': 8, 'elite-roda': 2, 'elite-sapo': 2,
+  'elite-tesoura2': 3, 'elite-tinteiro': 2, 'elite-trapezista': 5, 'elite-zabumba': 5, 'elite-zumbidela': 3,
+  'elite-zumbidela2': 7, extravio: 4, 'extravio-bravo': 4, gaveta: 5, 'gaveta-brava': 5, 'maestro-0': 4,
+  'maestro-1': 4, 'maestro-bravo': 4, 'rainha-2': 7, rojao: 3, 'rojao-bravo': 3, zepelim: 8,
+  'zepelim-bravo': 8,
+};
+export const folgaDe = (nome: string) => FOLGA[nome.split('~')[0]] ?? 0;
+
 /** Cria, só quando precisa, um quadro de animação: "balao~p" pisca, "~a" dói, "~1" e "~2" mexem as mãos. */
 export function garantirQuadro(cena: Phaser.Scene, chave: string) {
   if (cena.textures.exists(chave)) return;
@@ -75,8 +95,8 @@ export function conferirChefe(cena: Phaser.Scene, chefe: string | null) {
       const tela = cena.textures.get(chave) as Phaser.Textures.CanvasTexture;
       if (emBranco(tela)) {
         // mudar o tamanho limpa a tela e zera o pincel
-        tela.canvas.width = r.w * RESOLUCAO;
-        tela.canvas.height = r.h * RESOLUCAO;
+        tela.canvas.width = (r.w + 2 * folgaDe(base)) * RESOLUCAO;
+        tela.canvas.height = (r.h + 2 * folgaDe(base)) * RESOLUCAO;
         pose.olhos = q === 'p' ? 1 : q === 'a' ? 2 : 0;
         pose.gesto = q === '1' ? -1 : q === '2' ? 1 : 0;
         pintar(tela, chave, r.w, r.h, r.desenhar);
@@ -115,7 +135,8 @@ function acabamento(tela: Phaser.Textures.CanvasTexture) {
 }
 
 export function textura(cena: Phaser.Scene, nome: string, w: number, h: number, desenhar: (g: G) => void) {
-  pintar(cena.textures.createCanvas(nome, w * RESOLUCAO, h * RESOLUCAO)!, nome, w, h, desenhar);
+  const folga = 2 * folgaDe(nome);
+  pintar(cena.textures.createCanvas(nome, (w + folga) * RESOLUCAO, (h + folga) * RESOLUCAO)!, nome, w, h, desenhar);
 }
 
 function pintar(tela: Phaser.Textures.CanvasTexture, nome: string, w: number, h: number, desenhar: (g: G) => void) {
@@ -125,6 +146,7 @@ function pintar(tela: Phaser.Textures.CanvasTexture, nome: string, w: number, h:
   g.lineJoin = 'round';
   g.lineCap = 'round';
   g.strokeStyle = CORES.tinta;
+  g.translate(folgaDe(nome), folgaDe(nome));
   desenhar(g);
   if (CHEFES.test(nome)) {
     receitas.set(nome.split('~')[0], receitas.get(nome.split('~')[0]) ?? { w, h, desenhar });

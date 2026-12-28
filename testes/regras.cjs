@@ -124,20 +124,29 @@ async function mata(b) {
   conferir('mata: a folha segura um tiro e corta o cipó, a trepadeira prende e as pinhas caem', mata.cortou && mata.segurou && mata.segurado && mata.pinhas === 6, JSON.stringify(mata));
   conferir('mata: os marimbondos chegam em dupla e a pinha brava quica uma vez', mata.dupla.length === 2 && mata.dupla.every((d) => d === 'abelha-c3b') && mata.viradas === 1, JSON.stringify(mata));
 
-  // nenhum desenho de chefe do capítulo 3 sai cortado (a copa do Jequitibá saía reta no mapa)
+  // nenhum desenho de chefe sai cortado, em nenhuma pose (a copa do Jequitibá saía reta no mapa)
   const cortados = await t.evaluate(async () => {
     const cena = window.jogo.scene.getScene('fase');
-    const { criarCapitulo3 } = await import('/src/capitulo3/arte.ts');
-    criarCapitulo3(cena, 0);
-    criarCapitulo3(cena, 1);
-    return ['concha', 'siri', 'baiacu', 'mare', 'samambaia', 'tucano', 'cogumelos', 'cogumelos2', 'jequitiba'].filter((nome) => {
-      const c = window.jogo.textures.get(`elite-${nome}`).getSourceImage();
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x += y && y < c.height - 1 ? c.width - 1 : 1) if (d[(y * c.width + x) * 4 + 3] > 40) return true;
-      return false;
-    });
+    const { garantirQuadro } = await import('/src/arte.ts');
+    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 2]]) {
+      const m = await import(`/src/${pasta}.ts`);
+      for (let a = 0; a < areas; a++) m[fn](cena, a);
+    }
+    const chefes = window.jogo.textures.getTextureKeys().filter((k) => /^(maestro|barao|gaveta|balao|rainha|baleia|rojao|extravio|zepelim|elite-)/.test(k) && !k.includes('~'));
+    const ruins = [];
+    for (const base of chefes)
+      for (const q of ['', 'p', 'a', '1', '2']) {
+        const chave = q ? `${base}~${q}` : base;
+        garantirQuadro(cena, chave);
+        if (!window.jogo.textures.exists(chave)) continue;
+        const c = window.jogo.textures.get(chave).getSourceImage();
+        const g = c.getContext('2d');
+        const beiras = [[0, 0, c.width, 1], [0, c.height - 1, c.width, 1], [0, 0, 1, c.height], [c.width - 1, 0, 1, c.height]];
+        if (beiras.some((r) => g.getImageData(...r).data.some((v, i) => i % 4 === 3 && v > 40))) ruins.push(chave);
+      }
+    return { quantos: chefes.length, ruins };
   });
-  conferir('capítulo 3: nenhum desenho de chefe encosta na borda', !cortados.length, cortados.join(', '));
+  conferir('nenhum desenho de chefe encosta na borda', cortados.quantos > 60 && !cortados.ruins.length, `${cortados.quantos}: ${cortados.ruins.join(', ')}`);
 
   // a água-viva e o cogumelo do capítulo 3 atiram a roda calibrada do modo e da área; os outros capítulos, não
   const rodas = {};
