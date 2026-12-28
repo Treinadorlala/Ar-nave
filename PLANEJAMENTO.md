@@ -13,6 +13,8 @@
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
 
+- Banner de instalar na primeira visita (pedido do dono, 2026-12-28; aguardando teste no celular e publicação). Android com Chrome ou parecido: um toque instala quando o navegador oferece; senão mostra o caminho. iPhone e Firefox não deixam a página instalar sozinha: mostra o passo a passo. Dentro de outro app (Instagram etc.): abrir no Chrome ou copiar o link. Em `src/instalar.ts`.
+
 ## Visão (já dito pelo dono)
 - Jogo para celular, em PWA (site instalável, com ícone na tela inicial), que também funcione no navegador.
 - Estilo e temática inspirados em Cuphead (desenho animado dos anos 1930, chefões), mas o jogador pilota uma nave ou avião.

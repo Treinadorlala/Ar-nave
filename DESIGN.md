@@ -26,6 +26,9 @@ Vale para os capítulos 1 e 2.
 - Hangar: fita no título; palco azul-noite com holofote na cor do avião, tablado de madeira e lâmpadas piscando; o avião grande se mexe e atira como atira na fase; setas ou deslizar o dedo trocam de avião; embaixo, os seis em selos redondos (o escolhido em amarelo). Avião fechado aparece em silhueta, com o que falta para liberar.
 - Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
 
+## Banner de instalar
+Na primeira visita pelo link: quadro creme com o ícone, preso embaixo, sobre a tela escurecida. Botão vermelho "Instalar o jogo" e "Agora não" discreto.
+
 ## Letras
 - Rye: títulos e botões.
 - Quicksand, peso 700: textos, placar e avisos.
