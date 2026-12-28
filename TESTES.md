@@ -104,6 +104,7 @@ Entre parênteses, a verificação que cobre cada um.
 
 - A vitória como convidado no Coop abria a fase seguinte no aparelho do amigo (`regras`, `coop`).
 - Os mapas das áreas 2 a 5 do capítulo 2 pintavam um retângulo de fundo sobre o céu e repetiam as mesmas nuvens (`telas` confere o retângulo).
+- Nuvem cortada em linha reta no canto de baixo do mapa da área 1 do capítulo 2; havia cortes menores em outros dois mapas (`telas` confere a borda de todos).
 - A Rainha Corvo ficou invisível num celular na 1-2: só a aura e o "!" apareciam. A causa não foi reproduzida; o jogo passou a conferir o desenho do chefe quando ele entra e quando o app volta, refazendo o que estiver em branco (`regras`).
 
 - O mapa da área 2 mostrava os caminhos antigos, sem os novos (`telas`).

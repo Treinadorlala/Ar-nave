@@ -95,12 +95,14 @@ async function tocar(p, comeco) {
     const vazios = await p.evaluate((chave) => {
       const c = window.jogo.textures.get(chave).getSourceImage();
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-      const alfa = (x, y) => d[(y * c.width + x) * 4 + 3];
+      // pontos pintados na borda: o desenho sairia cortado em linha reta (nuvem cortada no canto)
+      let borda = 0;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x += y && y < c.height - 1 ? c.width - 1 : 1) if (d[(y * c.width + x) * 4 + 3] > 40) borda++;
       let livres = 0;
       for (let i = 3; i < d.length; i += 4) if (!d[i]) livres++;
-      return { cantos: [alfa(0, 0), alfa(c.width - 1, 0), alfa(0, c.height - 1), alfa(c.width - 1, c.height - 1)], livre: +(livres / (d.length / 4)).toFixed(2) };
+      return { borda, livre: +(livres / (d.length / 4)).toFixed(2) };
     }, `mapa-${ilha}`);
-    conferir(`mapa, área ${ilha + 1}: o céu aparece em volta do desenho`, vazios.cantos.every((a) => a === 0) && vazios.livre > 0.3, JSON.stringify(vazios));
+    conferir(`mapa, área ${ilha + 1}: o céu aparece em volta e nada sai cortado na borda`, vazios.borda === 0 && vazios.livre > 0.3, JSON.stringify(vazios));
     await olhar(p, `mapa, área ${ilha + 1}`);
     for (const m of marcos) {
       await ir(p, 'mapa', { ilha });

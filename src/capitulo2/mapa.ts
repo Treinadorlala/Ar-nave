@@ -86,7 +86,7 @@ function porto(g: G) {
   caixaDeCorreio(g, 52, 478);
   caixaDeCorreio(g, 352, 376);
   nuvem(g, 326, 532, 66, 28, '#E9DDF2', 53);
-  nuvem(g, 44, 560, 58, 24, '#E9DDF2', 59);
+  nuvem(g, 76, 550, 54, 22, '#E9DDF2', 59);
 }
 
 function caminho2(g: G, p: number[]) {

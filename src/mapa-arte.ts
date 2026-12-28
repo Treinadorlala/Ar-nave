@@ -595,7 +595,7 @@ function torreta(g: G, x: number, y: number, e: number) {
 
 function extravio(g: G) {
   g.strokeStyle = CORES.tinta;
-  patamar(g, contorno(200, 356, 184, 192, 163), 46, '#5E5A72', ['rgba(150,120,170,.4)', 'rgba(25,20,50,.45)'], 97);
+  patamar(g, contorno(200, 350, 184, 184, 163), 46, '#5E5A72', ['rgba(150,120,170,.4)', 'rgba(25,20,50,.45)'], 97);
   patamar(g, contorno(196, 150, 156, 104, 167), 34, '#4A4462', ['rgba(140,100,150,.4)', 'rgba(20,15,40,.5)'], 101);
   rio(g, [60, 232, 130, 300, 34, 344], [36, 344]);
   caminho(g, PONTOS[4]);

@@ -350,17 +350,17 @@ function rodaGigante(g: G, x: number, y: number) {
 
 export function feira(g: G) {
   g.strokeStyle = '#2B1D17';
-  cordao(g, -6, 74, 138, 68, 16);
+  cordao(g, 12, 74, 140, 68, 16);
   chaos(2, (x, y, rx, ry, s) => tablado(g, x, y, rx, ry, s));
   caminho(g, PONTOS[7]);
-  cordao(g, 250, 556, 404, 528, 12);
-  cordao(g, 300, 88, 406, 70, 12);
+  cordao(g, 250, 556, 386, 530, 12);
+  cordao(g, 292, 88, 388, 72, 12);
   for (const [x, y, cor] of [[332, 362, '#C9452F'], [356, 374, '#FFD85C'], [344, 348, '#3F8A84'], [44, 156, '#E2569B'], [62, 170, '#7AE0B8'], [220, 552, '#8A6FC8']] as const) balaoDeFesta(g, x, y, cor);
   for (const [x, y] of [[372, 250], [198, 80], [40, 444], [366, 494]]) estrela(g, x, y, 8, 11, 5, '#FFD85C', x);
   cenarios(2, [(x, y) => portao(g, x, y), (x, y) => barraca(g, x, y), (x, y) => misterio(g, x, y), (x, y) => trapezio(g, x, y), (x, y) => rodaGigante(g, x, y)]);
   // o grande picadeiro ao lado do chefe
   const [x, y] = PONTOS[7][5];
-  lona(g, x + 92, y + 14, 74, 40, 52, '#C9452F', '#FFF0D0');
+  lona(g, x + 86, y + 14, 74, 40, 52, '#C9452F', '#FFF0D0');
   bola(g, x - 72, y + 12, 24, 9, '#E9A63A');
   estrela(g, x - 72, y + 9, 5, 9, 4, '#FFF6E0', 9);
 }
