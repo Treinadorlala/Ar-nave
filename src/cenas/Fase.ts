@@ -19,10 +19,10 @@ import { DonaNeblina, SenhorCachecol, IrmaosGranizo, ComandanteZepelim } from '.
 import { criarNevoa, ACIMA_DA_NEVOA } from '../capitulo2/nevoa';
 import { som, escutarSons, type Tema } from '../som';
 import { opcoes } from '../opcoes';
-import { abrirSom } from '../janelas';
+import { abrirSom, avisarLiberados } from '../janelas';
 import { transicao, fixarAltura, alturaNatural } from '../tela';
 import { sessao } from '../rede/sessao';
-import { minhaEquipe, meuAviao, especialDe, liberacoes, novidadeDesde, type Equipe } from '../equipe';
+import { minhaEquipe, meuAviao, especialDe, liberacoes, novidadesDesde, type Equipe } from '../equipe';
 import { fotografar, idDe } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo, type DadosDoPlacar } from '../hud';
 import type { Mensagem } from '../rede/canal';
@@ -1989,7 +1989,8 @@ export class Fase extends Phaser.Scene {
       objetivos: objetivos(this.lugares.length).map((o, i) => `${ganhas & (1 << i) ? '✔' : '✘'} ${o}`).join('\n'),
       resumo: `${this.capitulo === 2 ? 'Cap. 2 · ' : ''}${rotulo(fase.id)} · ${MODOS[this.modo].nome} · nível ${this.nivel}\nPontos: ${this.pontos} · Cartas: ${this.cartasPegas}\n${recorde}`,
     };
-    quadroDeFim(this, this.altura, quadro, novidadeDesde(antes));
+    quadroDeFim(this, this.altura, quadro);
+    const novidades = novidadesDesde(antes);
     if (this.dupla) {
       this.ultimaFim = { t: 'fim', ganhas, modo: this.modo, id: fase.id, teste: this.noChefe, quadro };
       sessao.enviar(this.ultimaFim);
@@ -2009,7 +2010,8 @@ export class Fase extends Phaser.Scene {
       const repetir = fimDeIlha || proxima !== null;
       if (repetir) botao(this, LARGURA / 2, meio + 134, 'Jogar de novo', jogar(this.indice));
       if (!fimDeIlha) botao(this, LARGURA / 2, meio + (repetir ? 200 : 134), 'Mapa', mapa);
-      this.input.keyboard!.once('keydown-ENTER', principal);
+      // o aviso cobre os botões; o Enter só vale depois de ele sair
+      avisarLiberados(this, this.altura, novidades, () => this.input.keyboard!.once('keydown-ENTER', principal));
     });
   }
 

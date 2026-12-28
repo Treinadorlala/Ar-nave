@@ -104,6 +104,40 @@ async function gasta(p, x) {
   conferir('convite de sala: depois entra na sala', await p.evaluate(() => window.jogo.scene.isActive('sala')));
   await p.context().close();
 
+  // o teclado do celular encolhe a tela: o campo do código não pode ser apagado
+  for (const [largura, altura, comTeclado] of [[360, 780, 470], [360, 640, 340]]) {
+    const ctx = await b.newContext({ viewport: { width: largura, height: altura }, hasTouch: true, isMobile: true });
+    p = await ctx.newPage();
+    vigiar(p);
+    await p.goto(URL_DO_JOGO);
+    await noMenu(p);
+    await ir(p, 'sala');
+    const campo = p.locator('input[aria-label="Código da sala"]');
+    await campo.tap();
+    await p.evaluate(() => { window.campoTocado = document.activeElement; });
+    await p.setViewportSize({ width: largura, height: comTeclado });
+    await p.waitForTimeout(1500);
+    const aberto = await p.evaluate(() => window.campoTocado.isConnected && document.activeElement === window.campoTocado);
+    conferir(`sala ${largura}x${altura}: o campo continua aberto quando o teclado encolhe a tela`, aberto);
+    if (aberto) {
+      await p.keyboard.type('abc');
+      const caixa = await campo.boundingBox();
+      conferir(`sala ${largura}x${altura}: o campo fica acima do teclado`, caixa.y >= 0 && caixa.y + caixa.height <= comTeclado, JSON.stringify(caixa));
+      await p.screenshot({ path: path.join(SAIDA, `sala-teclado-${altura}.png`) });
+      await p.evaluate(() => window.campoTocado.blur());
+      await p.setViewportSize({ width: largura, height: altura });
+      await p.waitForTimeout(1500);
+      conferir(`sala ${largura}x${altura}: o que foi digitado continua depois de fechar o teclado`, (await campo.inputValue()).toUpperCase() === 'ABC');
+      await campo.tap();
+      await p.keyboard.press('End'); // o toque pode deixar o cursor no meio das letras
+      await p.keyboard.type('de');
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(800);
+      conferir(`sala ${largura}x${altura}: o Enter do teclado entra na sala`, (await campo.count()) === 0 && (await tem(p, 'ABCDE')), JSON.stringify((await textos(p)).map((o) => o.t).slice(0, 6)));
+    }
+    await ctx.close();
+  }
+
   await b.close();
   fim();
 })();

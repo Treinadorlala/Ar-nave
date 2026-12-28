@@ -12,7 +12,8 @@ import { AVIOES } from '../jogador';
 import { FASES, areaDe, capituloDe } from '../fases';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { guardarComoConvidado } from '../progresso';
-import { liberacoes, novidadeDesde } from '../equipe';
+import { liberacoes, novidadesDesde } from '../equipe';
+import { avisarLiberados } from '../janelas';
 import { sessao } from '../rede/sessao';
 import { criarReflexo } from '../rede/espelho';
 import { criarPlacar, desenharEspecial, desenharMedidor, lugarDoBotao, quadroDeFim, textoDeJogo } from '../hud';
@@ -164,10 +165,12 @@ export class Convidado extends Phaser.Scene {
     // as estrelas também ficam guardadas no celular do amigo
     const antes = liberacoes();
     if (m.ganhas && !m.teste) guardarComoConvidado(m.modo, m.id, m.ganhas);
-    quadroDeFim(this, this.altura, m.quadro, novidadeDesde(antes));
+    quadroDeFim(this, this.altura, m.quadro);
+    const novidades = novidadesDesde(antes);
     const meio = this.altura / 2;
     escrever(this, LARGURA / 2, meio + 66, 'Esperando o amigo escolher\na próxima...', 16);
     botao(this, LARGURA / 2, meio + 180, 'Sair', () => this.voltar(true));
+    avisarLiberados(this, this.altura, novidades, () => {});
   }
 
   private seguir(p: Phaser.Input.Pointer) {

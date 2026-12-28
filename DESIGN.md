@@ -25,6 +25,7 @@ Vale para os capítulos 1 e 2.
 - Capítulo 2, Área 1: céu azul que clareia, chão de nuvens com contorno claro (o fundo nunca pode parecer inimigo ou tiro), mapa de ilhas de nuvem com balões e farol. A neblina fica por cima de inimigos e tiros e por baixo dos avisos de golpe, e nunca cobre o avião na parte de baixo da tela.
 - Hangar: fita no título; palco azul-noite com holofote na cor do avião, tablado de madeira e lâmpadas piscando; o avião grande se mexe e atira como atira na fase; setas ou deslizar o dedo trocam de avião; embaixo, os seis em selos redondos (o escolhido em amarelo). Avião fechado aparece em silhueta, com o que falta para liberar.
 - Quadros (história, cartaz da fase, fim de fase): creme com borda escura grossa e filete vermelho.
+- Aviso de liberação: quadro grande por cima do fim da fase, "Liberado!", uma faixa amarela por item com o desenho, o tipo e o nome (cinco por página) e o botão "Continuar".
 
 ## Banner de instalar
 Na primeira visita pelo link: quadro creme com o ícone, preso embaixo, sobre a tela escurecida. Botão vermelho "Instalar o jogo" e "Agora não" discreto.
