@@ -1,6 +1,6 @@
 # Capítulo 2 (planejamento)
 
-**Estado: aprovado pelo dono (2026-12-27). C2.0 (escolha de capítulo) e C2.1 (Área 1) publicadas em 2026-12-27. Depois o dono pediu a programação do capítulo inteiro de uma vez (C2.2 a C2.6), dispensando a regra de uma onda por vez com teste no meio: programadas em 2026-12-28, ainda não publicadas e aguardando o teste dele.**
+**Estado: aprovado pelo dono (2026-12-27). C2.0 (escolha de capítulo) e C2.1 (Área 1) publicadas em 2026-12-27. Depois o dono pediu a programação do capítulo inteiro de uma vez (C2.2 a C2.6), dispensando a regra de uma onda por vez com teste no meio: programadas e publicadas em 2026-12-28; falta o teste dele no celular.**
 
 Este arquivo não tem surpresas: só a estrutura e os números. Nomes, golpes, inimigos e mecânicas estão em `CAPITULO-2-SEGREDOS.md`. Quem quiser jogar sem saber o que vem, não abre aquele.
 

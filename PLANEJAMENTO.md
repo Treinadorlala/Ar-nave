@@ -2,14 +2,14 @@
 
 ## Estado atual e próxima etapa
 - Capítulo 1 (as 5 áreas): o dono está testando e pede ajustes pelos números do `BALANCEAMENTO.md`.
-- Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Área 1 (ondas C2.0 e C2.1) publicada em 2026-12-27. Áreas 2 a 5, prêmios e história final (ondas C2.2 a C2.6) programadas em 2026-12-28, **ainda não publicadas**: aguardam o dono testar pelo link privado e autorizar a main. O dono dispensou, só para isso, a regra de uma onda por vez com teste. Código em `src/capitulo2/`. Coop com o conteúdo novo ainda não testado em celulares. Regra do convidado no Coop (pedido do dono em 2026-12-28): a fase ganha no jogo de um amigo fica salva e pode ser rejogada, com os prêmios dela, mas não abre a fase, a área, o capítulo nem a história seguintes até ele chegar nela sozinho.
+- Capítulo 2: plano em `CAPITULO-2.md` (surpresas em `CAPITULO-2-SEGREDOS.md`). Área 1 (ondas C2.0 e C2.1) publicada em 2026-12-27. Áreas 2 a 5, prêmios e história final (ondas C2.2 a C2.6) programadas e publicadas em 2026-12-28, com autorização do dono; falta o teste dele no celular. O dono dispensou, só para isso, a regra de uma onda por vez com teste. Código em `src/capitulo2/`. Coop com o conteúdo novo ainda não testado em celulares. Regra do convidado no Coop (pedido do dono em 2026-12-28): a fase ganha no jogo de um amigo fica salva e pode ser rejogada, com os prêmios dela, mas não abre a fase, a área, o capítulo nem a história seguintes até ele chegar nela sozinho.
 - Projeto do zero. Partes 1 a 5 e a etapa 6 programadas; falta o teste do dono no celular. Áreas 4 e 5 programadas e publicadas a pedido do dono; falta o teste dele no celular.
 - Controle do protótipo aprovado pelo dono (2026-12-26).
 - Plano técnico aprovado. Onda 1 aprovada pelo dono. Ondas 1 a 5 aprovadas pelo dono. Onda 6 programada: publicação e teste no celular adiados pelo dono; a seguir, escolher a próxima fase de trabalho.
 - "Testar chefão" só aparece com `#teste` no endereço; `#fps` mostra a fluidez. Abaixo de 45 fps o grão se desliga sozinho.
 - O link de teste dentro do Claude não instala como app; a instalação só funciona no site publicado.
 - Código no GitHub: https://github.com/Treinadorlala/Ar-nave (trabalho na nuvem vai para uma branch `claude/`). Repositório público desde 2026-12-27. Publicado em https://treinadorlala.github.io/Ar-nave/ pelo `.github/workflows/publicar.yml`, que roda a cada envio para a main (só enviar com autorização do dono). Coop ainda não testado em celulares reais (no computador, com servidores locais, foi conferido com 2 e 3 jogadores no capítulo 2). Cada jogador vê os três aviões e só o próprio botão de especial.
-- Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX (atualizado em 2026-12-27 com o Hangar e os mapas novos; essa versão abre com `#teste`, tudo liberado, e não tem coop)
+- Link privado de teste do jogo: https://claude.ai/artifact/8X5GiQy56KmMx24kFsnoSX (atualizado em 2026-12-28 com o capítulo 2 inteiro; essa versão abre com `#teste`, tudo liberado, e não tem coop)
 - Protótipo: `prototipo/index.html` (Canvas puro, só para teste, não vai para produção). Link privado: https://claude.ai/artifact/1hs7vNC4Pnjr3bUxjx62ZE
 - O protótipo não tem som, chefão, recorde salvo, modos de dificuldade nem instalação (PWA).
 
