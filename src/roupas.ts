@@ -2,7 +2,7 @@
 export type Enfeite =
   | 'quepe' | 'aviador' | 'pirata' | 'chef' | 'cauboi' | 'coroa' | 'marinheiro' | 'palha'
   | 'bombeiro' | 'mago' | 'flores' | 'cartola' | 'gorro' | 'astronauta' | 'lenda' | 'estelar'
-  | 'guarda' | 'apicultor';
+  | 'guarda' | 'apicultor' | 'estacoes';
 
 export type Roupa = { nome: string; fase: string; corpo: string; cauda: string; enfeite: Enfeite };
 
@@ -25,6 +25,7 @@ export const ROUPAS: Roupa[][] = [
     r('Saxofonista', 'c2-3-6', '#3A4A8A', '#E9B23A', 'cartola'),
     r('Estelar', 'c2-5-7', '#2A2F6A', '#9FD8FF', 'estelar'),
     r('Guarda-florestal', 'c3-2-4', '#6E8A3A', '#C9A46A', 'guarda'),
+    r('Quatro estações', 'c3-6-5', '#3FA08A', '#F08AB0', 'estacoes'),
   ],
   [
     r('Carteira', '', '#2F7F79', '#E9A63A', 'quepe'),
@@ -38,6 +39,7 @@ export const ROUPAS: Roupa[][] = [
     r('Trapezista', 'c2-3-6', '#E2569B', '#FFD85C', 'flores'),
     r('Estelar', 'c2-5-7', '#1F5A70', '#F6A8D0', 'estelar'),
     r('Apicultora', 'c3-2-4', '#E9B23A', '#3A2A20', 'apicultor'),
+    r('Quatro estações', 'c3-6-5', '#E9903A', '#5FA8C4', 'estacoes'),
   ],
   [
     r('Carteirinha', '', '#7A4FA0', '#F2B93B', 'quepe'),
@@ -51,6 +53,7 @@ export const ROUPAS: Roupa[][] = [
     r('Fada', 'c2-3-6', '#9FD8B8', '#F6F1E4', 'mago'),
     r('Estelar', 'c2-5-7', '#5A2F7A', '#7AE0B8', 'estelar'),
     r('Flor do campo', 'c3-2-4', '#F08AB0', '#7FB04E', 'flores'),
+    r('Quatro estações', 'c3-6-5', '#B86AA8', '#FFD85C', 'estacoes'),
   ],
   [
     r('Carteira', '', '#C98A5A', '#FFF0D0', 'quepe'),
@@ -64,6 +67,7 @@ export const ROUPAS: Roupa[][] = [
     r('Lunar', 'c2-3-6', '#C9CFE8', '#7A5AA8', 'astronauta'),
     r('Estelar', 'c2-5-7', '#7A4A2A', '#FFF0B0', 'estelar'),
     r('Escoteira', 'c3-2-4', '#8A7A4A', '#C9452F', 'guarda'),
+    r('Quatro estações', 'c3-6-5', '#4A7AB8', '#E9933A', 'estacoes'),
   ],
   [
     r('Carteiro', '', '#6A3E2A', '#E8447A', 'quepe'),
@@ -77,6 +81,7 @@ export const ROUPAS: Roupa[][] = [
     r('Equilibrista', 'c2-3-6', '#C9452F', '#F6F1E4', 'coroa'),
     r('Estelar', 'c2-5-7', '#3A2A5A', '#F08AB0', 'estelar'),
     r('Lenhador', 'c3-2-4', '#A8342F', '#2F3F35', 'gorro'),
+    r('Quatro estações', 'c3-6-5', '#8A4A6A', '#8FBF6A', 'estacoes'),
   ],
   [
     r('Carteiro', '', '#E8A21F', '#7A4A2A', 'quepe'),
@@ -90,6 +95,7 @@ export const ROUPAS: Roupa[][] = [
     r('Palhaço', 'c2-3-6', '#F2C230', '#3F8A84', 'gorro'),
     r('Estelar', 'c2-5-7', '#8A3A6A', '#FFD85C', 'estelar'),
     r('Passarinheiro', 'c3-2-4', '#5FA8C4', '#E9933A', 'cauboi'),
+    r('Quatro estações', 'c3-6-5', '#2F8F9A', '#FFC24A', 'estacoes'),
   ],
   // os aviões do capítulo 2: quem venceu o chefe antes de ter o avião já encontra as roupas dele
   [
@@ -98,6 +104,7 @@ export const ROUPAS: Roupa[][] = [
     r('Seresteira', 'c2-3-6', '#2F3F6A', '#E9933A', 'cartola'),
     r('Estelar', 'c2-5-7', '#2F5A3A', '#FFF0B0', 'estelar'),
     r('Colhedora', 'c3-2-4', '#C9A43A', '#5E9C4A', 'palha'),
+    r('Quatro estações', 'c3-6-5', '#C9645A', '#BFE0EE', 'estacoes'),
   ],
   [
     r('Carteira', '', '#8A4A22', '#E9C46A', 'quepe'),
@@ -105,6 +112,7 @@ export const ROUPAS: Roupa[][] = [
     r('Vaqueira', 'c2-3-6', '#C98A5A', '#C9452F', 'cauboi'),
     r('Estelar', 'c2-5-7', '#5A2A3A', '#E9A63A', 'estelar'),
     r('Trilheira', 'c3-2-4', '#8A5A38', '#E9DCC0', 'aviador'),
+    r('Quatro estações', 'c3-6-5', '#5E9C4A', '#E8A07C', 'estacoes'),
   ],
   [
     r('Carteiro', '', '#E2702F', '#FFF0D0', 'quepe'),
@@ -112,6 +120,7 @@ export const ROUPAS: Roupa[][] = [
     r('Inventor', 'c2-3-6', '#6A7A8A', '#C9452F', 'aviador'),
     r('Estelar', 'c2-5-7', '#8A2F4A', '#7FD0E0', 'estelar'),
     r('Explorador', 'c3-2-4', '#B89A5A', '#3F6A34', 'guarda'),
+    r('Quatro estações', 'c3-6-5', '#7A5AA8', '#FFE9A8', 'estacoes'),
   ],
   [
     r('Carteira', '', '#D9C08A', '#4F8AC0', 'quepe'),
@@ -119,9 +128,11 @@ export const ROUPAS: Roupa[][] = [
     r('Arqueira', 'c2-3-6', '#3F6A4A', '#E9B23A', 'quepe'),
     r('Estelar', 'c2-5-7', '#3A4A7A', '#F2E6B8', 'estelar'),
     r('Jardineira', 'c3-2-4', '#4E9A6A', '#F2A0BE', 'flores'),
+    r('Quatro estações', 'c3-6-5', '#D8688A', '#8FD0C8', 'estacoes'),
   ],  [
     r('Carteira', '', '#D8688A', '#F6E7C4', 'quepe'),
     r('Cozinheira da mata', 'c3-2-4', '#7A9A4A', '#FFF6E0', 'chef'),
+    r('Quatro estações', 'c3-6-5', '#C98A2E', '#9FD8FF', 'estacoes'),
   ],
 ];
 

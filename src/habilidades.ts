@@ -185,6 +185,19 @@ export const HABILIDADES = {
     nome: 'Nuvem de estimação', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-5-4', ambiente: 14,
     texto: (n) => `Uma nuvenzinha chove no inimigo mais perto, ${n + 1} por segundo`,
   },
+  // capítulo 3, área 6: só nas fases do vulcão
+  sopgelo: {
+    nome: 'Sopro gelado', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-6-1', ambiente: 15,
+    texto: (n) => `A cada ${n === 1 ? 6 : 5} s, um cone de gelo deixa inimigos e tiros lentos`,
+  },
+  cristalgelo: {
+    nome: 'Cristal congelante', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-6-2', ambiente: 15,
+    texto: (n) => `A cada ${n === 1 ? 5 : 4} s, congela ${n === 1 ? 'um inimigo' : 'dois inimigos'} por 2 s`,
+  },
+  blocogelo: {
+    nome: 'Bloco de gelo', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-6-3', ambiente: 15,
+    texto: (n) => `A cada ${n === 1 ? 7 : 5} s, cai na coluna de lava e a apaga`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 

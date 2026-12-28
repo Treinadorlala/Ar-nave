@@ -440,6 +440,20 @@ export class Mapa extends Phaser.Scene {
   private vidaNaCosta(onde: (p: [number, number]) => [number, number], escala: number) {
     const imagem = (p: [number, number], textura: string, tamanho: number) =>
       this.add.image(...onde(p), textura).setScale((tamanho * escala) / RESOLUCAO);
+    if (areaDe(this.ilha) === 5) {
+      // no vulcão: a brasinha passeando, o vulcãozinho boiando e as fagulhas subindo
+      const bicho = imagem([318, 530], 'abelha-c3f', 0.46);
+      this.tweens.add({ targets: bicho, x: bicho.x - 70 * escala, duration: 3300, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.tweens.add({ targets: bicho, y: bicho.y - 14, duration: 800, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      this.time.addEvent({ delay: 110, loop: true, callback: () => bicho.setTexture(bicho.texture.key === 'abelha-c3f' ? 'abelha2-c3f' : 'abelha-c3f') });
+      const cone = imagem([52, 204], 'lanterna-c3f', 0.42);
+      this.tweens.add({ targets: cone, y: cone.y - 15, angle: 8, duration: 1500, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      for (let i = 0; i < 9; i++) {
+        const fagulha = this.add.circle(...onde([70 + ((i * 97) % 262), 300 + ((i * 61) % 230)]), 2.2 * escala, 0xffb45c).setStrokeStyle(1, 0x7a2a14).setAlpha(0);
+        this.tweens.add({ targets: fagulha, y: fagulha.y - 120 * escala, x: fagulha.x + (i % 2 ? 16 : -16), alpha: { from: 1, to: 0 }, duration: 2800, delay: i * 310, repeat: -1 });
+      }
+      return;
+    }
     if (areaDe(this.ilha) === 4) {
       // na tempestade: a nuvem de raio passeando, o guarda-chuva virado boiando e a chuva caindo
       const bicho = imagem([312, 530], 'nuvenzinha-c3e', 0.46);

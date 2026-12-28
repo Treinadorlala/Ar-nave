@@ -31,7 +31,7 @@ export const ILHAS_3 = [
   { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Frio de rachar' },
   { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Miragens' },
   { nome: 'Mar de Trovões', capitulo: 'Área 5 · O olho do vento' },
-  { nome: 'Boca do Vulcão', capitulo: 'Área 6 · Em breve' },
+  { nome: 'Boca do Vulcão', capitulo: 'Área 6 · A grande festa' },
 ];
 
 const DOS_CAPITULOS = [ILHAS, ILHAS_2, ILHAS_3];
@@ -50,6 +50,7 @@ export type ChefeDaMata = 'samambaia' | 'tucano' | 'cogumelos' | 'jequitiba';
 export type ChefeDaSerra = 'chaleira' | 'patinho' | 'boneco' | 'treno' | 'peludao';
 export type ChefeDoDeserto = 'camaleao' | 'cacto' | 'miragem' | 'duna';
 export type ChefeDaTempestade = 'avesso' | 'ventania' | 'gotas' | 'coral' | 'catatempo';
+export type ChefeDoVulcao = 'carvao' | 'pimenta' | 'pomes' | 'fumaca' | 'caldeira';
 
 /** Os chefes das áreas 2 a 5 do capítulo 2. */
 export type ChefeDoCeu =
@@ -68,7 +69,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | ChefeDoDeserto | ChefeDaTempestade | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | ChefeDoDeserto | ChefeDaTempestade | ChefeDoVulcao | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -501,6 +502,28 @@ FASES.push(
   daTempestade('5-2', { id: 'c3-5-5', mundo: 'chuva5', nome: 'O olho', chamada: 'Mestre Cata-Tempo gira no meio de todas as estações.', retrato: 'elite-catatempo', chefe: 'catatempo' }),
 );
 
+/**
+ * Fase do vulcão (área 6 do capítulo 3): as ondas da gêmea do capítulo 1 com os inimigos do fogo.
+ * Corvo, abelha, selo e traça viram Brasinha; carimbo e guarda-chuva viram Pedra quente;
+ * cata-vento e nuvenzinha viram Vulcãozinho; a lanterna sim, outra não (a outra vira Brasinha).
+ */
+function doVulcao(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  let lanternas = 0;
+  const trocar = (tipo: TipoInimigo) =>
+    tipo === k || tipo === g ? k : tipo === v || tipo === n ? l : tipo === l ? (++lanternas % 2 ? l : a) : a;
+  const ondas = f.ondas.map((o) => ({ intervalo: o.intervalo, fila: o.fila.map(trocar) }));
+  // o super chefão fecha o capítulo: não é de elite
+  return { ...f, elite: nova.chefe !== 'caldeira', ilha: primeiraIlha(3) + 5, forca: f.forca + 4, ondas, ...nova };
+}
+
+FASES.push(
+  doVulcao('5-3', { id: 'c3-6-1', mundo: 'vulcao1', nome: 'Terra rachada', chamada: 'Seu Carvão anda soltando brasa em cima dos convites.', retrato: 'elite-carvao', chefe: 'carvao' }),
+  doVulcao('5-4', { id: 'c3-6-2', mundo: 'vulcao2', nome: 'Campo de pimentas', chamada: 'Dona Pimenta espirrou e o campo inteiro pegou ardência.', retrato: 'elite-pimenta', chefe: 'pimenta' }),
+  doVulcao('5-5', { id: 'c3-6-3', mundo: 'vulcao3', nome: 'Rio de fogo', chamada: 'Os Irmãos Pedra-Pomes jogam peteca bem no meio do caminho.', retrato: 'elite-pomes', chefe: 'pomes' }),
+  doVulcao('5-6', { id: 'c3-6-4', mundo: 'vulcao4', nome: 'A velha fornalha', chamada: 'Capitão Fumaça ligou todos os canos para ninguém passar.', retrato: 'elite-fumaca', chefe: 'fumaca' }),
+  doVulcao('5-7', { id: 'c3-6-5', mundo: 'vulcao5', nome: 'A boca do vulcão', chamada: 'Dona Caldeira ferveu as estações todas. O último convite é dela.', retrato: 'elite-caldeira', chefe: 'caldeira' }),
+);
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */
 export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop()?.id ?? '';

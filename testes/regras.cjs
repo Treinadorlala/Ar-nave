@@ -915,12 +915,200 @@ async function tempestade(b) {
   await t.context().close();
 }
 
-/** K221: nas áreas 3 a 5 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
+/** A área 6 do capítulo 3 (vulcão), a última: a lava, os três inimigos, os reforços de gelo e os chefes. */
+async function vulcao(b) {
+  const p = await pagina(b);
+  const regras = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const { FASES } = await import('/src/fases.ts');
+    const daqui = ['sopgelo', 'cristalgelo', 'blocogelo'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 5, 9, 10, 11, 12, 13, 14]) {
+        if (sortear({ ...momento, ilha }).some((o) => daqui.includes(o.id))) fora++;
+        if (daqui.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 15 }).some((o) => daqui.includes(o.id))) semNada++;
+    }
+    const fases = FASES.filter((f) => f.ilha === 15).map((f) => [f.id, f.ondas.length, !!f.elite]);
+    return { fora, semNada, fases };
+  });
+  conferir('reforços de gelo: só na área 6 do capítulo 3, e lá vem um nas três cartas', !regras.fora && !regras.semNada, JSON.stringify(regras));
+  const ultima = regras.fases[regras.fases.length - 1];
+  conferir('vulcão: cinco fases, e só a do chefão tem cinco ondas e não é de elite',
+    regras.fases.length === 5 && ultima[1] === 5 && !ultima[2] && regras.fases.slice(0, 4).every((f) => f[2]), JSON.stringify(regras.fases));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  // a lava: avisa antes, tira um coração de quem fica, não chega ao pé da tela e o gelo apaga
+  const lava = {};
+  for (const modo of ['facil', 'normal']) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, 'c3-6-1') });
+    lava[modo] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      const j = s.jogadores[0];
+      s.scene.pause();
+      s.estado = 'jogando';
+      s.pausado = false;
+      const m = s.mecanica;
+      const ateMarcar = () => {
+        m.parar();
+        j.aviao.setPosition(200, 500);
+        let n = 0;
+        while (!m.colunas().length && n++ < 3000) m.mover(0.02);
+      };
+      ateMarcar();
+      const quantas = m.colunas().length;
+      let aviso = 0;
+      while (!m.fere(200, 500) && aviso < 4) { m.mover(0.02); aviso += 0.02; }
+      j.graca = j.invencivel = 0;
+      j.escudoPronto = false;
+      const vidas = j.vidas;
+      s.conferirAviao(j, 0.001);
+      const perdeu = vidas - j.vidas;
+      let noPe = false;
+      for (let x = 10; x < 400; x += 6) if (m.fere(x, s.altura - 60)) noPe = true;
+      // o gelo apaga a coluna onde o avião está
+      ateMarcar();
+      const apagou = m.apagar(200, 500, 10);
+      let feriu = false;
+      for (let i = 0; i < 150; i++) { m.mover(0.02); if (m.fere(200, 500)) feriu = true; }
+      return { quantas, aviso: +aviso.toFixed(2), perdeu, noPe, apagou, feriu };
+    });
+  }
+  const l = lava.normal;
+  conferir('lava: avisa antes, tira um coração e nunca cobre o pé da tela', l.aviso > 1 && l.perdeu === 1 && !l.noPe && lava.facil.aviso > l.aviso, JSON.stringify(lava));
+  conferir('lava: uma coluna no fácil, duas nos outros, e o gelo apaga', lava.facil.quantas === 1 && l.quantas === 2 && l.apagou === 1 && !l.feriu, JSON.stringify(lava));
+
+  // os três inimigos, os três reforços, a bolinha gelada e o escudo do chefe
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-6-1') });
+  const bichos = await t.evaluate(async () => {
+    const { Inimigo } = await import('/src/inimigos.ts');
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    s.mecanica.parar();
+    j.aviao.setPosition(200, 600);
+    const visiveis = (nome) => s.balas.filter((x) => x.img.visible && x.img.texture.key === nome);
+    const limpar = () => {
+      s.inimigos.forEach((e) => e.destruir());
+      s.inimigos = [];
+      s.balas.forEach((x) => x.img.setVisible(false));
+    };
+    const novo = (tipo, x = 200, y = 300) => {
+      const e = new Inimigo(s, tipo, s.perfil, 0, 1, '-c3f');
+      e.img.setPosition(x, y);
+      s.inimigos.push(e);
+      return e;
+    };
+    // a Brasinha deixa um rastro que some
+    limpar();
+    const brasinha = novo('abelha');
+    for (let i = 0; i < 60; i++) brasinha.atualizar(0.05, s.mundo());
+    const rastro = visiveis('rastro-c3f').length;
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    for (let i = 0; i < 40; i++) s.moverBalas(0.05);
+    const sumiu = visiveis('rastro-c3f').length;
+    // a Pedra quente solta duas lascas na queda
+    limpar();
+    const pedra = novo('carimbao', 200, 300);
+    for (let i = 0; i < 400 && !visiveis('lasca-c3f').length; i++) pedra.atualizar(0.05, s.mundo());
+    const lascas = visiveis('lasca-c3f').length;
+    // o Vulcãozinho solta a roda em duas metades, a de baixo primeiro
+    limpar();
+    const cone = novo('lanterna');
+    cone.img.y = cone.paradaY;
+    cone.recarga = 0.01;
+    for (let i = 0; i < 400 && !visiveis('magma-c3f').length; i++) cone.atualizar(0.02, s.mundo());
+    const primeira = visiveis('magma-c3f').map((b) => b.vy >= -0.01);
+    for (let i = 0; i < 30; i++) cone.atualizar(0.02, s.mundo());
+    const roda = visiveis('magma-c3f').length;
+    // o Sopro gelado deixa lentos o inimigo e o tiro à frente
+    limpar();
+    const alvo = novo('nuvenzinha', 200, 480);
+    s.soltarBala(200, 500, Math.PI / 2, 'bala', 100);
+    j.poderes = { sopgelo: 1 };
+    j.esperaSopGelo = 0;
+    s.usarReforcos(j, 0.01);
+    const b = s.balas.find((x) => x.img.visible);
+    const y0 = b.img.y;
+    s.moverBalas(0.1);
+    const gelado = +((b.img.y - y0) / (b.vy * 0.1)).toFixed(2);
+    const sopro = { gelado, inimigo: alvo.gelado > 0 };
+    // o Cristal congela o mais perto e tira vida
+    limpar();
+    const preso = novo('lanterna', 200, 480);
+    const antes = preso.vida;
+    j.poderes = { cristalgelo: 1 };
+    j.esperaCristal = 0;
+    s.usarReforcos(j, 0.01);
+    const cristal = { preso: preso.preso, dano: +(antes - preso.vida).toFixed(1) };
+    // o Bloco de gelo cai na coluna marcada e apaga
+    limpar();
+    s.mecanica.parar();
+    let n = 0;
+    while (!s.mecanica.colunas().length && n++ < 3000) s.mecanica.mover(0.02);
+    const tinha = s.mecanica.colunas().length;
+    j.poderes = { blocogelo: 1 };
+    j.esperaBloco = 0;
+    for (let i = 0; i < 120; i++) s.usarReforcos(j, 0.01);
+    const ficou = s.mecanica.colunas().length;
+    j.poderes = {};
+    // a bolinha da Tapioca gela
+    limpar();
+    const comum = novo('nuvenzinha', 200, 300);
+    const tiro = s.add.image(200, 300, 'recheio-6');
+    tiro.setData('recheio', 6);
+    tiro.setData('dano', 0.5);
+    tiro.setData('dono', j);
+    s.acertou(tiro, (d) => comum.ferir(d), comum);
+    return { rastro, sumiu, lascas, primeira: primeira.length > 0 && primeira.every(Boolean), metade: primeira.length, roda, sopro, cristal, bloco: [tinha, ficou], recheio: comum.gelado > 0 };
+  });
+  conferir('vulcão: a Brasinha deixa rastro que some, a Pedra quente solta duas lascas e o Vulcãozinho atira de baixo para cima',
+    bichos.rastro > 0 && bichos.sumiu === 0 && bichos.lascas === 2 && bichos.primeira && bichos.roda > bichos.metade, JSON.stringify(bichos));
+  conferir('gelo: o sopro atrasa inimigo e tiro, o cristal congela e o bloco apaga a lava',
+    bichos.sopro.gelado === 0.5 && bichos.sopro.inimigo && bichos.cristal.preso === 2 && bichos.cristal.dano >= 6 && bichos.bloco[0] === 2 && bichos.bloco[1] === 1, JSON.stringify(bichos));
+  conferir('vulcão: a bolinha da Tapioca gela o inimigo', bichos.recheio, JSON.stringify(bichos));
+
+  // os cinco chefes chegam com escudo, e nenhum golpe fere antes do aviso
+  const chefes = [];
+  for (let n = 1; n <= 5; n++) {
+    await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, `c3-6-${n}`), noChefe: true });
+    chefes.push(await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      s.scene.pause();
+      const j = s.jogadores[0];
+      let agora = 0;
+      for (let i = 0; i < 900 && !(s.chefe && s.chefe.img.y >= 178); i++) {
+        s.estado = 'jogando'; s.pausado = false; s.pendentes = 0; j.graca = 999; j.esperaTiro = 999;
+        s.update((agora += 50), 50);
+      }
+      const c = s.chefe;
+      let cedo = 0;
+      for (const golpe of c.golpes) {
+        c.interromper();
+        golpe(s.mundo());
+        for (const m of c.marcas) if (m.fere && m.t >= -0.4) cedo++;
+      }
+      return { nome: c.nome, golpes: c.golpes.length, cedo, escudo: c.escudo > 0 };
+    }));
+  }
+  conferir('chefes do vulcão: escudo, três golpes (cinco na última) e aviso antes de cada um',
+    chefes.map((c) => c.golpes).join() === '3,3,3,3,5' && chefes.every((c) => c.escudo && !c.cedo), JSON.stringify(chefes));
+  await t.context().close();
+}
+
+/** K221: nas áreas 3 a 6 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
 async function alivio(b) {
   const p = await pagina(b, { teste: true });
   const lido = {};
   for (const modo of ['facil', 'normal', 'dificil'])
-    for (const area of [1, 2, 3, 4, 5]) {
+    for (const area of [1, 2, 3, 4, 5, 6]) {
       await ir(p, 'fase', { modo, fase: await indiceDaFase(p, `c3-${area}-1`) });
       lido[`${modo}-${area}`] = await p.evaluate(async () => {
         const { MODOS } = await import('/src/config.ts');
@@ -945,8 +1133,8 @@ async function alivio(b) {
   const praia = lido['facil-1'];
   conferir('capítulo 3: no fácil da área 1 os inimigos atiram 5% mais e nada mais muda', praia.recarga === 0.95 && igual({ ...praia, recarga: 1 }), JSON.stringify(praia));
   conferir('capítulo 3: o resto das áreas 1 e 2 segue com a dificuldade de antes', ['facil-2', 'normal-1', 'normal-2', 'dificil-1', 'dificil-2'].every((k) => igual(lido[k])), JSON.stringify(lido));
-  conferir('capítulo 3: nas áreas 3 a 5 o inimigo atira menos e mais devagar, aguenta menos e o chefe avisa mais, nos três modos',
-    modos.every((m) => [3, 4, 5].every((a) => leve(lido[`${m}-${a}`]))), JSON.stringify(lido));
+  conferir('capítulo 3: nas áreas 3 a 6 o inimigo atira menos e mais devagar, aguenta menos e o chefe avisa mais, nos três modos',
+    modos.every((m) => [3, 4, 5, 6].every((a) => leve(lido[`${m}-${a}`]))), JSON.stringify(lido));
 }
 
 (async () => {
@@ -1102,7 +1290,7 @@ async function alivio(b) {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9, 10, 11, 12, 13, 14].map((ilha) => {
+    return [6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -1129,6 +1317,7 @@ async function alivio(b) {
   await serra(b);
   await deserto(b);
   await tempestade(b);
+  await vulcao(b);
   await alivio(b);
 
   await b.close();

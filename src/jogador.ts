@@ -1,4 +1,5 @@
 /** Um avião na partida: controles, vidas, reforços e especial. Há de um a três por partida. */
+import type { Inimigo } from './inimigos';
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO } from './config';
 import type { Id, Poderes } from './habilidades';
@@ -133,6 +134,14 @@ export class Jogador {
   calmaResta = 0;
   aro: Phaser.GameObjects.Image | null = null;
   estimacao: Phaser.GameObjects.Image | null = null;
+  /** reforços de gelo do vulcão */
+  esperaSopGelo = 2;
+  sopGeloResta = 0;
+  sopGelo: Phaser.GameObjects.Image | null = null;
+  esperaCristal = 2.5;
+  cristais: { img: Phaser.GameObjects.Image; alvo: Inimigo; t: number }[] = [];
+  esperaBloco = 3;
+  blocos: { img: Phaser.GameObjects.Image; y: number }[] = [];
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -198,6 +207,7 @@ export class Jogador {
     if (!visivel) this.pararaios?.setVisible(false);
     if (!visivel) this.aro?.setVisible(false);
     if (!visivel) this.estimacao?.setVisible(false);
+    if (!visivel) this.sopGelo?.setVisible(false);
     if (!visivel) for (const f of this.folhas) f.img.setVisible(false);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);

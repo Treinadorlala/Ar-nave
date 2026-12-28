@@ -11,6 +11,7 @@ import { criarChefesDaMata } from '../capitulo3/arte-2';
 import { criarChefesDaSerra } from '../capitulo3/arte-3';
 import { criarChefesDoDeserto } from '../capitulo3/arte-4';
 import { criarChefesDaTempestade } from '../capitulo3/arte-5';
+import { criarChefesDoVulcao } from '../capitulo3/arte-6';
 import { criarChefesDoCeu } from '../capitulo2/arte';
 import { concluida, capituloAberto } from '../progresso';
 import { AVIOES } from '../jogador';
@@ -49,6 +50,7 @@ const CHEFES: Record<NonNullable<Fase['chefe']>, string> = {
   chaleira: 'Dona Chaleira', patinho: 'Seu Patinho Patinador', boneco: 'Cabo Boneco de Neve', treno: 'Os Gêmeos Trenó', peludao: 'Tio Peludão',
   camaleao: 'Seu Camaleão', cacto: 'Dona Cacto', miragem: 'Irmãs Miragem', duna: 'Dona Duna',
   avesso: 'Seu Guarda-Chuva do Avesso', ventania: 'Dona Ventania', gotas: 'Irmãs Gota', coral: 'O Coral dos Trovões', catatempo: 'Mestre Cata-Tempo',
+  carvao: 'Seu Carvão', pimenta: 'Dona Pimenta', pomes: 'Irmãos Pedra-Pomes', fumaca: 'Capitão Fumaça', caldeira: 'Dona Caldeira',
 };
 
 const ABAS = ['Inimigos', 'Chefes', 'Equipe'] as const;
@@ -94,6 +96,7 @@ export class Arquivo extends Phaser.Scene {
       criarChefesDaSerra(this);
       criarChefesDoDeserto(this);
       criarChefesDaTempestade(this);
+      criarChefesDoVulcao(this);
     }
     const altura = enquadrar(this);
     const { topo, base } = margens(this);

@@ -14,13 +14,14 @@ import { guardarResultado, resultado, contarEstrelas, objetivos } from '../progr
 import { FASES, fimDaIlha, rotulo, areaDe, capituloDe } from '../fases';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { CHEFES_DO_CEU } from '../capitulo2/chefes-do-ceu';
-import { criarMecanica, type Mecanica } from '../capitulo2/mecanicas';
+import { criarMecanica, type Mecanica, type TiroNoAr } from '../capitulo2/mecanicas';
 import { criarCapitulo3 } from '../capitulo3/arte';
 import { CHEFES_DA_COSTA } from '../capitulo3/chefes';
 import { CHEFES_DA_MATA } from '../capitulo3/chefes-2';
-import { ciposDaMata, geloDaSerra, miragensDoDeserto, tempestadeDoOlho, ventoDaPraia } from '../capitulo3/mecanicas';
+import { ciposDaMata, geloDaSerra, lavaDoVulcao, miragensDoDeserto, tempestadeDoOlho, ventoDaPraia } from '../capitulo3/mecanicas';
 import { CHEFES_DO_DESERTO } from '../capitulo3/chefes-4';
 import { CHEFES_DA_TEMPESTADE } from '../capitulo3/chefes-5';
+import { CHEFES_DO_VULCAO } from '../capitulo3/chefes-6';
 import { CHEFES_DA_SERRA } from '../capitulo3/chefes-3';
 import { DonaNeblina, SenhorCachecol, IrmaosGranizo, ComandanteZepelim } from '../capitulo2/chefes';
 import { criarNevoa, ACIMA_DA_NEVOA } from '../capitulo2/nevoa';
@@ -37,7 +38,7 @@ import { Inimigo, type MundoDoChefe } from '../inimigos';
 import { HABILIDADES, sortear, sortearBrinde, type Id } from '../habilidades';
 import { mostrarEscolha } from '../escolha';
 
-type Bala = { img: Phaser.GameObjects.Image; vx: number; vy: number; quicou?: boolean };
+type Bala = TiroNoAr;
 /** Algo grande que atravessa a tela ferindo: dragão, cometa, bala de canhão ou quindão. */
 type Viajante = {
   img: Phaser.GameObjects.Image; j: Jogador; vx: number; vy: number; t: number; raio: number; dano: number;
@@ -201,7 +202,7 @@ export class Fase extends Phaser.Scene {
   /** Os inimigos comuns dos capítulos 2 e 3 são os mesmos com outra cara; no 3, cada área tem a sua. */
   private get pele() {
     if (this.capitulo === 1) return '';
-    return this.capitulo === 3 ? ['-c3', '-c3b', '-c3c', '-c3d', '-c3e'][areaDe(this.fase.ilha)] : `-c${this.capitulo}`;
+    return this.capitulo === 3 ? ['-c3', '-c3b', '-c3c', '-c3d', '-c3e', '-c3f'][areaDe(this.fase.ilha)] : `-c${this.capitulo}`;
   }
 
   create() {
@@ -270,6 +271,9 @@ export class Fase extends Phaser.Scene {
     // a tempestade mistura os perigos: precisa saber onde estão os aviões e em que onda vai
     if (this.capitulo === 3 && areaDe(this.fase.ilha) === 4)
       this.mecanica = tempestadeDoOlho(this, this.perfil, () => this.altura, () => !!this.chefe, () => this.vivos.map((j) => ({ x: j.x, y: j.y })), () => this.onda);
+    // vulcão: os jatos de lava
+    if (this.capitulo === 3 && areaDe(this.fase.ilha) === 5)
+      this.mecanica = lavaDoVulcao(this, this.perfil, () => this.altura, () => !!this.chefe, () => this.vivos.map((j) => ({ x: j.x, y: j.y })));
 
     prepararChefe(this, this.fase.chefe);
     this.hud = criarPlacar(this);
@@ -962,11 +966,86 @@ export class Fase extends Phaser.Scene {
     this.usarReforcosDaSerra(j, dt);
     this.usarReforcosDoDeserto(j, dt);
     this.usarReforcosDaTempestade(j, dt);
+    this.usarReforcosDoVulcao(j, dt);
   }
 
   /** Algum Olho calmo está ligado: nenhum vento empurra. */
   private get calmaria() {
     return this.jogadores.some((j) => j.calmaResta > 0);
+  }
+
+  /** Os reforços de gelo (capítulo 3, área 6). */
+  private usarReforcosDoVulcao(j: Jogador, dt: number) {
+    const a = j.aviao;
+    const forte = 1 + 0.2 * j.nivelDe('carimbo');
+
+    const sopro = j.nivelDe('sopgelo');
+    if (sopro && (j.esperaSopGelo -= dt) <= 0) {
+      j.esperaSopGelo = sopro === 1 ? 6 : 5;
+      j.sopGeloResta = 0.5;
+      // o cone à frente pega inimigos e tiros
+      const noCone = (x: number, y: number) => y < a.y && a.y - y < 260 && Math.abs(x - a.x) < 24 + (a.y - y) * 0.45;
+      for (const e of this.inimigos) if (noCone(e.img.x, e.img.y)) e.gelar(2, 0.5);
+      for (const b of this.balas) if (b.img.visible && noCone(b.img.x, b.img.y)) b.gelo = 2;
+      j.sopGelo ??= this.add.image(a.x, a.y, 'sopro-gelado').setScale(1 / RESOLUCAO).setDepth(0.9).setOrigin(0.5, 0.96);
+      som.aviso();
+    }
+    if (j.sopGelo) {
+      j.sopGeloResta = Math.max(0, j.sopGeloResta - dt);
+      j.sopGelo.setPosition(a.x, a.y - 30).setAlpha(Math.min(1, j.sopGeloResta * 3)).setVisible(j.sopGeloResta > 0 && a.visible);
+    }
+
+    const cristal = j.nivelDe('cristalgelo');
+    if (cristal && (j.esperaCristal -= dt) <= 0) {
+      const perto = this.inimigos
+        .filter((e) => e.vida > 0 && e.img.y > 0 && e.img.y < this.altura)
+        .sort((p, q) => Phaser.Math.Distance.Between(a.x, a.y, p.img.x, p.img.y) - Phaser.Math.Distance.Between(a.x, a.y, q.img.x, q.img.y))
+        .slice(0, cristal);
+      // chefe não fica paralisado: só leva o dano
+      const chefe = !perto.length && this.chefe?.presente;
+      if (perto.length || chefe) {
+        j.esperaCristal = cristal === 1 ? 5 : 4;
+        for (const e of perto) {
+          e.preso = 2;
+          e.ferir(6 * forte);
+          j.cristais.push({ img: this.add.image(e.img.x, e.img.y, 'cristal-gelo').setScale(1 / RESOLUCAO).setDepth(2.6), alvo: e, t: 2 });
+        }
+        if (chefe) this.ferirChefe(6 * forte);
+        this.recolherInimigos();
+      }
+    }
+    j.cristais = j.cristais.filter((c) => {
+      c.t -= dt;
+      c.img.setPosition(c.alvo.img.x, c.alvo.img.y - 6).setAlpha(Math.min(0.85, c.t * 2));
+      if (c.t > 0 && c.alvo.vida > 0) return true;
+      c.img.destroy();
+      return false;
+    });
+
+    const bloco = j.nivelDe('blocogelo');
+    if (bloco && (j.esperaBloco -= dt) <= 0) {
+      // cai na coluna de lava mais perto; sem coluna por um tempo, cai num inimigo
+      const coluna = (this.mecanica?.colunas?.() ?? []).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))[0];
+      const inimigo = !coluna && j.esperaBloco < -3 ? (this.alvoPerto(a.x, a.y, this.altura) ?? null) : null;
+      const onde = coluna ?? (inimigo && { x: inimigo.x, y: inimigo.y });
+      if (onde) {
+        j.esperaBloco = bloco === 1 ? 7 : 5;
+        j.blocos.push({ img: this.add.image(onde.x, -40, 'bloco-gelo').setScale(1 / RESOLUCAO).setDepth(2.7), y: onde.y });
+      }
+    }
+    j.blocos = j.blocos.filter((b) => {
+      b.img.y += 900 * dt;
+      if (b.img.y < b.y) return true;
+      const x = b.img.x;
+      this.mecanica?.apagar?.(x, b.y, 6);
+      for (const e of this.inimigos) if (Phaser.Math.Distance.Between(e.img.x, e.img.y, x, b.y) < 40 + e.raio) e.ferir(12 * forte);
+      if (this.chefe?.presente && this.chefe.atinge(x, b.y, 24)) this.ferirChefe(12 * forte);
+      this.explodir(x, b.y, 14, 0xcdeefb);
+      som.explosao();
+      b.img.destroy();
+      this.recolherInimigos();
+      return false;
+    });
   }
 
   /** Os reforços da tempestade (capítulo 3, área 5). */
@@ -1264,6 +1343,8 @@ export class Fase extends Phaser.Scene {
         this.explodir(b.img.x, b.img.y, 3, 0xcdeefb);
       }
       this.mecanica?.cortar?.(m.img.x, m.img.y, 40);
+      // e o muro de gelo apaga a lava em que encostar
+      this.mecanica?.apagar?.(m.img.x, m.img.y, 40);
       if (m.t > 0 && m.j.vivo) return true;
       this.explodir(m.img.x, m.img.y, 30, 0xcdeefb);
       som.explosao();
@@ -1794,7 +1875,7 @@ export class Fase extends Phaser.Scene {
     this.inimigos.push(...pingos);
   }
 
-  private soltarBala(x: number, y: number, angulo: number, textura = 'bala', velocidade: number = REGRAS.velocidadeBala) {
+  private soltarBala(x: number, y: number, angulo: number, textura = 'bala', velocidade: number = REGRAS.velocidadeBala, dura?: number) {
     let b = this.balas.find((b) => !b.img.visible);
     if (!b) {
       if (this.balas.length >= 160) return;
@@ -1803,6 +1884,8 @@ export class Fase extends Phaser.Scene {
     }
     b.img.setTexture(textura).setPosition(x, y).setVisible(true).setRotation(0);
     b.quicou = false;
+    b.dura = dura;
+    b.gelo = 0;
     const v = velocidade * this.perfil.fatorTiro * (this.perfil.velocidadeDosTiros ?? 1);
     b.vx = Math.cos(angulo) * v;
     b.vy = Math.sin(angulo) * v;
@@ -1814,8 +1897,11 @@ export class Fase extends Phaser.Scene {
       if (!this.calmaria) this.mecanica?.tiro(b, dt);
       // Olho calmo: perto de quem está com ele, o tiro anda pela metade
       const lento = this.jogadores.some((j) => j.calmaResta > 0 && Phaser.Math.Distance.Between(b.img.x, b.img.y, j.aviao.x, j.aviao.y) < 90) ? 0.5 : 1;
-      b.img.x += b.vx * dt * lento;
-      b.img.y += b.vy * dt * lento;
+      // o que o Sopro gelado pegou anda pela metade
+      const passo = b.gelo && (b.gelo -= dt) > 0 ? dt * Math.min(lento, 0.5) : dt * lento;
+      b.img.x += b.vx * passo;
+      b.img.y += b.vy * passo;
+      if (b.dura !== undefined && (b.dura -= dt) <= 0) b.img.setVisible(false);
       if (b.img.x < -20 || b.img.x > LARGURA + 20 || b.img.y < -20 || b.img.y > this.altura + 20) b.img.setVisible(false);
     }
   }
@@ -2023,7 +2109,7 @@ export class Fase extends Phaser.Scene {
       furia: this.furia,
       alvos,
       alvo: (x, y) => alvos().reduce((perto, a) => (Math.hypot(a.x - x, a.y - y) < Math.hypot(perto.x - x, perto.y - y) ? a : perto)),
-      atirar: (x, y, a, textura, velocidade) => this.soltarBala(x, y, a, textura, velocidade),
+      atirar: (x, y, a, textura, velocidade, dura) => this.soltarBala(x, y, a, textura, velocidade, dura),
       nota: (x, y, a) => this.soltarBala(x, y, a, 'nota', CHEFE.velocidadeNota),
       chamar: (tipo, quantos) => {
         while (this.inimigos.length < quantos) this.inimigos.push(new Inimigo(this, tipo, this.perfil, 1, this.couraca, this.pele));
@@ -2059,6 +2145,7 @@ export class Fase extends Phaser.Scene {
       ...CHEFES_DA_SERRA,
       ...CHEFES_DO_DESERTO,
       ...CHEFES_DA_TEMPESTADE,
+      ...CHEFES_DO_VULCAO,
       neblina: DonaNeblina, cachecol: SenhorCachecol, granizo: IrmaosGranizo, zepelim: ComandanteZepelim,
     }[this.fase.chefe!];
     conferirChefe(this, this.fase.chefe);
@@ -2067,8 +2154,8 @@ export class Fase extends Phaser.Scene {
     const forca = daArea * (this.fase.elite ? 1 : CHEFAO_DA_AREA) * [1, VIDA_DO_CAPITULO_2, VIDA_DO_CAPITULO_3][this.capitulo - 1];
     this.chefe = new Tipo(this, { ...perfil, vidaChefe: Math.round(perfil.vidaChefe * forca) });
     this.chefe.elite = !!this.fase.elite;
-    // Área 5 do capítulo 2: os chefes têm um escudo a cada etapa
-    if (this.capitulo === 2 && areaDe(this.fase.ilha) === 4) this.chefe.blindar();
+    // a última área dos capítulos 2 e 3: os chefes têm um escudo a cada etapa
+    if ((this.capitulo === 2 && areaDe(this.fase.ilha) === 4) || (this.capitulo === 3 && areaDe(this.fase.ilha) === 5)) this.chefe.blindar();
     if (this.nevoa) this.chefe.avisosEm(ACIMA_DA_NEVOA);
     this.anunciar(this.fase.elite ? `Elite\n${this.chefe.nome}` : this.chefe.nome);
     this.atualizarPlacar();
@@ -2413,6 +2500,8 @@ export class Fase extends Phaser.Scene {
       j.pararaios?.setVisible(false);
       j.aro?.setVisible(false);
       j.estimacao?.setVisible(false);
+      j.sopGelo?.setVisible(false);
+      for (const c of [...j.cristais, ...j.blocos]) c.img.setVisible(false);
       j.clarao.setVisible(false);
     }
     this.faixa.setVisible(false);
@@ -2547,6 +2636,8 @@ export class Fase extends Phaser.Scene {
   /** O tiro acertou: tira o dano, explode em volta se for torpedo e devolve o quanto carrega o especial. */
   private acertou(t: Phaser.GameObjects.Image, ferir: (dano: number) => void, comum?: Inimigo) {
     if (comum && t.getData('recheio') === 1) comum.empurrar(9);
+    // recheio de gelo (6): o inimigo comum fica 20% mais lento por 1 s
+    if (comum && t.getData('recheio') === 6) comum.gelar(1, 0.2);
     if (comum && t.getData('fura')) t.setData('fura', 0).setData('ja', comum);
     else this.tiros.killAndHide(t);
     const dano = t.getData('dano') as number;

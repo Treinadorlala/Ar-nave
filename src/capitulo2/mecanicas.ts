@@ -6,7 +6,13 @@
 import type * as Phaser from 'phaser';
 import { LARGURA } from '../config';
 
-export type TiroNoAr = { img: Phaser.GameObjects.Image; vx: number; vy: number; quicou?: boolean };
+export type TiroNoAr = {
+  img: Phaser.GameObjects.Image; vx: number; vy: number; quicou?: boolean;
+  /** segundos até sumir sozinho (o rastro da Brasinha); sem isto, só some ao sair da tela */
+  dura?: number;
+  /** segundos ainda andando pela metade (Sopro gelado) */
+  gelo?: number;
+};
 
 export type Mecanica = {
   /** Anda o desenho e o relógio da área. */
@@ -27,6 +33,10 @@ export type Mecanica = {
   fere?(x: number, y: number): boolean;
   /** O para-raios: os raios marcados a até `raio` de (x, y) caem nele, sem ferir. Devolve quantos. */
   aterrar?(x: number, y: number, raio: number): number;
+  /** As colunas de lava marcadas ou acesas agora, para o Bloco de gelo saber onde cair. */
+  colunas?(): { x: number; y: number }[];
+  /** O gelo apaga as colunas de lava a até `raio` de (x, y); devolve quantas apagou. */
+  apagar?(x: number, y: number, raio: number): number;
   /** Some da tela e volta a contar do zero (a tempestade troca o perigo a cada onda). */
   parar?(): void;
 };

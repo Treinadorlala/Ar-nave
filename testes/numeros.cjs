@@ -33,11 +33,17 @@ function diferencas(a, b, onde = '', lista = []) {
   // vida que cada chefe tem de verdade quando entra, sozinho, em cada modo
   const fases = await p.evaluate(async () => (await import('/src/fases.ts')).FASES.map((f, i) => ({ i, id: f.id, ilha: f.ilha, elite: !!f.elite, chefe: f.chefe })));
   const vida = {};
+  // com os escudos de cada etapa somados: é a vida que o jogador precisa tirar
+  const comEscudo = {};
   for (const modo of ['facil', 'normal', 'dificil']) {
     vida[modo] = {};
+    comEscudo[modo] = {};
     for (const f of fases.filter((f) => f.chefe)) {
       await ir(p, 'fase', { modo, fase: f.i, noChefe: true });
-      vida[modo][f.id] = await p.evaluate(() => Math.round(window.jogo.scene.getScene('fase').chefe.vidaTotal));
+      [vida[modo][f.id], comEscudo[modo][f.id]] = await p.evaluate(() => {
+        const c = window.jogo.scene.getScene('fase').chefe;
+        return [Math.round(c.vidaTotal), Math.round(c.vidaTotal + (c.escudoCheio ?? 0) * c.etapas.length)];
+      });
     }
   }
   numeros.vidaDosChefes = vida;
@@ -53,7 +59,7 @@ function diferencas(a, b, onde = '', lista = []) {
     conferir(`${modo}: em cada área o chefe de elite tem menos vida que o chefão`, !fora.length, fora.map((f) => f.id).join(', '));
     // o capítulo 2 fica de fora: o último chefe dele tem escudo e menos vida de propósito (K04)
     for (const [capitulo, nome] of [['', ''], ['c3-', ' no capítulo 3']]) {
-      const umCapitulo = chefoes.filter((f) => (capitulo ? f.id.startsWith(capitulo) : !/^c\d/.test(f.id))).map((f) => vida[modo][f.id]);
+      const umCapitulo = chefoes.filter((f) => (capitulo ? f.id.startsWith(capitulo) : !/^c\d/.test(f.id))).map((f) => comEscudo[modo][f.id]);
       conferir(`${modo}: a vida do chefão cresce de área para área${nome}`, umCapitulo.every((v, i) => !i || v > umCapitulo[i - 1]), umCapitulo.join(' < '));
     }
   }

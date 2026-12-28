@@ -185,6 +185,11 @@
     "tiros": 3,
     "espera": 0.87,
     "vel": 160
+   },
+   {
+    "tiros": 6,
+    "espera": 1.1,
+    "vel": 100
    }
   ],
   "normal": [
@@ -213,6 +218,11 @@
     "tiros": 3,
     "espera": 0.83,
     "vel": 157
+   },
+   {
+    "tiros": 8,
+    "espera": 1.05,
+    "vel": 105
    }
   ],
   "dificil": [
@@ -241,6 +251,11 @@
     "tiros": 7,
     "espera": 0.95,
     "vel": 126
+   },
+   {
+    "tiros": 10,
+    "espera": 1,
+    "vel": 115
    }
   ]
  },
@@ -283,6 +298,16 @@
     "chefe": 0.82,
     "persegue": 1,
     "raio": 1.3
+   },
+   {
+    "recarga": 1.5,
+    "vida": 0.8,
+    "velocidade": 0.85,
+    "aviso": 0.2,
+    "vivos": 1,
+    "chefe": 0.65,
+    "persegue": 0.7,
+    "raio": 1.5
    }
   ],
   "normal": [
@@ -314,6 +339,16 @@
     "vivos": 1,
     "chefe": 0.75,
     "persegue": 0.6
+   },
+   {
+    "recarga": 1.55,
+    "vida": 0.78,
+    "velocidade": 0.83,
+    "aviso": 0.2,
+    "vivos": 1,
+    "chefe": 0.57,
+    "persegue": 0.5,
+    "raio": 1.25
    }
   ],
   "dificil": [
@@ -345,6 +380,16 @@
     "vivos": 1,
     "chefe": 0.85,
     "persegue": 0.7
+   },
+   {
+    "recarga": 1.6,
+    "vida": 0.76,
+    "velocidade": 0.84,
+    "aviso": 0.2,
+    "vivos": 2,
+    "chefe": 0.66,
+    "persegue": 0.4,
+    "raio": 1.2
    }
   ]
  },
@@ -5429,6 +5474,369 @@
      ]
     }
    ]
+  },
+  "c3-6-1": {
+   "ilha": 15,
+   "chefe": "carvao",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c3-6-2": {
+   "ilha": 15,
+   "chefe": "pimenta",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "carimbao",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "lanterna",
+      "carimbao",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "lanterna",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "carimbao",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "carimbao"
+     ]
+    }
+   ]
+  },
+  "c3-6-3": {
+   "ilha": 15,
+   "chefe": "pomes",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.5,
+     "fila": [
+      "lanterna",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "lanterna",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "lanterna"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "lanterna",
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "lanterna",
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "lanterna",
+      "carimbao",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c3-6-4": {
+   "ilha": 15,
+   "chefe": "fumaca",
+   "elite": true,
+   "ondas": [
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.2,
+     "fila": [
+      "abelha",
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
+  },
+  "c3-6-5": {
+   "ilha": 15,
+   "chefe": "caldeira",
+   "elite": false,
+   "ondas": [
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.4,
+     "fila": [
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "carimbao"
+     ]
+    },
+    {
+     "intervalo": 1.3,
+     "fila": [
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "lanterna",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    },
+    {
+     "intervalo": 1.2,
+     "fila": [
+      "lanterna",
+      "abelha",
+      "carimbao",
+      "lanterna",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha",
+      "carimbao",
+      "carimbao",
+      "abelha",
+      "abelha",
+      "abelha",
+      "abelha"
+     ]
+    }
+   ]
   }
  },
  "AVIOES": [
@@ -6278,6 +6686,30 @@
    "fase": "c3-5-4",
    "ambiente": 14
   },
+  "sopgelo": {
+   "nome": "Sopro gelado",
+   "raridade": "raro",
+   "tipo": "defesa",
+   "max": 2,
+   "fase": "c3-6-1",
+   "ambiente": 15
+  },
+  "cristalgelo": {
+   "nome": "Cristal congelante",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-6-2",
+   "ambiente": 15
+  },
+  "blocogelo": {
+   "nome": "Bloco de gelo",
+   "raridade": "raro",
+   "tipo": "area",
+   "max": 2,
+   "fase": "c3-6-3",
+   "ambiente": 15
+  },
   "reviver": {
    "nome": "Reviver",
    "raridade": "epico",
@@ -6362,7 +6794,12 @@
    "c3-5-2": 2532,
    "c3-5-3": 2532,
    "c3-5-4": 2532,
-   "c3-5-5": 3291
+   "c3-5-5": 3291,
+   "c3-6-1": 2422,
+   "c3-6-2": 2422,
+   "c3-6-3": 2422,
+   "c3-6-4": 2422,
+   "c3-6-5": 2778
   },
   "normal": {
    "1-1": 1406,
@@ -6440,7 +6877,12 @@
    "c3-5-2": 3599,
    "c3-5-3": 3599,
    "c3-5-4": 3599,
-   "c3-5-5": 4679
+   "c3-5-5": 4679,
+   "c3-6-1": 3443,
+   "c3-6-2": 3443,
+   "c3-6-3": 3443,
+   "c3-6-4": 3443,
+   "c3-6-5": 3949
   },
   "dificil": {
    "1-1": 1933,
@@ -6518,7 +6960,12 @@
    "c3-5-2": 4948,
    "c3-5-3": 4948,
    "c3-5-4": 4948,
-   "c3-5-5": 6433
+   "c3-5-5": 6433,
+   "c3-6-1": 4733,
+   "c3-6-2": 4733,
+   "c3-6-3": 4733,
+   "c3-6-4": 4733,
+   "c3-6-5": 5427
   }
  }
 }

@@ -3,6 +3,7 @@
  * Praia: rajadas de vento empurram o avião e os tiros inimigos. Mata: cipós prendem o avião.
  * Serra: placas de gelo fazem o avião escorregar. Deserto: miragens de inimigos que não são de verdade.
  * Tempestade: raios (estes tiram coração) e, a cada onda, um dos perigos anteriores de volta.
+ * Vulcão: jatos de lava (tiram coração); o gelo apaga.
  */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, type Perfil } from '../config';
@@ -495,5 +496,103 @@ export function tempestadeDoOlho(
     cortar: (x, y, r) => vez?.cortar?.(x, y, r) ?? false,
     fere: (x, y) => raios.fere!(x, y),
     aterrar: (x, y, r) => raios.aterrar!(x, y, r),
+  };
+}
+
+export const LAVA = {
+  /** segundos sem jato, sem e com chefe */
+  calma: 5,
+  calmaNoChefe: 9,
+  /** por vez (metade no fácil): o primeiro no avião, o outro longe dele */
+  quantos: 2,
+  largura: 54,
+  /** quanto o jato fica de pé */
+  dura: 0.9,
+  /** o aviso é o do modo mais isto */
+  avisoAMais: 0.3,
+  /** o jato nasce nesta parte da altura: o pé da tela fica livre */
+  fundo: 0.74,
+  /** e sobe até aqui */
+  topo: 110,
+};
+
+/** A coluna é marcada e o jato sobe logo depois. Nunca chega ao pé da tela. */
+export function lavaDoVulcao(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean, avioes: () => Onde[]): Mecanica {
+  const g = cena.add.graphics().setDepth(0.7);
+  const quantos = perfil.tirosLeque < 7 ? LAVA.quantos / 2 : LAVA.quantos;
+  const aviso = perfil.aviso + LAVA.avisoAMais;
+  const folga = perfil.folgaDoRaio ?? 1;
+  let t = -(LAVA.calma * folga + aviso);
+  let jatos: { x: number; apagado: boolean }[] = [];
+  const meia = LAVA.largura / 2;
+  const pe = () => altura() * LAVA.fundo;
+  const mirar = () => {
+    const vivos = avioes();
+    const a = vivos[Math.floor(Math.random() * vivos.length)] ?? { x: LARGURA / 2, y: altura() * 0.6 };
+    const x = Phaser.Math.Clamp(a.x, meia + 4, LARGURA - meia - 4);
+    jatos = [{ x, apagado: false }];
+    for (let i = 1; i < quantos; i++) {
+      // o outro vai para o lado mais largo, sempre com folga para passar no meio
+      const lado = x > LARGURA / 2 ? -1 : 1;
+      jatos.push({ x: Phaser.Math.Clamp(x + lado * (130 + Math.random() * 90), meia + 4, LARGURA - meia - 4), apagado: false });
+    }
+  };
+  const noAr = () => t >= 0 && t < LAVA.dura;
+  const marcado = () => t >= -aviso && t < LAVA.dura;
+
+  return {
+    parar() {
+      t = -(LAVA.calma * folga + aviso);
+      g.clear();
+    },
+    mover(dt) {
+      const antes = t;
+      t += dt;
+      if (antes < -aviso && t >= -aviso) {
+        mirar();
+        som.aviso();
+      }
+      if (antes < 0 && t >= 0 && jatos.some((j) => !j.apagado)) som.explosao();
+      if (t >= LAVA.dura) t = -((noChefe() ? LAVA.calmaNoChefe : LAVA.calma) * folga + aviso);
+      g.clear();
+      const chao = pe();
+      const alto = chao - LAVA.topo;
+      for (const j of jatos) {
+        if (j.apagado || !marcado()) continue;
+        if (t < 0) {
+          const pisca = 0.5 + 0.45 * Math.abs(Math.sin(t * 9));
+          g.fillStyle(0xe8447a, 0.13).fillRect(j.x - meia, LAVA.topo, LAVA.largura, alto);
+          g.lineStyle(3, 0xe8447a, pisca).strokeRect(j.x - meia, LAVA.topo, LAVA.largura, alto);
+          // a boca do jato, e o nível que sobe mostrando quanto falta
+          g.fillStyle(0xf08a2e, 0.9).fillEllipse(j.x, chao, LAVA.largura, 16);
+          g.fillStyle(0xf08a2e, 0.3).fillRect(j.x - 8, chao - alto * Math.max(0, 1 + t / aviso), 16, alto * Math.max(0, 1 + t / aviso));
+          continue;
+        }
+        // o jato de pé, com a beirada ondulando
+        const onda = Math.sin(t * 30) * 4;
+        g.fillStyle(0x2b1d17, 0.9).fillRect(j.x - meia - 3, LAVA.topo, LAVA.largura + 6, alto);
+        g.fillStyle(0xf08a2e, 0.95).fillRect(j.x - meia + onda * 0.5, LAVA.topo, LAVA.largura - onda, alto);
+        g.fillStyle(0xffc24a, 0.95).fillRect(j.x - 11 - onda * 0.5, LAVA.topo, 22 + onda, alto);
+        for (let y = chao; y > LAVA.topo; y -= 56) g.fillStyle(0xfff2a8, 0.8).fillCircle(j.x + onda * 2, y - ((t * 420) % 56), 6);
+        g.lineStyle(3, 0xe8447a, 1).strokeRect(j.x - meia, LAVA.topo, LAVA.largura, alto);
+        g.fillStyle(0xf08a2e, 1).fillEllipse(j.x, chao, LAVA.largura + 14, 20);
+        g.fillEllipse(j.x, LAVA.topo, LAVA.largura + 6, 26);
+      }
+    },
+    tiro: () => {},
+    puxao: () => [0, 0],
+    fere: (x, y) =>
+      noAr() && t < LAVA.dura - 0.12 && y > LAVA.topo && y < pe() && jatos.some((j) => !j.apagado && Math.abs(x - j.x) < meia - 3),
+    colunas: () => (marcado() ? jatos.filter((j) => !j.apagado).map((j) => ({ x: j.x, y: pe() - 50 })) : []),
+    apagar(x, y, raio) {
+      if (!marcado() || y < LAVA.topo - raio || y > pe() + raio) return 0;
+      let n = 0;
+      for (const j of jatos)
+        if (!j.apagado && Math.abs(x - j.x) < meia + raio) {
+          j.apagado = true;
+          n++;
+        }
+      return n;
+    },
   };
 }

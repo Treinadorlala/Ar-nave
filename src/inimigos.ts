@@ -13,7 +13,8 @@ export type Mundo = {
   alvo(x: number, y: number): Alvo;
   /** todos os aviões no ar */
   alvos(): Alvo[];
-  atirar(x: number, y: number, angulo: number, textura?: string, velocidade?: number): void;
+  /** `dura`: segundos até o tiro sumir sozinho. */
+  atirar(x: number, y: number, angulo: number, textura?: string, velocidade?: number, dura?: number): void;
 };
 
 /** Aumentado pelos chefões: notas, reforços e vento. */
@@ -62,6 +63,13 @@ export class Inimigo {
   private deriva = 0;
   /** saiu pelo pé da tela: some sem valer ponto */
   fora = false;
+  /** gelo (Sopro gelado e o recheio do vulcão): quanto falta, e a que velocidade ele vive */
+  private gelado = 0;
+  private ritmoNoGelo = 1;
+  private azulado = false;
+  /** vulcão: tempo até a Brasinha largar outra brasa, e se a Pedra quente já soltou as lascas */
+  private rastro = 0;
+  private lascou = false;
 
   /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
@@ -86,6 +94,13 @@ export class Inimigo {
   /** Machucado, nos modos com "raiva": fica vermelho, mais rápido e atira mais. */
   private get raivoso() {
     return this.perfil.raiva && this.vida <= this.vidaCheia / 2;
+  }
+
+  /** Deixa este inimigo `quanto` mais lento (0,5 = metade) por alguns segundos. */
+  gelar(segundos: number, quanto: number) {
+    const ritmo = 1 - quanto;
+    this.ritmoNoGelo = this.gelado > 0 ? Math.min(this.ritmoNoGelo, ritmo) : ritmo;
+    this.gelado = Math.max(this.gelado, segundos);
   }
 
   /** Este vira dois pingos ao morrer. */
@@ -117,7 +132,7 @@ export class Inimigo {
     const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
     // o que se calibra por área: a roda (água-viva, cogumelo, cacto), o floco e a bola de neve da serra, o escorpião
     // e os três da tempestade
-    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo') || (this.pele === '-c3d' && this.tipo === 'abelha') || this.pele === '-c3e';
+    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo') || (this.pele === '-c3d' && this.tipo === 'abelha') || this.pele === '-c3e' || this.pele === '-c3f';
     const roda = calibrado ? (this.perfil.roda?.espera ?? 1) : 1;
     const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * roda * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
@@ -168,6 +183,18 @@ export class Inimigo {
       this.brasa -= queima;
       this.vida -= queima;
     }
+    // no gelo o relógio dele inteiro anda devagar: voo, mira e recarga
+    if (this.gelado > 0) {
+      this.gelado -= dt;
+      dt *= this.ritmoNoGelo;
+    }
+    if (this.gelado > 0 || this.preso > 0) {
+      img.setTint(0xbfe8ff);
+      this.azulado = true;
+    } else if (this.azulado) {
+      img.clearTint();
+      this.azulado = false;
+    }
     if (this.preso > 0) {
       this.preso -= dt;
       this.piscar -= dt;
@@ -177,7 +204,7 @@ export class Inimigo {
     }
     this.idade += this.raivoso ? dt * 1.35 : dt;
     this.piscar -= dt;
-    if (this.raivoso) img.setTint(0xffa090);
+    if (this.raivoso && !this.azulado) img.setTint(0xffa090);
     img.setAlpha(this.piscar > 0 ? 0.55 : 1);
     if (this.deriva) return this.cair(dt, mundo.altura);
 
@@ -196,6 +223,11 @@ export class Inimigo {
       }
       img.x += this.mergulho.x * dt;
       img.y += this.mergulho.y * dt;
+      // vulcão: perto do fim da queda, a Pedra quente solta duas lascas para os lados
+      if (this.tipo === 'carimbao' && this.pele === '-c3f' && !this.lascou && img.y > mundo.altura - 190) {
+        this.lascou = true;
+        for (const lado of [-1, 1]) mundo.atirar(img.x, img.y, -Math.PI / 2 + lado * 1.25, 'lasca-c3f', this.perfil.roda?.vel ?? 120);
+      }
       // serra: depois de descer, o pinguim escorrega para o lado
       if (this.escorrega && img.y > mundo.altura - 170) {
         this.mergulho.set(this.escorrega * this.perfil.mergulho * 0.8, Math.max(0, this.mergulho.y - 700 * dt));
@@ -213,6 +245,7 @@ export class Inimigo {
         this.quicou = false;
         img.setRotation(0);
         this.mergulho = null;
+        this.lascou = false;
         this.escorrega = 0;
         img.y = -50;
         this.recarga = this.recargaCheia();
@@ -249,6 +282,11 @@ export class Inimigo {
     if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo' || this.tipo === 'traca') {
       const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
       img.setTexture((bate ? `${this.tipo}2` : this.tipo) + this.pele);
+    }
+    // vulcão: a Brasinha larga brasas que descem devagar e somem
+    if (this.tipo === 'abelha' && this.pele === '-c3f' && img.y > 30 && (this.rastro -= dt) <= 0) {
+      this.rastro = 0.5 + this.perfil.aviso * 0.5;
+      mundo.atirar(img.x, img.y - 4, Math.PI / 2, 'rastro-c3f', 30, 1.3);
     }
     if (this.tipo === 'catavento' && !this.pele.startsWith('-c3')) img.setRotation((this.giro += dt * (avisando ? 14 : 2.5)));
     if (avisando && !this.exclamacao.visible) som.aviso();
@@ -308,6 +346,21 @@ export class Inimigo {
       // gotas de cola caindo em fila, lentas
       const quantos = this.perfil.tirosGuarda - 1;
       for (let i = 0; i < quantos; i++) mundo.atirar(img.x + (i - (quantos - 1) / 2) * 34, img.y + 20, Math.PI / 2, 'cola', 150);
+    } else if (this.tipo === 'lanterna' && this.pele === '-c3f') {
+      // o Vulcãozinho solta a roda de baixo para cima: primeiro a metade de baixo, depois a de cima
+      const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda + 3;
+      const velocidade = this.perfil.roda?.vel ?? 105;
+      const giro = this.idade % 0.5;
+      const metade = (m: Mundo, baixo: boolean) => {
+        for (let i = 0; i < quantos; i++) {
+          const angulo = giro + (i * Math.PI * 2) / quantos;
+          if (Math.sin(angulo) >= 0 === baixo) m.atirar(img.x, img.y - 14, angulo, 'magma-c3f', velocidade);
+        }
+      };
+      metade(mundo, true);
+      this.segundo = { t: 0.4, fazer: (m) => metade(m, false) };
+    } else if (this.tipo === 'abelha' && this.pele === '-c3f') {
+      mundo.atirar(img.x, img.y + 14, mira, 'brasa-c3f', 205);
     } else if (this.tipo === 'lanterna') {
       // estoura em roda, girando um pouco a cada vez
       const quantos = this.perfil.tirosGuarda + 3;

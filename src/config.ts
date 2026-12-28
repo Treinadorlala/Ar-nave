@@ -75,7 +75,7 @@ export type Perfil = Alargar<(typeof MODOS)['normal']> & {
   velocidadeDosTiros?: number;
   /** multiplica o quanto o chefe atira (ver `ALIVIO_DO_CAPITULO_3`) */
   folgaDoChefe?: number;
-  /** multiplica a calmaria entre os raios (ver `ALIVIO_DO_CAPITULO_3`) */
+  /** multiplica a calmaria entre os raios e os jatos de lava (ver `ALIVIO_DO_CAPITULO_3`) */
   folgaDoRaio?: number;
 };
 
@@ -85,9 +85,9 @@ export type Perfil = Alargar<(typeof MODOS)['normal']> & {
  * `tiros` na roda, `espera` multiplica o intervalo entre uma e outra e `vel` é a velocidade.
  */
 export const RODA_DO_CAPITULO_3: Partial<Record<Modo, NonNullable<Perfil['roda']>[]>> = {
-  facil: [{ tiros: 3, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1, vel: 105 }, { tiros: 2, espera: 1.09, vel: 150 }, { tiros: 6, espera: 1.09, vel: 108, leque: 2 }, { tiros: 3, espera: 0.87, vel: 160 }],
-  normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }, { tiros: 2, espera: 1.14, vel: 150 }, { tiros: 7, espera: 1.17, vel: 100, leque: 2 }, { tiros: 3, espera: 0.83, vel: 157 }],
-  dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }, { tiros: 4, espera: 1.16, vel: 150 }, { tiros: 10, espera: 1.03, vel: 100, leque: 2 }, { tiros: 7, espera: 0.95, vel: 126 }],
+  facil: [{ tiros: 3, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1, vel: 105 }, { tiros: 2, espera: 1.09, vel: 150 }, { tiros: 6, espera: 1.09, vel: 108, leque: 2 }, { tiros: 3, espera: 0.87, vel: 160 }, { tiros: 6, espera: 1.1, vel: 100 }],
+  normal: [{ tiros: 4, espera: 1.3, vel: 130 }, { tiros: 6, espera: 1.05, vel: 98 }, { tiros: 2, espera: 1.14, vel: 150 }, { tiros: 7, espera: 1.17, vel: 100, leque: 2 }, { tiros: 3, espera: 0.83, vel: 157 }, { tiros: 8, espera: 1.05, vel: 105 }],
+  dificil: [{ tiros: 6, espera: 1.15, vel: 130 }, { tiros: 10, espera: 0.96, vel: 108 }, { tiros: 4, espera: 1.16, vel: 150 }, { tiros: 10, espera: 1.03, vel: 100, leque: 2 }, { tiros: 7, espera: 0.95, vel: 126 }, { tiros: 10, espera: 1, vel: 115 }],
 };
 
 /**
@@ -110,7 +110,7 @@ export type Alivio = {
   chefe: number;
   /** multiplica o quanto os inimigos perseguem o avião */
   persegue: number;
-  /** multiplica a calmaria entre os raios (só a tempestade) */
+  /** multiplica a calmaria entre os raios (tempestade) e entre os jatos de lava (vulcão) */
   raio?: number;
 };
 
@@ -126,11 +126,16 @@ const FACIL_PRAIA: Alivio = { recarga: 1 / 1.05, vida: 1, velocidade: 1, aviso: 
 /** O difícil das áreas 4 e 5 precisa de menos: com o alívio da serra ele ficava igual ao normal. */
 const DIFICIL_ALTO: Alivio = { recarga: 1.3, vida: 0.82, velocidade: 0.91, aviso: 0.1, vivos: 1, chefe: 0.85, persegue: 0.7 };
 
+/** O vulcão soma a lava aos inimigos e os chefes têm escudo: precisa do maior alívio de cada modo. */
+const FACIL_VULCAO: Alivio = { recarga: 1.5, vida: 0.8, velocidade: 0.85, aviso: 0.2, vivos: 1, chefe: 0.65, persegue: 0.7, raio: 1.5 };
+const NORMAL_VULCAO: Alivio = { recarga: 1.55, vida: 0.78, velocidade: 0.83, aviso: 0.2, vivos: 1, chefe: 0.57, persegue: 0.5, raio: 1.25 };
+const DIFICIL_VULCAO: Alivio = { recarga: 1.6, vida: 0.76, velocidade: 0.84, aviso: 0.2, vivos: 2, chefe: 0.66, persegue: 0.4, raio: 1.2 };
+
 /** Por modo e por área (índice 0 = área 1). */
 export const ALIVIO_DO_CAPITULO_3: Record<Modo, (Alivio | undefined)[]> = {
-  facil: [FACIL_PRAIA, undefined, FACIL, FACIL_ALTO, FACIL_TEMPESTADE],
-  normal: [undefined, undefined, NORMAL, NORMAL, NORMAL],
-  dificil: [undefined, undefined, DIFICIL, DIFICIL_ALTO, DIFICIL_ALTO],
+  facil: [FACIL_PRAIA, undefined, FACIL, FACIL_ALTO, FACIL_TEMPESTADE, FACIL_VULCAO],
+  normal: [undefined, undefined, NORMAL, NORMAL, NORMAL, NORMAL_VULCAO],
+  dificil: [undefined, undefined, DIFICIL, DIFICIL_ALTO, DIFICIL_ALTO, DIFICIL_VULCAO],
 };
 
 export function aliviar(p: Perfil, a?: Alivio): Perfil {

@@ -10,6 +10,7 @@ import { criarPremiosDaMata } from './capitulo3/arte-premios-2';
 import { criarPremiosDaSerra } from './capitulo3/arte-premios-3';
 import { criarPremiosDoDeserto } from './capitulo3/arte-premios-4';
 import { criarPremiosDaTempestade } from './capitulo3/arte-premios-5';
+import { criarPremiosDoVulcao } from './capitulo3/arte-premios-6';
 import type * as Phaser from 'phaser';
 import { CORES, RESOLUCAO } from './config';
 import { criarInimigosDaCaixa } from './arte-caixa';
@@ -523,6 +524,29 @@ function chapeu(g: G, qual: Enfeite) {
     }, raio, 0, y);
   const aba = (cor: string, rx: number, ry = 4.5) => elipse(g, 0, -17, rx, ry, cor);
   switch (qual) {
+    case 'estacoes':
+      // a coroa das quatro estações: flor, sol, folha e floco
+      traco(g, 7, () => g.arc(0, -8, 17, Math.PI * 1.1, Math.PI * 1.9));
+      g.save();
+      g.strokeStyle = '#8A6A3A';
+      traco(g, 3.5, () => g.arc(0, -8, 17, Math.PI * 1.1, Math.PI * 1.9));
+      g.restore();
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5;
+        elipse(g, -16 + Math.cos(a) * 4.5, -20 + Math.sin(a) * 4.5, 3.8, 3.8, '#F08AB0');
+      }
+      elipse(g, -16, -20, 2.6, 2.6, '#FFD85C', false);
+      bola(g, -5, -29, 7, 7, '#FFC23C');
+      poligono('#D8743A', [2, -24, 8, -38, 15, -32, 12, -23], 10, -30);
+      bola(g, 17, -20, 6.5, 6.5, '#BFE0EE');
+      traco(g, 1.6, () => {
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3;
+          g.moveTo(17 - Math.cos(a) * 5, -20 - Math.sin(a) * 5);
+          g.lineTo(17 + Math.cos(a) * 5, -20 + Math.sin(a) * 5);
+        }
+      });
+      break;
     case 'guarda':
       // chapéu de aba reta com uma folha presa
       elipse(g, 0, -17, 25, 5, '#8A6A3A');
@@ -1443,6 +1467,7 @@ export function criarTexturas(cena: Phaser.Scene) {
   criarPremiosDaSerra(cena);
   criarPremiosDoDeserto(cena);
   criarPremiosDaTempestade(cena);
+  criarPremiosDoVulcao(cena);
   criarChefesDoCorreio(cena);
   criarMapas(cena);
   efeitos(cena);
