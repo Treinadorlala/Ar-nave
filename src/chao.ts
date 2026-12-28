@@ -3,16 +3,11 @@
  * tudo é desenhado "dando a volta", e as cores ficam mais apagadas que as dos aviões e dos tiros.
  */
 import type * as Phaser from 'phaser';
-import { LARGURA } from './config';
-import { elipse, fofura, forma, sorteio, textura, traco } from './arte';
+import { elipse, forma, textura, traco } from './arte';
+import { base, casinha, copa, dado, espalhar, faixa, lago, pico, pinheiro, sombra, tufo, volta, ALTURA_DO_CHAO, H, VOLTA, W, type G } from './chao-base';
+import { chaosDoCeu } from './capitulo2/chao';
 
-type G = CanvasRenderingContext2D;
-type Acaso = () => number;
-
-export const ALTURA_DO_CHAO = 1000;
-const H = ALTURA_DO_CHAO;
-const W = LARGURA;
-const VOLTA = Math.PI * 2;
+export { ALTURA_DO_CHAO };
 
 export type Mundo =
   | 'floresta' | 'mar' | 'montanhas' | 'trigal' | 'penhascos' | 'deserto'
@@ -24,289 +19,7 @@ export type Mundo =
   | 'marnuvens' | 'arcoiris' | 'granizal' | 'aerodromo'
   | `aurora${1 | 2 | 3 | 4 | 5}` | `feira${1 | 2 | 3 | 4 | 5 | 6}` | `lua${1 | 2 | 3 | 4 | 5}` | `fim${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
 
-/** Desenha três vezes, para o que passa da borda de baixo continuar em cima. */
-function volta(g: G, y: number, desenhar: (y: number) => void) {
-  for (const d of [-H, 0, H]) desenhar(y + d);
-}
 
-/** Sorteio "aquecido": com semente pequena, os primeiros números sairiam quase zero. */
-function dado(semente: number): Acaso {
-  const a = sorteio(((semente * 48271) % 2147483646) + 1);
-  a();
-  a();
-  return a;
-}
-
-/**
- * Espalha enfeites numa grade sorteada, de cima para baixo para um cobrir o outro.
- * Linhas que se repetem (as que passam da borda) recebem o mesmo sorteio, para não haver emenda.
- */
-function espalhar(semente: number, passoX: number, passoY: number, fazer: (x: number, y: number, t: Acaso) => void) {
-  const linhas = Math.round(H / passoY);
-  for (let l = -2; l < linhas + 2; l++) {
-    const linha = ((l % linhas) + linhas) % linhas;
-    const s = dado(semente + linha * 977);
-    let coluna = 0;
-    for (let x = passoX * (linha % 2 ? 0.2 : 0.7); x < W + passoX / 2; x += passoX, coluna++)
-      fazer(x + (s() - 0.5) * passoX * 0.6, l * (H / linhas) + (s() - 0.5) * passoY * 0.6, dado(semente * 31 + linha * 977 + coluna * 89));
-  }
-}
-
-function base(g: G, cor: string, manchas: string[], semente: number) {
-  g.fillStyle = cor;
-  g.fillRect(0, 0, W, H);
-  const acaso = sorteio(semente);
-  for (let i = 0; i < 130; i++) {
-    const x = acaso() * W, y = acaso() * H, r = 25 + acaso() * 70;
-    const c = manchas[i % manchas.length];
-    volta(g, y, (yy) => {
-      const m = g.createRadialGradient(x, yy, 0, x, yy, r);
-      m.addColorStop(0, c);
-      m.addColorStop(1, c.replace(/[\d.]+\)$/, '0)'));
-      g.fillStyle = m;
-      g.fillRect(x - r, yy - r, r * 2, r * 2);
-    });
-  }
-}
-
-/** Faixa sinuosa de ponta a ponta (rio, estrada, lava). Fecha certinho na repetição. */
-function faixa(g: G, meio: number, balanco: number, voltas: number, camadas: [number, string][], fase = 0) {
-  for (const [largura, cor] of camadas) {
-    g.save();
-    g.strokeStyle = cor;
-    traco(g, largura, () => {
-      for (let y = -40; y <= H + 40; y += 8) {
-        const x = meio + Math.sin((y / H) * VOLTA * voltas + fase) * balanco + Math.sin((y / H) * VOLTA * (voltas * 3) + fase) * balanco * 0.25;
-        if (y === -40) g.moveTo(x, y);
-        else g.lineTo(x, y);
-      }
-    });
-    g.restore();
-  }
-}
-
-const sombra = (g: G, x: number, y: number, rx: number, ry = rx * 0.45) => elipse(g, x, y, rx, ry, 'rgba(20,14,30,.28)', false);
-
-function copa(g: G, x: number, y: number, r: number, cor: string) {
-  sombra(g, x + r * 0.35, y + r * 0.7, r);
-  forma(g, cor, () => {
-    for (let i = 0; i <= 7; i++) {
-      const a = (i / 7) * VOLTA;
-      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.92;
-      if (!i) g.moveTo(px, py);
-      else g.quadraticCurveTo(x + Math.cos(a - 0.45) * r * 1.32, y + Math.sin(a - 0.45) * r * 1.22, px, py);
-    }
-  }, r * 1.1, x, y);
-}
-
-function pinheiro(g: G, x: number, y: number, e: number, cor: string, neve = false) {
-  sombra(g, x + 9 * e, y + 1, 14 * e);
-  for (const [b, m] of [[0, 15], [-11, 12], [-21, 8]]) {
-    forma(g, cor, () => {
-      g.moveTo(x, y + (b - 19) * e);
-      g.lineTo(x + m * e, y + b * e);
-      g.quadraticCurveTo(x, y + (b + 5) * e, x - m * e, y + b * e);
-      g.closePath();
-    }, 20 * e, x, y + b * e);
-  }
-  if (neve) forma(g, '#F4F8FA', () => {
-    g.moveTo(x, y - 40 * e);
-    g.lineTo(x + 6 * e, y - 28 * e);
-    g.lineTo(x, y - 31 * e);
-    g.lineTo(x - 6 * e, y - 28 * e);
-    g.closePath();
-  }, 10 * e, x, y - 32 * e);
-}
-
-function pico(g: G, x: number, y: number, w: number, h: number, cor: string, topo: string | null) {
-  sombra(g, x + w * 0.3, y, w * 0.95, w * 0.3);
-  forma(g, cor, () => {
-    g.moveTo(x - w, y);
-    g.quadraticCurveTo(x - w * 0.35, y - h * 0.45, x, y - h);
-    g.quadraticCurveTo(x + w * 0.45, y - h * 0.4, x + w, y);
-    g.quadraticCurveTo(x, y + h * 0.18, x - w, y);
-  }, h, x, y - h * 0.4);
-  // a face na sombra
-  g.beginPath();
-  g.moveTo(x, y - h);
-  g.quadraticCurveTo(x + w * 0.45, y - h * 0.4, x + w, y);
-  g.lineTo(x + w * 0.1, y + h * 0.06);
-  g.lineTo(x + w * 0.18, y - h * 0.4);
-  g.closePath();
-  g.fillStyle = 'rgba(30,20,40,.22)';
-  g.fill();
-  if (!topo) return;
-  forma(g, topo, () => {
-    g.moveTo(x, y - h);
-    g.lineTo(x + w * 0.3, y - h * 0.62);
-    g.lineTo(x + w * 0.1, y - h * 0.68);
-    g.lineTo(x, y - h * 0.55);
-    g.lineTo(x - w * 0.14, y - h * 0.68);
-    g.lineTo(x - w * 0.3, y - h * 0.6);
-    g.closePath();
-  }, h * 0.3, x, y - h * 0.75);
-}
-
-function casinha(g: G, x: number, y: number, e: number, parede: string, telhado: string) {
-  sombra(g, x + 8 * e, y + 2, 24 * e);
-  forma(g, parede, () => g.rect(x - 17 * e, y - 18 * e, 34 * e, 20 * e), 22 * e, x, y - 8 * e);
-  forma(g, telhado, () => {
-    g.moveTo(x - 23 * e, y - 16 * e);
-    g.lineTo(x, y - 36 * e);
-    g.lineTo(x + 23 * e, y - 16 * e);
-    g.closePath();
-  }, 22 * e, x, y - 22 * e);
-  forma(g, '#5A3A2E', () => g.rect(x - 4 * e, y - 10 * e, 8 * e, 12 * e), 8 * e, x, y - 4 * e);
-}
-
-function lago(g: G, x: number, y: number, rx: number, ry: number, agua: string, margem: string) {
-  elipse(g, x, y, rx + 7, ry + 6, margem);
-  elipse(g, x, y, rx, ry, agua);
-  g.save();
-  g.strokeStyle = 'rgba(255,255,250,.45)';
-  traco(g, 2.5, () => {
-    g.moveTo(x - rx * 0.5, y - ry * 0.2);
-    g.lineTo(x - rx * 0.1, y - ry * 0.2);
-    g.moveTo(x + rx * 0.05, y + ry * 0.3);
-    g.lineTo(x + rx * 0.45, y + ry * 0.3);
-  });
-  g.restore();
-}
-
-/** Um tufo de nuvem visto de cima, com a sombra lilás embaixo. */
-function tufo(g: G, x: number, y: number, r: number, cor: string, sombraDe = 'rgba(70,80,130,.32)') {
-  elipse(g, x + r * 0.3, y + r * 0.75, r * 1.3, r * 0.5, sombraDe, false);
-  // contorno claro: a nuvem é chão, não pode parecer inimigo nem tiro
-  fofura(g, cor, [[x - r * 0.75, y + r * 0.15, r * 0.6], [x, y - r * 0.2, r * 0.82], [x + r * 0.78, y + r * 0.12, r * 0.62], [x, y + r * 0.25, r * 0.7]], '#9FB0D2', 2);
-  elipse(g, x - r * 0.2, y - r * 0.55, r * 0.42, r * 0.18, 'rgba(255,255,255,.65)', false);
-}
-
-/** Ilha de nuvem (ou de gelo) com um enfeite em cima: a base dos mundos das áreas 2 a 5. */
-function ilhotas(semente: number, g: G, passoX: number, passoY: number, chance: number, cores: string[], contornoSombra: string, enfeite?: (x: number, y: number, t: Acaso) => void) {
-  espalhar(semente, passoX, passoY, (x, y, t) => {
-    if (t() < chance) return;
-    tufo(g, x, y, 24 + t() * 20, cores[Math.floor(t() * cores.length)], contornoSombra);
-    enfeite?.(x, y, t);
-  });
-}
-
-/** Área 2, Estrada da Aurora: nuvens de neve, gelo e o brilho das luzes lá embaixo. */
-function aurora(g: G, n: number) {
-  base(g, ['#6E94BC', '#5E84B4', '#7A9AC4', '#54749E', '#8AA8CC'][n - 1], ['rgba(122,224,184,.3)', 'rgba(240,138,176,.22)', 'rgba(240,248,255,.35)'], 241 + n);
-  // o caminho de luz que dá nome à estrada
-  faixa(g, 200, 90, 1 + (n % 2), [[46, 'rgba(122,224,184,.22)'], [20, 'rgba(159,216,255,.3)']], n);
-  ilhotas(251 + n * 7, g, 104, 96, 0.34, ['#EAF4FC', '#DCEAF8', '#F4F8FF'], 'rgba(40,70,120,.34)', (x, y, t) => {
-    const v = t();
-    if (v < 0.16) pinheiro(g, x, y, 0.8, '#3F6A72', true);
-    else if (v < 0.26 + n * 0.02) forma(g, '#AFD4EA', () => {
-      g.moveTo(x - 20, y + 4);
-      g.lineTo(x - 7, y - 30);
-      g.lineTo(x + 3, y - 12);
-      g.lineTo(x + 11, y - 24);
-      g.lineTo(x + 22, y + 4);
-      g.closePath();
-    }, 24, x, y - 10);
-    else if (v > 0.93) casinha(g, x, y, 0.7, '#D8E4F0', '#5E7AB0');
-  });
-}
-
-/** Área 3, Feira dos Cometas: barracas, carrosséis e cordões de lâmpadas na noite. */
-function feira(g: G, n: number) {
-  base(g, ['#4A3A72', '#5A3A6E', '#40346A', '#6A3E6E', '#382C60', '#523262'][n - 1], ['rgba(240,150,120,.22)', 'rgba(20,10,50,.35)', 'rgba(150,110,210,.25)'], 263 + n);
-  faixa(g, 200, 120, 1, [[30, 'rgba(233,192,110,.18)'], [10, 'rgba(255,224,150,.3)']], n * 1.7);
-  ilhotas(271 + n * 11, g, 112, 108, 0.3, ['#8F7AB8', '#A489BE', '#7E6AA8'], 'rgba(10,5,30,.45)', (x, y, t) => {
-    const v = t();
-    if (v < 0.3) {
-      const cor = ['#B8433A', '#3F7A74', '#B85A8A'][Math.floor(t() * 3)];
-      forma(g, '#E9DCC0', () => g.rect(x - 17, y - 18, 34, 18), 22, x, y - 8);
-      forma(g, cor, () => {
-        g.moveTo(x - 24, y - 18);
-        g.lineTo(x, y - 44);
-        g.lineTo(x + 24, y - 18);
-        g.closePath();
-      }, 24, x, y - 26);
-    } else if (v < 0.4 + n * 0.015) {
-      // carrossel visto de cima
-      for (let i = 0; i < 8; i++)
-        forma(g, i % 2 ? '#C9645A' : '#E9DCC0', () => {
-          g.moveTo(x, y - 8);
-          g.arc(x, y - 8, 25, (i * VOLTA) / 8, ((i + 1) * VOLTA) / 8);
-          g.closePath();
-        }, 25, x, y - 8);
-      elipse(g, x, y - 8, 6, 6, '#E9C36A');
-    } else {
-      for (let i = -2; i <= 2; i++) elipse(g, x + i * 15, y - 14 + Math.abs(i) * 3, 3.5, 4, ['#E9C36A', '#D98AB0', '#8ACAB8'][(i + 2) % 3], false);
-    }
-  });
-}
-
-/** Área 4, Cidade da Lua: o chão claro e esburacado, com casas redondas e antenas. */
-function lua(g: G, n: number) {
-  base(g, ['#8A86A4', '#7E7A9C', '#928CAC', '#6E6A8E', '#847E9E'][n - 1], ['rgba(230,225,250,.3)', 'rgba(50,45,90,.3)', 'rgba(180,170,210,.3)'], 281 + n);
-  espalhar(283 + n * 5, 96, 92, (x, y, t) => {
-    if (t() < 0.3) return;
-    const r = 10 + t() * 22;
-    elipse(g, x, y, r, r * 0.62, '#77738F');
-    elipse(g, x + 2, y + r * 0.12, r * 0.7, r * 0.38, '#63607C', false);
-  });
-  faixa(g, 120 + n * 34, 70, 1, [[26, '#6A6684'], [16, '#9A94B4']], n);
-  espalhar(293 + n * 13, 150, 160, (x, y, t) => {
-    const v = t();
-    if (v < 0.35) return;
-    sombra(g, x + 8, y + 2, 26);
-    forma(g, ['#B8B2CE', '#9AAAC4', '#BCA0BC'][Math.floor(t() * 3)], () => g.ellipse(x, y, 24, 22, 0, Math.PI, VOLTA), 24, x, y - 10);
-    forma(g, '#E9C36A', () => g.ellipse(x, y - 8, 6, 6, 0, 0, VOLTA), 6, x, y - 8);
-    if (v > 0.7) {
-      traco(g, 2.5, () => {
-        g.moveTo(x + 18, y - 14);
-        g.lineTo(x + 26, y - 40);
-      });
-      elipse(g, x + 27, y - 42, 5, 5, '#C9645A');
-    }
-  });
-}
-
-/** Área 5, O Fim do Céu: o mundo vai virando papel em branco, com restos de cartas. */
-function fim(g: G, n: number) {
-  base(g, ['#9A92B4', '#A8A0BE', '#B4ACC6', '#BEB8CE', '#C8C2D4', '#D0CCDA', '#D8D4E0'][n - 1], ['rgba(255,253,248,.5)', 'rgba(90,70,130,.22)', 'rgba(255,240,245,.3)'], 307 + n);
-  ilhotas(311 + n * 17, g, 120, 112, 0.25 + n * 0.05, ['#F4F0F4', '#E9E4EE', '#FBF8F2'], 'rgba(60,45,100,.26)');
-  espalhar(313 + n * 19, 130, 120, (x, y, t) => {
-    const v = t();
-    if (v < 0.4) return;
-    g.save();
-    g.translate(x, y);
-    g.rotate(t() * VOLTA);
-    if (v < 0.7) {
-      forma(g, '#EDE6D6', () => {
-        g.moveTo(-20, -14);
-        g.lineTo(14, -18);
-        g.lineTo(22, 10);
-        g.lineTo(4, 7);
-        g.lineTo(-16, 18);
-        g.closePath();
-      }, 24, 0, 0);
-      g.strokeStyle = 'rgba(70,60,110,.4)';
-      for (const d of [-6, 1]) traco(g, 1.4, () => {
-        g.moveTo(-12, d);
-        g.lineTo(12, d - 2);
-      });
-    } else if (v < 0.86) {
-      forma(g, '#E4DAC2', () => g.rect(-15, -10, 30, 20), 18, 0, 0);
-      traco(g, 1.6, () => {
-        g.moveTo(-15, -10);
-        g.lineTo(0, 2);
-        g.lineTo(15, -10);
-      });
-    } else {
-      // um risco de borracha, apagando o que estava ali
-      for (let i = 0; i < 5; i++) elipse(g, -26 + i * 13, Math.sin(i) * 7, 15, 9, 'rgba(253,250,244,.85)', false);
-    }
-    g.restore();
-  });
-}
-
-const repetidos = <K extends string>(nome: K, quantos: number, pintar: (g: G, n: number) => void) =>
-  Object.fromEntries(Array.from({ length: quantos }, (_, i) => [`${nome}${i + 1}`, (g: G) => pintar(g, i + 1)]));
 
 const pintores = {
   marnuvens(g) {
@@ -1015,11 +728,11 @@ const pintores = {
       }
     }
   },
-  ...repetidos('aurora', 5, aurora),
-  ...repetidos('feira', 6, feira),
-  ...repetidos('lua', 5, lua),
-  ...repetidos('fim', 7, fim),
+  ...chaosDoCeu,
 } as Record<Mundo, (g: G) => void>;
+
+/** Mundos escuros levam um véu mais fraco, para não ficarem cinzentos. */
+const DE_NOITE: Mundo[] = ['telhados', 'vulcao', 'festival', 'fogueiras', 'biblioteca', 'abismo', 'vortice', 'aurora1', 'aurora2', 'aurora3', 'feira1', 'feira3', 'feira5', 'lua2', 'lua3', 'fim3', 'fim5'];
 
 /** Cria o quadro do mundo pedido e solta os outros, que ocupam muita memória. */
 export function texturaDoChao(cena: Phaser.Scene, mundo: Mundo) {
@@ -1032,7 +745,7 @@ export function texturaDoChao(cena: Phaser.Scene, mundo: Mundo) {
       g.strokeStyle = 'rgba(43,29,23,.8)';
       pintores[mundo](g);
       // um véu claro afasta o chão, para os aviões e os tiros ficarem na frente
-      g.fillStyle = ['telhados', 'vulcao', 'festival', 'fogueiras', 'biblioteca', 'abismo', 'vortice'].includes(mundo) || mundo.startsWith('feira') ? 'rgba(150,150,200,.08)' : 'rgba(225,232,235,.2)';
+      g.fillStyle = DE_NOITE.includes(mundo) ? 'rgba(150,150,200,.08)' : 'rgba(225,232,235,.2)';
       g.fillRect(0, 0, W, H);
     });
   return nome;

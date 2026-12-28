@@ -150,6 +150,31 @@ const textos = (p) => p.evaluate(() => window.jogo.scene.getScenes(true)[0].chil
   conferir('chefe com o desenho em branco é refeito quando o app volta para a frente', naVolta === inteiro, naVolta.slice(0, 90));
   await t.context().close();
 
+  // cada fase do capítulo 2 tem o seu próprio fundo: compara as cores de duas em duas, sem olhar a posição
+  const c = await pagina(b, { teste: true });
+  const parecidos = await c.evaluate(async () => {
+    const { texturaDoChao } = await import('/src/chao.ts');
+    const { FASES } = await import('/src/fases.ts');
+    const cena = window.jogo.scene.getScenes(true)[0];
+    return [6, 7, 8, 9].map((ilha) => {
+      const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
+        const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
+        const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
+        const cores = new Array(64).fill(0);
+        for (let i = 0; i < d.length; i += 16) cores[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)] += 16 / d.length;
+        return [f.mundo, cores];
+      });
+      let menor = [1, ''];
+      fases.forEach(([a, x], i) => fases.slice(i + 1).forEach(([z, y]) => {
+        const diferenca = x.reduce((soma, v, n) => soma + Math.abs(v - y[n]), 0) / 2;
+        if (diferenca < menor[0]) menor = [+diferenca.toFixed(2), `${a}/${z}`];
+      }));
+      return menor;
+    });
+  });
+  parecidos.forEach(([diferenca, par], i) => conferir(`capítulo 2, área ${i + 2}: nenhuma fase repete o fundo de outra`, diferenca > 0.25, `${par}: ${diferenca}`));
+  await c.context().close();
+
   await b.close();
   fim();
 })();

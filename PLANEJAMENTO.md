@@ -437,3 +437,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: pedido do dono: no Coop, o convidado fica com a fase que ajudou a vencer (para rejogar sozinho), sem pular o caminho até ela.
 - 2026-12-28: o dono viu a Rainha Corvo invisível na 1-2 (celular). Não reproduzido; o desenho do chefe passou a ser conferido e refeito quando ele entra e quando o app volta. A confirmar no teste do dono.
 - 2026-12-28: o dono viu os mapas das áreas 2 a 5 do capítulo 2 como um print, iguais entre si. Redesenhados sem o retângulo de fundo, com um chão por área e um cenário por fase (`src/capitulo2/mapa-areas.ts`); a lua do céu da área 4 saiu de trás do seletor.
+- 2026-12-28: o dono viu o mesmo fundo dentro de fases diferentes da mesma área. As 23 fases das áreas 2 a 5 ganharam um fundo próprio; as ferramentas de pintura passaram para `src/chao-base.ts`.
