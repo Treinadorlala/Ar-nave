@@ -58,6 +58,10 @@ export class Inimigo {
   /** dano que ainda vai queimar (recheio de fogo da Tapioca) */
   private brasa = 0;
   private porSegundo = 0;
+  /** tempestade: um dos dois pingos que sobram do Gotão (para que lado ele deriva; 0 = não é pingo) */
+  private deriva = 0;
+  /** saiu pelo pé da tela: some sem valer ponto */
+  fora = false;
 
   /** `pele`: final do nome da textura, para os mesmos inimigos com outra cara ('-c2' no capítulo 2). */
   constructor(cena: Phaser.Scene, readonly tipo: TipoInimigo, private readonly perfil: Perfil, onda: number, couraca = 1, private readonly pele = '') {
@@ -84,17 +88,43 @@ export class Inimigo {
     return this.perfil.raiva && this.vida <= this.vidaCheia / 2;
   }
 
+  /** Este vira dois pingos ao morrer. */
+  get divide() {
+    return this.pele === '-c3e' && this.tipo === 'traca' && !this.deriva;
+  }
+
+  get pingo() {
+    return this.deriva !== 0;
+  }
+
+  /** Transforma este num pingo que cai devagar, abrindo para um lado. Não atira. */
+  comoPingo(x: number, y: number, lado: number) {
+    this.deriva = lado;
+    this.vida = 1;
+    this.img.setTexture('gotinha-c3e').setPosition(x + lado * 14, y);
+  }
+
+  private cair(dt: number, altura: number) {
+    const img = this.img;
+    if (img.x < 24 || img.x > LARGURA - 24) this.deriva = -this.deriva;
+    img.x = Phaser.Math.Clamp(img.x + this.deriva * 46 * dt, 23, LARGURA - 23);
+    img.y += 95 * dt;
+    img.setRotation(-this.deriva * 0.25);
+    this.fora = img.y > altura + 30;
+  }
+
   private recargaCheia() {
     const nuvem = this.tipo === 'nuvenzinha' ? this.perfil.cadenciaNuvem : 1;
-    // o que se calibra por área: a roda (água-viva, cogumelo, cacto), o floco e a bola de neve da serra e o escorpião
-    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo') || (this.pele === '-c3d' && this.tipo === 'abelha');
+    // o que se calibra por área: a roda (água-viva, cogumelo, cacto), o floco e a bola de neve da serra, o escorpião
+    // e os três da tempestade
+    const calibrado = this.tipo === 'catavento' || (this.pele === '-c3c' && this.tipo !== 'corvo') || (this.pele === '-c3d' && this.tipo === 'abelha') || this.pele === '-c3e';
     const roda = calibrado ? (this.perfil.roda?.espera ?? 1) : 1;
     const base = INIMIGOS[this.tipo].recarga * this.perfil.cadencia * nuvem * roda * (this.raivoso ? 0.7 : 1);
     return Math.max(this.perfil.aviso + 0.25, base); // sempre sobra tempo para o aviso
   }
 
   get raio() {
-    return INIMIGOS[this.tipo].raio;
+    return this.deriva ? 14 : INIMIGOS[this.tipo].raio;
   }
 
   /** Arrastado por um buraco negro. */
@@ -149,6 +179,7 @@ export class Inimigo {
     this.piscar -= dt;
     if (this.raivoso) img.setTint(0xffa090);
     img.setAlpha(this.piscar > 0 ? 0.55 : 1);
+    if (this.deriva) return this.cair(dt, mundo.altura);
 
     if (this.bolha) this.subirBolha(dt, mundo);
     if (this.segundo && (this.segundo.t -= dt) <= 0) {
@@ -211,7 +242,10 @@ export class Inimigo {
     // a fúria só encurta a espera: o aviso antes do golpe dura sempre o mesmo
     if (chegou) this.recarga -= dt * (this.recarga > this.perfil.aviso ? mundo.furia : 1);
     // ataque forte sempre avisa antes
-    const avisando = this.tipo !== 'nuvenzinha' && chegou && this.recarga <= this.perfil.aviso;
+    // a nuvem de raio também avisa, piscando
+    const nuvemDeRaio = this.tipo === 'nuvenzinha' && this.pele === '-c3e';
+    const avisando = (this.tipo !== 'nuvenzinha' || nuvemDeRaio) && chegou && this.recarga <= this.perfil.aviso;
+    if (nuvemDeRaio && avisando && Math.floor(this.idade * 12) % 2) img.setAlpha(0.45);
     if (this.tipo === 'corvo' || this.tipo === 'abelha' || this.tipo === 'selo' || this.tipo === 'traca') {
       const bate = Math.floor(this.idade * (this.tipo === 'corvo' ? 7 : this.tipo === 'selo' ? 10 : this.tipo === 'traca' ? 16 : 22)) % 2;
       img.setTexture((bate ? `${this.tipo}2` : this.tipo) + this.pele);
@@ -237,6 +271,20 @@ export class Inimigo {
       }
       if (this.pele === '-c3c') this.escorrega = alvo.x < img.x ? -1 : 1;
       this.exclamacao.setVisible(false);
+    } else if (this.tipo === 'nuvenzinha' && this.pele === '-c3e') {
+      // a faísca é bem mais rápida que a gota comum
+      mundo.atirar(img.x, img.y + 14, mira, 'faisca-c3', 238);
+    } else if (this.tipo === 'guardachuva' && this.pele === '-c3e') {
+      // um no avião e o resto saindo pelas duas bordas do guarda-chuva virado
+      const quantos = this.perfil.roda?.tiros ?? this.perfil.tirosGuarda;
+      const velocidade = this.perfil.roda?.vel ?? 170;
+      mundo.atirar(img.x, img.y + 14, mira, 'pingo-c3e', velocidade);
+      for (let i = 0; i < quantos - 1; i++) {
+        const lado = i % 2 ? 1 : -1;
+        mundo.atirar(img.x + lado * 28, img.y, Math.PI / 2 - lado * (0.7 + 0.34 * Math.floor(i / 2)), 'pingo-c3e', velocidade);
+      }
+    } else if (this.tipo === 'traca' && this.pele === '-c3e') {
+      for (const lado of [-1, 1]) mundo.atirar(img.x, img.y + 10, mira + lado * 0.14, 'pingo-c3e', 185);
     } else if (carimbo) {
       this.mergulho = new Phaser.Math.Vector2(0, this.perfil.mergulho * 1.25);
       this.exclamacao.setVisible(false);

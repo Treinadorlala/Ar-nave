@@ -30,7 +30,7 @@ export const ILHAS_3 = [
   { nome: 'Mata dos Recados', capitulo: 'Área 2 · Recados na mata' },
   { nome: 'Picos do Carimbo', capitulo: 'Área 3 · Frio de rachar' },
   { nome: 'Areias Esquecidas', capitulo: 'Área 4 · Miragens' },
-  { nome: 'Mar de Trovões', capitulo: 'Área 5 · Em breve' },
+  { nome: 'Mar de Trovões', capitulo: 'Área 5 · O olho do vento' },
   { nome: 'Boca do Vulcão', capitulo: 'Área 6 · Em breve' },
 ];
 
@@ -49,6 +49,7 @@ export type ChefeDaCosta = 'concha' | 'siri' | 'baiacu' | 'mare';
 export type ChefeDaMata = 'samambaia' | 'tucano' | 'cogumelos' | 'jequitiba';
 export type ChefeDaSerra = 'chaleira' | 'patinho' | 'boneco' | 'treno' | 'peludao';
 export type ChefeDoDeserto = 'camaleao' | 'cacto' | 'miragem' | 'duna';
+export type ChefeDaTempestade = 'avesso' | 'ventania' | 'gotas' | 'coral' | 'catatempo';
 
 /** Os chefes das áreas 2 a 5 do capítulo 2. */
 export type ChefeDoCeu =
@@ -67,7 +68,7 @@ export type Fase = {
   ondas: { intervalo: number; fila: TipoInimigo[] }[];
   chefe: 'balao' | 'rainha' | 'baleia' | 'maestro' | 'barao' | 'gaveta' | 'zumbidela' | 'rabiola' | 'espinho' | 'ponteiro' | 'nevasca' | 'brasa' | 'espantalho' | 'tinteiro' | 'tesoura'
     | 'lamparina' | 'bambu' | 'carpa' | 'zabumba' | 'rojao' | 'chaveiro' | 'sapo' | 'mariposa' | 'cadeado' | 'engrenagem' | 'sombra' | 'extravio'
-    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | ChefeDoDeserto | null;
+    | 'neblina' | 'cachecol' | 'granizo' | 'zepelim' | ChefeDoCeu | ChefeDaCosta | ChefeDaMata | ChefeDaSerra | ChefeDoDeserto | ChefeDaTempestade | null;
   /** chefe de elite: fecha um caminho, com menos vida que o chefão da ilha */
   elite?: boolean;
   /** o que passa lá embaixo; sem isto, é o céu com as ilhas */
@@ -476,6 +477,30 @@ FASES.push(
   doDeserto('4-3', { id: 'c3-4-3', mundo: 'areia3', nome: 'Ruínas na areia', chamada: 'As Irmãs Miragem juram que os convites nunca passaram por aqui.', retrato: 'elite-miragem', chefe: 'miragem' }),
   doDeserto('4-5', { id: 'c3-4-4', mundo: 'areia4', nome: 'O grande cânion', chamada: 'Dona Duna enterrou o caminho e ficou sentada em cima.', retrato: 'elite-duna', chefe: 'duna' }),
 );
+/**
+ * Fase da tempestade (área 5 do capítulo 3): as ondas da gêmea do capítulo 1 com os inimigos da chuva.
+ * As gêmeas vêm de áreas diferentes (2-4, 3-5, 4-4, 5-1 e 5-2), então a conta usa o nome de cada uma.
+ */
+function daTempestade(de: string, nova: Pick<Fase, 'id' | 'nome' | 'chamada' | 'retrato' | 'chefe' | 'mundo'>): Fase {
+  const f = FASES.find((x) => x.id === de)!;
+  let lanternas = 0;
+  const trocar = (tipo: TipoInimigo) =>
+    tipo === n || tipo === s ? n : tipo === a || tipo === c || tipo === t ? t : tipo === l ? (++lanternas % 2 ? g : n) : g;
+  const ondas = f.ondas.map((o) => ({ intervalo: o.intervalo, fila: o.fila.map(trocar) }));
+  // a fase do chefão fecha a área: tem sempre cinco ondas, e o chefe não é de elite
+  const chefao = nova.chefe === 'catatempo';
+  if (chefao) ondas.push({ intervalo: ondas[ondas.length - 1].intervalo - 0.1, fila: [...ondas[ondas.length - 1].fila] });
+  return { ...f, elite: !chefao, ilha: primeiraIlha(3) + 4, forca: f.forca + 4, ondas, ...nova };
+}
+
+FASES.push(
+  daTempestade('2-m', { id: 'c3-5-1', mundo: 'chuva1', nome: 'Primeira garoa', chamada: 'Seu Guarda-Chuva virou do avesso e levou a correspondência junto.', retrato: 'elite-avesso', chefe: 'avesso' }),
+  daTempestade('3-n', { id: 'c3-5-2', mundo: 'chuva2', nome: 'Varal ao vento', chamada: 'Dona Ventania pendurou as cartas no varal e soprou tudo.', retrato: 'elite-ventania', chefe: 'ventania' }),
+  daTempestade('4-4', { id: 'c3-5-3', mundo: 'chuva3', nome: 'Chuva grossa', chamada: 'As Irmãs Gota não deixam um envelope seco.', retrato: 'elite-gotas', chefe: 'gotas' }),
+  daTempestade('5-1', { id: 'c3-5-4', mundo: 'chuva4', nome: 'Coral dos trovões', chamada: 'O Coral ensaia tão alto que ninguém ouve a campainha.', retrato: 'elite-coral', chefe: 'coral' }),
+  daTempestade('5-2', { id: 'c3-5-5', mundo: 'chuva5', nome: 'O olho', chamada: 'Mestre Cata-Tempo gira no meio de todas as estações.', retrato: 'elite-catatempo', chefe: 'catatempo' }),
+);
+
 
 /** A última fase da ilha, onde está o maço: vencê-la abre a ilha seguinte. */
 export const fimDe = (ilha: number) => FASES.filter((f) => f.ilha === ilha).pop()?.id ?? '';

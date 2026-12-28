@@ -125,6 +125,14 @@ export class Jogador {
   jato: Phaser.GameObjects.Image | null = null;
   esperaEspinhos = 3;
   esperaFeno = 2.5;
+  /** reforços da tempestade: o para-raios fincado, a calmaria e a nuvem de estimação */
+  esperaPararaios = 3;
+  pararaiosResta = 0;
+  pararaios: Phaser.GameObjects.Image | null = null;
+  esperaCalma = 4;
+  calmaResta = 0;
+  aro: Phaser.GameObjects.Image | null = null;
+  estimacao: Phaser.GameObjects.Image | null = null;
   /** Segunda chance (Paçoca): ainda não usada nesta fase */
   reserva = false;
   /** Lancheira (Jujuba): cartas apanhadas desde o último coração */
@@ -187,6 +195,9 @@ export class Jogador {
     this.pipa?.setVisible(visivel);
     if (!visivel) this.calor?.setVisible(false);
     if (!visivel) this.jato?.setVisible(false);
+    if (!visivel) this.pararaios?.setVisible(false);
+    if (!visivel) this.aro?.setVisible(false);
+    if (!visivel) this.estimacao?.setVisible(false);
     if (!visivel) for (const f of this.folhas) f.img.setVisible(false);
     if (!visivel) this.clarao.setVisible(false);
     if (!visivel) for (const o of this.orbitas) o.setVisible(false);

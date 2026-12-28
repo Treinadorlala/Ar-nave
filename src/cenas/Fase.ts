@@ -18,8 +18,9 @@ import { criarMecanica, type Mecanica } from '../capitulo2/mecanicas';
 import { criarCapitulo3 } from '../capitulo3/arte';
 import { CHEFES_DA_COSTA } from '../capitulo3/chefes';
 import { CHEFES_DA_MATA } from '../capitulo3/chefes-2';
-import { ciposDaMata, geloDaSerra, miragensDoDeserto, ventoDaPraia } from '../capitulo3/mecanicas';
+import { ciposDaMata, geloDaSerra, miragensDoDeserto, tempestadeDoOlho, ventoDaPraia } from '../capitulo3/mecanicas';
 import { CHEFES_DO_DESERTO } from '../capitulo3/chefes-4';
+import { CHEFES_DA_TEMPESTADE } from '../capitulo3/chefes-5';
 import { CHEFES_DA_SERRA } from '../capitulo3/chefes-3';
 import { DonaNeblina, SenhorCachecol, IrmaosGranizo, ComandanteZepelim } from '../capitulo2/chefes';
 import { criarNevoa, ACIMA_DA_NEVOA } from '../capitulo2/nevoa';
@@ -198,7 +199,7 @@ export class Fase extends Phaser.Scene {
   /** Os inimigos comuns dos capítulos 2 e 3 são os mesmos com outra cara; no 3, cada área tem a sua. */
   private get pele() {
     if (this.capitulo === 1) return '';
-    return this.capitulo === 3 ? ['-c3', '-c3b', '-c3c', '-c3d'][areaDe(this.fase.ilha)] : `-c${this.capitulo}`;
+    return this.capitulo === 3 ? ['-c3', '-c3b', '-c3c', '-c3d', '-c3e'][areaDe(this.fase.ilha)] : `-c${this.capitulo}`;
   }
 
   create() {
@@ -262,7 +263,11 @@ export class Fase extends Phaser.Scene {
 
     if (this.capitulo === 2) this.mecanica = criarMecanica(this, areaDe(this.fase.ilha), () => this.altura);
     // capítulo 3, área 1: o vento da praia
-    if (this.capitulo === 3) this.mecanica = [ventoDaPraia, ciposDaMata, geloDaSerra, miragensDoDeserto][areaDe(this.fase.ilha)](this, this.perfil, () => this.altura, () => !!this.chefe);
+    if (this.capitulo === 3 && areaDe(this.fase.ilha) < 4)
+      this.mecanica = [ventoDaPraia, ciposDaMata, geloDaSerra, miragensDoDeserto][areaDe(this.fase.ilha)](this, this.perfil, () => this.altura, () => !!this.chefe);
+    // a tempestade mistura os perigos: precisa saber onde estão os aviões e em que onda vai
+    if (this.capitulo === 3 && areaDe(this.fase.ilha) === 4)
+      this.mecanica = tempestadeDoOlho(this, this.perfil, () => this.altura, () => !!this.chefe, () => this.vivos.map((j) => ({ x: j.x, y: j.y })), () => this.onda);
 
     prepararChefe(this, this.fase.chefe);
     this.hud = criarPlacar(this);
@@ -555,7 +560,7 @@ export class Fase extends Phaser.Scene {
       this.moverAviao(j, dt, tempo);
       const puxao = this.mecanica?.puxao(j.aviao.x, j.aviao.y);
       if (puxao) this.arrastar(j, puxao[0] * dt, puxao[1] * dt);
-      const sopro = this.mecanica?.vento?.() ?? 0;
+      const sopro = this.calmaria ? 0 : (this.mecanica?.vento?.() ?? 0);
       if (sopro) {
         this.vento = sopro;
         this.arrastar(j, sopro * dt, 0);
@@ -954,6 +959,71 @@ export class Fase extends Phaser.Scene {
     this.usarReforcosDaMata(j, dt);
     this.usarReforcosDaSerra(j, dt);
     this.usarReforcosDoDeserto(j, dt);
+    this.usarReforcosDaTempestade(j, dt);
+  }
+
+  /** Algum Olho calmo está ligado: nenhum vento empurra. */
+  private get calmaria() {
+    return this.jogadores.some((j) => j.calmaResta > 0);
+  }
+
+  /** Os reforços da tempestade (capítulo 3, área 5). */
+  private usarReforcosDaTempestade(j: Jogador, dt: number) {
+    const a = j.aviao;
+
+    const pararaios = j.nivelDe('pararaios');
+    if (pararaios && (j.esperaPararaios -= dt) <= 0) {
+      j.esperaPararaios = pararaios === 1 ? 9 : 7;
+      j.pararaiosResta = 2;
+      j.pararaios ??= this.add.image(a.x, a.y, 'para-raios').setScale(1 / RESOLUCAO).setDepth(0.8);
+      j.pararaios.setPosition(a.x, Math.max(110, a.y - 90));
+    }
+    if (j.pararaios) {
+      j.pararaiosResta = Math.max(0, j.pararaiosResta - dt);
+      const vara = j.pararaios.setVisible(j.pararaiosResta > 0);
+      if (vara.visible) {
+        if (this.mecanica?.aterrar?.(vara.x, vara.y, 80)) som.acerto();
+        for (const b of this.balas) {
+          if (!b.img.visible) continue;
+          const d = Phaser.Math.Distance.Between(b.img.x, b.img.y, vara.x, vara.y);
+          if (d > 80) continue;
+          // o tiro faz a curva para o para-raios e some nele
+          if (d < 16) b.img.setVisible(false);
+          else [b.vx, b.vy] = [((vara.x - b.img.x) / d) * 220, ((vara.y - b.img.y) / d) * 220];
+        }
+      }
+    }
+
+    const calma = j.nivelDe('calmaria');
+    if (calma && (j.esperaCalma -= dt) <= 0) {
+      j.esperaCalma = 12;
+      j.calmaResta = calma === 1 ? 1.5 : 2.5;
+    }
+    if (j.calmaResta > 0) {
+      j.calmaResta -= dt;
+      j.aro ??= this.add.image(a.x, a.y, 'olho-calmo').setScale(1 / RESOLUCAO).setDepth(0.9);
+      j.aro.setPosition(a.x, a.y).setVisible(j.calmaResta > 0 && a.visible);
+    }
+
+    const nivel = j.nivelDe('estimacao');
+    if (nivel) {
+      const nuvem = (j.estimacao ??= this.add.image(a.x, a.y, 'nuvem-estimacao').setScale(1 / RESOLUCAO).setDepth(2.6));
+      const alvo = this.alvoPerto(nuvem.x, nuvem.y, 520);
+      const [x, y] = alvo ? [alvo.x, alvo.y - 44] : [a.x + 46, a.y - 40];
+      const d = Phaser.Math.Distance.Between(nuvem.x, nuvem.y, x, y);
+      if (d > 1) {
+        const anda = Math.min(1, (240 * dt) / d);
+        nuvem.setPosition(nuvem.x + (x - nuvem.x) * anda, nuvem.y + (y - nuvem.y) * anda);
+      }
+      nuvem.setVisible(a.visible);
+      // só chove quando está em cima
+      const chove = !!alvo && d < 24;
+      nuvem.setTexture(chove && Math.floor(this.time.now / 120) % 2 ? 'nuvem-estimacao2' : 'nuvem-estimacao');
+      if (chove) {
+        alvo.ferir((nivel + 1) * (1 + 0.2 * j.nivelDe('carimbo')) * dt);
+        this.recolherInimigos();
+      }
+    }
   }
 
   /** Os reforços da praia (capítulo 3, área 1). */
@@ -1697,16 +1767,29 @@ export class Fase extends Phaser.Scene {
   }
 
   private recolherInimigos() {
+    const pingos: Inimigo[] = [];
     this.inimigos = this.inimigos.filter((e) => {
+      // um pingo que saiu pelo pé da tela some sem valer nada
+      if (e.fora) e.destruir();
+      if (e.fora) return false;
       if (e.vida > 0) return true;
       this.pontos += REGRAS.pontosInimigo;
       som.explosao();
       this.explodir(e.img.x, e.img.y, 14, 0x8c9a96);
+      // tempestade: o Gotão estoura em dois pingos
+      if (e.divide)
+        for (const lado of [-1, 1]) {
+          const pingo = new Inimigo(this, e.tipo, this.perfil, 0, 1, this.pele);
+          pingo.comoPingo(e.img.x, e.img.y, lado);
+          pingos.push(pingo);
+        }
       e.destruir();
-      this.ganharXp(NIVEL.xp[e.tipo]);
+      // o pingo não dá experiência: o Gotão já deu
+      if (!e.pingo) this.ganharXp(NIVEL.xp[e.tipo]);
       this.atualizarPlacar();
       return false;
     });
+    this.inimigos.push(...pingos);
   }
 
   private soltarBala(x: number, y: number, angulo: number, textura = 'bala', velocidade: number = REGRAS.velocidadeBala) {
@@ -1726,9 +1809,11 @@ export class Fase extends Phaser.Scene {
   private moverBalas(dt: number) {
     for (const b of this.balas) {
       if (!b.img.visible) continue;
-      this.mecanica?.tiro(b, dt);
-      b.img.x += b.vx * dt;
-      b.img.y += b.vy * dt;
+      if (!this.calmaria) this.mecanica?.tiro(b, dt);
+      // Olho calmo: perto de quem está com ele, o tiro anda pela metade
+      const lento = this.jogadores.some((j) => j.calmaResta > 0 && Phaser.Math.Distance.Between(b.img.x, b.img.y, j.aviao.x, j.aviao.y) < 90) ? 0.5 : 1;
+      b.img.x += b.vx * dt * lento;
+      b.img.y += b.vy * dt * lento;
       if (b.img.x < -20 || b.img.x > LARGURA + 20 || b.img.y < -20 || b.img.y > this.altura + 20) b.img.setVisible(false);
     }
   }
@@ -1819,7 +1904,8 @@ export class Fase extends Phaser.Scene {
     const bala = this.balas.find((b) => b.img.visible && Phaser.Math.Distance.Between(b.img.x, b.img.y, a.x, a.y) < 21 * j.escala * (j.tem('esguio') ? 0.8 : 1) * (j.equipe.piloto === 'tatu' ? 0.9 : 1));
     const trombada =
       this.inimigos.some((e) => Phaser.Math.Distance.Between(e.img.x, e.img.y, a.x, a.y) < e.raio + 10) ||
-      !!(this.chefe && (this.chefe.atinge(a.x, a.y, 8) || this.chefe.perigo(a.x, a.y)));
+      !!(this.chefe && (this.chefe.atinge(a.x, a.y, 8) || this.chefe.perigo(a.x, a.y))) ||
+      !!this.mecanica?.fere?.(a.x, a.y);
     if (!bala && !trombada) return;
     bala?.img.setVisible(false);
     if (j.escudoPronto) {
@@ -1941,6 +2027,7 @@ export class Fase extends Phaser.Scene {
         while (this.inimigos.length < quantos) this.inimigos.push(new Inimigo(this, tipo, this.perfil, 1, this.couraca, this.pele));
       },
       ventar: (velocidade, dt) => {
+        if (this.calmaria) return;
         this.vento = velocidade;
         for (const j of this.vivos) this.arrastar(j, velocidade * dt, 0);
       },
@@ -1969,6 +2056,7 @@ export class Fase extends Phaser.Scene {
       ...CHEFES_DA_MATA,
       ...CHEFES_DA_SERRA,
       ...CHEFES_DO_DESERTO,
+      ...CHEFES_DA_TEMPESTADE,
       neblina: DonaNeblina, cachecol: SenhorCachecol, granizo: IrmaosGranizo, zepelim: ComandanteZepelim,
     }[this.fase.chefe!];
     conferirChefe(this, this.fase.chefe);
@@ -2320,6 +2408,9 @@ export class Fase extends Phaser.Scene {
       j.pipa?.setVisible(false);
       j.calor?.setVisible(false);
       j.jato?.setVisible(false);
+      j.pararaios?.setVisible(false);
+      j.aro?.setVisible(false);
+      j.estimacao?.setVisible(false);
       j.clarao.setVisible(false);
     }
     this.faixa.setVisible(false);
@@ -2548,7 +2639,9 @@ export class Fase extends Phaser.Scene {
           }
         } else if (tiro === 'recheio') {
           // no capítulo 3 a bolinha leva o recheio da área; fora dele, vai simples
-          const recheio = this.capitulo === 3 ? areaDe(this.fase.ilha) + 1 : 0;
+          // na tempestade o recheio troca a cada onda, entre os das quatro áreas anteriores
+          const area = areaDe(this.fase.ilha);
+          const recheio = this.capitulo !== 3 ? 0 : area === 4 ? (this.onda % 4) + 1 : area + 1;
           this.disparar(j, x, y, angulo, dano, 1, `recheio-${recheio}`, { velocidade: 480, recheio });
         } else this.disparar(j, x, y, angulo, dano);
       }

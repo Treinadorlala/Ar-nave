@@ -23,6 +23,12 @@ export type Mecanica = {
   desliza?(x: number, y: number): number;
   /** Corta (cipó) ou derrete (gelo) o que estiver a até `raio` de (x, y); devolve se cortou. */
   cortar?(x: number, y: number, raio: number): boolean;
+  /** Se (x, y) está sendo atingido agora por algo que tira coração (raios da tempestade). */
+  fere?(x: number, y: number): boolean;
+  /** O para-raios: os raios marcados a até `raio` de (x, y) caem nele, sem ferir. Devolve quantos. */
+  aterrar?(x: number, y: number, raio: number): number;
+  /** Some da tela e volta a contar do zero (a tempestade troca o perigo a cada onda). */
+  parar?(): void;
 };
 
 const PARADO = (): [number, number] => [0, 0];

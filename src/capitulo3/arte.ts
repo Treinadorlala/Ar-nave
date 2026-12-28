@@ -9,6 +9,7 @@ import { criarMapaDaCosta } from './mapa';
 import { criarAreaDaMata } from './arte-2';
 import { criarAreaDaSerra } from './arte-3';
 import { criarAreaDoDeserto } from './arte-4';
+import { criarAreaDaTempestade } from './arte-5';
 
 function ceu(g: G) {
   const fundo = g.createLinearGradient(0, 0, 0, 900);
@@ -292,6 +293,7 @@ export function criarCapitulo3(cena: Phaser.Scene, area: number) {
   if (area === 1) return criarAreaDaMata(cena);
   if (area === 2) return criarAreaDaSerra(cena);
   if (area === 3) return criarAreaDoDeserto(cena);
+  if (area === 4) return criarAreaDaTempestade(cena);
   criarChefesDaCosta(cena);
   criarMapaDaCosta(cena, area);
   if (!cena.textures.exists('ceu-costa')) textura(cena, 'ceu-costa', 400, 900, ceu);

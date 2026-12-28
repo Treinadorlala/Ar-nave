@@ -1,7 +1,8 @@
 /**
- * As novidades das áreas do capítulo 3. Nenhuma tira coração, e todas avisam antes.
+ * As novidades das áreas do capítulo 3. Todas avisam antes.
  * Praia: rajadas de vento empurram o avião e os tiros inimigos. Mata: cipós prendem o avião.
  * Serra: placas de gelo fazem o avião escorregar. Deserto: miragens de inimigos que não são de verdade.
+ * Tempestade: raios (estes tiram coração) e, a cada onda, um dos perigos anteriores de volta.
  */
 import * as Phaser from 'phaser';
 import { LARGURA, RESOLUCAO, type Perfil } from '../config';
@@ -47,6 +48,10 @@ export function ventoDaPraia(cena: Phaser.Scene, perfil: Perfil, altura: () => n
   };
 
   return {
+    parar() {
+      t = -(VENTO.calma + aviso);
+      g.clear();
+    },
     mover(dt) {
       idade += dt;
       const antes = t;
@@ -127,6 +132,10 @@ export function ciposDaMata(cena: Phaser.Scene, perfil: Perfil, altura: () => nu
   };
 
   return {
+    parar() {
+      t = -(CIPO.calma + aviso);
+      g.clear();
+    },
     mover(dt) {
       const antes = t;
       t += dt;
@@ -216,6 +225,10 @@ export function geloDaSerra(cena: Phaser.Scene, perfil: Perfil, altura: () => nu
     });
 
   return {
+    parar() {
+      t = -(GELO.calma + aviso);
+      g.clear();
+    },
     mover(dt) {
       const antes = t;
       t += dt;
@@ -274,12 +287,14 @@ export const MIRAGEM = {
   fundo: 0.62,
 };
 
-/** Cópias transparentes dos inimigos do deserto: não atiram, o tiro atravessa e a água desfaz. */
-export function miragensDoDeserto(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean): Mecanica {
+/** Cópias transparentes dos inimigos (as `caras`): não atiram, o tiro atravessa e a água desfaz. */
+export function miragensDoDeserto(
+  cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean, caras = ['corvo-c3d', 'abelha-c3d', 'catavento-c3d'],
+): Mecanica {
   const g = cena.add.graphics().setDepth(-0.5);
   const quantas = MIRAGEM.quantas * (perfil.tirosLeque < 7 ? 0.5 : 1);
   const aviso = perfil.aviso + MIRAGEM.avisoAMais;
-  const imagens = Array.from({ length: quantas }, () => cena.add.image(-200, -200, 'corvo-c3d').setScale(1 / RESOLUCAO).setDepth(1).setVisible(false));
+  const imagens = Array.from({ length: quantas }, () => cena.add.image(-200, -200, caras[0]).setScale(1 / RESOLUCAO).setDepth(1).setVisible(false));
   let t = -(MIRAGEM.calma + aviso);
   let copias: { img: Phaser.GameObjects.Image; x: number; y: number; fase: number }[] = [];
   /** Uma em cada faixa de largura, com a cara de um dos inimigos. */
@@ -287,7 +302,7 @@ export function miragensDoDeserto(cena: Phaser.Scene, perfil: Perfil, altura: ()
     const h = altura();
     const vez = Math.floor(Math.random() * 3);
     copias = imagens.map((img, i) => ({
-      img: img.setTexture(['corvo-c3d', 'abelha-c3d', 'catavento-c3d'][(vez + i) % 3]),
+      img: img.setTexture(caras[(vez + i) % 3]),
       x: (LARGURA / quantas) * (i + 0.5) + (Math.random() - 0.5) * 30,
       y: h * (0.2 + Math.random() * (MIRAGEM.fundo - 0.2)),
       fase: Math.random() * 6,
@@ -297,6 +312,11 @@ export function miragensDoDeserto(cena: Phaser.Scene, perfil: Perfil, altura: ()
   const noAr = () => t >= 0 && t < MIRAGEM.dura;
 
   return {
+    parar() {
+      t = -(MIRAGEM.calma + aviso);
+      g.clear();
+      for (const img of imagens) img.setVisible(false);
+    },
     mover(dt) {
       const antes = t;
       t += dt;
@@ -337,5 +357,142 @@ export function miragensDoDeserto(cena: Phaser.Scene, perfil: Perfil, altura: ()
       });
       return copias.length < antes;
     },
+  };
+}
+
+export const RAIOS = {
+  /** segundos sem raio, sem e com chefe */
+  calma: 4.5,
+  calmaNoChefe: 8,
+  /** por vez (metade no fácil): o primeiro no avião, o outro perto */
+  quantos: 2,
+  raio: 30,
+  /** quanto o clarão fica na tela, e até quando ele fere */
+  dura: 0.35,
+  fere: 0.18,
+  /** o aviso é o do modo mais isto */
+  avisoAMais: 0.3,
+};
+
+type Onde = { x: number; y: number };
+
+/** O alvo é marcado no chão e o raio cai. É o único perigo de área que tira coração. */
+export function raiosDaTempestade(cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean, avioes: () => Onde[]): Mecanica {
+  const g = cena.add.graphics().setDepth(2.8);
+  const quantos = perfil.tirosLeque < 7 ? RAIOS.quantos / 2 : RAIOS.quantos;
+  const aviso = perfil.aviso + RAIOS.avisoAMais;
+  let t = -(RAIOS.calma + aviso);
+  let alvos: (Onde & { aterrado: boolean })[] = [];
+  const mirar = () => {
+    const vivos = avioes();
+    const a = vivos[Math.floor(Math.random() * vivos.length)] ?? { x: LARGURA / 2, y: altura() * 0.7 };
+    alvos = [{ x: a.x, y: a.y, aterrado: false }];
+    for (let i = 1; i < quantos; i++) {
+      const lado = a.x > LARGURA / 2 ? -1 : 1;
+      alvos.push({
+        x: Phaser.Math.Clamp(a.x + lado * (90 + Math.random() * 90) * i, 30, LARGURA - 30),
+        y: Phaser.Math.Clamp(a.y + (Math.random() - 0.5) * 160, 120, altura() - 60),
+        aterrado: false,
+      });
+    }
+  };
+  const caindo = () => t >= 0 && t < RAIOS.dura;
+  /** Um zigue-zague do alto até o alvo. */
+  const raio = (x: number, y: number, grossura: number, cor: number, alfa: number) => {
+    g.lineStyle(grossura, cor, alfa).beginPath();
+    g.moveTo(x, -10);
+    const passos = 9;
+    for (let i = 1; i <= passos; i++) g.lineTo(x + (i === passos ? 0 : i % 2 ? 13 : -11), -10 + ((y + 10) * i) / passos);
+    g.strokePath();
+  };
+
+  return {
+    parar() {
+      t = -(RAIOS.calma + aviso);
+      g.clear();
+    },
+    mover(dt) {
+      const antes = t;
+      t += dt;
+      if (antes < -aviso && t >= -aviso) {
+        mirar();
+        som.aviso();
+      }
+      if (antes < 0 && t >= 0) som.explosao();
+      if (t >= RAIOS.dura) t = -((noChefe() ? RAIOS.calmaNoChefe : RAIOS.calma) + aviso);
+      g.clear();
+      if (caindo()) {
+        for (const p of alvos) {
+          raio(p.x, p.y, 13, 0x2b1d17, 1);
+          raio(p.x, p.y, 8, p.aterrado ? 0x9fd8ff : 0xfff2a8, 1);
+          raio(p.x, p.y, 3, 0xffffff, 1);
+          g.fillStyle(0xfff2a8, 0.85).fillCircle(p.x, p.y, p.aterrado ? 12 : RAIOS.raio);
+          g.lineStyle(4, 0xe8447a, 1).strokeCircle(p.x, p.y, p.aterrado ? 12 : RAIOS.raio);
+        }
+      } else if (t >= -aviso && t < 0) {
+        const pisca = 0.5 + 0.45 * Math.abs(Math.sin(t * 9));
+        for (const p of alvos) {
+          g.fillStyle(0xe8447a, 0.18).fillCircle(p.x, p.y, RAIOS.raio);
+          g.lineStyle(3, 0xe8447a, pisca).strokeCircle(p.x, p.y, RAIOS.raio);
+          // o anel que encolhe mostra quanto falta
+          g.strokeCircle(p.x, p.y, RAIOS.raio + -t * 40);
+          for (let y = 80; y < p.y - RAIOS.raio; y += 22) g.lineBetween(p.x, y, p.x, y + 8);
+        }
+      }
+    },
+    tiro: () => {},
+    puxao: () => [0, 0],
+    fere: (x, y) => t >= 0 && t < RAIOS.fere && alvos.some((p) => !p.aterrado && Math.hypot(x - p.x, y - p.y) < RAIOS.raio),
+    aterrar(x, y, alcance) {
+      if (t < -aviso || t >= 0) return 0;
+      let n = 0;
+      for (const p of alvos)
+        if (!p.aterrado && Math.hypot(x - p.x, y - p.y) < alcance) {
+          // o raio muda de rumo e cai no para-raios
+          Object.assign(p, { x, y, aterrado: true });
+          n++;
+        }
+      return n;
+    },
+  };
+}
+
+/**
+ * A tempestade: os raios sempre e, a cada onda, um dos perigos das áreas anteriores, um de cada vez
+ * (vento, cipó, gelo, miragem). Com o chefe na tela, só os raios.
+ */
+export function tempestadeDoOlho(
+  cena: Phaser.Scene, perfil: Perfil, altura: () => number, noChefe: () => boolean, avioes: () => Onde[], onda: () => number,
+): Mecanica {
+  const raios = raiosDaTempestade(cena, perfil, altura, noChefe, avioes);
+  const antigos = [
+    ventoDaPraia(cena, perfil, altura, noChefe),
+    ciposDaMata(cena, perfil, altura, noChefe),
+    geloDaSerra(cena, perfil, altura, noChefe),
+    miragensDoDeserto(cena, perfil, altura, noChefe, ['nuvenzinha-c3e', 'guardachuva-c3e', 'traca-c3e']),
+  ];
+  let vez: Mecanica | null = antigos[0];
+  return {
+    parar() {
+      raios.parar!();
+      vez?.parar?.();
+    },
+    mover(dt) {
+      const agora = noChefe() ? null : antigos[onda() % antigos.length];
+      if (agora !== vez) {
+        vez?.parar?.();
+        vez = agora;
+      }
+      raios.mover(dt);
+      vez?.mover(dt);
+    },
+    tiro: (b, dt) => vez?.tiro(b, dt),
+    puxao: () => [0, 0],
+    vento: () => vez?.vento?.() ?? 0,
+    prende: (x, y) => vez?.prende?.(x, y) ?? 0,
+    desliza: (x, y) => vez?.desliza?.(x, y) ?? 0,
+    cortar: (x, y, r) => vez?.cortar?.(x, y, r) ?? false,
+    fere: (x, y) => raios.fere!(x, y),
+    aterrar: (x, y, r) => raios.aterrar!(x, y, r),
   };
 }

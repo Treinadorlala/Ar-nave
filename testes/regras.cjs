@@ -128,7 +128,7 @@ async function mata(b) {
   const cortados = await t.evaluate(async () => {
     const cena = window.jogo.scene.getScene('fase');
     const { garantirQuadro } = await import('/src/arte.ts');
-    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 4]]) {
+    for (const [pasta, fn, areas] of [['capitulo2/arte', 'criarCapitulo2', 5], ['capitulo3/arte', 'criarCapitulo3', 5]]) {
       const m = await import(`/src/${pasta}.ts`);
       for (let a = 0; a < areas; a++) m[fn](cena, a);
     }
@@ -693,6 +693,228 @@ async function deserto(b) {
   await t.context().close();
 }
 
+/** A área 5 do capítulo 3 (tempestade): raios, perigos que se revezam, inimigos, reforços, recheio e a fase do chefão. */
+async function tempestade(b) {
+  const p = await pagina(b);
+  const regras = await p.evaluate(async () => {
+    const { sortear, sortearBrinde, HABILIDADES } = await import('/src/habilidades.ts');
+    const { FASES } = await import('/src/fases.ts');
+    const daqui = ['pararaios', 'calmaria', 'estimacao'];
+    const novos = Object.keys(HABILIDADES);
+    const momento = { poderes: {}, vidas: 3, faltando: 2, noChefe: false, inimigos: 2, novos };
+    let fora = 0, semNada = 0;
+    for (let i = 0; i < 400; i++) {
+      for (const ilha of [0, 5, 9, 10, 11, 12, 13]) {
+        if (sortear({ ...momento, ilha }).some((o) => daqui.includes(o.id))) fora++;
+        if (daqui.includes(sortearBrinde(novos, Math.random, ilha))) fora++;
+      }
+      if (!sortear({ ...momento, ilha: 14 }).some((o) => daqui.includes(o.id))) semNada++;
+    }
+    const fases = FASES.filter((f) => f.ilha === 14).map((f) => [f.id, f.ondas.length, !!f.elite]);
+    return { fora, semNada, fases };
+  });
+  conferir('reforços da tempestade: só na área 5 do capítulo 3, e lá vem um nas três cartas', !regras.fora && !regras.semNada, JSON.stringify(regras));
+  const ultima = regras.fases[regras.fases.length - 1];
+  conferir('tempestade: cinco fases, e só a do chefão tem cinco ondas e não é de elite',
+    regras.fases.length === 5 && ultima[1] === 5 && !ultima[2] && regras.fases.slice(0, 4).every((f) => f[2]), JSON.stringify(regras.fases));
+  await p.context().close();
+
+  const t = await pagina(b, { teste: true });
+  // os raios: avisam antes, tiram um coração de quem fica, metade no fácil e o para-raios puxa
+  const raios = {};
+  for (const modo of ['facil', 'normal']) {
+    await ir(t, 'fase', { modo, fase: await indiceDaFase(t, 'c3-5-1') });
+    raios[modo] = await t.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      const j = s.jogadores[0];
+      s.scene.pause();
+      s.estado = 'jogando';
+      s.pausado = false;
+      const limpar = () => {
+        s.inimigos.forEach((e) => e.destruir());
+        s.inimigos = [];
+        s.balas.forEach((x) => x.img.setVisible(false));
+        j.graca = j.invencivel = 0;
+        j.escudoPronto = false;
+      };
+      const ceu = s.mecanica;
+      const desenho = () => s.children.list.find((o) => o.type === 'Graphics' && o.depth === 2.8).commandBuffer.length;
+      /** Anda até o aviso aparecer. */
+      const ateAvisar = () => {
+        ceu.parar();
+        j.aviao.setPosition(200, 600);
+        let n = 0;
+        while (!desenho() && n++ < 2000) ceu.mover(0.02);
+      };
+      limpar();
+      ateAvisar();
+      let aviso = 0;
+      while (!ceu.fere(200, 600) && aviso < 4) { ceu.mover(0.02); aviso += 0.02; }
+      const vidas = j.vidas;
+      s.conferirAviao(j, 0.001);
+      const perdeu = vidas - j.vidas;
+      // quem sai do lugar marcado não perde
+      limpar();
+      ateAvisar();
+      j.aviao.setPosition(200, 300);
+      const quantos = ceu.aterrar(200, 400, 2000);
+      ateAvisar();
+      j.aviao.setPosition(200, 380);
+      while (!ceu.fere(200, 600) && desenho()) ceu.mover(0.02);
+      const antes = j.vidas;
+      s.conferirAviao(j, 0.001);
+      const fugiu = antes - j.vidas;
+      // o para-raios perto do alvo: o raio cai nele e não fere
+      limpar();
+      ateAvisar();
+      j.aviao.setPosition(200, 660);
+      j.poderes = { pararaios: 1 };
+      j.esperaPararaios = 0;
+      s.usarReforcos(j, 0.01);
+      let puxado = true;
+      for (let i = 0; i < 200; i++) { ceu.mover(0.02); if (ceu.fere(200, 600)) puxado = false; }
+      // e o tiro que passa perto some nele
+      limpar();
+      j.esperaPararaios = 0;
+      j.pararaiosResta = 0;
+      s.usarReforcos(j, 0.01);
+      const vara = j.pararaios;
+      s.soltarBala(vara.x + 60, vara.y, Math.PI / 2, 'bala', 60);
+      for (let i = 0; i < 60; i++) { s.usarReforcos(j, 0.01); s.moverBalas(0.01); }
+      const engoliu = !s.balas.some((x) => x.img.visible);
+      j.poderes = {};
+      return { aviso: +aviso.toFixed(2), perdeu, quantos, fugiu, puxado, engoliu };
+    });
+  }
+  const r = raios.normal;
+  conferir('raios: avisam antes, tiram um coração de quem fica e não de quem sai', r.aviso > 0.8 && r.perdeu === 1 && r.fugiu === 0 && raios.facil.aviso > r.aviso, JSON.stringify(raios));
+  conferir('raios: metade no fácil, e o para-raios puxa o raio e o tiro', raios.facil.quantos === 1 && r.quantos === 2 && r.puxado && r.engoliu, JSON.stringify(raios));
+
+  // a cada onda volta um perigo antigo, um de cada vez; com o chefe, só os raios
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-5-1') });
+  const vez = await t.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    s.scene.pause();
+    const ceu = s.mecanica;
+    const miragens = () => s.children.list.filter((o) => o.type === 'Image' && o.visible && /-c3e$/.test(o.texture.key) && o.depth === 1 && o.alpha < 0.7).length;
+    const olhar = () => {
+      const viu = { vento: false, cipo: false, gelo: false, miragem: false };
+      for (let n = 0; n < 700; n++) {
+        ceu.mover(0.02);
+        if (ceu.vento()) viu.vento = true;
+        if (miragens()) viu.miragem = true;
+        for (let x = 10; x < 400; x += 12)
+          for (let y = 150; y < s.altura - 60; y += 8) {
+            if (!viu.cipo && ceu.prende(x, y)) viu.cipo = true;
+            if (!viu.gelo && ceu.desliza(x, y)) viu.gelo = true;
+          }
+      }
+      return Object.keys(viu).filter((k) => viu[k]).join('+');
+    };
+    const ondas = [0, 1, 2, 3, 4].map((n) => { s.onda = n; return olhar(); });
+    s.chefe = { presente: false };
+    const noChefe = olhar();
+    s.chefe = null;
+    return { ondas, noChefe };
+  });
+  conferir('tempestade: cada onda traz um perigo antigo, um de cada vez, e com o chefe só os raios',
+    vez.ondas.join() === 'vento,cipo,gelo,miragem,vento' && vez.noChefe === '', JSON.stringify(vez));
+
+  // os três inimigos, a calmaria, a nuvem de estimação e o recheio que troca
+  await ir(t, 'fase', { modo: 'normal', fase: await indiceDaFase(t, 'c3-5-1') });
+  const bichos = await t.evaluate(async () => {
+    const { Inimigo } = await import('/src/inimigos.ts');
+    const { AVIOES } = await import('/src/jogador.ts');
+    const s = window.jogo.scene.getScene('fase');
+    const j = s.jogadores[0];
+    s.scene.pause();
+    s.estado = 'jogando';
+    s.pausado = false;
+    s.inimigos.forEach((e) => e.destruir());
+    s.inimigos = [];
+    const tiros = [];
+    const mundo = { altura: s.altura, furia: 1, alvo: () => ({ x: 200, y: 700, vx: 0 }), alvos: () => [], atirar: (x, y, a, tx, v) => tiros.push({ a, tx, v }) };
+    const novo = (tipo) => {
+      const e = new Inimigo(s, tipo, s.perfil, 0, 1, '-c3e');
+      e.img.setPosition(200, e.paradaY);
+      e.baseX = 200;
+      return e;
+    };
+    const nuvem = novo('nuvenzinha');
+    nuvem.recarga = 0.3;
+    nuvem.atualizar(0.02, mundo);
+    const avisou = nuvem.exclamacao.visible && !tiros.length;
+    for (let i = 0; i < 30; i++) nuvem.atualizar(0.02, mundo);
+    const faisca = tiros[0];
+    tiros.length = 0;
+    const guarda = novo('guardachuva');
+    guarda.recarga = 0.01;
+    guarda.atualizar(0.02, mundo);
+    const lados = [tiros.some((x) => Math.cos(x.a) < -0.4), tiros.some((x) => Math.cos(x.a) > 0.4)];
+    tiros.length = 0;
+    // o Gotão vira dois pingos, que não atiram e saem sem valer ponto
+    const gotao = novo('traca');
+    s.inimigos = [gotao];
+    gotao.ferir(999);
+    s.recolherInimigos();
+    const pingos = s.inimigos.length;
+    const pontos = s.pontos;
+    for (let i = 0; i < 700; i++) {
+      for (const e of s.inimigos) e.atualizar(0.02, mundo);
+      s.recolherInimigos();
+    }
+    const pingo = { quantos: pingos, resto: s.inimigos.length, tiros: tiros.length, pontos: s.pontos - pontos };
+    [nuvem, guarda].forEach((e) => e.destruir());
+
+    // Olho calmo: sem vento, e o tiro perto anda pela metade
+    j.aviao.setPosition(200, 600);
+    j.poderes = { calmaria: 1 };
+    j.esperaCalma = 0;
+    s.usarReforcos(j, 0.01);
+    s.balas.forEach((x) => x.img.setVisible(false));
+    s.soltarBala(200, 540, Math.PI / 2, 'bala', 100);
+    s.soltarBala(40, 100, Math.PI / 2, 'bala', 100);
+    const [perto, longe] = s.balas.filter((x) => x.img.visible);
+    s.moverBalas(0.1);
+    const xAntes = j.aviao.x;
+    s.mundo().ventar(200, 0.1);
+    const calmo = { perto: perto.img.y - 540, longe: longe.img.y - 100, vento: j.aviao.x - xAntes };
+    j.calmaResta = 0;
+
+    // a nuvem de estimação: chove 2 por segundo em quem está perto
+    const alvo = novo('nuvenzinha');
+    alvo.vida = 500;
+    s.inimigos = [alvo];
+    j.poderes = { estimacao: 1 };
+    // primeiro a nuvem tem que chegar (atravessa a tela); só então a conta começa
+    for (let i = 0; i < 200; i++) s.usarReforcos(j, 0.02);
+    const antes = alvo.vida;
+    for (let i = 0; i < 100; i++) s.usarReforcos(j, 0.02);
+    const chuva = +(antes - alvo.vida).toFixed(2);
+    j.poderes = {};
+    s.inimigos = [];
+    alvo.destruir();
+
+    // o recheio da Tapioca troca a cada onda
+    j.modelo = AVIOES.findIndex((a) => a.tiro === 'recheio');
+    const recheios = [0, 1, 2, 3, 4].map((n) => {
+      s.onda = n;
+      j.esperaTiro = 0;
+      j.solto = false;
+      s.atirar(0.001);
+      return s.tiros.getChildren().filter((x) => x.active).pop().texture.key;
+    });
+    return { avisou, faisca, lados, pingo, calmo, chuva, recheios };
+  });
+  conferir('nuvem de raio: avisa antes e o tiro é mais rápido', bichos.avisou && bichos.faisca?.tx === 'faisca-c3' && bichos.faisca.v > 200, JSON.stringify({ a: bichos.avisou, f: bichos.faisca }));
+  conferir('guarda-chuva virado: o leque sai para os dois lados', bichos.lados[0] && bichos.lados[1], JSON.stringify(bichos.lados));
+  conferir('Gotão: vira dois pingos que não atiram e somem sem valer ponto', bichos.pingo.quantos === 2 && !bichos.pingo.resto && !bichos.pingo.tiros && !bichos.pingo.pontos, JSON.stringify(bichos.pingo));
+  conferir('Olho calmo: o tiro perto anda pela metade e o vento não empurra', Math.abs(bichos.calmo.perto / bichos.calmo.longe - 0.5) < 0.01 && !bichos.calmo.vento, JSON.stringify(bichos.calmo));
+  conferir('nuvem de estimação: chove 2 de dano por segundo', Math.abs(bichos.chuva - 4) < 0.3, String(bichos.chuva));
+  conferir('tempestade: o recheio da Tapioca troca a cada onda', bichos.recheios.join() === 'recheio-1,recheio-2,recheio-3,recheio-4,recheio-1', bichos.recheios.join());
+  await t.context().close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const saves = JSON.parse(lerReferencia('saves.json'));
@@ -846,7 +1068,7 @@ async function deserto(b) {
     const { texturaDoChao } = await import('/src/chao.ts');
     const { FASES } = await import('/src/fases.ts');
     const cena = window.jogo.scene.getScenes(true)[0];
-    return [6, 7, 8, 9, 10, 11, 12, 13].map((ilha) => {
+    return [6, 7, 8, 9, 10, 11, 12, 13, 14].map((ilha) => {
       const fases = FASES.filter((f) => f.ilha === ilha).map((f) => {
         const tela = cena.textures.get(texturaDoChao(cena, f.mundo)).getSourceImage();
         const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data;
@@ -872,6 +1094,7 @@ async function deserto(b) {
   await mata(b);
   await serra(b);
   await deserto(b);
+  await tempestade(b);
 
   await b.close();
   fim();

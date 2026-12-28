@@ -172,6 +172,19 @@ export const HABILIDADES = {
     nome: 'Bola de feno', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-4-3', ambiente: 13,
     texto: (n) => `A cada ${n === 1 ? 6 : 4} s, atravessa a tela apagando tiros`,
   },
+  // capítulo 3, área 5: só nas fases da tempestade
+  pararaios: {
+    nome: 'Para-raios', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-5-1', ambiente: 14,
+    texto: (n) => `A cada ${n === 1 ? 9 : 7} s, puxa raios e tiros de perto por 2 s`,
+  },
+  calmaria: {
+    nome: 'Olho calmo', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c3-5-2', ambiente: 14,
+    texto: (n) => `A cada 12 s, por ${n === 1 ? '1,5' : '2,5'} s: sem vento e tiros perto lentos`,
+  },
+  estimacao: {
+    nome: 'Nuvem de estimação', raridade: 'raro', tipo: 'area', max: 2, fase: 'c3-5-4', ambiente: 14,
+    texto: (n) => `Uma nuvenzinha chove no inimigo mais perto, ${n + 1} por segundo`,
+  },
   reviver: { nome: 'Reviver', raridade: 'epico', tipo: 'apoio', max: 99, texto: () => 'Traz um amigo de volta com a vida cheia' },
 } satisfies Record<string, Habilidade>;
 
