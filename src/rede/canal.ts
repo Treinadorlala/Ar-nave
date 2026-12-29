@@ -120,6 +120,11 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
     });
   };
   escutarDireto();
+  // ao sair para mandar o código, o celular corta o registro: refaz assim que a tela voltar
+  const voltou = () => {
+    if (!document.hidden && peer?.disconnected && !peer.destroyed) peer.reconnect();
+  };
+  document.addEventListener('visibilitychange', voltou);
 
   void ligarServidores().then((lista) => {
     if (fechada) return lista.forEach((x) => x.end(true));
@@ -148,6 +153,7 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
 
   return () => {
     fechada = true;
+    document.removeEventListener('visibilitychange', voltou);
     for (const k of pelaPonte.values()) k.canal.fechar();
     setTimeout(() => {
       peer?.destroy();
@@ -164,6 +170,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   let ponteViva = false;
   let peer: Peer | null = null;
   let clientes: MqttClient[] = [];
+  let insistir: ReturnType<typeof setInterval> | undefined;
   const limpar = () => {
     acabou = true;
     clearTimeout(reserva);
@@ -171,6 +178,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   };
   const desistir = () => {
     cancelado = true;
+    clearInterval(insistir);
     limpar();
     peer?.destroy();
     clientes.forEach((x) => x.end(true));
@@ -183,10 +191,16 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   const tentarDireto = () => {
     if (window.SEM_DIRETO) return;
     peer = novoPeer();
-    peer.on('open', () => {
-      const c = peer!.connect(idDaSala(codigo), { reliable: true, serialization: 'raw' });
+    let tentativa: DataConnection | null = null;
+    let ligado = false;
+    const chamar = () => {
+      if (ligado || cancelado || !peer?.open || peer.destroyed) return;
+      tentativa?.close();
+      const c = (tentativa = peer.connect(idDaSala(codigo), { reliable: true, serialization: 'raw' }));
       c.on('open', () => {
-        if (cancelado || (acabou && !ponteViva)) return void c.close();
+        if (ligado || cancelado || (acabou && !ponteViva)) return void c.close();
+        ligado = true;
+        clearInterval(insistir);
         // chegou depois da ponte: larga a ponte e segue pelo direto
         if (pelaPonte) pelaPonte.fechar();
         else clientes.forEach((x) => x.end(true));
@@ -195,6 +209,11 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
         ligou(canal);
         canal.enviar(ola());
       });
+    };
+    peer.on('open', () => {
+      chamar();
+      clearInterval(insistir);
+      insistir = setInterval(chamar, 9000);
     });
     peer.on('error', () => {});
   };
@@ -218,7 +237,11 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
           if (acabou) return;
           limpar();
           // o direto ainda pode abrir: mais um tempo antes de desistir dele
-          setTimeout(() => pelaPonte && ponteViva && peer?.destroy(), 25_000);
+          setTimeout(() => {
+            if (!pelaPonte || !ponteViva) return;
+            clearInterval(insistir);
+            peer?.destroy();
+          }, 45_000);
           escolhido = cliente;
           clientes.filter((x) => x !== cliente).forEach((x) => x.end(true));
           k = criarCanal(false, publicar, () => {
