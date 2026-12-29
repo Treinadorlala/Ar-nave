@@ -456,3 +456,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: o dono pediu setas e um X na lista de poderes, poderes iguais para todos os aviões, um X na lista de roupas, especial, piloto e equipamento por avião e equipamentos novos onde faltasse. Junto entrou a área 6 do capítulo 3 e os fundos das fases 6-2 e 6-5 foram repintados.
 - 2026-12-29: o dono pediu para testar tudo e publicar. A bateria completa passou (655 verificações) e a área 6 e o hangar foram para o site.
 - 2026-12-29: o dono pediu para programar o que faltava do capítulo 3: o piloto de 180 estrelas e a cena final da história. Com isso os três capítulos estão completos.
+- 2026-12-29: o dono pediu para testar tudo e publicar o fim do capítulo 3. A bateria completa passou (661 verificações) e foi para o site.
