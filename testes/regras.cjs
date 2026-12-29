@@ -1327,7 +1327,7 @@ async function fimDoCapitulo3(b) {
   await m.context().close();
 }
 
-/** A bobina fica ligada mesmo sem inimigo; pedras do avião e do estilingue não quicam. */
+/** Raio e laser saem em rajadas, com o mesmo dano por segundo dos outros; pedras do avião e do estilingue não quicam. */
 async function armas(b) {
   const p = await pagina(b, { teste: true });
   await ir(p, 'fase', { modo: 'normal', fase: 0 });
@@ -1348,18 +1348,32 @@ async function armas(b) {
       s.tiros.getChildren().forEach((t) => s.tiros.killAndHide(t));
     };
 
-    // sem nenhum inimigo, o raio é desenhado em todo quadro, também entre um disparo e outro
+    // sem nenhum inimigo, o raio liga e desliga: rajada e pausa
     usar('bobina');
-    const desenhos = [0, 1, 2].map(() => {
-      s.atirar(0.01);
-      return s.desenhoFeixe.commandBuffer.length;
+    const quadros = Array.from({ length: 80 }, () => {
+      s.atirar(1 / 60);
+      return s.desenhoFeixe.commandBuffer.length > 0;
     });
-    // com um inimigo ao alcance, ele leva dano
-    let dano = 0;
-    s.inimigos = [{ img: { x: 230, y: 450 }, raio: 20, vida: 99, ferir: (d) => (dano += d) }];
-    j.esperaTiro = 0;
-    s.atirar(0.01);
-    s.inimigos = [];
+    const raio = { ligado: quadros.filter(Boolean).length, desligado: quadros.filter((q) => !q).length };
+
+    // dano por segundo de cada avião num alvo parado logo à frente
+    const porSegundo = {};
+    for (const aviao of AVIOES) {
+      usar(aviao.tiro);
+      let dano = 0;
+      s.inimigos = [{ img: { x: 200, y: 440, active: true }, raio: 40, vida: 1e9, ferir: (d) => (dano += d), atualizar() {}, gelar() {}, empurrar() {}, queimar() {} }];
+      const andar = (segundos) => {
+        for (let i = 0; i < segundos * 60; i++) {
+          s.atirar(1 / 60);
+          s.moverInimigos(1 / 60);
+        }
+      };
+      andar(3);
+      dano = 0;
+      andar(12);
+      porSegundo[aviao.nome] = Math.round((dano / 12) * 100) / 100;
+      s.inimigos = [];
+    }
 
     // o tiro de pedra sai pela lateral sem voltar
     usar('estilingue');
@@ -1377,9 +1391,11 @@ async function armas(b) {
       for (let i = 0; i < 4; i++) s.moverPedras(0.05);
       return { resta: s.pedras.length, vx: p.vx, vy: p.vy };
     };
-    return { desenhos, dano, tiro, lado: solta(6, 300, -380, -50), alto: solta(200, 6, 20, -380), meteoro: solta(6, 300, -330, -50, 16) };
+    return { raio, porSegundo, tiro, lado: solta(6, 300, -380, -50), alto: solta(200, 6, 20, -380), meteoro: solta(6, 300, -330, -50, 16) };
   });
-  conferir('bobina: o raio fica ligado sem inimigo, em todo quadro, e fere quem chega ao alcance', r.desenhos.every((n) => n > 0) && r.dano > 0, JSON.stringify([r.desenhos, r.dano]));
+  conferir('bobina: o raio sai em rajadas, com pausa, mesmo sem inimigo', r.raio.ligado > 15 && r.raio.desligado > 15, JSON.stringify(r.raio));
+  const danos = Object.values(r.porSegundo);
+  conferir('todos os aviões dão o mesmo dano por segundo', Math.max(...danos) / Math.min(...danos) < 1.06, JSON.stringify(r.porSegundo));
   conferir('pedras do avião e do estilingue não quicam: saem da tela', !r.tiro.ativa && r.tiro.giro === -0.5 && r.lado.resta === 0 && r.lado.vx === -380 && r.alto.resta === 0 && r.alto.vy === -380, JSON.stringify([r.tiro, r.lado, r.alto]));
   conferir('os meteoros do especial continuam quicando', r.meteoro.resta === 1 && r.meteoro.vx === 330, JSON.stringify(r.meteoro));
   await p.context().close();

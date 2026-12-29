@@ -62,6 +62,13 @@ const CANHOES: [number, number, number][][] = [
   [[0, 0, 0.8], [-6, -0.2, 0.5], [6, 0.2, 0.5]],
   [[-9, 0, 0.6], [9, 0, 0.6], [-13, -0.22, 0.45], [13, 0.22, 0.45]],
 ];
+/** Raio e laser: os mesmos danos de CANHOES, mas saindo bem separados um do outro. */
+const ESPACADOS: [number, number, number][][] = [
+  [[0, 0, 1]],
+  [[-22, 0, 0.65], [22, 0, 0.65]],
+  [[0, 0, 0.8], [-30, -0.2, 0.5], [30, 0.2, 0.5]],
+  [[-16, 0, 0.6], [16, 0, 0.6], [-38, -0.22, 0.45], [38, 0.22, 0.45]],
+];
 const REGEN_ESCUDO = [22, 17, 12];
 
 export class Fase extends Phaser.Scene {
@@ -1843,7 +1850,7 @@ export class Fase extends Phaser.Scene {
       e.atualizar(dt, mundo);
       if (e.img.y < 0) continue;
       for (const t of tiros) {
-        if (e.vida > 0 && t.active && t.getData('ja') !== e && Phaser.Math.Distance.Between(t.x, t.y, e.img.x, e.img.y) < e.raio) {
+        if (e.vida > 0 && t.active && t.getData('ja') !== e && !t.getData('passou')?.has(e) && Phaser.Math.Distance.Between(t.x, t.y, e.img.x, e.img.y) < e.raio) {
           this.acertou(t, (dano) => e.ferir(dano), e);
         }
       }
@@ -2645,14 +2652,15 @@ export class Fase extends Phaser.Scene {
 
   private disparar(
     j: Jogador, x: number, y: number, angulo: number, dano: number, escala = 1, textura = 'tiro',
-    extra: { area?: number; raio?: number; velocidade?: number; recheio?: number } = {},
+    extra: { area?: number; raio?: number; velocidade?: number; recheio?: number; atravessa?: boolean } = {},
   ) {
     const tiro = this.tiros.get(x, y, textura) as Phaser.GameObjects.Image | null;
     tiro?.setTexture(textura).setActive(true).setVisible(true).setScale(escala / RESOLUCAO).setRotation(angulo).setData('dano', dano).setData('dono', j)
       // o tiro é reaproveitado: o que é especial de um não pode sobrar para o outro
       .setData('area', extra.area ?? 0).setData('raio', extra.raio ?? 0).setData('velocidade', extra.velocidade ?? 0)
       // recheio de semente (2): atravessa um inimigo; `ja` é quem ele já atravessou
-      .setData('recheio', extra.recheio ?? 0).setData('fura', extra.recheio === 2 ? 1 : 0).setData('ja', null);
+      .setData('recheio', extra.recheio ?? 0).setData('fura', extra.recheio === 2 ? 1 : 0).setData('ja', null)
+      .setData('passou', extra.atravessa ? new Set<Inimigo>() : null);
   }
 
   /** O tiro acertou: tira o dano, explode em volta se for torpedo e devolve o quanto carrega o especial. */
@@ -2660,7 +2668,9 @@ export class Fase extends Phaser.Scene {
     if (comum && t.getData('recheio') === 1) comum.empurrar(9);
     // recheio de gelo (6): o inimigo comum fica 20% mais lento por 1 s
     if (comum && t.getData('recheio') === 6) comum.gelar(1, 0.2);
-    if (comum && t.getData('fura')) t.setData('fura', 0).setData('ja', comum);
+    const passou = t.getData('passou') as Set<Inimigo> | null;
+    if (comum && passou) passou.add(comum);
+    else if (comum && t.getData('fura')) t.setData('fura', 0).setData('ja', comum);
     else this.tiros.killAndHide(t);
     const dano = t.getData('dano') as number;
     const area = t.getData('area') as number;
@@ -2696,16 +2706,12 @@ export class Fase extends Phaser.Scene {
       j.esperaTiro -= dt;
       j.rajada = Math.max(0, j.rajada - dt);
       const { tiro } = AVIOES[j.modelo];
-      // o raio da bobina fica ligado o tempo todo; o dano continua saindo no ritmo dos tiros
-      if (tiro === 'bobina' && !j.solto) this.raioDaBobina(j);
-      if (j.solto || (tiro !== 'laser' && j.esperaTiro > 0)) continue;
+      // cada raio da rajada fica na tela por um instante, seguindo o inimigo
+      if (tiro === 'bobina' && (j.raioResta -= dt) > 0 && !j.solto) this.raioDaBobina(j);
+      if (j.solto || j.esperaTiro > 0) continue;
       const forca = (1 + 0.2 * j.nivelDe('carimbo')) * (j.item === 'tinta' ? 1.1 : 1) * (j.tem('pontaria') ? 1.08 : 1);
       const ritmo = PIPOCA.tirosPorSegundo * (1 + 0.15 * j.nivelDe('manivela')) * (j.item === 'helice' ? 1.1 : 1) * (j.rajada > 0 ? 2 : 1) * (j.tem('helice') ? 1.08 : 1) * (j.tem('pressa') && j.vidas === 1 ? 1.2 : 1);
       // cada avião atira do seu jeito; o que sai por segundo é igual em todos
-      if (tiro === 'laser') {
-        this.feixe(j, forca * ritmo, dt);
-        continue;
-      }
       let pausa = 1 / ritmo;
       let peso = 1;
       if (tiro === 'foguete') {
@@ -2722,12 +2728,20 @@ export class Fase extends Phaser.Scene {
         pausa *= 3;
         peso = 3;
         j.salva++;
+      } else if (tiro === 'laser') {
+        // rajada de 4 riscos e uma pausa: a volta toda dura 4 tiros comuns e cada risco vale um
+        pausa = (++j.salva % 4 ? 0.55 : 2.35) / ritmo;
+      } else if (tiro === 'bobina') {
+        // rajada de 3 raios e uma pausa: a volta toda dura 4 tiros comuns, divididos pelos 3
+        pausa = (++j.salva % 3 ? 0.7 : 2.6) / ritmo;
+        peso = 4 / 3;
+        j.raioResta = 0.5 / ritmo;
       } else if (tiro === 'recheio') {
         // cinco bolinhas de 1,2 por segundo: o mesmo dano por segundo dos outros
         pausa *= 1.2;
         peso = 1.2;
       }
-      for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')]) {
+      for (const [desloca, angulo, fracao] of (tiro === 'laser' || tiro === 'bobina' ? ESPACADOS : CANHOES)[j.nivelDe('selo')]) {
         const x = j.x + desloca;
         const y = j.y - 40;
         const dano = fracao * forca * peso;
@@ -2737,6 +2751,7 @@ export class Fase extends Phaser.Scene {
         else if (tiro === 'leque') for (const lado of [-1, 0, 1]) this.disparar(j, x + lado * 7, y, angulo + lado * 0.06, dano / 3, 1, 'gota-quindim');
         // torpedo: 4 no alvo e mais 2 em quem estiver em volta (o alvo leva os dois)
         else if (tiro === 'torpedo') this.disparar(j, x, y, angulo, (dano * 2) / 3, 1, 'torpedo-tiro', { area: dano / 3, raio: 60, velocidade: 300 });
+        else if (tiro === 'laser') this.disparar(j, x, y, angulo, dano, 1, 'laser-tiro', { velocidade: 620, atravessa: true });
         else if (tiro === 'estilingue') this.disparar(j, x, y, angulo + (j.salva % 2 ? 0.14 : -0.14), dano, 1, 'pedra-tiro', { velocidade: 430 });
         else if (tiro === 'bobina') {
           const alvo = this.alvoPerto(j.x, j.y, this.altura / 2);
@@ -2759,7 +2774,7 @@ export class Fase extends Phaser.Scene {
     this.recolherInimigos();
   }
 
-  /** O raio da bobina: vai até o inimigo mais perto ou, sem ninguém, estala para a frente até meia tela. */
+  /** Um raio da rajada: vai até o inimigo mais perto ou, sem ninguém, estala para a frente até meia tela. */
   private raioDaBobina(j: Jogador) {
     const g = this.desenhoFeixe;
     const alcance = this.altura / 2;
@@ -2767,10 +2782,10 @@ export class Fase extends Phaser.Scene {
     // o desenho do zigue-zague muda 16 vezes por segundo
     const quadro = Math.floor(this.time.now / 60);
     const ruido = (i: number) => Math.abs(Math.sin(quadro * 12.9898 + i * 78.233) * 43758.5453) % 1;
-    for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')]) {
+    for (const [desloca, angulo, fracao] of ESPACADOS[j.nivelDe('selo')]) {
       const x = j.x + desloca;
       const y = j.y - 40;
-      const fx = alvo ? alvo.x : x + Math.sin(angulo) * (alcance - 40);
+      const fx = alvo ? alvo.x + desloca * 0.4 : x + Math.sin(angulo) * (alcance - 40);
       const fy = alvo ? alvo.y : y - Math.cos(angulo) * (alcance - 40);
       const comprimento = Math.hypot(fx - x, fy - y) || 1;
       const [nx, ny] = [-(fy - y) / comprimento, (fx - x) / comprimento];
@@ -2791,51 +2806,11 @@ export class Fase extends Phaser.Scene {
         const a = i * (Math.PI / 2) + ruido(i + 11) * 1.4;
         g.lineStyle(2.5, 0xfff6e0, 1).lineBetween(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, fx + Math.cos(a) * (10 + 6 * ruido(i + 17)), fy + Math.sin(a) * (10 + 6 * ruido(i + 17)));
       }
-    }
-    // a bolinha de energia no bico
-    const r = 8 + ruido(23) * 3;
-    g.fillStyle(0x2b1d17, 1).fillCircle(j.x, j.y - 40, r + 2.5);
-    g.fillStyle(0x9fd8ff, 1).fillCircle(j.x, j.y - 40, r);
-    g.fillStyle(0xffffff, 1).fillCircle(j.x, j.y - 40, r * 0.45);
-  }
-
-  /**
-   * Canhão laser: fere na hora tudo o que estiver na linha, atravessando os inimigos comuns e
-   * parando no chefe. `porSegundo` é o dano de um tiro comum vezes os tiros por segundo.
-   */
-  private feixe(j: Jogador, porSegundo: number, dt: number) {
-    const g = this.desenhoFeixe;
-    for (const [desloca, angulo, fracao] of CANHOES[j.nivelDe('selo')]) {
-      const x = j.x + desloca;
-      const y = j.y - 40;
-      const dano = fracao * porSegundo * dt;
-      const [dx, dy] = [Math.sin(angulo), -Math.cos(angulo)];
-      let fim = y / -dy;
-      const chefe = this.chefe;
-      let noChefe = false;
-      if (chefe?.presente)
-        for (let d = 0; d < fim; d += 8)
-          if (chefe.atinge(x + dx * d, y + dy * d)) {
-            fim = d;
-            noChefe = true;
-          }
-      for (const e of this.inimigos) {
-        if (e.vida <= 0 || e.img.y <= 0) continue;
-        const ao = (e.img.x - x) * dx + (e.img.y - y) * dy;
-        const lado = Math.abs((e.img.x - x) * dy - (e.img.y - y) * dx);
-        if (ao > 0 && ao < fim && lado < e.raio * 0.7 + 4) {
-          e.ferir(dano);
-          this.carregar(j, dano);
-        }
-      }
-      const [fx, fy] = [x + dx * fim, y + dy * fim];
-      for (const [largura, cor, alfa] of [[10, 0x8fd83a, 0.4], [5, 0xfff0a0, 0.9], [2, 0xffffff, 1]])
-        g.lineStyle(largura * (0.6 + 0.4 * fracao), cor, alfa).lineBetween(x, y, fx, fy);
-      if (noChefe) {
-        g.fillStyle(0xfff6e0, 0.8).fillCircle(fx, fy, 6 + Math.random() * 3);
-        this.ferirChefe(dano * (j.tem('cacador') ? 1.12 : 1));
-        this.carregar(j, dano);
-      }
+      // a bolinha de energia de onde o raio sai
+      const r = (8 + ruido(23) * 3) * k;
+      g.fillStyle(0x2b1d17, 1).fillCircle(x, y, r + 2.5);
+      g.fillStyle(0x9fd8ff, 1).fillCircle(x, y, r);
+      g.fillStyle(0xffffff, 1).fillCircle(x, y, r * 0.45);
     }
   }
 }

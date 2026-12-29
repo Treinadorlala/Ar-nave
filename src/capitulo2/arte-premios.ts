@@ -226,6 +226,11 @@ export function criarPremiosDoCeu(cena: Phaser.Scene) {
   quadro(cena, 'esfera', 128, (g) => esfera(g, 60, 'rgba(95,200,220,.85)', 'rgba(210,248,255,.8)'), 3.5);
   quadro(cena, 'miniburaco', 96, (g) => redemoinhoNegro(g, 42), 3);
   quadro(cena, 'torpedo-tiro', 36, torpedinho);
+  quadro(cena, 'laser-tiro', 40, (g) => {
+    elipse(g, 0, 0, 5.5, 16, '#8FD83A');
+    elipse(g, 0, 0, 3, 12, '#FFF0A0', false);
+    elipse(g, 0, 0, 1.3, 8, '#FFFFFF', false);
+  });
   quadro(cena, 'pedra-tiro', 22, (g) => {
     bola(g, 0, 0, 8.5, 8, '#E9C46A');
     elipse(g, -2.5, -2.5, 2.4, 1.8, '#FFF6E0', false);

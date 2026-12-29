@@ -459,3 +459,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-29: o dono pediu para testar tudo e publicar o fim do capítulo 3. A bateria completa passou (661 verificações) e foi para o site.
 - 2026-12-29: o dono mandou gravação do jogo e não gostou de duas armas: o raio que só aparecia com inimigo agora fica ligado sempre, com desenho novo; as bolinhas que quicavam (avião e reforço de pedras) passaram a ir em linha reta. O especial de meteoros e a bola de praia continuam quicando.
 - 2026-12-29: o dono pediu para testar tudo e publicar o raio sempre ligado e as pedras sem quicar. A bateria completa passou (664 verificações) e foi para o site.
+- 2026-12-29: o dono pediu raio e laser em rajadas, com os três tiros bem separados. Regra do dono: todos os aviões dão o mesmo dano por segundo (medido: 6 nos onze, num alvo parado). Pediu para não rodar a bateria: ele mesmo testa.

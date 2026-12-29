@@ -5915,7 +5915,7 @@
    "cor": 8034863,
    "especial": "eletrica",
    "tiro": "laser",
-   "arma": "Laser: feixe fino que acerta na hora e atravessa."
+   "arma": "Rajadas de laser que atravessam os inimigos."
   },
   {
    "nome": "Rapadura",
@@ -5937,7 +5937,7 @@
    "cor": 14839855,
    "especial": "buraconegro",
    "tiro": "bobina",
-   "arma": "Raio constante que procura o inimigo, até meia tela."
+   "arma": "Rajadas de raio que procuram o inimigo, até meia tela."
   },
   {
    "nome": "Canjica",
