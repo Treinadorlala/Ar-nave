@@ -105,6 +105,21 @@ async function jogar(dono, amigos, segundos) {
       await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 });
     } else conferir(`${nome}: chega a vez de um amigo escolher`, false, `vez ${vez}`);
 
+    // todos recebem as cartas ao mesmo tempo e podem escolher em qualquer ordem
+    await jogar(dono, amigos, 1);
+    await dono.evaluate((n) => { const s = window.jogo.scene.getScene('fase'); s.pendentes = n; s.abrirEscolha(); }, quantos);
+    await dono.waitForTimeout(1500);
+    const mesa = await dono.evaluate(() => window.jogo.scene.getScene('fase').mesa.size);
+    const comCartas = await Promise.all(amigos.map((a) => a.evaluate(() => !!window.jogo.scene.getScene('convidado').escolha)));
+    conferir(`${nome}: todos recebem as cartas ao mesmo tempo`, mesa === quantos && comCartas.every(Boolean), JSON.stringify([mesa, comCartas]));
+    for (const a of amigos) { await tocarEm(a, 66, 400); await dono.waitForTimeout(700); }
+    const falta = await estado(dono);
+    conferir(`${nome}: o jogo espera o último escolher`, falta.estado === 'escolhendo' && falta.pendentes === 1, JSON.stringify(falta));
+    await tocarEm(dono, 66, 400);
+    await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 });
+    const atraso = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.atraso);
+    conferir(`${nome}: a ligação mede o atraso`, atraso > 0 && atraso < 2000, `${atraso} ms`);
+
     // cada um tem só o seu botão de especial
     for (let n = 0; n < quantos; n++) {
       await jogar(dono, amigos, 1);

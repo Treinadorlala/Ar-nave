@@ -231,7 +231,7 @@ export class Convidado extends Phaser.Scene {
       aviao.setPosition(this.meu.x, this.meu.y).setRotation(giro);
       helice?.setPosition(this.meu.x + Math.sin(giro) * 38 * f.escala, this.meu.y - Math.cos(giro) * 38 * f.escala).setRotation(giro);
       if (helice) helice.scaleX = ((0.15 + 0.85 * Math.abs(Math.sin(tempo / 33))) * f.escala) / RESOLUCAO;
-      this.reflexo.peca(f.meu[2])?.setPosition(this.meu.x, this.meu.y - 46);
+      this.reflexo.peca(f.meu[2])?.setPosition(this.meu.x, this.meu.y - 46 * f.escala);
     }
 
     const g = this.medidor.clear();

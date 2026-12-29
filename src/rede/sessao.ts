@@ -41,6 +41,11 @@ export const sessao = {
     return [this.canal, ...this.amigos].every((c) => !c || c.direto);
   },
 
+  /** O pior atraso entre os celulares ligados, em ms (0 enquanto não mediu). */
+  get atraso() {
+    return Math.max(0, ...[this.canal, ...this.amigos].map((c) => c?.atraso ?? 0));
+  },
+
   /** Convidado: manda ao anfitrião. Anfitrião: manda a um lugar ou a todos. */
   enviar(m: Mensagem, lugar?: number) {
     if (this.papel === 'convidado') this.canal?.enviar(m);

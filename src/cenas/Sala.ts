@@ -113,20 +113,20 @@ export class Sala extends Phaser.Scene {
       const dono = sessao.papel === 'anfitriao';
       texto(alto + 4, dono ? 'Código da sala' : 'Sala', 15);
       texto(alto + 42, sessao.codigo, 46, 'Rye', '#B8432F');
-      texto(
-        alto + 84,
+      const ligacao = () =>
+        `${sessao.direto ? 'ligação direta' : 'pela ponte'}${sessao.atraso ? `, ${sessao.atraso} ms` : ''}`;
+      const situacao = () =>
         this.falha ||
           (sessao.conectado
             ? dono
-              ? `${sessao.presentes.length + 1} de 3 na sala (${sessao.direto ? 'ligação direta' : 'pela ponte'})`
-              : `Na sala, ${sessao.presentes.length + 1} de 3 (${sessao.direto ? 'ligação direta' : 'pela ponte'})`
+              ? `${sessao.presentes.length + 1} de 3 na sala (${ligacao()})`
+              : `Na sala, ${sessao.presentes.length + 1} de 3 (${ligacao()})`
             : dono
               ? 'Esperando os amigos entrarem...'
-              : 'Procurando a sala...'),
-        14,
-        'Quicksand',
-        sessao.conectado ? '#2F7F79' : '#B8432F',
-      );
+              : 'Procurando a sala...');
+      const aviso = texto(alto + 84, situacao(), 14, 'Quicksand', sessao.conectado ? '#2F7F79' : '#B8432F');
+      // o atraso é medido a cada 2 s
+      this.time.addEvent({ delay: 1000, loop: true, callback: () => aviso.active && aviso.setText(situacao()) });
       texto(alto + 116, 'Escolha o seu avião', 17, 'Rye');
       this.avioes(alto + 184, por);
       for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 268, 54, () => {

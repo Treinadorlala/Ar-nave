@@ -92,9 +92,10 @@ export class Fase extends Phaser.Scene {
   private envio = 0;
   private vento = 0;
   private noite = false;
-  private ofertas: Id[] = [];
-  private ofertasDoAmigo: ReturnType<typeof sortear> = [];
+  /** o primeiro que ainda não escolheu */
   private escolhendo = -1;
+  /** as cartas na mesa: de cada avião que ainda está escolhendo */
+  private mesa = new Map<number, ReturnType<typeof sortear>>();
   private ultimaFim: Mensagem | null = null;
   private hud!: ReturnType<typeof criarPlacar>;
   private dadosDoPlacar!: DadosDoPlacar;
@@ -246,7 +247,7 @@ export class Fase extends Phaser.Scene {
       pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, pedras: [], bolas: [], trepadeiras: [], brasas: [], tiqueDasBrasas: 0, muralhas: [], fenos: [], nevoa: null, lasers: [], tempestades: [], bumerangues: [], viajantes: [], fogos: [], redemoinho: 0,
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       primeiroReforco: this.noChefe ? 0 : 3,
-      sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ofertas: [], ultimaFim: null, queda: null, escolhendo: -1,
+      sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ultimaFim: null, queda: null, escolhendo: -1, mesa: new Map(),
     });
 
     this.cenario = criarCenario(this, () => this.altura, true, this.fase.ilha, this.fase.mundo);
@@ -264,7 +265,7 @@ export class Fase extends Phaser.Scene {
       const lugar = this.lugares[i];
       const modelo = this.dupla ? sessao.avioes[lugar] : meuAviao();
       // no difícil (e com três no céu) os aviões ficam menores, para caber entre os tiros
-      const escala = avioes > 2 ? 0.8 : this.modo === 'dificil' ? 0.85 : 1;
+      const escala = avioes > 2 || this.modo === 'dificil' ? 0.75 : 0.85;
       const j = new Jogador(this, i, modelo, x, this.altura - 150, this.perfil.coracoes, i ? nenhuma : minhas, escala);
       j.lugar = lugar;
       this.equipar(j, i ? sessao.equipes[lugar] : minhaEquipe());
@@ -485,7 +486,7 @@ export class Fase extends Phaser.Scene {
       if (this.ultimaFim) return sessao.enviar(this.ultimaFim, de);
       j.ausente = false;
       if (j.vidas > 0) j.mostrar(true);
-      if (this.estado === 'escolhendo' && this.escolhendo === j.indice) this.time.delayedCall(800, () => this.pedirEscolha());
+      if (this.mesa.has(j.indice)) this.time.delayedCall(800, () => this.pedirEscolha(j));
     }
     if (m.t === 'e' && this.estado !== 'fim') {
       if (j.vidas > 0) j.destino.set(Number(m.x) || j.x, Number(m.y) || j.y);
@@ -499,11 +500,8 @@ export class Fase extends Phaser.Scene {
       }
     }
     if (m.t === 'especial') this.especial(j);
-    if (m.t === 'trocar' && this.estado === 'escolhendo' && this.escolhendo === j.indice) this.trocarCartas(j);
-    if (m.t === 'escolha' && this.estado === 'escolhendo' && this.escolhendo === j.indice && this.ofertas.includes(m.id)) {
-      this.limparEspera();
-      this.aplicar(j, m.id as Id);
-    }
+    if (m.t === 'trocar' && this.mesa.has(j.indice)) this.trocarCartas(j);
+    if (m.t === 'escolha' && this.mesa.get(j.indice)?.some((o) => o.id === m.id)) this.aplicar(j, m.id as Id);
   }
 
   /** Quem perde a ligação sai do céu; os outros seguem até a pessoa voltar. */
@@ -514,11 +512,7 @@ export class Fase extends Phaser.Scene {
       j.ausente = true;
       j.dedo = null;
       j.mostrar(false);
-      if (this.estado === 'escolhendo' && this.escolhendo === j.indice) {
-        this.limparEspera();
-        this.pendentes--;
-        this.estado = 'jogando';
-      }
+      if (this.mesa.has(j.indice)) this.fecharEscolha(j);
       this.pausar();
       this.anunciar(`${AVIOES[j.modelo].nome} saiu`);
       this.faixa.setVisible(true);
@@ -550,7 +544,8 @@ export class Fase extends Phaser.Scene {
       tremer: this.tremeu,
     };
     for (const j of this.jogadores.slice(1))
-      sessao.enviar({ ...foto, eu: j.indice, meu: [idDe(j.aviao), idDe(j.helice), idDe(j.clarao)] }, j.lugar);
+      // com a fila cheia, pular a foto: senão tudo chega cada vez mais atrasado
+      if (!sessao.amigos[j.lugar]?.cheio()) sessao.enviar({ ...foto, eu: j.indice, meu: [idDe(j.aviao), idDe(j.helice), idDe(j.clarao)] }, j.lugar);
     this.sons.clear();
     this.tremeu = false;
   }
@@ -697,12 +692,10 @@ export class Fase extends Phaser.Scene {
     this.pendentes++;
   }
 
-  /** Em dupla, os dois escolhem em turnos; o reforço é só de quem escolheu. */
-  private escolhedor() {
-    const vivos = this.vivos;
-    return vivos[this.pendentes % vivos.length];
-  }
-
+  /**
+   * Em grupo, todos recebem as cartas ao mesmo tempo, cada um as suas, e o jogo volta quando o
+   * último escolher. Se sobrarem reforços, abre outra rodada.
+   */
   private abrirEscolha() {
     this.estado = 'escolhendo';
     for (const j of this.jogadores) {
@@ -713,12 +706,16 @@ export class Fase extends Phaser.Scene {
     this.pausado = true;
     this.esconderPausa();
     som.abaixar(true);
-    const quem = this.escolhedor();
-    this.ofertar(quem);
+    const vivos = this.vivos;
+    this.mesa.clear();
+    for (let k = 0; k < Math.min(this.pendentes, vivos.length); k++) this.ofertar(vivos[(this.pendentes - k) % vivos.length]);
   }
 
   /** Sorteia e mostra as três cartas de quem escolhe (no celular dele). */
   private ofertar(quem: Jogador) {
+    this.mesa.delete(quem.indice);
+    // só um por rodada recebe a carta de reviver
+    const jaTemReviver = [...this.mesa.values()].some((cartas) => cartas.some((o) => o.id === 'reviver'));
     const ofertas = sortear({
       poderes: quem.poderes,
       vidas: quem.vidas,
@@ -726,23 +723,27 @@ export class Fase extends Phaser.Scene {
       noChefe: !!this.chefe,
       inimigos: this.inimigos.length,
       novos: quem.equipe.novos,
-      caidos: this.caidos.length,
+      caidos: jaTemReviver ? 0 : this.caidos.length,
       ombro: this.vivos.some((j) => j.tem('ombro')),
       caido: this.caidos.length ? AVIOES[this.caidos[0].modelo].nome : undefined,
       ilha: this.fase.ilha,
     });
-    this.ofertas = ofertas.map((o) => o.id);
-    this.escolhendo = quem.indice;
+    this.mesa.set(quem.indice, ofertas);
+    this.mostrarEspera();
     this.atualizarPlacar();
-    if (quem.indice > 0) {
-      this.ofertasDoAmigo = ofertas;
-      this.pedirEscolha();
-      this.avisoPausa.setText(`${AVIOES[quem.modelo].nome} está escolhendo...`).setVisible(true);
-      return;
-    }
+    if (quem.indice > 0) return this.pedirEscolha(quem);
     const titulo = this.dupla ? `${AVIOES[quem.modelo].nome}, escolha` : 'Escolha um reforço';
     const trocar = this.podeTrocar(quem) ? () => this.trocarCartas(quem) : undefined;
     mostrarEscolha(this, this.altura, ofertas, (id) => this.aplicar(quem, id), titulo, AVIOES[quem.modelo].cor, trocar);
+  }
+
+  /** Quem já escolheu (ou não está na rodada) vê por quem o jogo espera. */
+  private mostrarEspera() {
+    this.escolhendo = this.mesa.size ? Math.min(...this.mesa.keys()) : -1;
+    const nomes = [...this.mesa.keys()].map((i) => AVIOES[this.jogadores[i].modelo].nome);
+    const espera = this.mesa.size > 0 && !this.mesa.has(0);
+    if (espera) this.avisoPausa.setText(`${nomes.join(' e ')} ${nomes.length > 1 ? 'estão' : 'está'} escolhendo...`);
+    this.avisoPausa.setVisible(espera);
   }
 
   private podeTrocar(j: Jogador) {
@@ -755,24 +756,29 @@ export class Fase extends Phaser.Scene {
     this.ofertar(j);
   }
 
-  private pedirEscolha() {
-    const quem = this.jogadores[this.escolhendo];
-    if (this.estado === 'escolhendo' && quem) sessao.enviar({ t: 'escolher', ofertas: this.ofertasDoAmigo, trocar: this.podeTrocar(quem) }, quem.lugar);
+  private pedirEscolha(quem: Jogador) {
+    const ofertas = this.mesa.get(quem.indice);
+    if (this.estado === 'escolhendo' && ofertas) sessao.enviar({ t: 'escolher', ofertas, trocar: this.podeTrocar(quem) }, quem.lugar);
   }
 
-  private limparEspera() {
-    this.ofertas = [];
-    this.avisoPausa.setVisible(false);
-  }
-
-  private aplicar(j: Jogador, id: Id) {
-    this.conceder(j, id);
+  /** Alguém saiu da rodada (escolheu ou perdeu a ligação): fecha quando não faltar ninguém. */
+  private fecharEscolha(j: Jogador) {
+    this.mesa.delete(j.indice);
     this.pendentes--;
+    this.mostrarEspera();
+    if (this.mesa.size) return;
     this.estado = 'jogando';
     this.atualizarPlacar();
     if (this.pendentes > 0) return this.abrirEscolha();
     for (const outro of this.jogadores) outro.graca = 0.8;
     this.avisoPausa.setText(this.comoVoar()).setVisible(true);
+  }
+
+  private aplicar(j: Jogador, id: Id) {
+    if (!this.mesa.has(j.indice)) return;
+    this.conceder(j, id);
+    this.atualizarPlacar();
+    this.fecharEscolha(j);
   }
 
   private conceder(j: Jogador, id: Id) {
@@ -2750,7 +2756,7 @@ export class Fase extends Phaser.Scene {
       }
       for (const [desloca, angulo, fracao] of (tiro === 'laser' ? DO_BICO : CANHOES)[j.nivelDe('selo')]) {
         const x = j.x + desloca;
-        const y = j.y - 40;
+        const y = j.y - 40 * j.escala;
         const dano = fracao * forca * peso;
         if (tiro === 'duplo') for (const lado of [-8, 8]) this.disparar(j, x + lado, y, angulo, dano / 2);
         else if (tiro === 'foguete') this.disparar(j, x, y, angulo, dano, 1.1, 'foguete');
@@ -2793,7 +2799,7 @@ export class Fase extends Phaser.Scene {
     for (const [desloca, angulo, fracao] of ESPACADOS[j.nivelDe('selo')]) {
       // todos saem do mesmo ponto, no bico
       const x = j.x;
-      const y = j.y - 40;
+      const y = j.y - 40 * j.escala;
       const fx = alvo ? alvo.x + desloca * 0.4 : x + desloca + Math.sin(angulo) * solto;
       const fy = alvo ? alvo.y : y - Math.cos(angulo) * solto;
       const comprimento = Math.hypot(fx - x, fy - y) || 1;
@@ -2818,8 +2824,9 @@ export class Fase extends Phaser.Scene {
     }
     // a bolinha de energia no bico
     const r = 8 + ruido(23) * 3;
-    g.fillStyle(0x2b1d17, 1).fillCircle(j.x, j.y - 40, r + 2.5);
-    g.fillStyle(0x9fd8ff, 1).fillCircle(j.x, j.y - 40, r);
-    g.fillStyle(0xffffff, 1).fillCircle(j.x, j.y - 40, r * 0.45);
+    const bico = j.y - 40 * j.escala;
+    g.fillStyle(0x2b1d17, 1).fillCircle(j.x, bico, r + 2.5);
+    g.fillStyle(0x9fd8ff, 1).fillCircle(j.x, bico, r);
+    g.fillStyle(0xffffff, 1).fillCircle(j.x, bico, r * 0.45);
   }
 }

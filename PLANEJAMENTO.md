@@ -301,7 +301,7 @@ Substitui o coop no mesmo aparelho, que o dono descartou.
 - Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
 - A fase começa (e volta da pausa) quando todos seguram a tela.
 - Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).
-- Com três, os aviões ficam 20% menores.
+- Com três, os aviões ficam menores (75%, contra 85% do fácil e do normal).
 - Vidas são de cada um; nível, cartas e pontos são do grupo. A partida segue enquanto alguém tiver vida; perde quando todos caem. Quem cai só volta pela carta "Reviver" (pedido do dono): com um caído, 30% de chance de ela ser uma das 3 escolhas dos que voam; com dois, 40%. Volta um por vez (quem caiu primeiro), com a vida cheia (pedido do dono). A dificuldade não muda quando alguém cai. A antiga volta por 3 cartas apanhadas saiu.
 - Estrelas valem para os dois celulares (o objetivo de golpes vira no máximo um por jogador); recorde de pontos é só de quem joga sozinho.
 - Se a ligação cair, quem criou a sala pode seguir sozinho; o amigo tenta voltar e reentra na partida.
@@ -464,3 +464,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-29: ajuste do dono: o laser de três tiros sai do bico, como o raio, e o projétil virou uma barra com as pontas arredondadas.
 - 2026-12-29: mesmo dano por segundo também de longe: o raio passou a alcançar a tela toda, e o leque e as pedras ficaram mais fechados (antes, num inimigo pequeno no alto, o raio e as pedras davam 0 e o leque 2).
 - 2026-12-29: o dono mandou testar e publicar as rajadas de raio e laser e o mesmo dano por segundo. A bateria completa passou (666 verificações) e foi para o site.
+- 2026-12-29: o dono jogou em Coop: travando, cartas demorando para o segundo e aviões grandes. Agora todos escolhem o reforço ao mesmo tempo; os dados vão em JSON e a foto é pulada quando a fila enche; a sala mostra o atraso em ms; aviões a 85% (75% no difícil e em trio), com a área de acerto junto. Os dois celulares precisam estar na mesma versão.

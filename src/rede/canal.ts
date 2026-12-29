@@ -10,6 +10,10 @@ export type Mensagem = { t: string; [chave: string]: any };
 export type Canal = {
   /** ligação direta; pela ponte os quadros são mandados mais devagar */
   direto: boolean;
+  /** ida e volta até o outro celular, em ms (0 enquanto não mediu) */
+  atraso: number;
+  /** ainda há coisa na fila: melhor pular o próximo quadro que atrasar tudo */
+  cheio(): boolean;
   enviar(m: Mensagem): void;
   ouvir: (m: Mensagem) => void;
   caiu: () => void;
@@ -36,6 +40,8 @@ function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: ()
   let vivo = true;
   const canal: Canal = {
     direto,
+    atraso: 0,
+    cheio: () => false,
     enviar: (m) => vivo && mandar(m),
     ouvir: () => {},
     caiu: () => {},
@@ -48,7 +54,7 @@ function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: ()
   };
   const pulso = setInterval(() => {
     if (Date.now() - ouvidoEm > 12000) return morrer();
-    canal.enviar({ t: 'oi' });
+    canal.enviar({ t: 'oi', em: Math.round(performance.now()) });
   }, 2000);
   const morrer = () => {
     if (!vivo) return;
@@ -59,14 +65,21 @@ function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: ()
     if (!vivo || typeof dado !== 'object' || !dado || typeof (dado as Mensagem).t !== 'string') return;
     ouvidoEm = Date.now();
     if ((dado as Mensagem).t === 'tchau') return morrer();
-    if ((dado as Mensagem).t !== 'oi') canal.ouvir(dado as Mensagem);
+    const m = dado as Mensagem;
+    if (m.t === 'oi') {
+      if (typeof m.em === 'number') canal.enviar({ t: 'eco', em: m.em });
+    } else if (m.t === 'eco') canal.atraso = Math.max(1, Math.round(performance.now() - Number(m.em)));
+    else canal.ouvir(m);
   };
   return { canal, chegou, morrer };
 }
 
 function direto(c: DataConnection) {
-  const k = criarCanal(true, (m) => void (c.open && c.send(m)), () => setTimeout(() => c.close(), 300));
-  c.on('data', k.chegou);
+  // texto pronto: empacotar em JSON custa ao celular umas 20 vezes menos que o formato padrão do PeerJS
+  const texto = c.serialization === 'raw';
+  const k = criarCanal(true, (m) => void (c.open && c.send(texto ? JSON.stringify(m) : m)), () => setTimeout(() => c.close(), 300));
+  k.canal.cheio = () => (c.dataChannel?.bufferedAmount ?? 0) > 24_000;
+  c.on('data', (d) => k.chegou(typeof d === 'string' ? lerJSON(d) : d));
   c.on('close', k.morrer);
   return k.canal;
 }
@@ -165,7 +178,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     if (window.SEM_DIRETO) return;
     peer = novoPeer();
     peer.on('open', () => {
-      const c = peer!.connect(idDaSala(codigo), { reliable: true });
+      const c = peer!.connect(idDaSala(codigo), { reliable: true, serialization: 'raw' });
       c.on('open', () => {
         if (acabou) return;
         limpar();
