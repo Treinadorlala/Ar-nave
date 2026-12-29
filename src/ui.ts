@@ -49,6 +49,9 @@ export function botao(cena: Phaser.Scene, x: number, y: number, rotulo: string, 
     .setInteractive({ useHandCursor: true });
   const filete = cena.add.rectangle(x, y, largura - 12, altura - 12).setStrokeStyle(1.5, principal ? 0xf2e3c2 : 0xb8432f).setDepth(camada);
   const texto = escrever(cena, x, y, rotulo, principal ? 24 : 20, 'Rye', principal ? '#FFF8E7' : CORES.tinta).setDepth(camada + 1);
+  // rótulo comprido encolhe para caber dentro do filete
+  const cabe = largura - 18;
+  if (texto.width > cabe) texto.setScale(cabe / texto.width);
   let apertado = false;
   fundo.on('pointerdown', () => (apertado = true));
   fundo.on('pointerout', () => (apertado = false));

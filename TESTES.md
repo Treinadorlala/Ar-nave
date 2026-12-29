@@ -116,3 +116,4 @@ Entre parênteses, a verificação que cobre cada um.
 - Cada jogador vê os três aviões e só o próprio botão de especial (`coop`; pedido do dono).
 - A neblina do capítulo 2 escondia os inimigos e os tiros (`regras`).
 - Na sala, o teclado abria e fechava na hora: a tela encolhia e o campo do código era apagado (`controles`).
+- Sala com um amigo dentro (`telas`): nada sai do cartão, os rótulos cabem nos botões e o "Sair da sala" não raspa, inclusive em tela baixa e com aviões trancados.

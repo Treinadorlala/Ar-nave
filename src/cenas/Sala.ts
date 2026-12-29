@@ -111,8 +111,8 @@ export class Sala extends Phaser.Scene {
     } else {
       this.tirarCampo();
       const dono = sessao.papel === 'anfitriao';
-      texto(alto + 4, dono ? 'Código da sala' : 'Sala', 15);
-      texto(alto + 42, sessao.codigo, 46, 'Rye', '#B8432F');
+      texto(alto - 2, dono ? 'Código da sala' : 'Sala', 15);
+      texto(alto + 36, sessao.codigo, 46, 'Rye', '#B8432F');
       const ligacao = () =>
         `${sessao.direto ? 'ligação direta' : 'pela ponte'}${sessao.atraso ? `, ${sessao.atraso} ms` : ''}`;
       const situacao = () =>
@@ -124,9 +124,9 @@ export class Sala extends Phaser.Scene {
             : dono
               ? 'Esperando os amigos entrarem...'
               : 'Procurando a sala...');
-      const aviso = texto(alto + 84, situacao(), 14, 'Quicksand', sessao.conectado ? '#2F7F79' : '#B8432F');
+      const aviso = texto(alto + 78, situacao(), 14, 'Quicksand', sessao.conectado ? '#2F7F79' : '#B8432F');
       const porque = () => (sessao.motivo ? `Direta fechada: ${sessao.motivo}` : '');
-      const detalhe = texto(alto + 100, porque(), 11, 'Quicksand', '#B8432F');
+      const detalhe = texto(alto + 94, porque(), 11, 'Quicksand', '#B8432F');
       // o atraso é medido a cada 2 s
       this.time.addEvent({
         delay: 1000,
@@ -137,9 +137,9 @@ export class Sala extends Phaser.Scene {
           detalhe.setText(porque());
         },
       });
-      texto(alto + 116, 'Escolha o seu avião', 17, 'Rye');
-      this.avioes(alto + 184, por);
-      for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 268, 54, () => {
+      texto(alto + 110, 'Escolha o seu avião', 17, 'Rye');
+      this.avioes(alto + 178, por);
+      for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 262, 54, () => {
         sessao.avisarEquipe();
         this.desenhar();
       }))
@@ -149,22 +149,24 @@ export class Sala extends Phaser.Scene {
         sessao.avisarEquipe();
         this.desenhar();
       };
-      novo(alto + 430, `Poderes ${minhaEquipe().poderes.length}/5`, () => mostrarPoderes(this, trocou), false, meio - 80, 146);
-      novo(alto + 430, 'Roupas', () => mostrarRoupas(this, meuModelo, trocou), false, meio + 80, 146);
+      novo(alto + 424, `Poderes ${minhaEquipe().poderes.length}/5`, () => mostrarPoderes(this, trocou), false, meio - 80, 146);
+      novo(alto + 424, 'Roupas', () => mostrarRoupas(this, meuModelo, trocou), false, meio + 80, 146);
       if (dono && sessao.conectado) {
         const cheia = sessao.presentes.length === 2;
-        novo(alto + 492, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 75, cheia ? 260 : 164);
-        if (!cheia) novo(alto + 492, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 90, 134);
-      } else if (dono) novo(alto + 492, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
-      else if (sessao.conectado) texto(alto + 492, 'Esperando o amigo escolher a fase.', 16);
-      else if (this.falha) novo(alto + 492, 'Tentar de novo', () => {
+        // os dois botões dividem a largura do cartão, sem encostar na borda de baixo
+        novo(alto + 486, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 64, cheia ? 260 : 192);
+        if (!cheia) novo(alto + 486, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 100, 120);
+      } else if (dono) novo(alto + 486, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      else if (sessao.conectado) texto(alto + 486, 'Esperando o amigo escolher a fase.', 16);
+      else if (this.falha) novo(alto + 486, 'Tentar de novo', () => {
         this.falha = '';
         sessao.ligar();
         this.desenhar();
       });
     }
 
-    novo(this.altura - 52 - base, sessao.papel ? 'Sair da sala' : 'Voltar', () => {
+    // em tela baixa o botão desce um pouco para não raspar no cartão
+    novo(Math.min(this.altura - 30, Math.max(this.altura - 52 - base, this.altura / 2 + 312)), sessao.papel ? 'Sair da sala' : 'Voltar', () => {
       sessao.sair();
       this.tirarCampo();
       transicao(() => this.scene.start('menu'));
@@ -178,15 +180,15 @@ export class Sala extends Phaser.Scene {
     AVIOES.forEach((aviao, i) => {
       // seis em cima e cinco embaixo, cada fileira centrada
       const fileira = Math.floor(i / 6);
-      const x = LARGURA / 2 + ((i % 6) - (Math.min(6, AVIOES.length - fileira * 6) - 1) / 2) * 61;
+      const x = LARGURA / 2 + ((i % 6) - (Math.min(6, AVIOES.length - fileira * 6) - 1) / 2) * 56;
       const alto = y - 30 + fileira * 56;
       const escolhido = (dono || meu > 0) && sessao.avioes[meu] === i;
       const usado = outros.includes(i);
       const livre = aviaoLiberado(i);
-      const fundo = por(this.add.rectangle(x, alto, 57, 52, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
+      const fundo = por(this.add.rectangle(x, alto, 53, 52, escolhido ? 0xffd85c : 0xe9dcc0)).setStrokeStyle(escolhido ? 5 : 3, 0x2b1d17);
       const img = por(this.add.image(x, alto - 8, texturaDaRoupa(i, usado || !livre ? 0 : minhaEquipe().roupas[i]))).setScale(0.28 / RESOLUCAO).setAlpha(usado ? 0.35 : 1);
       if (!livre && !usado) img.setTint(0x555a72);
-      por(escrever(this, x, alto + 17, usado ? 'amigo' : livre ? aviao.nome : comoLiberarAviao(i), usado || livre ? 8 : 6.5, 'Rye')).setWordWrapWidth(58).setLineSpacing(-3);
+      por(escrever(this, x, alto + 17, usado ? 'amigo' : livre ? aviao.nome : comoLiberarAviao(i), usado || livre ? 8 : 6.5, 'Rye')).setWordWrapWidth(55).setLineSpacing(-3);
       fundo.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if ((usado && !dono) || !livre) return;
         som.clique();
