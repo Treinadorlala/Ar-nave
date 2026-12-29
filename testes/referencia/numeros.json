@@ -5937,7 +5937,7 @@
    "cor": 14839855,
    "especial": "buraconegro",
    "tiro": "bobina",
-   "arma": "Choque que procura o inimigo, até meia tela."
+   "arma": "Raio constante que procura o inimigo, até meia tela."
   },
   {
    "nome": "Canjica",
@@ -5948,7 +5948,7 @@
    "cor": 13215834,
    "especial": "meteoros",
    "tiro": "estilingue",
-   "arma": "Pedras pesadas que quicam nas bordas."
+   "arma": "Pedras pesadas, soltas um pouco para cada lado."
   },
   {
    "nome": "Tapioca",
