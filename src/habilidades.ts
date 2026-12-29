@@ -81,7 +81,7 @@ export const HABILIDADES = {
   },
   estilingue: {
     nome: 'Estilingue de bolso', raridade: 'raro', tipo: 'area', max: 3, fase: 'c2-1-1',
-    texto: (n) => `${n === 1 ? 'Uma pedra' : `${n} pedras`} a cada 3 s, quicando nas bordas`,
+    texto: (n) => `${n === 1 ? 'Uma pedra' : `${n} pedras`} a cada 3 s, em linha reta`,
   },
   bolha: {
     nome: 'Bolha de sabão', raridade: 'raro', tipo: 'defesa', max: 2, fase: 'c2-2-1',

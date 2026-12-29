@@ -72,7 +72,7 @@ Todos dão 6 de dano por segundo. Cada vantagem vem com uma desvantagem.
 | A101 | Pamonha | canhão laser: feixe contínuo, 6 de dano por segundo | acerta na hora e atravessa inimigos comuns; feixe fino, exige mira | Rajada elétrica | B109 |
 | A102 | Rapadura | lança-torpedos: 1 por segundo, 4 no alvo + 2 em área de raio 60 | pega o grupo em volta; torpedo lento | Torpedo gigante | B114 |
 | A103 | Cajuzinho | bobina elétrica: 6 descargas de 1 por segundo | procura o inimigo mais perto; alcance de meia tela | Buraco negro | B120 |
-| A104 | Canjica | estilingue: 2 pedras de 3 por segundo | a pedra quica nas bordas; tiros espaçados | Chuva de meteoros | B125 |
+| A104 | Canjica | estilingue: 2 pedras de 3 por segundo | pedras em linha reta, sem quicar; tiros espaçados | Chuva de meteoros | B125 |
 
 ## Especiais novos
 | Nº | Especial | Efeito e números | Libera |
@@ -86,7 +86,7 @@ Todos dão 6 de dano por segundo. Cada vantagem vem com uma desvantagem.
 ## Reforços novos da partida
 | Nº | Reforço | Nível máx. | Efeito e números | Libera |
 |---|---|---|---|---|
-| R101 | Estilingue de bolso | 3 | 1/2/3 pedras a cada 3 s, 6 de dano cada, quicam nas bordas | B101 |
+| R101 | Estilingue de bolso | 3 | 1/2/3 pedras a cada 3 s, 6 de dano cada, em linha reta | B101 |
 | R102 | Bolha de sabão | 2 | apaga tiros num raio de 70 a cada 8 / 6 s | B105 |
 | R103 | Torpedo de bordo | 3 | 1/2/3 torpedos a cada 4 s, 8 de dano em área de raio 50 | B110 |
 | R104 | Rede de borboletas | 2 | apanha os tiros próximos a cada 10 / 7 s; cada um dá 0,5% / 1% de especial | B113 |

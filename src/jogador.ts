@@ -19,8 +19,8 @@ export const AVIOES = [
   { nome: 'Quindim', ela: false, fase: '4-3', textura: 'pipoca6', coracao: 'coracao-6', cor: 0xe8a21f, especial: 'quindao', tiro: 'leque', arma: 'Leque: três gotas de calda, um pouco abertas.' },
   { nome: 'Pamonha', ela: true, fase: 'c2-2-5', textura: 'pipoca7', coracao: 'coracao-7', cor: 0x7a9a2f, especial: 'eletrica', tiro: 'laser', arma: 'Laser: feixe fino que acerta na hora e atravessa.' },
   { nome: 'Rapadura', ela: true, fase: 'c2-3-5', textura: 'pipoca8', coracao: 'coracao-8', cor: 0x8a4a22, especial: 'torpedo', tiro: 'torpedo', arma: 'Torpedo lento que explode e pega o grupo.' },
-  { nome: 'Cajuzinho', ela: false, fase: 'c2-4-5', textura: 'pipoca9', coracao: 'coracao-9', cor: 0xe2702f, especial: 'buraconegro', tiro: 'bobina', arma: 'Choque que procura o inimigo, até meia tela.' },
-  { nome: 'Canjica', ela: true, fase: 'c2-5-5', textura: 'pipoca10', coracao: 'coracao-10', cor: 0xc9a85a, especial: 'meteoros', tiro: 'estilingue', arma: 'Pedras pesadas que quicam nas bordas.' },
+  { nome: 'Cajuzinho', ela: false, fase: 'c2-4-5', textura: 'pipoca9', coracao: 'coracao-9', cor: 0xe2702f, especial: 'buraconegro', tiro: 'bobina', arma: 'Raio constante que procura o inimigo, até meia tela.' },
+  { nome: 'Canjica', ela: true, fase: 'c2-5-5', textura: 'pipoca10', coracao: 'coracao-10', cor: 0xc9a85a, especial: 'meteoros', tiro: 'estilingue', arma: 'Pedras pesadas, soltas um pouco para cada lado.' },
   { nome: 'Tapioca', ela: true, fase: 'c3-2-4', textura: 'pipoca11', coracao: 'coracao-11', cor: 0xd8688a, especial: 'onda', tiro: 'recheio', arma: 'Bolinhas certeiras; na Costa, levam o recheio de cada área.' },
 ] as const;
 

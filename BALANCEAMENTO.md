@@ -126,8 +126,8 @@ Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar.
 | A06 | Quindim | 6 trios | 3 × 0,33 | Quindão gigante | vencer 4-3 |
 | A12 | Pamonha | feixe contínuo | 6 de dano/s; atravessa os inimigos comuns e para no chefe | Rajada elétrica | capítulo 2, 2-5 |
 | A13 | Rapadura | 1 | 4 no alvo + 2 em volta (raio 60); vel. 300 | Torpedo | capítulo 2, 3-5 |
-| A14 | Cajuzinho | 6 | 1, no inimigo mais perto, até meia tela | Buraco negro | capítulo 2, 4-5 |
-| A15 | Canjica | 2 | 3; vel. 430, quica 2 vezes nas bordas | Chuva de meteoros | capítulo 2, 5-5 |
+| A14 | Cajuzinho | 6 | 1, no inimigo mais perto, até meia tela; o raio fica desenhado o tempo todo | Buraco negro | capítulo 2, 4-5 |
+| A15 | Canjica | 2 | 3; vel. 430, em linha reta, sem quicar (pedido do dono, 2026-12-29) | Chuva de meteoros | capítulo 2, 5-5 |
 | A16 | Tapioca | 5 | 1,2; vel. 480; no capítulo 3 ganha o recheio da área (1: empurra o inimigo comum um pouco para cima; 2: atravessa 1 inimigo comum) | Grande onda | capítulo 3, 2-4 |
 
 | Nº | Regra do avião | Valor |
@@ -1043,7 +1043,7 @@ Nas áreas 2 a 5, os tiros por segundo de cada chefe são acertados em `src/capi
 
 | Nº | Prêmio | Números |
 |---|---|---|
-| R101 | Reforço que se ganha na 1-1 | 1/2/3 projéteis a cada 3 s, 6 de dano cada, duram 2,6 s |
+| R101 | Reforço que se ganha na 1-1 | 1/2/3 projéteis a cada 3 s, 6 de dano cada, em linha reta, sem quicar |
 | P125 | Equipamento que se ganha na 1-2 | neblina pela metade, para o grupo todo |
 | E101 | Especial que se ganha na 1-3 | 3 projéteis de 25 de dano (75), carga 1 |
 | P101 | Poder que se ganha na 1-4 | troca as 3 cartas uma vez por fase |

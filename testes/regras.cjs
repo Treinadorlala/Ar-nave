@@ -1327,6 +1327,64 @@ async function fimDoCapitulo3(b) {
   await m.context().close();
 }
 
+/** A bobina fica ligada mesmo sem inimigo; pedras do avião e do estilingue não quicam. */
+async function armas(b) {
+  const p = await pagina(b, { teste: true });
+  await ir(p, 'fase', { modo: 'normal', fase: 0 });
+  const r = await p.evaluate(async () => {
+    const { AVIOES } = await import('/src/jogador.ts');
+    const s = window.jogo.scene.getScene('fase');
+    s.scene.pause();
+    s.estado = 'jogando';
+    const j = s.jogadores[0];
+    j.equipe = { ...j.equipe, itens: j.equipe.itens.map(() => 'nenhum'), poderes: [] };
+    j.poderes = {};
+    j.solto = false;
+    j.aviao.setPosition(200, 600);
+    const usar = (tiro) => {
+      j.modelo = AVIOES.findIndex((a) => a.tiro === tiro);
+      j.esperaTiro = 0;
+      s.inimigos = [];
+      s.tiros.getChildren().forEach((t) => s.tiros.killAndHide(t));
+    };
+
+    // sem nenhum inimigo, o raio é desenhado em todo quadro, também entre um disparo e outro
+    usar('bobina');
+    const desenhos = [0, 1, 2].map(() => {
+      s.atirar(0.01);
+      return s.desenhoFeixe.commandBuffer.length;
+    });
+    // com um inimigo ao alcance, ele leva dano
+    let dano = 0;
+    s.inimigos = [{ img: { x: 230, y: 450 }, raio: 20, vida: 99, ferir: (d) => (dano += d) }];
+    j.esperaTiro = 0;
+    s.atirar(0.01);
+    s.inimigos = [];
+
+    // o tiro de pedra sai pela lateral sem voltar
+    usar('estilingue');
+    s.atirar(0.01);
+    const pedra = s.tiros.getChildren().find((t) => t.active);
+    pedra.setPosition(4, 300).setRotation(-0.5);
+    j.esperaTiro = 99;
+    for (let i = 0; i < 6; i++) s.atirar(0.05);
+    const tiro = { ativa: pedra.active, giro: Math.round(pedra.rotation * 100) / 100 };
+
+    // e a pedrinha do reforço também
+    const solta = (x, y, vx, vy, dano) => {
+      const p = { img: s.add.image(x, y, 'pedrinha'), j, vx, vy, vida: 2.6, dano };
+      s.pedras = [p];
+      for (let i = 0; i < 4; i++) s.moverPedras(0.05);
+      return { resta: s.pedras.length, vx: p.vx, vy: p.vy };
+    };
+    return { desenhos, dano, tiro, lado: solta(6, 300, -380, -50), alto: solta(200, 6, 20, -380), meteoro: solta(6, 300, -330, -50, 16) };
+  });
+  conferir('bobina: o raio fica ligado sem inimigo, em todo quadro, e fere quem chega ao alcance', r.desenhos.every((n) => n > 0) && r.dano > 0, JSON.stringify([r.desenhos, r.dano]));
+  conferir('pedras do avião e do estilingue não quicam: saem da tela', !r.tiro.ativa && r.tiro.giro === -0.5 && r.lado.resta === 0 && r.lado.vx === -380 && r.alto.resta === 0 && r.alto.vy === -380, JSON.stringify([r.tiro, r.lado, r.alto]));
+  conferir('os meteoros do especial continuam quicando', r.meteoro.resta === 1 && r.meteoro.vx === 330, JSON.stringify(r.meteoro));
+  await p.context().close();
+}
+
 /** K221: nas áreas 3 a 6 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
 async function alivio(b) {
   const p = await pagina(b, { teste: true });
@@ -1544,6 +1602,7 @@ async function alivio(b) {
   await vulcao(b);
   await hangar(b);
   await fimDoCapitulo3(b);
+  await armas(b);
   await alivio(b);
 
   await b.close();
