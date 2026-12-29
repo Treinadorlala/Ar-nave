@@ -6,6 +6,13 @@ const segurar = async (paginas) => {
   for (const [i, p] of paginas.entries()) { await p.mouse.up(); await p.mouse.move(200 - i * 70, 560); await p.mouse.down(); await p.waitForTimeout(120); }
 };
 const tocarEm = async (p, x, y) => { await p.mouse.up(); await p.mouse.click(x, y, { delay: 120 }); };
+// o waitForFunction não espera promessa (dá como certo na hora): aqui o resultado é esperado de verdade
+const esperar = async (p, fn, arg, ms = 30000) => {
+  for (const ate = Date.now() + ms; ; await p.waitForTimeout(300)) {
+    if (await p.evaluate(fn, arg)) return true;
+    if (Date.now() > ate) return false;
+  }
+};
 const estado = (dono) => dono.evaluate(() => {
   const s = window.jogo.scene.getScene('fase');
   return { estado: s.estado, vez: s.escolhendo, pausado: s.pausado, pendentes: s.pendentes, inimigos: s.inimigos.length, chefe: !!s.chefe?.presente, tiros: s.balas.filter((b) => b.img.visible).length };
@@ -61,8 +68,8 @@ async function jogar(dono, amigos, segundos) {
     await dono.waitForTimeout(1500);
     const codigo = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.codigo);
     for (const a of amigos) { await ir(a, 'sala', { codigo }); await a.waitForTimeout(3500); }
-    await dono.waitForFunction(async (n) => (await import('/src/rede/sessao.ts')).sessao.presentes.length === n, quantos - 1, { timeout: 40000, polling: 300 });
-    conferir(`${nome}: os amigos entram na sala pelo código`, true);
+    const entraram = await esperar(dono, async (n) => (await import('/src/rede/sessao.ts')).sessao.presentes.length === n, quantos - 1, 40000);
+    conferir(`${nome}: os amigos entram na sala pelo código`, entraram);
 
     const fase = await indiceDaFase(dono, idDaFase);
     const chamar = async (dados) => {
@@ -229,7 +236,7 @@ async function jogar(dono, amigos, segundos) {
     conferir('coop: sem registro ainda, o amigo entra pela ponte', antes.conectado && !antes.direto, JSON.stringify(antes));
     conferir('coop: pela ponte, a sala do amigo diz por que a direta não abriu', antes.motivo === 'a sala não estava no encontro', antes.motivo);
     await amigo.screenshot({ path: `${SAIDA}/coop-ponte.png` });
-    const passou = await amigo.waitForFunction(async () => { const { sessao } = await import('/src/rede/sessao.ts'); return sessao.conectado && sessao.direto; }, null, { timeout: 30000, polling: 300 }).then(() => true, () => false);
+    const passou = await esperar(amigo, async () => { const { sessao } = await import('/src/rede/sessao.ts'); return sessao.conectado && sessao.direto; });
     conferir('coop: a ligação direta que chega depois substitui a ponte', passou, JSON.stringify(await ver()));
     // a ponte antiga não derruba ninguém depois
     await dono.waitForTimeout(14000);
