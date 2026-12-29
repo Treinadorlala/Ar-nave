@@ -206,27 +206,29 @@ async function jogar(dono, amigos, segundos) {
   // quem cria a sala demora a se registrar (saiu para mandar o código): começa pela ponte e passa ao direto
   {
     const navegadores = [];
-    const abrir = async () => {
+    const abrir = async (atraso) => {
       const b = await chromium.launch();
       navegadores.push(b);
       const p = await b.newPage({ viewport: { width: 400, height: 800 } });
       vigiar(p);
+      if (atraso) await p.routeWebSocket(/:9000\//, (ws) => { setTimeout(() => ws.connectToServer(), atraso); });
       await p.addInitScript(() => { window.PONTE_URLS = ['ws://127.0.0.1:8888']; window.OPCOES_PEER = { host: '127.0.0.1', port: 9000, path: '/' }; });
       await p.goto(`${URL_DO_JOGO}?x=${Math.random()}#teste`);
       await noMenu(p);
       return p;
     };
-    const dono = await abrir(), amigo = await abrir();
-    await dono.routeWebSocket(/:9000\//, (ws) => { setTimeout(() => ws.connectToServer(), 9000); });
+    const dono = await abrir(9000), amigo = await abrir(0);
     await ir(dono, 'sala');
     await dono.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); sessao.criar(); window.jogo.scene.getScene('sala').scene.restart({}); });
     await dono.waitForTimeout(1000);
     const codigo = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.codigo);
     await ir(amigo, 'sala', { codigo });
-    const ver = () => amigo.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); return { conectado: sessao.conectado, direto: sessao.direto }; });
+    const ver = () => amigo.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); return { conectado: sessao.conectado, direto: sessao.direto, motivo: sessao.motivo }; });
     await dono.waitForTimeout(7500);
     const antes = await ver();
     conferir('coop: sem registro ainda, o amigo entra pela ponte', antes.conectado && !antes.direto, JSON.stringify(antes));
+    conferir('coop: pela ponte, a sala do amigo diz por que a direta não abriu', antes.motivo === 'a sala não estava no encontro', antes.motivo);
+    await amigo.screenshot({ path: `${SAIDA}/coop-ponte.png` });
     const passou = await amigo.waitForFunction(async () => { const { sessao } = await import('/src/rede/sessao.ts'); return sessao.conectado && sessao.direto; }, null, { timeout: 30000, polling: 300 }).then(() => true, () => false);
     conferir('coop: a ligação direta que chega depois substitui a ponte', passou, JSON.stringify(await ver()));
     // a ponte antiga não derruba ninguém depois

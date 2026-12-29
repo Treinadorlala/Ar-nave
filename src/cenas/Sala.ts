@@ -125,8 +125,18 @@ export class Sala extends Phaser.Scene {
               ? 'Esperando os amigos entrarem...'
               : 'Procurando a sala...');
       const aviso = texto(alto + 84, situacao(), 14, 'Quicksand', sessao.conectado ? '#2F7F79' : '#B8432F');
+      const porque = () => (sessao.motivo ? `Direta fechada: ${sessao.motivo}` : '');
+      const detalhe = texto(alto + 100, porque(), 11, 'Quicksand', '#B8432F');
       // o atraso é medido a cada 2 s
-      this.time.addEvent({ delay: 1000, loop: true, callback: () => aviso.active && aviso.setText(situacao()) });
+      this.time.addEvent({
+        delay: 1000,
+        loop: true,
+        callback: () => {
+          if (!aviso.active) return;
+          aviso.setText(situacao());
+          detalhe.setText(porque());
+        },
+      });
       texto(alto + 116, 'Escolha o seu avião', 17, 'Rye');
       this.avioes(alto + 184, por);
       for (const p of seletorDeEquipe(this, sessao.avioes[dono ? 0 : sessao.lugar], alto + 268, 54, () => {

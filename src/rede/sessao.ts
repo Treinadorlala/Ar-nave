@@ -46,6 +46,11 @@ export const sessao = {
     return Math.max(0, ...[this.canal, ...this.amigos].map((c) => c?.atraso ?? 0));
   },
 
+  /** Convidado na ponte: por que o caminho direto não abriu (vazio se está direto). */
+  get motivo() {
+    return this.canal?.motivo?.() ?? '';
+  },
+
   /** Convidado: manda ao anfitrião. Anfitrião: manda a um lugar ou a todos. */
   enviar(m: Mensagem, lugar?: number) {
     if (this.papel === 'convidado') this.canal?.enviar(m);

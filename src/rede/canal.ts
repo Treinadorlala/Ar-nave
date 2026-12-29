@@ -12,6 +12,8 @@ export type Canal = {
   direto: boolean;
   /** ida e volta até o outro celular, em ms (0 enquanto não mediu) */
   atraso: number;
+  /** pela ponte, no celular de quem entrou: por que o caminho direto ainda não abriu */
+  motivo?: () => string;
   /** ainda há coisa na fila: melhor pular o próximo quadro que atrasar tudo */
   cheio(): boolean;
   enviar(m: Mensagem): void;
@@ -171,6 +173,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   let peer: Peer | null = null;
   let clientes: MqttClient[] = [];
   let insistir: ReturnType<typeof setInterval> | undefined;
+  let motivo = 'o encontro não respondeu';
   const limpar = () => {
     acabou = true;
     clearTimeout(reserva);
@@ -197,6 +200,10 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
       if (ligado || cancelado || !peer?.open || peer.destroyed) return;
       tentativa?.close();
       const c = (tentativa = peer.connect(idDaSala(codigo), { reliable: true, serialization: 'raw' }));
+      // a sala respondeu e os dois estão procurando um caminho entre si: se não abrir, é a rede
+      c.on('iceStateChanged', (estado) => {
+        if (estado === 'checking' || estado === 'failed') motivo = 'a rede está bloqueando';
+      });
       c.on('open', () => {
         if (ligado || cancelado || (acabou && !ponteViva)) return void c.close();
         ligado = true;
@@ -211,11 +218,14 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
       });
     };
     peer.on('open', () => {
+      motivo = 'a sala não respondeu';
       chamar();
       clearInterval(insistir);
       insistir = setInterval(chamar, 9000);
     });
-    peer.on('error', () => {});
+    peer.on('error', (e) => {
+      if ((e as { type?: string }).type === 'peer-unavailable') motivo = 'a sala não estava no encontro';
+    });
   };
 
   const tentarPonte = async () => {
@@ -248,6 +258,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
             ponteViva = false;
             setTimeout(() => cliente.end(), 300);
           });
+          k.canal.motivo = () => motivo;
           pelaPonte = k.canal;
           ponteViva = true;
           ligou(k.canal);
