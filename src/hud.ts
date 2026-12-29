@@ -68,8 +68,12 @@ export function desenharEspecial(g: Phaser.GameObjects.Graphics, x: number, y: n
   g.lineStyle(3, 0x2b1d17).strokePoints(estrela, true, true).strokeCircle(x, y, r);
 }
 
-export function desenharMedidor(g: Phaser.GameObjects.Graphics, ax: number, ay: number, carga: number, escudo: boolean) {
+export function desenharMedidor(g: Phaser.GameObjects.Graphics, ax: number, ay: number, carga: number, escudo: boolean, guarda = false) {
   if (escudo) g.fillStyle(0x9fe3dc, 0.16).fillCircle(ax, ay, 50).lineStyle(3, 0x9fe3dc, 0.9).strokeCircle(ax, ay, 50);
+  // o escudo de quem soltou o dedo é outro: dourado e tracejado, some no toque
+  if (guarda)
+    for (const [grossura, cor] of [[7, 0x2b1d17], [4, 0xffd85c]])
+      for (let i = 0; i < 10; i++) g.lineStyle(grossura, cor).beginPath().arc(ax, ay, 56, (i * Math.PI) / 5, (i * Math.PI) / 5 + 0.38).strokePath();
   const x = Phaser.Math.Clamp(ax - 82, 4, LARGURA - 48);
   const y = ay - 38;
   g.lineStyle(2, 0x2b1d17).lineBetween(x + 42, y + 5, ax - 14, ay - 8);

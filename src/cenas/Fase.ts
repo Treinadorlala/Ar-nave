@@ -450,7 +450,8 @@ export class Fase extends Phaser.Scene {
   private largou(j: Jogador) {
     if (this.estado !== 'jogando') return;
     if (!this.dupla) return this.pausar();
-    if (!j.vivo || this.pausado) return;
+    // já solto (perder o foco depois de tirar o dedo) não gasta outro escudo
+    if (!j.vivo || this.pausado || j.solto) return;
     j.solto = true;
     j.destino.set(j.x, j.y);
     if (this.vivos.every((o) => o.solto)) return this.pausar();
@@ -555,7 +556,7 @@ export class Fase extends Phaser.Scene {
       ...this.dadosDoPlacar,
       jogadores: this.jogadores.map((j, i) => ({
         ...this.dadosDoPlacar.jogadores[i],
-        x: Math.round(j.x), y: Math.round(j.y), carga: j.carga, escudo: j.escudoPronto || j.guarda || j.bolha > 0,
+        x: Math.round(j.x), y: Math.round(j.y), carga: j.carga, escudo: j.escudoPronto || j.bolha > 0, guarda: j.guarda,
       })),
       escala: this.jogadores[0].escala,
       pausado: this.pausado,
@@ -2172,7 +2173,7 @@ export class Fase extends Phaser.Scene {
   private desenharMedidor() {
     const g = this.medidor.clear();
     if (this.estado === 'fim') return;
-    for (const j of this.vivos) if (j.aviao.visible) desenharMedidor(g, j.x, j.y, j.carga, j.escudoPronto || j.guarda || j.bolha > 0);
+    for (const j of this.vivos) if (j.aviao.visible) desenharMedidor(g, j.x, j.y, j.carga, j.escudoPronto || j.bolha > 0, j.guarda);
   }
 
   // ---------- chefão ----------

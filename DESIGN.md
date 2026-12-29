@@ -41,6 +41,7 @@ Na primeira visita pelo link: quadro creme com o ícone, preso embaixo, sobre a 
 - Pipoca balança e inclina ao se mover.
 - Cada avião tem o seu jeito de se mexer no Hangar, no menu e no mapa (`src/animacoes.ts`): Pipoca pula e estoura pipocas; Paçoca ginga e dá um parafuso; Jujuba treme como gelatina e brilha; Cocada arranca com fogo de foguete; Brigadeiro vibra e solta granulado; Quindim flutua e faz pirueta com brilhos. Todos piscam os olhos no cartaz. Na fase, o avião continua como era, para não atrapalhar o desvio.
 - Chefão estica e amassa, e avisa antes de todo ataque forte.
+- Escudo em volta do avião: anel azul é o escudo que dura até levar um golpe; anel dourado tracejado é o de quem soltou o dedo no Coop e some no toque.
 - Transição entre telas em círculo que fecha e abre.
 - Grão de filme leve e tremida de tela em impactos grandes.
 - Opção para desligar grão e tremida; respeitar "reduzir movimento" do aparelho.

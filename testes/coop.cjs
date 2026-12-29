@@ -129,6 +129,38 @@ async function jogar(dono, amigos, segundos) {
     const atraso = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.atraso);
     conferir(`${nome}: a ligação mede o atraso`, atraso > 0 && atraso < 2000, `${atraso} ms`);
 
+    // o escudo de soltar o dedo: é separado dos outros, some no toque e não é gasto em dobro
+    await dono.evaluate(() => {
+      const s = window.jogo.scene.getScene('fase');
+      window.nivel = [s.subirDeNivel, s.abrirEscolha];
+      s.subirDeNivel = () => {};
+      s.abrirEscolha = () => {};
+      s.pendentes = 0;
+      s.jogadores.forEach((j) => { Object.assign(j, { saidas: 0, guarda: false, solto: false, escudoPronto: false, bolha: 0 }); delete j.poderes.escudo; });
+    });
+    const escudos = async () => {
+      await dono.waitForTimeout(700);
+      const la = await dono.evaluate(() => { const j = window.jogo.scene.getScene('fase').jogadores[1]; return { guarda: j.guarda, saidas: j.saidas }; });
+      const ca = await amigos[0].evaluate(() => { const j = window.jogo.scene.getScene('convidado').foto.jogadores[1]; return { guarda: j.guarda, outro: j.escudo }; });
+      return { ...la, tela: ca.guarda, outro: ca.outro };
+    };
+    await segurar(todos);
+    await amigos[0].mouse.up();
+    const soltou = await escudos();
+    await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.largou(s.jogadores[1]); });
+    const foco = await escudos();
+    await amigos[0].mouse.down();
+    const tocou = await escudos();
+    await dono.evaluate(() => (window.jogo.scene.getScene('fase').jogadores[1].escudoPronto = true));
+    await amigos[0].mouse.up();
+    const comDois = await escudos();
+    await amigos[0].mouse.down();
+    const sobrou = await escudos();
+    conferir(`${nome}: soltar o dedo dá o escudo próprio e o toque tira`, soltou.guarda && soltou.tela && !soltou.outro && soltou.saidas === 1 && !tocou.guarda && !tocou.tela && !tocou.outro, JSON.stringify([soltou, tocou]));
+    conferir(`${nome}: perder o foco depois de soltar não gasta outro escudo`, foco.saidas === 1 && foco.guarda, JSON.stringify(foco));
+    conferir(`${nome}: no toque sai só o escudo de soltar, o outro escudo fica`, comDois.tela && comDois.outro && comDois.saidas === 2 && !sobrou.tela && sobrou.outro, JSON.stringify([comDois, sobrou]));
+    await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); [s.subirDeNivel, s.abrirEscolha] = window.nivel; s.jogadores[1].escudoPronto = false; });
+
     // um nível novo espera o par; com um para cada, todos escolhem juntos
     await jogar(dono, amigos, 1);
     const um = await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.estado = 'jogando'; s.pausado = false; s.pendentes = 0; s.primeiroReforco = 0; s.subirDeNivel(); s.esperaEscolha = 0; s.update(performance.now(), 16); return { estado: s.estado, pendentes: s.pendentes }; });

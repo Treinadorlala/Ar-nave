@@ -241,7 +241,7 @@ export class Convidado extends Phaser.Scene {
     const g = this.medidor.clear();
     const b = this.botao.clear();
     f.jogadores.forEach((j: any, i: number) => {
-      if (j.vidas > 0) desenharMedidor(g, i === f.eu ? this.meu.x : j.x, i === f.eu ? this.meu.y : j.y, j.carga, j.escudo);
+      if (j.vidas > 0) desenharMedidor(g, i === f.eu ? this.meu.x : j.x, i === f.eu ? this.meu.y : j.y, j.carga, j.escudo, j.guarda);
     });
     if (eu.vidas > 0 && !this.escolha) {
       const { x, y, r } = lugarDoBotao(this, this.altura);
