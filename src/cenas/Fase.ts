@@ -95,7 +95,10 @@ export class Fase extends Phaser.Scene {
   /** o primeiro que ainda não escolheu */
   private escolhendo = -1;
   /** as cartas na mesa: de cada avião que ainda está escolhendo */
-  private mesa = new Map<number, ReturnType<typeof sortear>>();
+  private mesa = new Map<number, { rodada: number; ofertas: ReturnType<typeof sortear> }>();
+  /** número de cada leva de cartas; não volta a zero entre as fases */
+  private rodada = 0;
+  private lembrete = 0;
   private ultimaFim: Mensagem | null = null;
   private hud!: ReturnType<typeof criarPlacar>;
   private dadosDoPlacar!: DadosDoPlacar;
@@ -199,6 +202,11 @@ export class Fase extends Phaser.Scene {
     const area = areaDe(this.fase.ilha);
     const roda = RODA_DO_CAPITULO_3[this.modo]?.[area];
     return aliviar(roda ? { ...perfil, roda } : perfil, ALIVIO_DO_CAPITULO_3[this.modo][area]);
+  }
+
+  /** Quantos reforços precisam juntar para abrir a escolha: um para cada avião no ar. */
+  private get paraAbrir() {
+    return Math.max(1, this.vivos.length);
   }
 
   private get vivos() {
@@ -500,8 +508,11 @@ export class Fase extends Phaser.Scene {
       }
     }
     if (m.t === 'especial') this.especial(j);
-    if (m.t === 'trocar' && this.mesa.has(j.indice)) this.trocarCartas(j);
-    if (m.t === 'escolha' && this.mesa.get(j.indice)?.some((o) => o.id === m.id)) this.aplicar(j, m.id as Id);
+    // resposta repetida ou atrasada é de uma leva que já passou
+    const cartas = this.mesa.get(j.indice);
+    if (!cartas || m.rodada !== cartas.rodada) return;
+    if (m.t === 'trocar') this.trocarCartas(j);
+    if (m.t === 'escolha' && cartas.ofertas.some((o) => o.id === m.id)) this.aplicar(j, m.id as Id);
   }
 
   /** Quem perde a ligação sai do céu; os outros seguem até a pessoa voltar. */
@@ -523,7 +534,8 @@ export class Fase extends Phaser.Scene {
   private fotografarPara(delta: number) {
     this.envio -= delta;
     if (this.envio > 0 || !sessao.conectado) return;
-    this.envio = sessao.direto ? 50 : 90;
+    // pela ponte vai mais devagar; se o atraso dispara, mais devagar ainda
+    this.envio = sessao.direto ? 50 : sessao.atraso > 800 ? 180 : 100;
     const foto = {
       t: 'q',
       itens: fotografar(this),
@@ -555,7 +567,14 @@ export class Fase extends Phaser.Scene {
     this.desenharBotao();
     this.desenharMedidor();
     if (this.dupla) this.fotografarPara(delta);
-    if (this.estado === 'escolhendo') return; // tudo parado enquanto escolhe a carta
+    if (this.estado === 'escolhendo') {
+      // o aviso com as cartas (ou a resposta) pode se perder no caminho: repete até resolver
+      if (this.dupla && (this.lembrete -= dt) <= 0) {
+        this.lembrete = 1.5;
+        for (const i of this.mesa.keys()) if (i > 0) this.pedirEscolha(this.jogadores[i]);
+      }
+      return; // tudo parado enquanto escolhe a carta
+    }
     if (this.pausado && this.estado === 'jogando') {
       const eu = this.jogadores[0];
       if (eu.vivo && eu.teclando() && this.vivos.every((j) => j === eu || j.dedo !== null)) this.retomar();
@@ -619,7 +638,8 @@ export class Fase extends Phaser.Scene {
         this.esperaEscolha = 0;
       }
     }
-    if (this.pendentes > 0 && this.estado === 'jogando') {
+    // em grupo os reforços juntam até haver um para cada um, para todos escolherem ao mesmo tempo
+    if (this.pendentes >= this.paraAbrir && this.estado === 'jogando') {
       this.esperaEscolha -= dt;
       if (this.esperaEscolha <= 0) this.abrirEscolha();
     }
@@ -688,7 +708,7 @@ export class Fase extends Phaser.Scene {
 
   private subirDeNivel() {
     this.nivel++;
-    if (this.pendentes === 0) this.esperaEscolha = 0.45; // deixa a explosão aparecer antes
+    if (this.pendentes === this.paraAbrir - 1) this.esperaEscolha = 0.45; // deixa a explosão aparecer antes
     this.pendentes++;
   }
 
@@ -715,7 +735,7 @@ export class Fase extends Phaser.Scene {
   private ofertar(quem: Jogador) {
     this.mesa.delete(quem.indice);
     // só um por rodada recebe a carta de reviver
-    const jaTemReviver = [...this.mesa.values()].some((cartas) => cartas.some((o) => o.id === 'reviver'));
+    const jaTemReviver = [...this.mesa.values()].some((c) => c.ofertas.some((o) => o.id === 'reviver'));
     const ofertas = sortear({
       poderes: quem.poderes,
       vidas: quem.vidas,
@@ -728,7 +748,8 @@ export class Fase extends Phaser.Scene {
       caido: this.caidos.length ? AVIOES[this.caidos[0].modelo].nome : undefined,
       ilha: this.fase.ilha,
     });
-    this.mesa.set(quem.indice, ofertas);
+    this.mesa.set(quem.indice, { rodada: ++this.rodada, ofertas });
+    this.lembrete = 1.5;
     this.mostrarEspera();
     this.atualizarPlacar();
     if (quem.indice > 0) return this.pedirEscolha(quem);
@@ -757,8 +778,8 @@ export class Fase extends Phaser.Scene {
   }
 
   private pedirEscolha(quem: Jogador) {
-    const ofertas = this.mesa.get(quem.indice);
-    if (this.estado === 'escolhendo' && ofertas) sessao.enviar({ t: 'escolher', ofertas, trocar: this.podeTrocar(quem) }, quem.lugar);
+    const cartas = this.mesa.get(quem.indice);
+    if (this.estado === 'escolhendo' && cartas) sessao.enviar({ t: 'escolher', ...cartas, trocar: this.podeTrocar(quem) }, quem.lugar);
   }
 
   /** Alguém saiu da rodada (escolheu ou perdeu a ligação): fecha quando não faltar ninguém. */
@@ -769,7 +790,7 @@ export class Fase extends Phaser.Scene {
     if (this.mesa.size) return;
     this.estado = 'jogando';
     this.atualizarPlacar();
-    if (this.pendentes > 0) return this.abrirEscolha();
+    if (this.pendentes >= this.paraAbrir) return this.abrirEscolha();
     for (const outro of this.jogadores) outro.graca = 0.8;
     this.avisoPausa.setText(this.comoVoar()).setVisible(true);
   }

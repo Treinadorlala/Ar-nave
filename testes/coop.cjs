@@ -13,6 +13,8 @@ const estado = (dono) => dono.evaluate(() => {
 
 /** O grupo joga por um tempo: segura o dedo e, na sua vez, escolhe a primeira carta. */
 async function jogar(dono, amigos, segundos) {
+  // em grupo, um reforço sozinho fica esperando o par para a escolha abrir
+  const paraAbrir = amigos.length + 1;
   const r = { cartas: 0, andando: 0, maisInimigos: 0, maisTiros: 0 };
   let ate = Date.now() + segundos * 1000;
   const limite = ate + 90000;
@@ -27,7 +29,7 @@ async function jogar(dono, amigos, segundos) {
       ate += 2500; // escolher não conta como tempo jogado
     } else if (e.pausado) await segurar([dono, ...amigos]);
     else r.andando++;
-    if (Date.now() > ate && e.estado === 'jogando' && !e.pausado && !e.pendentes) return { ...r, ...e };
+    if (Date.now() > ate && e.estado === 'jogando' && !e.pausado && e.pendentes < paraAbrir) return { ...r, ...e };
     if (Date.now() > limite) return { ...r, ...e, travou: true };
     await dono.waitForTimeout(600);
   }
@@ -119,6 +121,29 @@ async function jogar(dono, amigos, segundos) {
     await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 });
     const atraso = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.atraso);
     conferir(`${nome}: a ligação mede o atraso`, atraso > 0 && atraso < 2000, `${atraso} ms`);
+
+    // um nível novo espera o par; com um para cada, todos escolhem juntos
+    await jogar(dono, amigos, 1);
+    const um = await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.estado = 'jogando'; s.pausado = false; s.pendentes = 0; s.primeiroReforco = 0; s.subirDeNivel(); s.esperaEscolha = 0; s.update(performance.now(), 16); return { estado: s.estado, pendentes: s.pendentes }; });
+    conferir(`${nome}: um nível só ainda não abre a escolha`, um.estado === 'jogando' && um.pendentes >= 1, JSON.stringify(um));
+
+    // o aviso das cartas e a resposta podem se perder no caminho: nada trava
+    await dono.evaluate(() => { const s = window.jogo.scene.getScene('fase'); s.estado = 'jogando'; s.pendentes = 0; });
+    for (const a of amigos)
+      await a.evaluate(async () => {
+        const { sessao } = await import('/src/rede/sessao.ts');
+        const ouvir = sessao.ouvir, enviar = sessao.enviar.bind(sessao);
+        const perder = { escolher: 1, escolha: 1 };
+        sessao.ouvir = (m, de) => (m.t === 'escolher' && perder.escolher-- > 0 ? undefined : ouvir(m, de));
+        sessao.enviar = (m, lugar) => (m.t === 'escolha' && perder.escolha-- > 0 ? undefined : enviar(m, lugar));
+      });
+    await dono.evaluate((n) => { const s = window.jogo.scene.getScene('fase'); s.pendentes = n; s.abrirEscolha(); }, quantos);
+    for (const a of amigos) await a.waitForFunction(() => !!window.jogo.scene.getScene('convidado').escolha, null, { timeout: 15000, polling: 200 }).catch(() => {});
+    await dono.waitForTimeout(900);
+    for (const a of amigos) { await tocarEm(a, 66, 400); await dono.waitForTimeout(400); }
+    await tocarEm(dono, 66, 400);
+    const destravou = await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 }).then(() => true, () => false);
+    conferir(`${nome}: cartas ou resposta perdidas são reenviadas, sem travar`, destravou, JSON.stringify(await estado(dono)));
 
     // cada um tem só o seu botão de especial
     for (let n = 0; n < quantos; n++) {

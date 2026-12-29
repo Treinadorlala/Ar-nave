@@ -32,6 +32,8 @@ declare global {
 const PONTES = () => window.PONTE_URLS ?? ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const idDaSala = (codigo: string) => `pipocanave-${codigo}`;
 const topico = (codigo: string, resto: string) => `pipocanave/v1/${codigo}/${resto}`;
+/** Pela ponte, o que não se repete sozinho vai com confirmação de entrega. */
+const qos = (m: Mensagem) => ({ qos: ['q', 'e', 'oi', 'eco'].includes(m.t) ? (0 as const) : (1 as const) });
 const novoPeer = (id?: string) => (id ? new Peer(id, window.OPCOES_PEER ?? {}) : new Peer(window.OPCOES_PEER ?? {}));
 
 /** Manda um "oi" e desiste de quem ficou mudo (celular que some não avisa). */
@@ -123,7 +125,7 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
     if (fechada) return lista.forEach((x) => x.end(true));
     clientes = lista;
     for (const cliente of clientes) {
-      cliente.on('connect', () => cliente.subscribe(topico(codigo, 'org')));
+      cliente.on('connect', () => cliente.subscribe(topico(codigo, 'org'), { qos: 1 }));
       cliente.on('message', (_, bruto) => {
         const d = lerJSON(bruto);
         if (!d || !/^[a-z0-9]{8,20}$/.test(d.de)) return;
@@ -133,7 +135,7 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
           let via = cliente;
           k = criarCanal(
             false,
-            (m) => void via.publish(topico(codigo, `j/${d.de}`), JSON.stringify(m)),
+            (m) => void via.publish(topico(codigo, `j/${d.de}`), JSON.stringify(m), qos(m)),
             () => pelaPonte.delete(d.de),
           );
           pelaPonte.set(d.de, k);
@@ -157,6 +159,9 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
 /** Quem entra com o código. Resolve quando a sala responde; devolve também como desistir. */
 export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Canal) => void, falhou: () => void) {
   let acabou = false;
+  let cancelado = false;
+  let pelaPonte: Canal | null = null;
+  let ponteViva = false;
   let peer: Peer | null = null;
   let clientes: MqttClient[] = [];
   const limpar = () => {
@@ -165,6 +170,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     clearTimeout(prazo);
   };
   const desistir = () => {
+    cancelado = true;
     limpar();
     peer?.destroy();
     clientes.forEach((x) => x.end(true));
@@ -180,9 +186,11 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     peer.on('open', () => {
       const c = peer!.connect(idDaSala(codigo), { reliable: true, serialization: 'raw' });
       c.on('open', () => {
-        if (acabou) return;
+        if (cancelado || (acabou && !ponteViva)) return void c.close();
+        // chegou depois da ponte: larga a ponte e segue pelo direto
+        if (pelaPonte) pelaPonte.fechar();
+        else clientes.forEach((x) => x.end(true));
         limpar();
-        clientes.forEach((x) => x.end(true));
         const canal = direto(c);
         ligou(canal);
         canal.enviar(ola());
@@ -199,20 +207,26 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     let escolhido: MqttClient | null = null; // o primeiro servidor por onde a sala responder
     let k: ReturnType<typeof criarCanal> | null = null;
     const publicar = (m: Mensagem) => {
-      for (const x of escolhido ? [escolhido] : clientes) if (x.connected) x.publish(topico(codigo, 'org'), JSON.stringify({ de: id, m }));
+      for (const x of escolhido ? [escolhido] : clientes) if (x.connected) x.publish(topico(codigo, 'org'), JSON.stringify({ de: id, m }), qos(m));
     };
     for (const cliente of clientes) {
-      cliente.on('connect', () => cliente.subscribe(topico(codigo, `j/${id}`), () => !escolhido && publicar(ola())));
+      cliente.on('connect', () => cliente.subscribe(topico(codigo, `j/${id}`), { qos: 1 }, () => !escolhido && publicar(ola())));
       cliente.on('message', (_, bruto) => {
         const d = lerJSON(bruto);
         if (!d) return;
         if (!escolhido) {
           if (acabou) return;
           limpar();
-          peer?.destroy();
+          // o direto ainda pode abrir: mais um tempo antes de desistir dele
+          setTimeout(() => pelaPonte && ponteViva && peer?.destroy(), 25_000);
           escolhido = cliente;
           clientes.filter((x) => x !== cliente).forEach((x) => x.end(true));
-          k = criarCanal(false, publicar, () => setTimeout(() => cliente.end(), 300));
+          k = criarCanal(false, publicar, () => {
+            ponteViva = false;
+            setTimeout(() => cliente.end(), 300);
+          });
+          pelaPonte = k.canal;
+          ponteViva = true;
           ligou(k.canal);
         }
         if (cliente === escolhido) k!.chegou(d);

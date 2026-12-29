@@ -39,6 +39,9 @@ export class Convidado extends Phaser.Scene {
   private envio = 0;
   private escolha: (() => void) | null = null;
   private acabou = false;
+  /** a leva de cartas na tela e a última resposta, para repetir se o outro não recebeu */
+  private leva = 0;
+  private resposta: Mensagem | null = null;
   private noite = false;
   private postado = false;
 
@@ -54,7 +57,7 @@ export class Convidado extends Phaser.Scene {
     criarTexturas(this);
     fixarAltura(this.game, this.inicio.altura);
     this.altura = enquadrar(this);
-    Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, acabou: false, noite: false, postado: false });
+    Object.assign(this, { foto: null, dedo: null, envio: 0, escolha: null, leva: 0, resposta: null, acabou: false, noite: false, postado: false });
     const fase = FASES[this.inicio.fase] ?? FASES[0];
     if (capituloDe(fase.ilha) === 2) criarCapitulo2(this, areaDe(fase.ilha));
     if (capituloDe(fase.ilha) === 3) criarCapitulo3(this, areaDe(fase.ilha));
@@ -136,20 +139,21 @@ export class Convidado extends Phaser.Scene {
   }
 
   private escolher(m: Mensagem) {
+    // o outro celular repete o aviso até a resposta chegar
+    if (m.rodada === this.resposta?.rodada) return sessao.enviar(this.resposta!);
+    if (m.rodada === this.leva && this.escolha) return;
+    this.leva = m.rodada;
+    const responder = (resposta: Mensagem) => {
+      this.escolha = null;
+      this.resposta = { ...resposta, rodada: m.rodada };
+      sessao.enviar(this.resposta);
+    };
     this.escolha?.();
     this.dedo = null;
     this.enviar();
     const antes = new Set(this.children.list);
-    const trocar = m.trocar
-      ? () => {
-          this.escolha = null;
-          sessao.enviar({ t: 'trocar' });
-        }
-      : undefined;
-    mostrarEscolha(this, this.altura, m.ofertas, (id) => {
-      this.escolha = null;
-      sessao.enviar({ t: 'escolha', id });
-    }, `${AVIOES[sessao.avioes[this.inicio.lugar]].nome}, escolha`, AVIOES[sessao.avioes[this.inicio.lugar]].cor, trocar);
+    const trocar = m.trocar ? () => responder({ t: 'trocar' }) : undefined;
+    mostrarEscolha(this, this.altura, m.ofertas, (id) => responder({ t: 'escolha', id }), `${AVIOES[sessao.avioes[this.inicio.lugar]].nome}, escolha`, AVIOES[sessao.avioes[this.inicio.lugar]].cor, trocar);
     const cartas = this.children.list.filter((o) => !antes.has(o));
     this.escolha = () => cartas.forEach((o) => o.destroy());
   }

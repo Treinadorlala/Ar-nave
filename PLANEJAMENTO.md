@@ -298,7 +298,7 @@ A força dos inimigos sobe a cada onda, inclusive na 4ª e na 5ª.
 Substitui o coop no mesmo aparelho, que o dono descartou.
 - Menu > "Jogar com um amigo": quem cria a sala recebe um código de 5 letras (ou um convite por link `?sala=CODIGO`). O amigo entra com o código.
 - Cada um escolhe o avião (os liberados no aparelho dele; os três primeiros são sempre livres). O dono da sala escolhe fase e modo.
-- Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, em turnos.
+- Cada um vê todos os aviões, controla o seu, usa o próprio especial (embaixo, à esquerda) e escolhe os próprios reforços, todos ao mesmo tempo (um para cada a cada dois níveis; três no trio).
 - A fase começa (e volta da pausa) quando todos seguram a tela.
 - Quem solta no meio não pausa: o avião fica parado, sem atirar, dentro de um escudo até voltar. São 2 escudos por fase para cada um; depois disso fica sem proteção e perde vidas. A pausa só vem se todos soltarem (ou se o app de quem criou a sala sair da frente, ou se alguém perder a ligação).
 - Com três, os aviões ficam menores (75%, contra 85% do fácil e do normal).
@@ -466,3 +466,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-29: o dono mandou testar e publicar as rajadas de raio e laser e o mesmo dano por segundo. A bateria completa passou (666 verificações) e foi para o site.
 - 2026-12-29: o dono jogou em Coop: travando, cartas demorando para o segundo e aviões grandes. Agora todos escolhem o reforço ao mesmo tempo; os dados vão em JSON e a foto é pulada quando a fila enche; a sala mostra o atraso em ms; aviões a 85% (75% no difícil e em trio), com a área de acerto junto. Os dois celulares precisam estar na mesma versão.
 - 2026-12-29: o dono autorizou publicar quando a bateria passasse. Passou (672 verificações) e a versão do Coop foi para o site; falta o dono jogar e dizer o atraso que aparece na sala.
+- 2026-12-29: Coop pela ponte (549 ms) travava na segunda escolha (o aviso se perdia). Agora cartas e resposta são repetidas até resolver; os níveis juntam até haver um reforço para cada um (mesmo total, todos juntos); e quem cai na ponte continua tentando a ligação direta. A ponte é lenta por natureza: se continuar "pela ponte", o próximo passo é um servidor de retransmissão (TURN) com conta gratuita do dono.
