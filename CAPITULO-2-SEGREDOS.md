@@ -71,7 +71,7 @@ Todos dão 6 de dano por segundo. Cada vantagem vem com uma desvantagem.
 |---|---|---|---|---|---|
 | A101 | Pamonha | laser em rajadas de 4 riscos, 6 de dano por segundo | atravessa inimigos comuns; risco fino, exige mira | Rajada elétrica | B109 |
 | A102 | Rapadura | lança-torpedos: 1 por segundo, 4 no alvo + 2 em área de raio 60 | pega o grupo em volta; torpedo lento | Torpedo gigante | B114 |
-| A103 | Cajuzinho | bobina elétrica: rajadas de 3 raios, 6 de dano por segundo | procura o inimigo mais perto; alcance de meia tela | Buraco negro | B120 |
+| A103 | Cajuzinho | bobina elétrica: rajadas de 3 raios, 6 de dano por segundo | procura o inimigo mais perto; alcança a tela toda | Buraco negro | B120 |
 | A104 | Canjica | estilingue: 2 pedras de 3 por segundo | pedras em linha reta, sem quicar; tiros espaçados | Chuva de meteoros | B125 |
 
 ## Especiais novos

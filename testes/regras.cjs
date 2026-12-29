@@ -1356,12 +1356,12 @@ async function armas(b) {
     });
     const raio = { ligado: quadros.filter(Boolean).length, desligado: quadros.filter((q) => !q).length };
 
-    // dano por segundo de cada avião num alvo parado logo à frente
+    // dano por segundo de cada avião: num alvo perto e num inimigo pequeno lá no alto
     const porSegundo = {};
-    for (const aviao of AVIOES) {
+    for (const [onde, raioDoAlvo, altura] of [['perto', 40, 440], ['longe', 20, 80]]) for (const aviao of AVIOES) {
       usar(aviao.tiro);
       let dano = 0;
-      s.inimigos = [{ img: { x: 200, y: 440, active: true }, raio: 40, vida: 1e9, ferir: (d) => (dano += d), atualizar() {}, gelar() {}, empurrar() {}, queimar() {} }];
+      s.inimigos = [{ img: { x: 200, y: altura, active: true }, raio: raioDoAlvo, vida: 1e9, ferir: (d) => (dano += d), atualizar() {}, gelar() {}, empurrar() {}, queimar() {} }];
       const andar = (segundos) => {
         for (let i = 0; i < segundos * 60; i++) {
           s.atirar(1 / 60);
@@ -1371,7 +1371,7 @@ async function armas(b) {
       andar(3);
       dano = 0;
       andar(12);
-      porSegundo[aviao.nome] = Math.round((dano / 12) * 100) / 100;
+      porSegundo[`${aviao.nome} ${onde}`] = Math.round((dano / 12) * 100) / 100;
       s.inimigos = [];
     }
 
@@ -1402,7 +1402,7 @@ async function armas(b) {
   });
   conferir('bobina: o raio sai em rajadas, com pausa, mesmo sem inimigo', r.raio.ligado > 15 && r.raio.desligado > 15, JSON.stringify(r.raio));
   const danos = Object.values(r.porSegundo);
-  conferir('todos os aviões dão o mesmo dano por segundo', Math.max(...danos) / Math.min(...danos) < 1.06, JSON.stringify(r.porSegundo));
+  conferir('todos os aviões dão o mesmo dano por segundo, de perto e de longe', Math.max(...danos) / Math.min(...danos) < 1.06, JSON.stringify(r.porSegundo));
   conferir('laser de três tiros: os três saem do mesmo ponto, no bico', r.bico.length === 3 && new Set(r.bico).size === 1, JSON.stringify(r.bico));
   conferir('pedras do avião e do estilingue não quicam: saem da tela', !r.tiro.ativa && r.tiro.giro === -0.5 && r.lado.resta === 0 && r.lado.vx === -380 && r.alto.resta === 0 && r.alto.vy === -380, JSON.stringify([r.tiro, r.lado, r.alto]));
   conferir('os meteoros do especial continuam quicando', r.meteoro.resta === 1 && r.meteoro.vx === 330, JSON.stringify(r.meteoro));

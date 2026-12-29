@@ -462,3 +462,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-29: o dono pediu raio e laser em rajadas, com os três tiros bem separados. Regra do dono: todos os aviões dão o mesmo dano por segundo (medido: 6 nos onze, num alvo parado). Pediu para não rodar a bateria: ele mesmo testa.
 - 2026-12-29: ajuste do dono: os raios da Cajuzinho saem todos do bico e só abrem nas pontas; os riscos do laser ficaram mais compridos, mais afastados e mais rápidos.
 - 2026-12-29: ajuste do dono: o laser de três tiros sai do bico, como o raio, e o projétil virou uma barra com as pontas arredondadas.
+- 2026-12-29: mesmo dano por segundo também de longe: o raio passou a alcançar a tela toda, e o leque e as pedras ficaram mais fechados (antes, num inimigo pequeno no alto, o raio e as pedras davam 0 e o leque 2).

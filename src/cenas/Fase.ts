@@ -2755,14 +2755,14 @@ export class Fase extends Phaser.Scene {
         if (tiro === 'duplo') for (const lado of [-8, 8]) this.disparar(j, x + lado, y, angulo, dano / 2);
         else if (tiro === 'foguete') this.disparar(j, x, y, angulo, dano, 1.1, 'foguete');
         else if (tiro === 'metralha') this.disparar(j, x + (Math.random() - 0.5) * 14, y, angulo, dano, 0.7);
-        else if (tiro === 'leque') for (const lado of [-1, 0, 1]) this.disparar(j, x + lado * 7, y, angulo + lado * 0.06, dano / 3, 1, 'gota-quindim');
+        else if (tiro === 'leque') for (const lado of [-1, 0, 1]) this.disparar(j, x + lado * 7, y, angulo + lado * 0.02, dano / 3, 1, 'gota-quindim');
         // torpedo: 4 no alvo e mais 2 em quem estiver em volta (o alvo leva os dois)
         else if (tiro === 'torpedo') this.disparar(j, x, y, angulo, (dano * 2) / 3, 1, 'torpedo-tiro', { area: dano / 3, raio: 60, velocidade: 300 });
         // a barra nasce com a parte de baixo no bico, para não parecer que sai de baixo do avião
         else if (tiro === 'laser') this.disparar(j, x + Math.sin(angulo) * 26, y - Math.cos(angulo) * 26, angulo, dano, 1, 'laser-tiro', { velocidade: 760, atravessa: true });
-        else if (tiro === 'estilingue') this.disparar(j, x, y, angulo + (j.salva % 2 ? 0.14 : -0.14), dano, 1, 'pedra-tiro', { velocidade: 430 });
+        else if (tiro === 'estilingue') this.disparar(j, x, y, angulo + (j.salva % 2 ? 0.03 : -0.03), dano, 1, 'pedra-tiro', { velocidade: 430 });
         else if (tiro === 'bobina') {
-          const alvo = this.alvoPerto(j.x, j.y, this.altura / 2);
+          const alvo = this.alvoPerto(j.x, j.y, this.altura + LARGURA);
           if (alvo) {
             alvo.ferir(dano);
             this.carregar(j, dano);
@@ -2782,11 +2782,11 @@ export class Fase extends Phaser.Scene {
     this.recolherInimigos();
   }
 
-  /** Um raio da rajada: vai até o inimigo mais perto ou, sem ninguém, estala para a frente até meia tela. */
+  /** Um raio da rajada: vai até o inimigo mais perto, em qualquer ponto da tela; sem ninguém, estala para a frente. */
   private raioDaBobina(j: Jogador) {
     const g = this.desenhoFeixe;
-    const alcance = this.altura / 2;
-    const alvo = this.alvoPerto(j.x, j.y, alcance);
+    const solto = this.altura / 2 - 40; // tamanho do raio quando não há ninguém
+    const alvo = this.alvoPerto(j.x, j.y, this.altura + LARGURA);
     // o desenho do zigue-zague muda 16 vezes por segundo
     const quadro = Math.floor(this.time.now / 60);
     const ruido = (i: number) => Math.abs(Math.sin(quadro * 12.9898 + i * 78.233) * 43758.5453) % 1;
@@ -2794,8 +2794,8 @@ export class Fase extends Phaser.Scene {
       // todos saem do mesmo ponto, no bico
       const x = j.x;
       const y = j.y - 40;
-      const fx = alvo ? alvo.x + desloca * 0.4 : x + desloca + Math.sin(angulo) * (alcance - 40);
-      const fy = alvo ? alvo.y : y - Math.cos(angulo) * (alcance - 40);
+      const fx = alvo ? alvo.x + desloca * 0.4 : x + desloca + Math.sin(angulo) * solto;
+      const fy = alvo ? alvo.y : y - Math.cos(angulo) * solto;
       const comprimento = Math.hypot(fx - x, fy - y) || 1;
       const [nx, ny] = [-(fy - y) / comprimento, (fx - x) / comprimento];
       const passos = Math.max(4, Math.round(comprimento / 24));

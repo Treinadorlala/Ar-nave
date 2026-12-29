@@ -126,7 +126,7 @@ Todos causam **6 de dano por segundo** sem reforço; muda só o jeito de atirar.
 | A06 | Quindim | 6 trios | 3 × 0,33 | Quindão gigante | vencer 4-3 |
 | A12 | Pamonha | 6 | rajadas de 4 riscos de laser que atravessam (vel. 760), 1 de dano cada; uma rajada a cada 4 tiros comuns | Rajada elétrica | capítulo 2, 2-5 |
 | A13 | Rapadura | 1 | 4 no alvo + 2 em volta (raio 60); vel. 300 | Torpedo | capítulo 2, 3-5 |
-| A14 | Cajuzinho | 6 | rajadas de 3 raios no inimigo mais perto, até meia tela, 1,33 de dano cada; uma rajada a cada 4 tiros comuns | Buraco negro | capítulo 2, 4-5 |
+| A14 | Cajuzinho | 6 | rajadas de 3 raios no inimigo mais perto, na tela toda, 1,33 de dano cada; uma rajada a cada 4 tiros comuns | Buraco negro | capítulo 2, 4-5 |
 | A15 | Canjica | 2 | 3; vel. 430, em linha reta, sem quicar (pedido do dono, 2026-12-29) | Chuva de meteoros | capítulo 2, 5-5 |
 | A16 | Tapioca | 5 | 1,2; vel. 480; no capítulo 3 ganha o recheio da área (1: empurra o inimigo comum um pouco para cima; 2: atravessa 1 inimigo comum) | Grande onda | capítulo 3, 2-4 |
 
