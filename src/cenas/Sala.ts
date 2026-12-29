@@ -12,6 +12,9 @@ import { transicao, fixarAltura } from '../tela';
 import { AVIOES } from '../jogador';
 import { sessao } from '../rede/sessao';
 
+/** o que aconteceu com o botão "Ligar direto" */
+type Tentativa = '' | 'tentando' | 'negado' | 'falhou';
+
 export class Sala extends Phaser.Scene {
   private altura = 0;
   private pecas: { destroy(): void }[] = [];
@@ -20,6 +23,7 @@ export class Sala extends Phaser.Scene {
   private digitado = '';
   private falha = '';
   private copiado = false;
+  private direta: Tentativa = '';
 
   constructor() {
     super('sala');
@@ -28,6 +32,7 @@ export class Sala extends Phaser.Scene {
   init(dados: { codigo?: string }) {
     this.falha = '';
     this.copiado = false;
+    this.direta = '';
     if (dados.codigo) sessao.entrar(dados.codigo);
   }
 
@@ -125,7 +130,15 @@ export class Sala extends Phaser.Scene {
               ? 'Esperando os amigos entrarem...'
               : 'Procurando a sala...');
       const aviso = texto(alto + 78, situacao(), 14, 'Quicksand', sessao.conectado ? '#2F7F79' : '#B8432F');
-      const porque = () => (sessao.motivo ? `Direta fechada: ${sessao.motivo}` : '');
+      // na ponte, quem entrou pode tentar de novo com o botão "Ligar direto"
+      const naPonte = !dono && sessao.conectado && !sessao.direto;
+      const porque = () => {
+        if (!sessao.motivo) return '';
+        if (this.direta === 'tentando') return 'Tentando ligar direto...';
+        if (this.direta === 'negado') return 'Sem a permissão do microfone não dá para tentar.';
+        if (this.direta === 'falhou') return 'Não abriu desta vez. A ponte continua valendo.';
+        return sessao.motivo === 'a rede está bloqueando' ? 'Ligar direto pede o microfone. Nada é gravado.' : `Direta fechada: ${sessao.motivo}`;
+      };
       const detalhe = texto(alto + 94, porque(), 11, 'Quicksand', '#B8432F');
       // o atraso é medido a cada 2 s
       this.time.addEvent({
@@ -157,6 +170,7 @@ export class Sala extends Phaser.Scene {
         novo(alto + 486, 'Escolher fase', () => transicao(() => this.scene.start('mapa')), true, cheia ? meio : meio - 64, cheia ? 260 : 192);
         if (!cheia) novo(alto + 486, this.copiado ? 'Copiado!' : 'Convidar', () => this.copiar(), false, meio + 100, 120);
       } else if (dono) novo(alto + 486, this.copiado ? 'Link copiado!' : 'Copiar convite', () => this.copiar());
+      else if (naPonte) novo(alto + 484, this.direta === 'tentando' ? 'Tentando...' : 'Ligar direto', () => void this.ligarDireto());
       else if (sessao.conectado) texto(alto + 486, 'Esperando o amigo escolher a fase.', 16);
       else if (this.falha) novo(alto + 486, 'Tentar de novo', () => {
         this.falha = '';
@@ -196,6 +210,22 @@ export class Sala extends Phaser.Scene {
         sessao.escolherAviao(i);
       });
     });
+  }
+
+  private async ligarDireto() {
+    if (this.direta === 'tentando') return;
+    this.direta = 'tentando';
+    this.desenhar();
+    const redesenhar = (como: Tentativa) => {
+      this.direta = como;
+      if (this.scene.isActive()) this.desenhar();
+    };
+    try {
+      await sessao.ligarDireto();
+    } catch {
+      return redesenhar('negado');
+    }
+    this.time.delayedCall(15_000, () => this.direta === 'tentando' && redesenhar('falhou'));
   }
 
   private entrar() {

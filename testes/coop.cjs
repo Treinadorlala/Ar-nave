@@ -152,6 +152,32 @@ async function jogar(dono, amigos, segundos) {
     const destravou = await dono.waitForFunction(() => window.jogo.scene.getScene('fase').estado === 'jogando', null, { timeout: 15000, polling: 200 }).then(() => true, () => false);
     conferir(`${nome}: cartas ou resposta perdidas são reenviadas, sem travar`, destravou, JSON.stringify(await estado(dono)));
 
+    // o ritmo das fotos é de cada amigo: um na ponte não atrasa o outro
+    if (amigos.length === 2) {
+      await jogar(dono, amigos, 1);
+      const ritmo = await dono.evaluate(async () => {
+        const { sessao } = await import('/src/rede/sessao.ts');
+        const s = window.jogo.scene.getScene('fase');
+        const [, a, b] = sessao.amigos;
+        const antes = { direto: b.direto, atraso: b.atraso, cheioA: a.cheio, cheioB: b.cheio };
+        a.cheio = b.cheio = () => false;
+        const contagem = { a: 0, b: 0, somA: 0, somB: 0 };
+        const contar = (canal, q, som) => { const enviar = canal.enviar; canal.enviar = (m) => { if (m.t === 'q') { contagem[q]++; if (m.sons.includes('prova')) contagem[som]++; } enviar(m); }; return () => (canal.enviar = enviar); };
+        const soltar = [contar(a, 'a', 'somA'), contar(b, 'b', 'somB')];
+        Object.defineProperty(b, 'atraso', { get: () => 300, set: () => {}, configurable: true });
+        b.direto = false;
+        for (let i = 0; i < 60; i++) { if (i === 30) s.sons.add('prova'); s.fotografarPara(16); }
+        soltar.forEach((f) => f());
+        Object.defineProperty(b, 'atraso', { value: antes.atraso, writable: true, configurable: true });
+        b.direto = antes.direto;
+        a.cheio = antes.cheioA;
+        b.cheio = antes.cheioB;
+        return contagem;
+      });
+      conferir(`${nome}: um amigo na ponte não reduz o ritmo de quem está direto`, ritmo.a >= 14 && ritmo.b <= ritmo.a * 0.7, JSON.stringify(ritmo));
+      conferir(`${nome}: nenhum som se perde para o amigo mais lento`, ritmo.somA === 1 && ritmo.somB === 1, JSON.stringify(ritmo));
+    }
+
     // cada um tem só o seu botão de especial
     for (let n = 0; n < quantos; n++) {
       await jogar(dono, amigos, 1);
@@ -242,6 +268,65 @@ async function jogar(dono, amigos, segundos) {
     await dono.waitForTimeout(14000);
     const presentes = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.presentes.length);
     conferir('coop: depois da troca o amigo continua na sala', presentes === 1, `presentes ${presentes}`);
+    for (const n of navegadores) await n.close();
+  }
+  // botão "Ligar direto": na ponte, pede o microfone, tenta de novo e desliga o microfone
+  for (const permite of [true, false]) {
+    const navegadores = [];
+    let aberto = false;
+    const abrir = async (preso) => {
+      const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+      navegadores.push(b);
+      const p = await b.newPage({ viewport: { width: 400, height: 800 } });
+      vigiar(p);
+      if (preso) await p.routeWebSocket(/:9000\//, (ws) => { if (aberto) ws.connectToServer(); });
+      await p.addInitScript((permite) => {
+        window.PONTE_URLS = ['ws://127.0.0.1:8888'];
+        window.OPCOES_PEER = { host: '127.0.0.1', port: 9000, path: '/' };
+        window.fluxos = [];
+        const pedir = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (o) => {
+          if (!permite) throw new DOMException('negado', 'NotAllowedError');
+          const f = await pedir(o);
+          window.fluxos.push(f);
+          return f;
+        };
+      }, permite);
+      await p.goto(`${URL_DO_JOGO}?x=${Math.random()}#teste`);
+      await noMenu(p);
+      return p;
+    };
+    // o amigo começa sem o caminho direto
+    const dono = await abrir(false), amigo = await abrir(true);
+    await ir(dono, 'sala');
+    await dono.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); sessao.criar(); window.jogo.scene.getScene('sala').scene.restart({}); });
+    await dono.waitForTimeout(1500);
+    const codigo = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.codigo);
+    await ir(amigo, 'sala', { codigo });
+    const naPonte = await esperar(amigo, async () => { const { sessao } = await import('/src/rede/sessao.ts'); return sessao.conectado && !sessao.direto; });
+    await amigo.waitForTimeout(1500);
+    const botaoLigar = () => amigo.evaluate(() => { const t = window.jogo.scene.getScene('sala').children.list.find((o) => o.text === 'Ligar direto'); return t ? { x: t.x, y: t.y } : null; });
+    const onde = await botaoLigar();
+    conferir(`coop: na ponte, quem entrou vê o botão Ligar direto`, naPonte && !!onde);
+    await amigo.screenshot({ path: `${SAIDA}/coop-ligar-direto.png` });
+    // agora o caminho existe: só o botão refaz a chamada com ele
+    aberto = true;
+    if (onde) await tocarEm(amigo, onde.x, onde.y);
+    if (permite) {
+      const ligou = await esperar(amigo, async () => { const { sessao } = await import('/src/rede/sessao.ts'); return sessao.conectado && sessao.direto; }, undefined, 20000);
+      await amigo.waitForTimeout(800);
+      conferir('coop: o botão Ligar direto troca a ponte pela ligação direta', ligou && !(await botaoLigar()));
+      const faixas = await amigo.evaluate(() => window.fluxos.flatMap((f) => f.getTracks().map((t) => t.readyState)));
+      conferir('coop: o microfone é desligado assim que liga', faixas.length > 0 && faixas.every((e) => e === 'ended'), JSON.stringify(faixas));
+    } else {
+      await amigo.waitForTimeout(1500);
+      const avisou = await amigo.evaluate(async () => {
+        const { sessao } = await import('/src/rede/sessao.ts');
+        const t = window.jogo.scene.getScene('sala').children.list.some((o) => o.text === 'Sem a permissão do microfone não dá para tentar.');
+        return t && sessao.conectado && !sessao.direto;
+      });
+      conferir('coop: sem a permissão do microfone, avisa e continua na ponte', avisou);
+    }
     for (const n of navegadores) await n.close();
   }
   fim();

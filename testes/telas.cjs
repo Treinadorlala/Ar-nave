@@ -60,7 +60,7 @@ async function tocar(p, comeco) {
     const s = await pagina(b, { teste: tudo, largura, altura });
     await s.evaluate(async (papel) => {
       const { sessao } = await import('/src/rede/sessao.ts');
-      const canal = { direto: false, atraso: 549, motivo: () => 'a sala não estava no encontro', cheio: () => false, enviar() {}, fechar() {} };
+      const canal = { direto: false, atraso: 549, motivo: () => 'a rede está bloqueando', cheio: () => false, enviar() {}, fechar() {} };
       sessao.papel = papel;
       sessao.codigo = 'KXQHM';
       sessao.presentes = [1];

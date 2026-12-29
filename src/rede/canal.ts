@@ -14,6 +14,8 @@ export type Canal = {
   atraso: number;
   /** pela ponte, no celular de quem entrou: por que o caminho direto ainda não abriu */
   motivo?: () => string;
+  /** pela ponte, no celular de quem entrou: tenta o caminho direto de novo, do zero */
+  religar?: () => void;
   /** ainda há coisa na fila: melhor pular o próximo quadro que atrasar tudo */
   cheio(): boolean;
   enviar(m: Mensagem): void;
@@ -101,6 +103,15 @@ const lerJSON = (m: { toString(): string; length: number }) => {
   }
 };
 
+/**
+ * O navegador esconde o endereço local atrás de um nome em código que um Android não decifra do
+ * outro; para página com permissão de microfone ele mostra o endereço. Nada é gravado.
+ */
+export async function pedirMicrofone() {
+  const fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
+  return () => fluxo.getTracks().forEach((t) => t.stop());
+}
+
 /** Quem cria a sala. `chegou` é chamado a cada amigo (ou reconexão). */
 export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: (texto: string) => void) {
   let fechada = false;
@@ -173,6 +184,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   let peer: Peer | null = null;
   let clientes: MqttClient[] = [];
   let insistir: ReturnType<typeof setInterval> | undefined;
+  let largar: ReturnType<typeof setTimeout> | undefined;
   let motivo = 'o encontro não respondeu';
   const limpar = () => {
     acabou = true;
@@ -182,6 +194,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
   const desistir = () => {
     cancelado = true;
     clearInterval(insistir);
+    clearTimeout(largar);
     limpar();
     peer?.destroy();
     clientes.forEach((x) => x.end(true));
@@ -190,6 +203,22 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     desistir();
     falhou();
   }, 22000);
+
+  const desistirDoDireto = () => {
+    clearTimeout(largar);
+    largar = setTimeout(() => {
+      if (!pelaPonte || !ponteViva) return;
+      clearInterval(insistir);
+      peer?.destroy();
+    }, 45_000);
+  };
+  const religar = () => {
+    if (cancelado || !ponteViva) return;
+    clearInterval(insistir);
+    peer?.destroy();
+    tentarDireto();
+    desistirDoDireto();
+  };
 
   const tentarDireto = () => {
     if (window.SEM_DIRETO) return;
@@ -247,11 +276,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
           if (acabou) return;
           limpar();
           // o direto ainda pode abrir: mais um tempo antes de desistir dele
-          setTimeout(() => {
-            if (!pelaPonte || !ponteViva) return;
-            clearInterval(insistir);
-            peer?.destroy();
-          }, 45_000);
+          desistirDoDireto();
           escolhido = cliente;
           clientes.filter((x) => x !== cliente).forEach((x) => x.end(true));
           k = criarCanal(false, publicar, () => {
@@ -259,6 +284,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
             setTimeout(() => cliente.end(), 300);
           });
           k.canal.motivo = () => motivo;
+          k.canal.religar = religar;
           pelaPonte = k.canal;
           ponteViva = true;
           ligou(k.canal);

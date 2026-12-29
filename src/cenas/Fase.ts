@@ -89,7 +89,8 @@ export class Fase extends Phaser.Scene {
   private queda: { img: Phaser.GameObjects.Image; t: number } | null = null;
   private sons = new Set<string>();
   private tremeu = false;
-  private envio = 0;
+  /** por amigo (lugar): quanto falta para a próxima foto e o que aconteceu desde a última */
+  private fila = new Map<number, { espera: number; sons: Set<string>; tremer: boolean }>();
   private vento = 0;
   private noite = false;
   /** o primeiro que ainda não escolheu */
@@ -255,7 +256,7 @@ export class Fase extends Phaser.Scene {
       pausado: true, chefe: null, tempoFaixa: 0, tempoRaio: 0, lento: 0, pedras: [], bolas: [], trepadeiras: [], brasas: [], tiqueDasBrasas: 0, muralhas: [], fenos: [], nevoa: null, lasers: [], tempestades: [], bumerangues: [], viajantes: [], fogos: [], redemoinho: 0,
       xp: 0, nivel: 1 + reforcos, pendentes: reforcos * avioes, esperaEscolha: 0.3,
       primeiroReforco: this.noChefe ? 0 : 3,
-      sons: new Set(), tremeu: false, envio: 0, vento: 0, noite: false, ultimaFim: null, queda: null, escolhendo: -1, mesa: new Map(),
+      sons: new Set(), tremeu: false, fila: new Map(), vento: 0, noite: false, ultimaFim: null, queda: null, escolhendo: -1, mesa: new Map(),
     });
 
     this.cenario = criarCenario(this, () => this.altura, true, this.fase.ilha, this.fase.mundo);
@@ -532,10 +533,22 @@ export class Fase extends Phaser.Scene {
 
   /** Foto da partida para os outros celulares. */
   private fotografarPara(delta: number) {
-    this.envio -= delta;
-    if (this.envio > 0 || !sessao.conectado) return;
-    // pela ponte vai mais devagar; se o atraso dispara, mais devagar ainda
-    this.envio = sessao.direto ? 50 : sessao.atraso > 800 ? 180 : 100;
+    if (!sessao.conectado) return;
+    // cada amigo no seu ritmo: um lento pela ponte não atrasa quem está direto
+    const daVez = this.jogadores.slice(1).filter((j) => {
+      const canal = sessao.amigos[j.lugar];
+      if (!canal) return false;
+      let f = this.fila.get(j.lugar);
+      if (!f) this.fila.set(j.lugar, (f = { espera: 0, sons: new Set(), tremer: false }));
+      for (const nome of this.sons) f.sons.add(nome);
+      f.tremer ||= this.tremeu;
+      f.espera -= delta;
+      // com a fila cheia, pular a foto: senão tudo chega cada vez mais atrasado
+      return f.espera <= 0 && !canal.cheio();
+    });
+    this.sons.clear();
+    this.tremeu = false;
+    if (!daVez.length) return;
     const foto = {
       t: 'q',
       itens: fotografar(this),
@@ -552,14 +565,16 @@ export class Fase extends Phaser.Scene {
       // quem tem a Pipa não é levado pelo vento
       semVento: this.jogadores.filter((j) => j.nivelDe('pipa')).map((j) => j.indice),
       faixa: this.faixa.visible ? this.faixa.text : '',
-      sons: [...this.sons],
-      tremer: this.tremeu,
     };
-    for (const j of this.jogadores.slice(1))
-      // com a fila cheia, pular a foto: senão tudo chega cada vez mais atrasado
-      if (!sessao.amigos[j.lugar]?.cheio()) sessao.enviar({ ...foto, eu: j.indice, meu: [idDe(j.aviao), idDe(j.helice), idDe(j.clarao)] }, j.lugar);
-    this.sons.clear();
-    this.tremeu = false;
+    for (const j of daVez) {
+      const canal = sessao.amigos[j.lugar]!;
+      const f = this.fila.get(j.lugar)!;
+      sessao.enviar({ ...foto, sons: [...f.sons], tremer: f.tremer, eu: j.indice, meu: [idDe(j.aviao), idDe(j.helice), idDe(j.clarao)] }, j.lugar);
+      f.sons.clear();
+      f.tremer = false;
+      // pela ponte vai mais devagar; se o atraso dispara, mais devagar ainda
+      f.espera = canal.direto ? 50 : canal.atraso > 800 ? 180 : 100;
+    }
   }
 
   update(tempo: number, delta: number) {

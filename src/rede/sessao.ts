@@ -1,5 +1,5 @@
 /** A partida em grupo (até 3): quem senta onde, os canais abertos e os aviões. Dura entre as telas. */
-import { abrirSala, entrarNaSala, type Canal, type Mensagem } from './canal';
+import { abrirSala, entrarNaSala, pedirMicrofone, type Canal, type Mensagem } from './canal';
 import { alturaNatural } from '../tela';
 import { AVIOES } from '../jogador';
 import { grupo, minhaEquipe, meuAviao, validarEquipe, type Equipe } from '../equipe';
@@ -49,6 +49,17 @@ export const sessao = {
   /** Convidado na ponte: por que o caminho direto não abriu (vazio se está direto). */
   get motivo() {
     return this.canal?.motivo?.() ?? '';
+  },
+
+  /** desliga o microfone pedido para a ligação direta */
+  soltarMicrofone: (() => {}) as () => void,
+
+  /** Convidado na ponte: pede o microfone (o endereço local aparece) e tenta o direto de novo. */
+  async ligarDireto() {
+    const soltar = await pedirMicrofone();
+    this.soltarMicrofone = soltar;
+    setTimeout(soltar, 15_000);
+    this.canal?.religar?.();
   },
 
   /** Convidado: manda ao anfitrião. Anfitrião: manda a um lugar ou a todos. */
@@ -117,6 +128,7 @@ export const sessao = {
       () => ({ t: 'ola', id: EU, aviao: this.lugar ? this.avioes[this.lugar] : meuAviao(), altura: alturaNatural(), equipe: minhaEquipe() }),
       (canal) => {
         this.canal = canal;
+        if (canal.direto) this.soltarMicrofone();
         canal.ouvir = (m) => this.receber(m, 0);
         canal.caiu = () => {
           if (this.canal !== canal) return;
@@ -186,6 +198,7 @@ export const sessao = {
     this.presentes = [];
     this.desligar();
     this.desligar = () => {};
+    this.soltarMicrofone();
     this.papel = null;
     grupo.naSala = false;
     this.lugar = 0;
