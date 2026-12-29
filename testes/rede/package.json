@@ -4,6 +4,7 @@
   "description": "Servidores de encontro locais, só para testar o Coop sem usar os públicos",
   "dependencies": {
     "aedes": "^0.51.0",
+    "node-turn": "^0.0.6",
     "peer": "^1.0.2",
     "ws": "^8.18.0"
   }

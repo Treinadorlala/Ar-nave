@@ -329,5 +329,38 @@ async function jogar(dono, amigos, segundos) {
     }
     for (const n of navegadores) await n.close();
   }
+  // servidor de retransmissão: o jogo pede a senha, passa por ele e avisa na sala
+  for (const soServidor of [true, false]) {
+    const navegadores = [];
+    const abrir = async () => {
+      const b = await chromium.launch();
+      navegadores.push(b);
+      const p = await b.newPage({ viewport: { width: 400, height: 800 } });
+      vigiar(p);
+      // o endereço de senha é de mentira e aponta para o TURN local; a porta 53 tem de ser descartada
+      await p.route('https://senha.teste/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ iceServers: [{ urls: ['turn:127.0.0.1:53?transport=udp', 'turn:127.0.0.1:3479?transport=udp'], username: 'teste', credential: 'teste' }] }) }));
+      await p.addInitScript((so) => { window.PONTE_URLS = []; window.OPCOES_PEER = { host: '127.0.0.1', port: 9000, path: '/' }; window.TURN_URL = 'https://senha.teste/'; window.SO_RETRANSMISSAO = so; }, soServidor);
+      await p.goto(`${URL_DO_JOGO}?x=${Math.random()}#teste`);
+      await noMenu(p);
+      return p;
+    };
+    const dono = await abrir(), amigo = await abrir();
+    await ir(dono, 'sala');
+    await dono.evaluate(async () => { const { sessao } = await import('/src/rede/sessao.ts'); sessao.criar(); window.jogo.scene.getScene('sala').scene.restart({}); });
+    await dono.waitForTimeout(1500);
+    const codigo = await dono.evaluate(async () => (await import('/src/rede/sessao.ts')).sessao.codigo);
+    await ir(amigo, 'sala', { codigo });
+    await esperar(amigo, async () => (await import('/src/rede/sessao.ts')).sessao.conectado);
+    await amigo.waitForTimeout(5000);
+    const ver = (p) => p.evaluate(async () => {
+      const { sessao } = await import('/src/rede/sessao.ts');
+      const sala = window.jogo.scene.getScene('sala').children.list.find((o) => o.text?.includes('de 3'))?.text ?? '';
+      return { direto: sessao.direto, servidor: sessao.retransmitido, sala };
+    });
+    const [d, a] = [await ver(dono), await ver(amigo)];
+    if (soServidor) conferir('coop: pelo servidor de retransmissão, os dois ligam e a sala diz "pelo servidor"', [d, a].every((x) => x.direto && x.servidor && x.sala.includes('pelo servidor')), JSON.stringify([d, a]));
+    else conferir('coop: havendo caminho direto, o servidor não é usado', [d, a].every((x) => x.direto && !x.servidor && x.sala.includes('ligação direta')), JSON.stringify([d, a]));
+    for (const n of navegadores) await n.close();
+  }
   fim();
 })();

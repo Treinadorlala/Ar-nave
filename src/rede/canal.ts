@@ -4,12 +4,15 @@
  */
 import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
 import type { MqttClient } from 'mqtt';
+import { buscarServidores, temRetransmissao } from './retransmissao';
 
 export type Mensagem = { t: string; [chave: string]: any };
 
 export type Canal = {
   /** ligação direta; pela ponte os quadros são mandados mais devagar */
   direto: boolean;
+  /** a ligação direta está passando pelo servidor de retransmissão */
+  retransmitido?: boolean;
   /** ida e volta até o outro celular, em ms (0 enquanto não mediu) */
   atraso: number;
   /** pela ponte, no celular de quem entrou: por que o caminho direto ainda não abriu */
@@ -38,7 +41,32 @@ const idDaSala = (codigo: string) => `pipocanave-${codigo}`;
 const topico = (codigo: string, resto: string) => `pipocanave/v1/${codigo}/${resto}`;
 /** Pela ponte, o que não se repete sozinho vai com confirmação de entrega. */
 const qos = (m: Mensagem) => ({ qos: ['q', 'e', 'oi', 'eco'].includes(m.t) ? (0 as const) : (1 as const) });
-const novoPeer = (id?: string) => (id ? new Peer(id, window.OPCOES_PEER ?? {}) : new Peer(window.OPCOES_PEER ?? {}));
+/** senha do servidor de retransmissão, quando há um (vale um dia) */
+let servidores: RTCIceServer[] | null = null;
+
+/** Busca a senha antes de começar; sem servidor configurado, começa na hora. */
+function comServidores(comecar: () => void) {
+  if (!temRetransmissao()) return comecar();
+  void buscarServidores().then((lista) => {
+    servidores = lista ?? servidores;
+    comecar();
+  });
+}
+
+function novoPeer(id?: string) {
+  const opcoes: PeerOptions = { ...window.OPCOES_PEER };
+  if (servidores) opcoes.config = { iceServers: servidores, iceTransportPolicy: window.SO_RETRANSMISSAO ? 'relay' : 'all' };
+  return id ? new Peer(id, opcoes) : new Peer(opcoes);
+}
+
+/** O caminho escolhido passa pelo servidor de retransmissão? */
+async function passaPeloServidor(pc: RTCPeerConnection) {
+  const dados: any = await pc.getStats();
+  let par: any;
+  dados.forEach((d: any) => d.type === 'transport' && d.selectedCandidatePairId && (par = dados.get(d.selectedCandidatePairId)));
+  if (!par) dados.forEach((d: any) => d.type === 'candidate-pair' && d.nominated && d.state === 'succeeded' && (par = d));
+  return !!par && [par.localCandidateId, par.remoteCandidateId].some((id) => dados.get(id)?.candidateType === 'relay');
+}
 
 /** Manda um "oi" e desiste de quem ficou mudo (celular que some não avisa). */
 function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: () => void) {
@@ -83,7 +111,13 @@ function criarCanal(direto: boolean, mandar: (m: Mensagem) => void, desligar: ()
 function direto(c: DataConnection) {
   // texto pronto: empacotar em JSON custa ao celular umas 20 vezes menos que o formato padrão do PeerJS
   const texto = c.serialization === 'raw';
-  const k = criarCanal(true, (m) => void (c.open && c.send(texto ? JSON.stringify(m) : m)), () => setTimeout(() => c.close(), 300));
+  const k = criarCanal(true, (m) => void (c.open && c.send(texto ? JSON.stringify(m) : m)), () => {
+    clearInterval(olheiro);
+    setTimeout(() => c.close(), 300);
+  });
+  const olhar = () => c.peerConnection && void passaPeloServidor(c.peerConnection).then((sim) => (k.canal.retransmitido = sim), () => {});
+  const olheiro = setInterval(olhar, 3000);
+  olhar();
   k.canal.cheio = () => (c.dataChannel?.bufferedAmount ?? 0) > 24_000;
   c.on('data', (d) => k.chegou(typeof d === 'string' ? lerJSON(d) : d));
   c.on('close', k.morrer);
@@ -132,7 +166,7 @@ export function abrirSala(codigo: string, chegou: (c: Canal) => void, problema: 
       }
     });
   };
-  escutarDireto();
+  comServidores(escutarDireto);
   // ao sair para mandar o código, o celular corta o registro: refaz assim que a tela voltar
   const voltou = () => {
     if (!document.hidden && peer?.disconnected && !peer.destroyed) peer.reconnect();
@@ -216,7 +250,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     if (cancelado || !ponteViva) return;
     clearInterval(insistir);
     peer?.destroy();
-    tentarDireto();
+    comServidores(tentarDireto);
     desistirDoDireto();
   };
 
@@ -294,7 +328,7 @@ export function entrarNaSala(codigo: string, ola: () => Mensagem, ligou: (c: Can
     }
   };
 
-  tentarDireto();
+  comServidores(() => !cancelado && !acabou && tentarDireto());
   const reserva = setTimeout(() => void tentarPonte().catch(() => {}), window.SEM_DIRETO ? 0 : 6000);
   return desistir;
 }

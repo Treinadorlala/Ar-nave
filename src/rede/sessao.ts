@@ -41,6 +41,11 @@ export const sessao = {
     return [this.canal, ...this.amigos].every((c) => !c || c.direto);
   },
 
+  /** Alguém está passando pelo servidor de retransmissão? */
+  get retransmitido() {
+    return [this.canal, ...this.amigos].some((c) => c?.retransmitido);
+  },
+
   /** O pior atraso entre os celulares ligados, em ms (0 enquanto não mediu). */
   get atraso() {
     return Math.max(0, ...[this.canal, ...this.amigos].map((c) => c?.atraso ?? 0));

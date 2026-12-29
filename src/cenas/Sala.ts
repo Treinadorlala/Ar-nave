@@ -119,7 +119,7 @@ export class Sala extends Phaser.Scene {
       texto(alto - 2, dono ? 'Código da sala' : 'Sala', 15);
       texto(alto + 36, sessao.codigo, 46, 'Rye', '#B8432F');
       const ligacao = () =>
-        `${sessao.direto ? 'ligação direta' : 'pela ponte'}${sessao.atraso ? `, ${sessao.atraso} ms` : ''}`;
+        `${!sessao.direto ? 'pela ponte' : sessao.retransmitido ? 'pelo servidor' : 'ligação direta'}${sessao.atraso ? `, ${sessao.atraso} ms` : ''}`;
       const situacao = () =>
         this.falha ||
           (sessao.conectado
