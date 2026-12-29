@@ -4,7 +4,7 @@
  * que entrega uma senha temporária; o segredo fica na Cloudflare. Vazio = sem retransmissão.
  */
 // fora do site publicado (desenvolvimento e testes) não usa o servidor, para não gastar a cota
-export const ENDERECO = import.meta.env.DEV ? '' : 'https://arkraft-turn.lailton555.workers.dev';
+export const ENDERECO = import.meta.env.DEV ? '' : 'https://arkraft-turn.arkraft-jogos.workers.dev';
 
 declare global {
   interface Window {
