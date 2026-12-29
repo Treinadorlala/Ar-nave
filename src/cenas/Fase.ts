@@ -62,12 +62,19 @@ const CANHOES: [number, number, number][][] = [
   [[0, 0, 0.8], [-6, -0.2, 0.5], [6, 0.2, 0.5]],
   [[-9, 0, 0.6], [9, 0, 0.6], [-13, -0.22, 0.45], [13, 0.22, 0.45]],
 ];
-/** Raio e laser: os mesmos danos de CANHOES, com os tiros bem separados. O raio sai sempre do bico e só abre nas pontas. */
+/** Raio: quanto cada ponta abre para o lado. Todos saem do bico. */
 const ESPACADOS: [number, number, number][][] = [
   [[0, 0, 1]],
   [[-22, 0, 0.65], [22, 0, 0.65]],
   [[0, 0, 0.8], [-30, -0.2, 0.5], [30, 0.2, 0.5]],
   [[-16, 0, 0.6], [16, 0, 0.6], [-38, -0.22, 0.45], [38, 0.22, 0.45]],
+];
+/** Laser: os mesmos danos e ângulos de CANHOES, com o leque saindo todo do bico. */
+const DO_BICO: [number, number, number][][] = [
+  [[0, 0, 1]],
+  [[-9, 0, 0.65], [9, 0, 0.65]],
+  [[0, 0, 0.8], [0, -0.2, 0.5], [0, 0.2, 0.5]],
+  [[-9, 0, 0.6], [9, 0, 0.6], [-9, -0.22, 0.45], [9, 0.22, 0.45]],
 ];
 const REGEN_ESCUDO = [22, 17, 12];
 
@@ -2741,7 +2748,7 @@ export class Fase extends Phaser.Scene {
         pausa *= 1.2;
         peso = 1.2;
       }
-      for (const [desloca, angulo, fracao] of (tiro === 'laser' || tiro === 'bobina' ? ESPACADOS : CANHOES)[j.nivelDe('selo')]) {
+      for (const [desloca, angulo, fracao] of (tiro === 'laser' ? DO_BICO : CANHOES)[j.nivelDe('selo')]) {
         const x = j.x + desloca;
         const y = j.y - 40;
         const dano = fracao * forca * peso;
@@ -2751,7 +2758,8 @@ export class Fase extends Phaser.Scene {
         else if (tiro === 'leque') for (const lado of [-1, 0, 1]) this.disparar(j, x + lado * 7, y, angulo + lado * 0.06, dano / 3, 1, 'gota-quindim');
         // torpedo: 4 no alvo e mais 2 em quem estiver em volta (o alvo leva os dois)
         else if (tiro === 'torpedo') this.disparar(j, x, y, angulo, (dano * 2) / 3, 1, 'torpedo-tiro', { area: dano / 3, raio: 60, velocidade: 300 });
-        else if (tiro === 'laser') this.disparar(j, x, y, angulo, dano, 1, 'laser-tiro', { velocidade: 760, atravessa: true });
+        // a barra nasce com a parte de baixo no bico, para não parecer que sai de baixo do avião
+        else if (tiro === 'laser') this.disparar(j, x + Math.sin(angulo) * 26, y - Math.cos(angulo) * 26, angulo, dano, 1, 'laser-tiro', { velocidade: 760, atravessa: true });
         else if (tiro === 'estilingue') this.disparar(j, x, y, angulo + (j.salva % 2 ? 0.14 : -0.14), dano, 1, 'pedra-tiro', { velocidade: 430 });
         else if (tiro === 'bobina') {
           const alvo = this.alvoPerto(j.x, j.y, this.altura / 2);
