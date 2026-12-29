@@ -1221,6 +1221,112 @@ async function hangar(b) {
   await n.context().close();
 }
 
+/** O último piloto (180 estrelas) e a cena que fecha o capítulo 3. */
+async function fimDoCapitulo3(b) {
+  const p = await pagina(b);
+  const trava = await p.evaluate(async () => {
+    const eq = await import('/src/equipe.ts');
+    const pr = await import('/src/progresso.ts');
+    const { FASES } = await import('/src/fases.ts');
+    const antes = eq.pilotoLiberado('jabuti');
+    // 60 fases com as três estrelas: 180
+    for (const f of FASES.slice(0, 59)) pr.guardarResultado('dificil', f.id, 7, 1);
+    const com177 = eq.pilotoLiberado('jabuti');
+    pr.guardarResultado('dificil', FASES[59].id, 7, 1);
+    return { antes, com177, com180: eq.pilotoLiberado('jabuti'), premio: eq.liberacoes().includes('Seu Jabuti'), total: FASES.length * 3 };
+  });
+  conferir('Seu Jabuti: só com 180 estrelas, que cabem no jogo, e sai no aviso de liberados',
+    !trava.antes && !trava.com177 && trava.com180 && trava.premio && trava.total >= 180, JSON.stringify(trava));
+  await p.context().close();
+
+  const j = await pagina(b, { teste: true });
+  await ir(j, 'fase', { modo: 'normal', fase: await indiceDaFase(j, 'c3-6-1') });
+  const perigos = await j.evaluate(() => {
+    const s = window.jogo.scene.getScene('fase');
+    s.scene.pause();
+    s.estado = 'jogando';
+    const j = s.jogadores[0];
+    const medir = (piloto, item) => {
+      j.equipe = { ...j.equipe, pilotos: j.equipe.pilotos.map(() => piloto), itens: j.equipe.itens.map(() => item), poderes: [] };
+      j.poderes = {};
+      j.aviao.setPosition(200, 500);
+      j.destino.set(200, 500);
+      s.arrastar(j, 10, 0);
+      return j.aviao.x - 200;
+    };
+    const vento = [medir('nenhum', 'nenhum'), medir('jabuti', 'nenhum'), medir('jabuti', 'lastro')];
+    medir('jabuti', 'nenhum');
+    j.aviao.setPosition(200, 500);
+    j.escudoPronto = false;
+    j.vidas = 9;
+    j.meioGolpe = false;
+    s.mecanica = { ...s.mecanica, fere: () => true };
+    const golpes = [0, 1, 2, 3].map(() => {
+      j.graca = j.invencivel = 0;
+      const vidas = j.vidas;
+      s.conferirAviao(j, 0.01);
+      return vidas - j.vidas;
+    });
+    return { vento, golpes };
+  });
+  conferir('Seu Jabuti: o vento empurra a metade (sem somar com o Lastro)', JSON.stringify(perigos.vento) === '[10,5,5]', JSON.stringify(perigos.vento));
+  conferir('Seu Jabuti: dos golpes do cenário, só um em cada dois tira coração', JSON.stringify(perigos.golpes) === '[0,1,0,1]', JSON.stringify(perigos.golpes));
+  await j.context().close();
+
+  // a cena do fim: aparece no mapa da última área depois de vencer a última fase, uma vez só
+  const m = await pagina(b);
+  const aparece = async () => {
+    await ir(m, 'mapa', { ilha: await m.evaluate(async () => (await import('/src/fases.ts')).primeiraIlha(3) + 5) });
+    await m.waitForTimeout(600);
+    return m.evaluate(() => window.jogo.scene.getScene('mapa').children.list.some((o) => o.type === 'Text' && o.visible && o.text === 'Vapor no ar'));
+  };
+  const semVencer = await aparece();
+  await m.evaluate(async () => {
+    const pr = await import('/src/progresso.ts');
+    const { FASES } = await import('/src/fases.ts');
+    for (const f of FASES) pr.guardarResultado('normal', f.id, 1, 1);
+    // as histórias anteriores já foram vistas
+    for (const v of ['maco1', 'maco2', 'maco3', 'maco4', 'maco5', 'capitulo2', 'capitulo3', 'fim-ceu']) pr.marcarVista(v);
+  });
+  const vencendo = await aparece();
+  const paginas = await m.evaluate(() => {
+    const s = window.jogo.scene.getScene('mapa');
+    const faltam = s.children.list.filter((o) => o.texture?.key === '__MISSING' && o.visible).length;
+    return { faltam };
+  });
+  await m.evaluate(async () => (await import('/src/progresso.ts')).marcarVista('fim-estacoes'));
+  const depois = await aparece();
+  conferir('o fim do capítulo 3 aparece depois de vencer a última fase, uma vez só, sem desenho faltando',
+    !semVencer && vencendo && !depois && paginas.faltam === 0, JSON.stringify({ semVencer, vencendo, depois, paginas }));
+
+  // em nenhum quadrinho o texto encosta no título ou no botão, na tela baixa e na alta
+  for (const altura of [640, 800]) {
+    const h = await pagina(b, { largura: 360, altura });
+    await ir(h, 'mapa', { ilha: 0 });
+    const apertados = await h.evaluate(async () => {
+      const historia = await import('/src/historia.ts');
+      const s = window.jogo.scene.getScene('mapa');
+      const ruins = [];
+      for (const [nome, paginas] of Object.entries(historia).filter(([, v]) => Array.isArray(v)))
+        for (const pagina of paginas) {
+          const antes = new Set(s.children.list);
+          historia.mostrarHistoria(s, s.scale.height / 2, [pagina], () => {});
+          const novos = s.children.list.filter((o) => !antes.has(o));
+          const titulo = novos.find((o) => o.type === 'Text' && o.text === pagina.titulo.replace(/Pipoca(?!-)/g, 'Pipoca'));
+          const texto = novos.find((o) => o.type === 'Text' && o.style.wordWrapWidth === 300);
+          const botao = novos.find((o) => o.type === 'Rectangle' && o.width === 220 && o.input);
+          const t = texto.getBounds();
+          if (t.top < titulo.getBounds().bottom - 4 || t.bottom > botao.getBounds().top) ruins.push(`${nome}: ${pagina.titulo}`);
+          novos.forEach((o) => o.destroy());
+        }
+      return ruins;
+    });
+    conferir(`quadrinhos da história em 360x${altura}: o texto não encosta no título nem no botão`, !apertados.length, apertados.join(', '));
+    await h.context().close();
+  }
+  await m.context().close();
+}
+
 /** K221: nas áreas 3 a 6 do capítulo 3 cada modo ficou um degrau mais leve; as áreas 1 e 2 não mudaram. */
 async function alivio(b) {
   const p = await pagina(b, { teste: true });
@@ -1437,6 +1543,7 @@ async function alivio(b) {
   await tempestade(b);
   await vulcao(b);
   await hangar(b);
+  await fimDoCapitulo3(b);
   await alivio(b);
 
   await b.close();

@@ -16,6 +16,7 @@ export const PILOTOS = [
   { id: 'lupita', nome: 'Lupita, a arara', texto: 'As cartas caem 15% mais cedo.', estrelas: 105 },
   { id: 'tatu', nome: 'Tatu Tampinha', texto: 'Os tiros precisam chegar 10% mais perto.', estrelas: 120 },
   { id: 'neco', nome: 'Neco, o morcego', texto: 'Começa a fase com 15% do especial.', estrelas: 140 },
+  { id: 'jabuti', nome: 'Seu Jabuti', texto: 'O perigo do cenário pesa a metade.', estrelas: 180 },
 ] as const;
 
 export const ITENS = [

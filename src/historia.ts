@@ -120,6 +120,25 @@ export const FIM_DO_CEU: Pagina[] = [
   },
 ];
 
+/** Fecha o capítulo 3, depois do último chefe. */
+export const FESTA_DAS_ESTACOES: Pagina[] = [
+  {
+    titulo: 'Vapor no ar',
+    texto: 'O vento que levou as respostas era o vapor de Dona Caldeira. Ela fervia de raiva: nunca tinha sido convidada para nada.',
+    figuras: [['elite-caldeira', 0, 4, 0.66], ['carta', -120, -55, 1.1, -0.4], ['carta', 122, -30, 0.9, 0.5]],
+  },
+  {
+    titulo: 'O primeiro convite',
+    texto: 'Todos tinham medo do calor dela. Pipoca chegou bem perto e entregou, em mãos, o primeiro convite da vida dela.',
+    figuras: [['elite-caldeira', 70, 2, 0.52], ['pipoca-grande', -82, 30, 0.5], ['carta', -16, 22, 1.6, -0.2]],
+  },
+  {
+    titulo: 'Festa das Estações',
+    texto: 'A festa foi em volta da fogueira dela, com praia, mata, neve e deserto na mesma roda. E o tempo voltou ao lugar. Fim!',
+    figuras: [['elite-caldeira', 0, -20, 0.44], ['pipoca', -104, 46, 0.8, -0.1], ['elite-carvao', 104, 50, 0.3], ['carta', -82, -62, 1, -0.4], ['carta', 86, -64, 1, 0.4]],
+  },
+];
+
 export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pagina[], aoFim: () => void) {
   const meio = altura / 2;
   let indice = 0;
@@ -149,8 +168,9 @@ export function mostrarHistoria(cena: Phaser.Scene, altura: number, paginas: Pag
       cena.add.image(LARGURA / 2 + x, meio - 98 + y, figura(textura)).setScale(escala / RESOLUCAO).setRotation(giro).setDepth(32),
     );
     const titulo = escrever(cena, LARGURA / 2, meio + 42, meu(pagina.titulo), 23, 'Rye', '#B8432F').setDepth(33);
-    const texto = escrever(cena, LARGURA / 2, meio + 108, meu(pagina.texto), 16, 'Quicksand', CORES.tinta).setWordWrapWidth(300).setDepth(33);
-    const seguir = botao(cena, LARGURA / 2, meio + 178, ultima ? 'Vamos lá!' : 'Continuar', () => {
+    // quatro linhas cabem entre o título e o botão
+    const texto = escrever(cena, LARGURA / 2, meio + 104, meu(pagina.texto), 16, 'Quicksand', CORES.tinta).setWordWrapWidth(300).setDepth(33);
+    const seguir = botao(cena, LARGURA / 2, meio + 180, ultima ? 'Vamos lá!' : 'Continuar', () => {
       if (ultima) return terminar();
       indice++;
       desenhar();

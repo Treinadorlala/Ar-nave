@@ -12,7 +12,7 @@ import { FASES, CAPITULOS, areaDe, areasDoCapitulo, capituloDe, infoDaIlha, prim
 import { criarCapitulo3 } from '../capitulo3/arte';
 import { criarCapitulo2 } from '../capitulo2/arte';
 import { MAPA, PONTOS } from '../mapa-arte';
-import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO, CARTAS_AO_VENTO, FIM_DO_CEU } from '../historia';
+import { mostrarHistoria, PRIMEIRO_MACO, SEGUNDO_MACO, TERCEIRO_MACO, QUARTO_MACO, ULTIMA_ENTREGA, CARTA_SEM_ENDERECO, CARTAS_AO_VENTO, FIM_DO_CEU, FESTA_DAS_ESTACOES } from '../historia';
 import { sessao } from '../rede/sessao';
 import { objetivos, concluida, noCaminho, areaAberta, capituloAberto, contarEstrelas, escolherModo, faseAtual, jaViu, liberada, marcarVista, modoEscolhido, resultado } from '../progresso';
 import { meuAviao, minhaEquipe, premiosDaFase } from '../equipe';
@@ -176,6 +176,10 @@ export class Mapa extends Phaser.Scene {
     const ultima = primeiraIlha(3) - 1;
     if (this.ilha === ultima && noCaminho(fimDe(ultima)) && !jaViu('fim-ceu'))
       mostrarHistoria(this, altura, FIM_DO_CEU, () => marcarVista('fim-ceu'));
+    // e o fim do capítulo 3, na última área
+    const vulcao = primeiraIlha(3) + 5;
+    if (this.ilha === vulcao && noCaminho(fimDe(vulcao)) && !jaViu('fim-estacoes'))
+      mostrarHistoria(this, altura, FESTA_DAS_ESTACOES, () => marcarVista('fim-estacoes'));
   }
 
   /** O marco de uma fase: medalha com o número e as estrelas em arco embaixo. */

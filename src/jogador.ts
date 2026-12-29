@@ -76,6 +76,8 @@ export class Jogador {
   equipe: Equipe = { pilotos: AVIOES.map(() => 'nenhum'), itens: AVIOES.map(() => 'nenhum'), especiais: AVIOES.map((a) => a.especial), poderes: [], novos: [], roupas: AVIOES.map(() => 0) };
   /** quanto falta para o equipamento que protege (para-choque, galochas) voltar */
   esperaItem = 0;
+  /** Seu Jabuti: dos golpes do cenário, um passa e o outro não */
+  meioGolpe = false;
   /** tiros já dados, para o ritmo das rajadas */
   salva = 0;
   /** o avião de mentira do Espelho mágico e o tempo até o próximo tiro dele */
@@ -181,6 +183,11 @@ export class Jogador {
 
   get item() {
     return this.equipe.itens[this.modelo];
+  }
+
+  /** quanto o perigo do cenário pesa neste avião (Seu Jabuti: a metade) */
+  get pesoDoCenario() {
+    return this.piloto === 'jabuti' ? 0.5 : 1;
   }
 
   /** o especial que este piloto escolheu para este avião */

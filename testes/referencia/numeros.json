@@ -6016,6 +6016,12 @@
    "nome": "Neco, o morcego",
    "texto": "Começa a fase com 15% do especial.",
    "estrelas": 140
+  },
+  {
+   "id": "jabuti",
+   "nome": "Seu Jabuti",
+   "texto": "O perigo do cenário pesa a metade.",
+   "estrelas": 180
   }
  ],
  "ITENS": [

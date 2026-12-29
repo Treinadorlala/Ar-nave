@@ -455,3 +455,4 @@ Cobertura das regras: 1 nas ondas 2 e 6; 2 na 3; 3 na 5; 4 e 5 na 4; 6 na 1.
 - 2026-12-28: o dono pediu para publicar (áreas 3 a 5 com o nível revisto, área 5 e o nome ArKraft) e começar a área 6, conferindo os modos de jogo. Depois da bateria completa vieram só o ajuste do fácil e o nome; para eles rodaram build, números, progresso, regras e instalação.
 - 2026-12-28: o dono pediu setas e um X na lista de poderes, poderes iguais para todos os aviões, um X na lista de roupas, especial, piloto e equipamento por avião e equipamentos novos onde faltasse. Junto entrou a área 6 do capítulo 3 e os fundos das fases 6-2 e 6-5 foram repintados.
 - 2026-12-29: o dono pediu para testar tudo e publicar. A bateria completa passou (655 verificações) e a área 6 e o hangar foram para o site.
+- 2026-12-29: o dono pediu para programar o que faltava do capítulo 3: o piloto de 180 estrelas e a cena final da história. Com isso os três capítulos estão completos.

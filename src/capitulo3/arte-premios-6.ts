@@ -1,6 +1,6 @@
 /** Ícones e objetos dos reforços de gelo do vulcão e a bolinha gelada da Tapioca: ficam no jogo inteiro. */
 import type * as Phaser from 'phaser';
-import { bola, elipse, forma, textura, traco } from '../arte';
+import { bola, elipse, forma, olho, textura, traco } from '../arte';
 
 type G = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -56,7 +56,28 @@ function cubo(g: G, e: number) {
   elipse(g, -9 * e, -2 * e, 3 * e, 6 * e, '#FFFFFF', false);
 }
 
+/** Seu Jabuti: o casco atrás da cabeça e o quepe de carteiro. */
+function jabuti(g: G) {
+  forma(g, '#8A6A3A', () => g.ellipse(0, 9, 22, 14, 0, 0, TAU), 18, 0, 9);
+  traco(g, 1.6, () => {
+    for (const x of [-13, 13]) {
+      g.moveTo(x, -1);
+      g.lineTo(x * 1.45, 9);
+      g.lineTo(x, 20);
+    }
+  });
+  bola(g, 0, 3, 14, 16, '#9DBA6A');
+  olho(g, -5.5, -1, 4.5, 6);
+  olho(g, 5.5, -1, 4.5, 6);
+  forma(g, '#C9D89A', () => g.ellipse(0, 11, 8, 5.5, 0, 0, TAU), 7, 0, 11);
+  traco(g, 1.8, () => g.arc(0, 9, 4, 0.45, 2.7));
+  forma(g, '#2F4668', () => g.ellipse(0, -11, 14, 9, 0, Math.PI, TAU), 13, 0, -14);
+  forma(g, '#1F2F48', () => g.roundRect(-16, -12, 32, 5, 2), 15, 0, -10);
+  elipse(g, 0, -15, 2.5, 2.5, '#FFD85C', false);
+}
+
 export function criarPremiosDoVulcao(cena: Phaser.Scene) {
+  quadro(cena, 'piloto-jabuti', 48, jabuti);
   quadro(cena, 'hab-sopgelo', 56, (g) => {
     forma(g, '#CDEEFB', () => {
       g.moveTo(0, 22);

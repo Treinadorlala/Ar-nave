@@ -289,8 +289,9 @@ Onde: nomes em `src/equipe.ts`; números em `src/cenas/Fase.ts`. Até 5 poderes 
 | P128 | Paraquedas reserva | com 1 coração, cai um reforço (1 vez por fase) |
 | P129 | Para-choque de cortiça (fase 2-2 do capítulo 3) | trombada em inimigo comum não fere; volta em 12 s |
 | P130 | Galochas de borracha (fase 5-2 do capítulo 3) | raio e lava do cenário não ferem; volta em 20 s |
+| P131 | Piloto Seu Jabuti (180 estrelas) | perigo do cenário pela metade: vento, gravidade, cipó e gelo pesam metade (não soma com o Lastro) e, de raio e lava, um golpe em cada dois não fere |
 
-Nenhum dos itens P102 a P130 aumenta o dano ou a quantidade de tiros.
+Nenhum dos itens P102 a P131 aumenta o dano ou a quantidade de tiros.
 | P27 | Colete de lona | segura o primeiro golpe |
 | P28 | Lata de reserva | começa com 50% do especial |
 

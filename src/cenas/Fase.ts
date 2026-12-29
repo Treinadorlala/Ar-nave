@@ -2005,6 +2005,16 @@ export class Fase extends Phaser.Scene {
       this.explodir(a.x, a.y, 10, 0xffd85c);
       return;
     }
+    // Seu Jabuti: raio e lava do cenário valem a metade (um golpe não fere, o seguinte fere)
+    if (!bala && !emInimigo && !noChefe && j.piloto === 'jabuti') {
+      j.meioGolpe = !j.meioGolpe;
+      if (j.meioGolpe) {
+        j.graca = 1.2;
+        som.acerto();
+        this.explodir(a.x, a.y, 10, 0x8aa86a);
+        return;
+      }
+    }
     bala?.img.setVisible(false);
     if (j.escudoPronto) {
       j.escudoPronto = false;
@@ -2132,10 +2142,10 @@ export class Fase extends Phaser.Scene {
     };
   }
 
-  /** Vento e gravidade empurram o avião; o Lastro reduz o empurrão pela metade. */
+  /** Vento e gravidade empurram o avião; o Lastro ou o Seu Jabuti reduzem o empurrão pela metade (não somam). */
   private arrastar(j: Jogador, x: number, y: number) {
     if (j.nivelDe('pipa')) return; // a Pipa segura o vento
-    const peso = j.item === 'lastro' ? 0.5 : 1;
+    const peso = j.item === 'lastro' ? 0.5 : j.pesoDoCenario;
     // quem está no teclado ou com o dedo parado também é arrastado
     for (const p of [j.aviao, j.destino]) {
       p.x = Phaser.Math.Clamp(p.x + x * peso, 34, LARGURA - 34);
@@ -2589,7 +2599,7 @@ export class Fase extends Phaser.Scene {
     const estava = j.lento > 0;
     j.lento = Math.max(0, j.lento - dt, this.mecanica?.prende?.(a.x, a.y) ?? 0);
     if (j.lento > 0) {
-      const freio = Math.min(1, (120 * dt) / (Math.hypot(passoX, passoY) || 1));
+      const freio = Math.min(1, ((120 / j.pesoDoCenario) * dt) / (Math.hypot(passoX, passoY) || 1));
       passoX *= freio;
       passoY *= freio;
       a.setTint(0xb4e08a);
@@ -2599,7 +2609,7 @@ export class Fase extends Phaser.Scene {
     j.deslize = Math.max(0, j.deslize - dt, this.mecanica?.desliza?.(a.x, a.y) ?? 0);
     const quer = [passoX / Math.max(dt, 0.001), passoY / Math.max(dt, 0.001)].map((v) => Phaser.Math.Clamp(v, -520, 520));
     if (j.deslize > 0) {
-      const obedece = Math.min(1, dt * 2.6);
+      const obedece = Math.min(1, (dt * 2.6) / j.pesoDoCenario);
       j.impulsoX += (quer[0] - j.impulsoX) * obedece;
       j.impulsoY += (quer[1] - j.impulsoY) * obedece;
       passoX = Phaser.Math.Clamp(a.x + j.impulsoX * dt, 20, LARGURA - 20) - a.x;
