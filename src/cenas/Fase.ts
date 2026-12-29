@@ -62,7 +62,7 @@ const CANHOES: [number, number, number][][] = [
   [[0, 0, 0.8], [-6, -0.2, 0.5], [6, 0.2, 0.5]],
   [[-9, 0, 0.6], [9, 0, 0.6], [-13, -0.22, 0.45], [13, 0.22, 0.45]],
 ];
-/** Raio e laser: os mesmos danos de CANHOES, mas saindo bem separados um do outro. */
+/** Raio e laser: os mesmos danos de CANHOES, com os tiros bem separados. O raio sai sempre do bico e só abre nas pontas. */
 const ESPACADOS: [number, number, number][][] = [
   [[0, 0, 1]],
   [[-22, 0, 0.65], [22, 0, 0.65]],
@@ -2730,7 +2730,7 @@ export class Fase extends Phaser.Scene {
         j.salva++;
       } else if (tiro === 'laser') {
         // rajada de 4 riscos e uma pausa: a volta toda dura 4 tiros comuns e cada risco vale um
-        pausa = (++j.salva % 4 ? 0.55 : 2.35) / ritmo;
+        pausa = (++j.salva % 4 ? 0.75 : 1.75) / ritmo;
       } else if (tiro === 'bobina') {
         // rajada de 3 raios e uma pausa: a volta toda dura 4 tiros comuns, divididos pelos 3
         pausa = (++j.salva % 3 ? 0.7 : 2.6) / ritmo;
@@ -2751,7 +2751,7 @@ export class Fase extends Phaser.Scene {
         else if (tiro === 'leque') for (const lado of [-1, 0, 1]) this.disparar(j, x + lado * 7, y, angulo + lado * 0.06, dano / 3, 1, 'gota-quindim');
         // torpedo: 4 no alvo e mais 2 em quem estiver em volta (o alvo leva os dois)
         else if (tiro === 'torpedo') this.disparar(j, x, y, angulo, (dano * 2) / 3, 1, 'torpedo-tiro', { area: dano / 3, raio: 60, velocidade: 300 });
-        else if (tiro === 'laser') this.disparar(j, x, y, angulo, dano, 1, 'laser-tiro', { velocidade: 620, atravessa: true });
+        else if (tiro === 'laser') this.disparar(j, x, y, angulo, dano, 1, 'laser-tiro', { velocidade: 760, atravessa: true });
         else if (tiro === 'estilingue') this.disparar(j, x, y, angulo + (j.salva % 2 ? 0.14 : -0.14), dano, 1, 'pedra-tiro', { velocidade: 430 });
         else if (tiro === 'bobina') {
           const alvo = this.alvoPerto(j.x, j.y, this.altura / 2);
@@ -2783,9 +2783,10 @@ export class Fase extends Phaser.Scene {
     const quadro = Math.floor(this.time.now / 60);
     const ruido = (i: number) => Math.abs(Math.sin(quadro * 12.9898 + i * 78.233) * 43758.5453) % 1;
     for (const [desloca, angulo, fracao] of ESPACADOS[j.nivelDe('selo')]) {
-      const x = j.x + desloca;
+      // todos saem do mesmo ponto, no bico
+      const x = j.x;
       const y = j.y - 40;
-      const fx = alvo ? alvo.x + desloca * 0.4 : x + Math.sin(angulo) * (alcance - 40);
+      const fx = alvo ? alvo.x + desloca * 0.4 : x + desloca + Math.sin(angulo) * (alcance - 40);
       const fy = alvo ? alvo.y : y - Math.cos(angulo) * (alcance - 40);
       const comprimento = Math.hypot(fx - x, fy - y) || 1;
       const [nx, ny] = [-(fy - y) / comprimento, (fx - x) / comprimento];
@@ -2806,11 +2807,11 @@ export class Fase extends Phaser.Scene {
         const a = i * (Math.PI / 2) + ruido(i + 11) * 1.4;
         g.lineStyle(2.5, 0xfff6e0, 1).lineBetween(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, fx + Math.cos(a) * (10 + 6 * ruido(i + 17)), fy + Math.sin(a) * (10 + 6 * ruido(i + 17)));
       }
-      // a bolinha de energia de onde o raio sai
-      const r = (8 + ruido(23) * 3) * k;
-      g.fillStyle(0x2b1d17, 1).fillCircle(x, y, r + 2.5);
-      g.fillStyle(0x9fd8ff, 1).fillCircle(x, y, r);
-      g.fillStyle(0xffffff, 1).fillCircle(x, y, r * 0.45);
     }
+    // a bolinha de energia no bico
+    const r = 8 + ruido(23) * 3;
+    g.fillStyle(0x2b1d17, 1).fillCircle(j.x, j.y - 40, r + 2.5);
+    g.fillStyle(0x9fd8ff, 1).fillCircle(j.x, j.y - 40, r);
+    g.fillStyle(0xffffff, 1).fillCircle(j.x, j.y - 40, r * 0.45);
   }
 }
